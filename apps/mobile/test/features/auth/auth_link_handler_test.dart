@@ -220,7 +220,9 @@ void main() {
         await handler.process();
         expect(auth.stage, AuthStage.signedOut);
         expect(auth.step, AuthStep.reset);
-        expect(api.calls, callsBefore);
+        // Only the token check went out; no sign-out call.
+        expect(api.calls, callsBefore + 1);
+        expect(api.lastPath, 'auth/reset-password/check');
       },
     );
 
@@ -273,6 +275,117 @@ void main() {
         await first;
       },
     );
+  });
+
+  group('token check before the form (A2 · 8b)', () {
+    test('a good token opens the form after asking the server', () async {
+      await auth.initialize();
+      service.handle(reset(token));
+      await handler.process();
+      expect(api.lastPath, 'auth/reset-password/check');
+      expect(api.lastBody, {'token': token});
+      expect(auth.step, AuthStep.reset);
+      expect(auth.loading, isFalse);
+    });
+
+    test('an expired, used or replaced token says so at once', () async {
+      await auth.initialize();
+      api.failure = const AuthFailure(AuthError.invalidToken);
+      service.handle(reset(token));
+      await handler.process();
+      expect(auth.step, AuthStep.resetExpired);
+      expect(service.pending, isNull);
+      expect(auth.loading, isFalse);
+      // No password was asked for and nothing was spent.
+      expect(api.lastPath, 'auth/reset-password/check');
+      // From there the person asks for a new link.
+      auth.goTo(AuthStep.forgot);
+      expect(auth.step, AuthStep.forgot);
+    });
+
+    for (final code in [
+      AuthError.network,
+      AuthError.unavailable,
+      AuthError.rateLimited,
+    ]) {
+      test(
+        'a check that cannot be made ($code) still opens the form',
+        () async {
+          await auth.initialize();
+          api.failure = AuthFailure(code);
+          service.handle(reset(token));
+          await handler.process();
+          expect(auth.step, AuthStep.reset);
+          // The save will tell if the token is bad.
+          api.failure = null;
+          await auth.resetPassword('', password, password);
+          expect(api.lastBody?['token'], token);
+        },
+      );
+    }
+
+    test('a stale expired screen is replaced by a newer good link', () async {
+      await auth.initialize();
+      api.failure = const AuthFailure(AuthError.invalidToken);
+      service.handle(reset(token));
+      await handler.process();
+      expect(auth.step, AuthStep.resetExpired);
+      api.failure = null;
+      service.handle(reset(other));
+      await handler.process();
+      expect(auth.step, AuthStep.reset);
+      await auth.resetPassword('', password, password);
+      expect(api.lastBody?['token'], other);
+    });
+
+    test('signed in: expired link after the sign-out question shows the expired screen', () async {
+      await signIn();
+      var asked = 0;
+      confirm = () async {
+        asked++;
+        api.failure = const AuthFailure(AuthError.invalidToken);
+        return true;
+      };
+      service.handle(reset(token));
+      await handler.process();
+      expect(asked, 1);
+      // Sign-out also hit the failing fake, so the person is still signed in
+      // and told so, instead of an expired screen on a live session.
+      expect(events, contains('signOutFailed'));
+      expect(auth.step, isNot(AuthStep.resetExpired));
+    });
+
+    test(
+      'a check that finishes after the session changed does nothing',
+      () async {
+        await auth.initialize();
+        final gate = Completer<void>();
+        api.pending = gate.future;
+        service.handle(reset(token));
+        final running = handler.process();
+        await pumpEventQueue();
+        expect(auth.loading, isTrue);
+        auth.sessionExpired();
+        gate.complete();
+        await running;
+        expect(auth.step, isNot(AuthStep.resetExpired));
+        expect(auth.loading, isFalse);
+      },
+    );
+
+    test('openReset is ignored while a request runs', () async {
+      await auth.initialize();
+      final gate = Completer<void>();
+      api.pending = gate.future;
+      final first = auth.openReset(token);
+      await pumpEventQueue();
+      final callsBefore = api.calls;
+      await auth.openReset(other);
+      expect(api.calls, callsBefore);
+      gate.complete();
+      await first;
+      expect(auth.step, AuthStep.reset);
+    });
   });
 
   group('invalid links', () {

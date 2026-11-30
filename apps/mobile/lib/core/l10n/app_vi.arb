@@ -1148,10 +1148,10 @@
   "meNotifyOnCount": "{count} đang bật",
   "meProfileEmailVerified": "Email · đã xác nhận",
   "meProfileEmailUnverified": "Email · chưa xác nhận",
-  "meEmailSendLink": "Gửi link xác nhận",
+  "meEmailSendLink": "Xác nhận email",
+  "meEmailChipUnverified": "Chưa xác nhận",
   "meEmailSent": "Đã gửi link. Kiểm tra email rồi quay lại đây.",
   "meEmailSendError": "Chưa gửi được. Kiểm tra mạng rồi thử lại.",
-  "meEmailUnverifiedHint": "Cần để lấy lại mật khẩu khi bạn quên.",
   "meDeleteAccount": "Xoá tài khoản",
   "meExportData": "Xuất dữ liệu",
   "meExportError": "Chưa xuất được. Thử lại nhé.",
@@ -1159,6 +1159,7 @@
   "meDeleteBody": "Mọi dữ liệu của bạn sẽ bị xóa ngay và không khôi phục được.",
   "meDeleteConfirm": "Xóa vĩnh viễn",
   "meDeleteExportFirst": "Xuất dữ liệu trước",
+  "meDeletePasswordAsk": "Cần xác nhận mật khẩu để xoá tài khoản",
   "authAccountDeleted": "Đã xóa tài khoản.",
   "meDeleteError": "Chưa xóa được. Dữ liệu của bạn vẫn còn nguyên.",
   "meConfirmPasswordTitle": "Nhập mật khẩu để tiếp tục",
@@ -2085,5 +2086,7 @@
   "authLinkSignOutUnsynced": "Bạn sẽ được đăng xuất khỏi máy này để đặt mật khẩu mới. Thay đổi chưa đồng bộ trên máy này sẽ mất.",
   "authLinkSignOutConfirm": "Đặt lại",
   "authLinkSignOutFailed": "Chưa đăng xuất được. Hãy thử mở lại link trong email.",
-  "authRequestNewLink": "Yêu cầu link mới"
+  "authRequestNewLink": "Yêu cầu link mới",
+  "authLinkExpiredTitle": "Link đã hết hạn",
+  "authLinkExpiredBody": "Link đặt lại mật khẩu chỉ dùng được một lần trong 30 phút. Hãy yêu cầu link mới."
 }

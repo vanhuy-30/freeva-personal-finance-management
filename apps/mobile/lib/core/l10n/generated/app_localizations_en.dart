@@ -3604,7 +3604,10 @@ class SEn extends S {
   String get meProfileEmailUnverified => 'Email · not verified';
 
   @override
-  String get meEmailSendLink => 'Send confirmation link';
+  String get meEmailSendLink => 'Verify email';
+
+  @override
+  String get meEmailChipUnverified => 'Not verified';
 
   @override
   String get meEmailSent => 'Link sent. Check your email, then come back here.';
@@ -3612,10 +3615,6 @@ class SEn extends S {
   @override
   String get meEmailSendError =>
       'Could not send. Check your connection and try again.';
-
-  @override
-  String get meEmailUnverifiedHint =>
-      'Needed to recover your password if you forget it.';
 
   @override
   String get meDeleteAccount => 'Delete account';
@@ -3638,6 +3637,9 @@ class SEn extends S {
 
   @override
   String get meDeleteExportFirst => 'Export your data first';
+
+  @override
+  String get meDeletePasswordAsk => 'Enter your password to delete the account';
 
   @override
   String get authAccountDeleted => 'Account deleted.';
@@ -6587,4 +6589,11 @@ class SEn extends S {
 
   @override
   String get authRequestNewLink => 'Request a new link';
+
+  @override
+  String get authLinkExpiredTitle => 'Link expired';
+
+  @override
+  String get authLinkExpiredBody =>
+      'A password reset link works once and for 30 minutes. Request a new one.';
 }

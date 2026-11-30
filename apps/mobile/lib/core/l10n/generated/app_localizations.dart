@@ -6423,8 +6423,14 @@ abstract class S {
   /// No description provided for @meEmailSendLink.
   ///
   /// In en, this message translates to:
-  /// **'Send confirmation link'**
+  /// **'Verify email'**
   String get meEmailSendLink;
+
+  /// No description provided for @meEmailChipUnverified.
+  ///
+  /// In en, this message translates to:
+  /// **'Not verified'**
+  String get meEmailChipUnverified;
 
   /// No description provided for @meEmailSent.
   ///
@@ -6437,12 +6443,6 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Could not send. Check your connection and try again.'**
   String get meEmailSendError;
-
-  /// No description provided for @meEmailUnverifiedHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Needed to recover your password if you forget it.'**
-  String get meEmailUnverifiedHint;
 
   /// No description provided for @meDeleteAccount.
   ///
@@ -6485,6 +6485,12 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Export your data first'**
   String get meDeleteExportFirst;
+
+  /// No description provided for @meDeletePasswordAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password to delete the account'**
+  String get meDeletePasswordAsk;
 
   /// No description provided for @authAccountDeleted.
   ///
@@ -11001,6 +11007,18 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Request a new link'**
   String get authRequestNewLink;
+
+  /// No description provided for @authLinkExpiredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Link expired'**
+  String get authLinkExpiredTitle;
+
+  /// No description provided for @authLinkExpiredBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A password reset link works once and for 30 minutes. Request a new one.'**
+  String get authLinkExpiredBody;
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

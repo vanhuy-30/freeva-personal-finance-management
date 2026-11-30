@@ -13,7 +13,7 @@ import '../../domain/session_alert_notifier.dart';
 /// Screens of the signed-out flow. [welcome] shows once on a fresh install;
 /// [signUp] is the "Tạo tài khoản Freeva" choice; [reset] opens from the link
 /// in the email.
-enum AuthStep { welcome, signUp, login, register, forgot, reset }
+enum AuthStep { welcome, signUp, login, register, forgot, reset, resetExpired }
 
 enum AuthNotice { verificationSent, resetSent, passwordChanged, accountDeleted }
 
@@ -49,6 +49,12 @@ abstract class AuthViewModel extends ChangeNotifier {
 
   /// Opens the new-password screen for the token from the reset email.
   void startReset(String token);
+
+  /// Opens the screen for a reset link: first asks the server whether the
+  /// token is still good, and says "Link đã hết hạn" at once if not, instead
+  /// of letting the person type a password first. A check that cannot be made
+  /// (offline, server busy) opens the form; the save will tell.
+  Future<void> openReset(String token);
 
   /// Ends the first-run setup (verify email, PIN) and opens the app.
   void finishSetup();
@@ -180,6 +186,33 @@ class DefaultAuthViewModel extends AuthViewModel {
     _resetToken = token;
     step = AuthStep.reset;
     clearMessage();
+  }
+
+  @override
+  Future<void> openReset(String token) async {
+    if (loading) return;
+    final epoch = _epoch;
+    loading = true;
+    notifyListeners();
+    final result = await _useCases.submit(AuthAction.checkReset, {
+      'token': token,
+    });
+    loading = false;
+    // Locked, signed out or replaced meanwhile: the link is moot.
+    if (epoch != _epoch || stage != AuthStage.signedOut) {
+      notifyListeners();
+      return;
+    }
+    final error = result.fold<AuthFailure?>((e) => e, (_) => null);
+    if (error != null &&
+        (error.code == AuthError.invalidToken ||
+            error.code == AuthError.invalidInput)) {
+      _resetToken = '';
+      step = AuthStep.resetExpired;
+      clearMessage();
+      return;
+    }
+    startReset(token);
   }
 
   @override

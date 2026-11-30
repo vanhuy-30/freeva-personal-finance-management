@@ -24,7 +24,7 @@ void main() {
   testWidgets('a confirmed email says so and shows no banner', (tester) async {
     await open(tester, verified: true);
     expect(find.text('Email · đã xác nhận'), findsOneWidget);
-    expect(find.text('Gửi link xác nhận'), findsNothing);
+    expect(find.text('Xác nhận email'), findsNothing);
   });
 
   testWidgets('an unknown state keeps the plain label and no banner', (
@@ -32,16 +32,15 @@ void main() {
   ) async {
     await open(tester);
     expect(find.text('Email'), findsOneWidget);
-    expect(find.text('Gửi link xác nhận'), findsNothing);
+    expect(find.text('Xác nhận email'), findsNothing);
   });
 
   testWidgets('unconfirmed: sends to the device email, then waits a minute', (
     tester,
   ) async {
     final g = await open(tester, verified: false);
-    expect(find.text('Email · chưa xác nhận'), findsOneWidget);
-    expect(find.text('Cần để lấy lại mật khẩu khi bạn quên.'), findsOneWidget);
-    await tester.tap(find.text('Gửi link xác nhận'));
+    expect(find.text('Chưa xác nhận'), findsOneWidget);
+    await tester.tap(find.text('Xác nhận email'));
     await tester.pump();
     await tester.pump();
     expect(g.api.lastPath, 'auth/email-verifications');
@@ -50,11 +49,11 @@ void main() {
       find.text('Đã gửi link. Kiểm tra email rồi quay lại đây.'),
       findsOneWidget,
     );
-    expect(find.text('Gửi link xác nhận'), findsNothing);
+    expect(find.text('Xác nhận email'), findsNothing);
     // The message is not left behind for the sign-in screen.
     expect(g.auth.notice, isNull);
     await tester.pump(const Duration(seconds: 61));
-    expect(find.text('Gửi link xác nhận'), findsOneWidget);
+    expect(find.text('Xác nhận email'), findsOneWidget);
   });
 
   testWidgets('a server limit shows the wait and hides the button', (
@@ -62,32 +61,32 @@ void main() {
   ) async {
     final g = await open(tester, verified: false);
     g.api.failure = const AuthFailure(AuthError.rateLimited, retryAfter: 600);
-    await tester.tap(find.text('Gửi link xác nhận'));
+    await tester.tap(find.text('Xác nhận email'));
     await tester.pump();
     await tester.pump();
     expect(find.text('Thử lại sau 10 phút nhé.'), findsOneWidget);
-    expect(find.text('Gửi link xác nhận'), findsNothing);
+    expect(find.text('Xác nhận email'), findsNothing);
     await tester.pump(const Duration(seconds: 601));
   });
 
   testWidgets('offline: says so and lets the person try again', (tester) async {
     final g = await open(tester, verified: false);
     g.api.failure = const AuthFailure(AuthError.network);
-    await tester.tap(find.text('Gửi link xác nhận'));
+    await tester.tap(find.text('Xác nhận email'));
     await tester.pump();
     await tester.pump();
     expect(
       find.text('Chưa gửi được. Kiểm tra mạng rồi thử lại.'),
       findsOneWidget,
     );
-    expect(find.text('Gửi link xác nhận'), findsOneWidget);
+    expect(find.text('Xác nhận email'), findsOneWidget);
   });
 
   testWidgets('back from the browser: the row follows the server', (
     tester,
   ) async {
     final g = await open(tester, verified: false);
-    expect(find.text('Email · chưa xác nhận'), findsOneWidget);
+    expect(find.text('Chưa xác nhận'), findsOneWidget);
     // Confirmed in the browser meanwhile.
     g.profiles.value = const Profile(
       locale: 'vi',
@@ -104,7 +103,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Email · đã xác nhận'), findsOneWidget);
-    expect(find.text('Gửi link xác nhận'), findsNothing);
+    expect(find.text('Xác nhận email'), findsNothing);
   });
 
   testWidgets('no refresh on resume once the email is confirmed', (
