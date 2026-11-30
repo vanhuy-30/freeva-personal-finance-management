@@ -6,6 +6,7 @@ import 'login_page.dart';
 import 'sign_up_choice_page.dart';
 import 'welcome_page.dart';
 import 'register_page.dart';
+import 'reset_expired_page.dart';
 import 'reset_password_page.dart';
 
 /// Signed-out flow: sign in, sign up, forgot password, new password.
@@ -42,6 +43,10 @@ class AuthPage extends StatelessWidget {
         ),
         AuthStep.reset => ResetPasswordPage(
           key: const ValueKey('reset'),
+          model: model,
+        ),
+        AuthStep.resetExpired => ResetExpiredPage(
+          key: const ValueKey('resetExpired'),
           model: model,
         ),
       },

@@ -780,6 +780,46 @@ describe('BE-P1-001 / BE-P1-002 HTTP + PostgreSQL', () => {
     expect((await request('auth/login', { email, password: newPassword })).status).toBe(200);
   });
 
+  it('MOB-P2-021 checks a reset token without spending it', async () => {
+    const email = 'check@example.test';
+    await verified(email);
+    await request('auth/password-resets', { email });
+    const token = await emailToken(email, 'reset_password');
+    const tokens = () => prisma.authToken.count({ where: { purpose: 'reset_password' } });
+    expect(await tokens()).toBe(1);
+    // Asking any number of times changes nothing and the token still works.
+    for (let i = 0; i < 3; i++) {
+      expect((await request('auth/reset-password/check', { token })).status).toBe(204);
+    }
+    expect(await tokens()).toBe(1);
+    // A verification token is not a reset token.
+    expect((await request('auth/reset-password/check', { token: await emailToken(email, 'verify_email').catch(() => 'f'.repeat(64)) })).status).toBe(400);
+    // A newer email replaces the older link.
+    await request('auth/password-resets', { email });
+    expect((await request('auth/reset-password/check', { token })).status).toBe(400);
+    const current = await emailToken(email, 'reset_password');
+    expect((await request('auth/reset-password/check', { token: current })).status).toBe(204);
+    // Expired.
+    await prisma.authToken.updateMany({ data: { expiresAt: new Date(Date.now() - 1000) } });
+    const expired = await request('auth/reset-password/check', { token: current });
+    expect(expired.status).toBe(400);
+    expect(expired.body.error.code).toBe('INVALID_TOKEN');
+    // Malformed or missing tokens are plain validation errors.
+    for (const body of [{ token: 'abc' }, { token: 'g'.repeat(64) }, {}, { token: current, extra: 1 }]) {
+      expect((await request('auth/reset-password/check', body)).status).toBe(400);
+    }
+  });
+
+  it('MOB-P2-021 a used reset token no longer passes the check', async () => {
+    const email = 'used@example.test';
+    await verified(email);
+    await request('auth/password-resets', { email });
+    const token = await emailToken(email, 'reset_password');
+    expect((await request('auth/reset-password/check', { token })).status).toBe(204);
+    expect((await request('auth/reset-password', { token, password: 'brand new secure password 5' })).status).toBe(204);
+    expect((await request('auth/reset-password/check', { token })).status).toBe(400);
+  });
+
   it('rejects expired/replaced tokens; reset does not verify unverified accounts', async () => {
     const email = 'owner@example.test';
     await request('auth/register', { email, password });

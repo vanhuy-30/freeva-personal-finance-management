@@ -163,6 +163,12 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
                 ),
               ),
               const SizedBox(height: FreevaSpace.s2),
+              Text(
+                s.meDeletePasswordAsk,
+                textAlign: TextAlign.center,
+                style: FreevaTypography.bodyS.copyWith(color: c.textSecondary),
+              ),
+              const SizedBox(height: FreevaSpace.s2),
               FreevaTextField(
                 label: s.authPassword,
                 controller: _password,

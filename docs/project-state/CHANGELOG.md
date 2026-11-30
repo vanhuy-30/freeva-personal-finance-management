@@ -2,6 +2,10 @@
 
 Nhật ký repo/process — không phải App Store release notes.
 
+## 2026-11-30
+
+- `BE-P2-021` / `MOB-P2-021`: link đặt lại mật khẩu hết hạn được báo ngay khi mở (màn "Link đã hết hạn") nhờ `POST /auth/reset-password/check` (không tiêu thụ token). Hồ sơ: chip "Chưa xác nhận" và nút "Xác nhận email" (bỏ dòng giải thích); popup xóa tài khoản có dòng "Cần xác nhận mật khẩu để xoá tài khoản". Trang web `/verify-email`, `/reset-password` thiết kế lại. Không migration.
+
 ## 2026-11-27
 
 - `BE-P2-016` / `MOB-P2-016`: email xác nhận và đặt lại mật khẩu gửi link thay token trần. API: biến `APP_LINK_BASE_URL` (https, kiểm khi khởi động), trang `/verify-email` và `/reset-password` ngoài `/api` (token trong fragment, CSP nonce, GET không tiêu thụ token), hằng số thời hạn token dùng chung; không migration. Mobile: `freeva://reset-password` mở màn mật khẩu mới (`app_links`), hỏi xác nhận nếu đang đăng nhập, nút "Yêu cầu link mới" khi link hết hạn. Cần đặt `APP_LINK_BASE_URL` trên Render (đã có trong `render.yaml`). Mail cũ gửi trước bản này (chỉ có token) không dùng được. [Chi tiết](../architecture/mobile-auth.md).

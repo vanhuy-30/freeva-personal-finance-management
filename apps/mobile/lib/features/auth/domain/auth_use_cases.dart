@@ -68,7 +68,7 @@ class DefaultAuthUseCases implements AuthUseCases {
       AuthAction.login => {'email', 'password'},
       AuthAction.register => {'email', 'password', 'termsAccepted'},
       AuthAction.requestVerification || AuthAction.requestReset => {'email'},
-      AuthAction.verifyEmail => {'token'},
+      AuthAction.verifyEmail || AuthAction.checkReset => {'token'},
       AuthAction.resetPassword => {'token', 'password'},
     };
     if (fields.length != requiredFields.length ||

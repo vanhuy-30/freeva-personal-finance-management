@@ -94,6 +94,19 @@ export class AuthService {
     return accepted;
   }
 
+  /**
+   * Tells the app whether a reset link can still be used, before the person types a new password.
+   * Spends nothing: the token stays valid until `consume`. Same error as `consume` for an unknown,
+   * used, replaced or expired token, so it reveals no more than trying to reset would.
+   */
+  async check(token: string, purpose: TokenPurpose): Promise<void> {
+    if (!(await this.repository.peekChallenge(this.crypto.digest(token), purpose))) {
+      throw new BadRequestException({
+        error: { code: 'INVALID_TOKEN', message: 'Token is invalid or expired' },
+      });
+    }
+  }
+
   async consume(
     token: string,
     purpose: TokenPurpose,

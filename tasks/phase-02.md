@@ -212,3 +212,12 @@ Phase 1 giữ đóng. Các ticket dưới đây không đổi số 28/28.
 - Depends: DS-P2-004
 - DoD: email chứa link HTTPS thay token trần, token ở fragment. Link xác nhận mở trang web tự xác nhận khi người dùng bấm nút; link đặt lại mở trang có nút mở app (`freeva://reset-password`). Mở trang (GET) không tiêu thụ token. Token sai, hết hạn, đã dùng đều có thông báo rõ và đường lấy link mới. App nhận link lúc khởi động nguội, khi đang chạy, khi đang khóa PIN; đang đăng nhập thì hỏi trước khi đăng xuất. `APP_LINK_BASE_URL` kiểm tra khi khởi động; đổi sang domain web không cần sửa code. Có test đơn vị, HTTP và PostgreSQL; OpenAPI cập nhật.
 - Note: 2026-11-27. Trang tạm do API phục vụ ngoài `/api` (CSP nonce riêng). iOS đã thử bằng `xcrun simctl openurl` (khởi động nguội và đang chạy); Android chỉ kiểm cấu hình manifest và test đơn vị. Còn lại cần domain: Universal Links / App Links (parser đã nhận dạng `https://…/reset-password`), web app thay trang tạm, Resend xác minh domain để gửi tới người dùng khác.
+
+### BE-P2-021 / MOB-P2-021 — Link hết hạn báo ngay; Hồ sơ và xóa tài khoản theo board mới
+- Status: done
+- Module: 1
+- Gate: v1
+- Depends: BE-P2-016, MOB-P2-017, MOB-P2-019
+- DoD: mở link đặt lại mật khẩu mà token hỏng thì hiện ngay màn "Link đã hết hạn" với "Yêu cầu link mới", không hiện ô mật khẩu. `POST /auth/reset-password/check` trả 204 hoặc 400 `INVALID_TOKEN`, không tiêu thụ token, có rate limit như các endpoint token khác. Không kiểm tra được thì vẫn mở form. Hồ sơ chưa xác nhận: chip "Chưa xác nhận" cạnh nhãn Email và nút "Xác nhận email", không còn dòng giải thích. Popup xóa tài khoản có dòng "Cần xác nhận mật khẩu để xoá tài khoản". Trang web link theo board A2 · 10-11. Test tích hợp, widget, golden; OpenAPI.
+- Note: 2026-11-30. Theo góp ý chủ dự án trên canvas. Chưa kiểm trang web trên trình duyệt thật sau khi thiết kế lại (chỉ test markup và CSP).
+

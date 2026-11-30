@@ -172,6 +172,14 @@ export class PrismaAuthRepository implements AuthRepository {
     });
   }
 
+  async peekChallenge(tokenHash: string, purpose: TokenPurpose): Promise<boolean> {
+    const found = await this.prisma.authToken.findFirst({
+      where: { tokenHash, purpose, expiresAt: { gt: new Date() } },
+      select: { id: true },
+    });
+    return found !== null;
+  }
+
   async consumeChallenge(
     tokenHash: string,
     purpose: TokenPurpose,

@@ -119,6 +119,7 @@ class AuthRepositoryImpl implements AuthRepository, AuthorizedApi {
       AuthAction.requestVerification => 'email-verifications',
       AuthAction.verifyEmail => 'verify-email',
       AuthAction.requestReset => 'password-resets',
+      AuthAction.checkReset => 'reset-password/check',
       AuthAction.resetPassword => 'reset-password',
     };
     final body = <String, dynamic>{...fields};

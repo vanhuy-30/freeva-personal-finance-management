@@ -389,16 +389,26 @@ class _EmailField extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        switch (verified) {
-                          true => s.meProfileEmailVerified,
-                          false => s.meProfileEmailUnverified,
-                          null => s.meProfileEmail,
-                        },
-                        style: FreevaTypography.label.copyWith(
-                          fontWeight: FontWeight.w400,
-                          color: c.textSecondary,
-                        ),
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              // Unconfirmed shows a chip after "Email" instead.
+                              verified == true
+                                  ? s.meProfileEmailVerified
+                                  : s.meProfileEmail,
+                              overflow: TextOverflow.ellipsis,
+                              style: FreevaTypography.label.copyWith(
+                                fontWeight: FontWeight.w400,
+                                color: c.textSecondary,
+                              ),
+                            ),
+                          ),
+                          if (verified == false) ...[
+                            const SizedBox(width: 6),
+                            _UnverifiedChip(label: s.meEmailChipUnverified),
+                          ],
+                        ],
                       ),
                       const SizedBox(height: 2),
                       Text(
@@ -429,9 +439,10 @@ class _EmailField extends StatelessWidget {
   }
 }
 
-/// Under an unconfirmed email: why it matters and "Gửi link xác nhận". The
-/// state follows [EmailVerificationController]; the profile decides when the
-/// whole banner goes away (once the server reports the email confirmed).
+/// Under an unconfirmed email: the "Xác nhận email" button. After a send it
+/// gives way to what happened (sent, wait, offline). The state follows
+/// [EmailVerificationController]; the profile decides when this goes away
+/// (once the server reports the email confirmed).
 class _EmailVerifyBanner extends StatelessWidget {
   const _EmailVerifyBanner({required this.controller});
 
@@ -441,7 +452,7 @@ class _EmailVerifyBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = S.of(context);
     final state = controller.state;
-    final (message, icon, tone) = switch (state) {
+    final feedback = switch (state) {
       EmailSendState.sent => (
         s.meEmailSent,
         LucideIcons.circleCheck,
@@ -457,20 +468,59 @@ class _EmailVerifyBanner extends StatelessWidget {
         LucideIcons.triangleAlert,
         FreevaBannerTone.danger,
       ),
-      _ => (
-        s.meEmailUnverifiedHint,
-        LucideIcons.mail,
-        FreevaBannerTone.warning,
-      ),
+      _ => null,
     };
     return Padding(
       padding: const EdgeInsets.only(top: FreevaSpace.s3),
-      child: FreevaBanner(
-        message: message,
-        icon: icon,
-        tone: tone,
-        actionLabel: controller.canSend ? s.meEmailSendLink : null,
-        onAction: controller.canSend ? controller.send : null,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (feedback != null) ...[
+            FreevaBanner(
+              message: feedback.$1,
+              icon: feedback.$2,
+              tone: feedback.$3,
+            ),
+            if (controller.canSend) const SizedBox(height: FreevaSpace.s2),
+          ],
+          if (controller.canSend || state == EmailSendState.sending)
+            FreevaButton(
+              label: s.meEmailSendLink,
+              size: FreevaButtonSize.l,
+              expand: true,
+              variant: FreevaButtonVariant.ink,
+              loading: state == EmailSendState.sending,
+              onPressed: controller.canSend ? controller.send : null,
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// "Chưa xác nhận" next to the label of the email field.
+class _UnverifiedChip extends StatelessWidget {
+  const _UnverifiedChip({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Container(
+      height: 20,
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: c.statusWarningBg,
+        borderRadius: BorderRadius.circular(FreevaRadius.full),
+      ),
+      child: Text(
+        label,
+        style: FreevaTypography.overline.copyWith(
+          letterSpacing: 0,
+          color: c.statusWarning,
+        ),
       ),
     );
   }

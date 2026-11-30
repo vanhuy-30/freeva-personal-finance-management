@@ -3554,16 +3554,16 @@ class SVi extends S {
   String get meProfileEmailUnverified => 'Email · chưa xác nhận';
 
   @override
-  String get meEmailSendLink => 'Gửi link xác nhận';
+  String get meEmailSendLink => 'Xác nhận email';
+
+  @override
+  String get meEmailChipUnverified => 'Chưa xác nhận';
 
   @override
   String get meEmailSent => 'Đã gửi link. Kiểm tra email rồi quay lại đây.';
 
   @override
   String get meEmailSendError => 'Chưa gửi được. Kiểm tra mạng rồi thử lại.';
-
-  @override
-  String get meEmailUnverifiedHint => 'Cần để lấy lại mật khẩu khi bạn quên.';
 
   @override
   String get meDeleteAccount => 'Xoá tài khoản';
@@ -3586,6 +3586,9 @@ class SVi extends S {
 
   @override
   String get meDeleteExportFirst => 'Xuất dữ liệu trước';
+
+  @override
+  String get meDeletePasswordAsk => 'Cần xác nhận mật khẩu để xoá tài khoản';
 
   @override
   String get authAccountDeleted => 'Đã xóa tài khoản.';
@@ -6458,4 +6461,11 @@ class SVi extends S {
 
   @override
   String get authRequestNewLink => 'Yêu cầu link mới';
+
+  @override
+  String get authLinkExpiredTitle => 'Link đã hết hạn';
+
+  @override
+  String get authLinkExpiredBody =>
+      'Link đặt lại mật khẩu chỉ dùng được một lần trong 30 phút. Hãy yêu cầu link mới.';
 }

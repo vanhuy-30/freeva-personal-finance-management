@@ -2052,10 +2052,10 @@
   "@meNotifyOnCount": {"placeholders": {"count": {}}},
   "meProfileEmailVerified": "Email · verified",
   "meProfileEmailUnverified": "Email · not verified",
-  "meEmailSendLink": "Send confirmation link",
+  "meEmailSendLink": "Verify email",
+  "meEmailChipUnverified": "Not verified",
   "meEmailSent": "Link sent. Check your email, then come back here.",
   "meEmailSendError": "Could not send. Check your connection and try again.",
-  "meEmailUnverifiedHint": "Needed to recover your password if you forget it.",
   "meDeleteAccount": "Delete account",
   "meExportData": "Export data",
   "meExportError": "Couldn't export. Try again.",
@@ -2063,6 +2063,7 @@
   "meDeleteBody": "All your data is deleted right away and cannot be restored.",
   "meDeleteConfirm": "Delete permanently",
   "meDeleteExportFirst": "Export your data first",
+  "meDeletePasswordAsk": "Enter your password to delete the account",
   "authAccountDeleted": "Account deleted.",
   "meDeleteError": "Couldn't delete. Your data is untouched.",
   "meConfirmPasswordTitle": "Enter your password to continue",
@@ -3103,5 +3104,7 @@
   "authLinkSignOutUnsynced": "You will be signed out of this device to set a new password. Changes not yet synced on this device will be lost.",
   "authLinkSignOutConfirm": "Reset",
   "authLinkSignOutFailed": "Could not sign out. Try opening the link in your email again.",
-  "authRequestNewLink": "Request a new link"
+  "authRequestNewLink": "Request a new link",
+  "authLinkExpiredTitle": "Link expired",
+  "authLinkExpiredBody": "A password reset link works once and for 30 minutes. Request a new one."
 }

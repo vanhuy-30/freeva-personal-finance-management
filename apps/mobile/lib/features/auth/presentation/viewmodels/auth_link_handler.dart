@@ -55,7 +55,7 @@ class AuthLinkHandler {
   Future<void> _reset(ResetPasswordLink link, String token) async {
     if (auth.stage == AuthStage.signedOut) {
       service.consume(link);
-      auth.startReset(token);
+      await auth.openReset(token);
       return;
     }
     final agreed = await confirmSignOut();
@@ -64,7 +64,7 @@ class AuthLinkHandler {
     // The stage may have changed while the dialog was open (auto-lock, expiry).
     if (auth.stage != AuthStage.signedOut) await auth.logout();
     if (auth.stage == AuthStage.signedOut) {
-      auth.startReset(token);
+      await auth.openReset(token);
     } else {
       onSignOutFailed();
     }

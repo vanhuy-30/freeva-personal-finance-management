@@ -12,6 +12,9 @@ enum AuthAction {
   requestVerification,
   verifyEmail,
   requestReset,
+
+  /// Asks whether a reset link can still be used; spends nothing.
+  checkReset,
   resetPassword,
 }
 
