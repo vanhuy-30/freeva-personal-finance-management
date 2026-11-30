@@ -92,3 +92,18 @@ Mở khoá hằng ngày: màn Mở khoá ở hàng mẫu (avatar chữ cái, "Ch
 | Câu trả lời A1.3–A1.4 | Xong (A2a): `User.onboardingGoals/trackingHabit/reviewCadence`, `PATCH /api/v1/profile/onboarding`, mọi trường tuỳ chọn. Mục tiêu "Quản lý khoản nợ" đưa khối Thẻ tín dụng lên đầu Tổng quan; các mục tiêu khác chưa có khối (chưa thiết kế, owner chốt giữ nguyên 2026-10-29). Đọc lại qua `GET /profile` và có trong `GET /account/export` (`BE-P2-012`, 2026-10-30); số ngân sách đầu lưu thêm trên user. |
 | Chế độ khách | **Chưa làm** — cần dữ liệu cục bộ và gộp khi đăng ký; quyết định sau. |
 | Copy l10n | Toàn bộ chuỗi trên thay chuỗi `auth*`, `onboarding*` hiện có trong `app_vi.arb` / `app_en.arb`. |
+
+## Link trong email, mật khẩu mới và sau khi xóa tài khoản (bổ sung 2026-11-27)
+
+Board thêm vào canvas cho các màn đã làm ở `BE/MOB-P2-016` và `MOB-P2-019`, trang `ob`, hàng `y=2228`.
+
+| Board | Màn | Nội dung |
+|---|---|---|
+| A2 · 1b. Đăng nhập · đã xóa tài khoản (`AuLoginDeleted`) | Đăng nhập sau khi xóa tài khoản | Thanh xanh "Đã xóa tài khoản." trên tiêu đề; hai ô email và mật khẩu để trống (tài khoản đã mất, không điền sẵn gì) |
+| A2 · 8b. Mật khẩu mới · link hết hạn (`AuResetExpired`) | Mở link đặt lại mà token đã hết hạn, đã dùng, hoặc bị email mới hơn thay | **Báo ngay khi mở link, trước khi hiện ô mật khẩu** (2026-11-28, chủ dự án): biểu tượng đồng hồ vàng, "Link đã hết hạn", "Link đặt lại mật khẩu chỉ dùng được một lần trong 30 phút. Hãy yêu cầu link mới.", nút "Yêu cầu link mới" (về A2.7) và "Quay lại đăng nhập". Cần API kiểm tra token mà không tiêu thụ (chưa có); đến lúc đó màn Mật khẩu mới vẫn phải xử lý lỗi muộn khi token hỏng giữa chừng (đua hai thiết bị), bằng thanh đỏ và nút "Yêu cầu link mới". Không có chip "Đã xác nhận {email}": link không mang email |
+| A2 · 9. Đặt lại mật khẩu (popup) (`AuResetConfirm`) | Chỉ hiện khi người dùng bấm link đặt lại mật khẩu lúc app đang đăng nhập, đang khóa PIN hoặc đang thiết lập sau đăng ký (đặt lại sẽ đăng xuất mọi thiết bị nên phải hỏi). Đang ở màn đăng nhập thì vào thẳng màn mật khẩu mới, không popup | "Đặt lại mật khẩu?" · "Bạn sẽ được đăng xuất khỏi máy này để đặt mật khẩu mới. Dữ liệu vẫn nằm trong tài khoản của bạn." · Huỷ / Đặt lại. Nếu còn thay đổi chưa đồng bộ: câu thứ hai thành "Thay đổi chưa đồng bộ trên máy này sẽ mất." và nút Đặt lại đỏ (ghi bằng chữ, không vẽ board trùng bố cục) |
+| A2 · 10, 10b, 10c. Trang xác nhận email (web) | Trang `/verify-email` mở từ link trong mail | Thiết kế lại 2026-11-28: nền chuyển sắc xanh nhạt, logo Freeva ở đầu, thẻ bo 28 với vòng tròn icon 72 (xanh dương: chờ bấm, xanh lá: xong, vàng: hết hạn), tiêu đề 24 đậm, nút xanh bo tròn 52: chưa xác nhận (nút "Xác nhận email"), "Email đã được xác nhận", "Link đã hết hạn hoặc đã dùng". Còn các trạng thái chữ khác trên cùng thẻ: đang xác nhận, thử lại khi bị giới hạn hoặc mất mạng, link không hợp lệ |
+| A2 · 11. Trang đặt lại mật khẩu (web) | Trang `/reset-password` | "Mở Freeva trên điện thoại này để đặt mật khẩu mới." + nút "Mở Freeva"; nếu chưa mở được hiện dòng hướng dẫn dưới nút |
+
+Thông báo nhỏ không vẽ board: toast "Link không hợp lệ. Hãy mở lại link trong email." khi link sai định dạng; toast "Chưa đăng xuất được. Hãy thử mở lại link trong email." khi đăng xuất để đặt lại thất bại.
+
