@@ -7,6 +7,10 @@ import 'sync_item.dart';
 import 'sync_queue.dart';
 import 'sync_repository.dart';
 
+/// `error.code` of `POST /sync` when the app's schema version is not the
+/// server's.
+const syncSchemaMismatchCode = 'SYNC_SCHEMA_MISMATCH';
+
 class SyncFlushOutcome {
   const SyncFlushOutcome({
     required this.items,
@@ -163,7 +167,10 @@ class DefaultSyncUseCases implements SyncUseCases {
     AuthFailure failure,
     DateTime? last,
   ) async {
-    if (failure.code == AuthError.conflict) {
+    // Only the server's own answer means the schema differs. Any other 409
+    // is something else and must not park the whole queue behind "update".
+    if (failure.code == AuthError.conflict &&
+        failure.serverCode == syncSchemaMismatchCode) {
       return SyncFlushOutcome(
         items: current,
         schemaMismatch: true,

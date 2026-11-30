@@ -50,9 +50,14 @@ enum AuthError {
 }
 
 class AuthFailure {
-  const AuthFailure(this.code, {this.retryAfter});
+  const AuthFailure(this.code, {this.retryAfter, this.serverCode});
   final AuthError code;
   final int? retryAfter;
+
+  /// The server's own error code (`error.code` of the body), when it sent
+  /// one. Lets a caller tell apart failures that share an [AuthError], such as
+  /// the 409 of a schema mismatch and any other 409.
+  final String? serverCode;
 }
 
 /// One signed-in device. Device fields are null for sessions made before the

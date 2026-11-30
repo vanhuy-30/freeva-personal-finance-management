@@ -126,7 +126,7 @@ Quyết định của owner trong đợt này: icon nét 1.75; trang chính lầ
 
 **Quy tắc từ nay:** code màn nào thì lấy giá trị từ board đó, rồi so ảnh: `python3 apps/mobile/tool/design_compare/render.py docs/brand/canvas <out>` và `pairs.py <out> apps/mobile` (design bên trái, golden bên phải), xem từng cặp trước khi báo xong.
 
-Còn lệch có chủ đích hoặc chưa làm: ô thả khi kéo sắp xếp ví, icon "Thể thao" (Lucide không có tạ nằm ngang), chip "Đã xác nhận {email}" ở Mật khẩu mới (link trong email không mang email nên chip không hiện).
+Còn lệch có chủ đích hoặc chưa làm: ô thả khi kéo sắp xếp ví, icon "Thể thao" (Lucide không có tạ nằm ngang). Chip "Đã xác nhận {email}" ở Mật khẩu mới đã bỏ khỏi board vì link không mang email (2026-11-30).
 
 ## Việc thiết kế còn lại
 
