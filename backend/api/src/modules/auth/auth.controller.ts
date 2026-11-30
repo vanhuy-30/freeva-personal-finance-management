@@ -97,6 +97,12 @@ export class AuthController {
     return this.auth.requestEmail(body.email, 'reset_password');
   }
 
+  @Post('reset-password/check')
+  @HttpCode(204)
+  checkResetPassword(@Body() body: TokenDto) {
+    return this.auth.check(body.token, 'reset_password');
+  }
+
   @Post('reset-password')
   @HttpCode(204)
   resetPassword(@Body() body: ResetPasswordDto) {

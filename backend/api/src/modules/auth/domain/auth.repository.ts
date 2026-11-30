@@ -55,6 +55,8 @@ export interface AuthRepository {
     purpose: TokenPurpose,
     challenge: EmailChallenge,
   ): Promise<void>;
+  /** Whether a token of this purpose exists and has not expired. Changes nothing. */
+  peekChallenge(tokenHash: string, purpose: TokenPurpose): Promise<boolean>;
   consumeChallenge(
     tokenHash: string,
     purpose: TokenPurpose,

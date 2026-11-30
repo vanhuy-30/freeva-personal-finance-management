@@ -6454,6 +6454,51 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/AuthEmailRequest'
+  /api/v1/auth/reset-password/check:
+    post:
+      operationId: checkResetPassword
+      tags:
+      - Auth
+      summary: Check that a password-reset token can still be used, without spending it
+      description: 'Lets the app tell a person right away that the link has expired, before
+        they type a new password. 204 means the token exists and has not expired; it stays
+        valid. 400 INVALID_TOKEN covers an unknown, used, replaced or expired token, the
+        same answer POST /auth/reset-password gives. Rate limited per source IP like the
+        other token endpoints.'
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthTokenRequest'
+      responses:
+        '204':
+          description: The token is valid
+        '400':
+          description: Invalid request or invalid, expired, used or replaced token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: Rate limit reached.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          headers:
+            Retry-After:
+              description: Seconds until the limiting window expires.
+              schema:
+                type: integer
+                minimum: 1
+        '503':
+          description: Authentication storage temporarily unavailable; fails closed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
   /api/v1/auth/reset-password:
     post:
       operationId: resetPassword
