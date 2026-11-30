@@ -5,6 +5,11 @@ Nhật ký repo/process — không phải App Store release notes.
 ## 2026-11-27
 
 - `BE-P2-016` / `MOB-P2-016`: email xác nhận và đặt lại mật khẩu gửi link thay token trần. API: biến `APP_LINK_BASE_URL` (https, kiểm khi khởi động), trang `/verify-email` và `/reset-password` ngoài `/api` (token trong fragment, CSP nonce, GET không tiêu thụ token), hằng số thời hạn token dùng chung; không migration. Mobile: `freeva://reset-password` mở màn mật khẩu mới (`app_links`), hỏi xác nhận nếu đang đăng nhập, nút "Yêu cầu link mới" khi link hết hạn. Cần đặt `APP_LINK_BASE_URL` trên Render (đã có trong `render.yaml`). Mail cũ gửi trước bản này (chỉ có token) không dùng được. [Chi tiết](../architecture/mobile-auth.md).
+- ADR 015 (đề xuất, chưa quyết): đầu tư ngoại tệ và giá/tỷ giá tự động, kèm 8 câu cần chủ dự án chốt; thêm task `BE-P4-E04`, `BE-P4-E05` (`todo`, `Gate: post-v1`). Không code.
+- `MOB-P2-019`: popup xóa tài khoản riêng (cảnh báo, xuất dữ liệu trước, mật khẩu, lỗi ngay dưới ô), xóa xong về đăng nhập với "Đã xóa tài khoản.". Board G · 12 và 12b. Không đổi API.
+- `MOB-P2-018`: màn Đồng bộ có nút "Cập nhật" (mở App Store / Play Store; iOS ẩn tới khi có `STORE_URL_IOS`) và "Sửa" cho thay đổi lỗi do dữ liệu (thay tại chỗ trong hàng đợi, gửi ngay). Không đổi API. [Chi tiết](../architecture/mobile-sync.md).
+- `BE-P2-017` / `MOB-P2-017`: Hồ sơ cho biết email đã xác nhận hay chưa (`GET /profile` thêm `emailVerifiedAt`, chỉ đọc; không migration) và có "Gửi link xác nhận" khi chưa; tự cập nhật khi quay lại app. Board G · 2c.
+- `BE-P2-020` / `MOB-P2-020`: danh sách giao dịch và xuất CSV sắp theo giờ trong ngày (dòng không có giờ xếp cuối ngày); dòng danh sách hiện giờ nhỏ dưới số tiền. Không migration.
 
 ## 2026-11-21
 
