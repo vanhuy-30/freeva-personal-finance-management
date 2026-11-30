@@ -58,7 +58,7 @@ Bước 3–5 có thanh tiến độ `1/3 … 3/3`, nút quay lại (trừ bư�
 | 5 | Nhập lại mã PIN | Quay lại · "Để sau". "Nhập lại mã PIN" · "Nhập lại 6 số vừa đặt để chắc chắn." 6 chấm, "Không khớp sẽ được nhập lại từ đầu.", nút "Xác nhận" |
 | 6 | Face ID | "Thiết lập Face ID" · "Mở khoá Freeva bằng khuôn mặt, nhanh hơn nhập PIN." "Thiết lập Face ID" / "Để sau" (→ A1.7) |
 | 7 | Quên mật khẩu | "Quên mật khẩu?" · "Nhập email, Freeva gửi link đặt lại." |
-| 8 | Mật khẩu mới | Mở từ link trong email: chip "Đã xác nhận …", ô mật khẩu mới + nhập lại, độ mạnh và cùng danh sách điều kiện như màn 2, "Lưu và đăng nhập" |
+| 8 | Mật khẩu mới | Mở từ link trong email (không có chip "Đã xác nhận …": link không mang email; bỏ khỏi board 2026-11-30): ô mật khẩu mới + nhập lại, độ mạnh và cùng danh sách điều kiện như màn 2, "Lưu và đăng nhập" |
 
 Mở khoá hằng ngày: màn Mở khoá ở hàng mẫu (avatar chữ cái, "Chào Minh", "Nhập mã PIN", nút Face ID trên bàn phím).
 
