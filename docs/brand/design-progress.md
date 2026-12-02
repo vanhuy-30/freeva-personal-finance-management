@@ -99,7 +99,7 @@ Chủ dự án bỏ what-if ("Thử bớt chi") và nút "Không đúng" (2026-1
 
 | Phần | Trạng thái | Tài liệu |
 |---|---|---|
-| **W1** Trang công khai (freeva.vn) | **Chốt** 2026-12-01, trang chủ máy tính làm lại 2026-12-02 | [patterns/W-website.md](patterns/W-website.md) |
+| **W1** Trang công khai (freeva.vn) | **Chốt** 2026-12-01, trang chủ (máy tính và điện thoại) làm lại 2026-12-02 | [patterns/W-website.md](patterns/W-website.md) |
 | **W2** Admin (admin.freeva.vn) | **Chốt** 2026-12-01 | [patterns/W-website.md](patterns/W-website.md) |
 | **W3** Web app (app.freeva.vn) | **Chốt** 2026-12-02, chỉ thiết kế | [patterns/W-website.md](patterns/W-website.md) |
 
@@ -142,7 +142,7 @@ Còn lệch có chủ đích hoặc chưa làm: ô thả khi kéo sắp xếp v�
 
 Tám nhóm A–H, bảy nhóm Phase 3, nhóm P, Q của Phase 4 và nhóm R, S, T, U của Phase 5 và website W1–W3 đã chốt. Còn:
 
-- **Website**: trang chủ bản điện thoại (W1 · 1b) chưa theo bản máy tính; W3 chưa có Định kỳ, Cho mượn và đi mượn, Đầu tư, Tạo tài khoản (xem [W-website.md](patterns/W-website.md)).
+- **Website**: W3 chưa có Định kỳ, Cho mượn và đi mượn, Đầu tư, Tạo tài khoản (xem [W-website.md](patterns/W-website.md)).
 
 - **Board bổ sung 2026-11-27** (đã ghi vào `canvas/`): G · 2c (Hồ sơ · email chưa xác nhận), G · 12 và 12b (xóa tài khoản), A2 · 1b, 8b, 9, 10, 10b, 10c, 11 (xem [A-onboarding-auth.md](patterns/A-onboarding-auth.md)), và giờ trên dòng ở C1 · 1.
 - **Popup xoá tài khoản** (nhóm G, G · 12 và 12b): đã vẽ và làm ở `MOB-P2-019`. Thiếu biến thể tài khoản chỉ đăng nhập OAuth (chờ Google/Apple trên mobile).

@@ -25,7 +25,7 @@ Canvas: trang **14 · Website** (id `web`), file `Web*.dc.html` (W1), `Ad*.dc.ht
 | # | Màn | Nội dung |
 |---|---|---|
 | 1 | Trang chủ | Đầu trang thẻ lớn nền xanh `#3F67D1 → #5680E9 → #5AB9EA` (ánh tím), lưới mờ, hai điện thoại vẽ đúng app (thẻ Tổng số dư wash, ô Thu/Chi, Ngân sách, giao dịch theo tint danh mục, thanh điều hướng ink có nút + xanh). Dải giao dịch chạy ngang. Khối "Ghi xong trước khi cà phê kịp nguội" (số "10 giây", ba bước: gõ số có nút 000, chạm danh mục, "Đã lưu" có Hoàn tác và số còn tiêu được). Khối Báo cáo có chú thích. Bento: "Nhắc đúng lúc, không làm phiền" (chồng ba thông báo), Mọi ví một chỗ, Ngân sách vừa sức (thanh vàng), Mục tiêu, Tài sản ròng (wash). Khối Quyền riêng tư nền ink "Tiền của bạn, chuyện riêng của bạn". FAQ. Thẻ CTA xanh "Bắt đầu từ ly cà phê sáng nay". Chân trang |
-| 1b | Trang chủ · điện thoại | Bản 390. Còn bố cục cũ (trước bản máy tính 2026-12-02), đã đổi màu theo token; làm lại theo bản máy tính khi owner yêu cầu |
+| 1b | Trang chủ · điện thoại | Bản 390, cùng thứ tự khối với bản máy tính (làm lại 2026-12-02): đầu trang xanh một điện thoại và hai thẻ nổi, dải giao dịch, khối "10 giây" ba thẻ xếp dọc, Báo cáo (điện thoại rồi bốn ý), bento xếp dọc, Quyền riêng tư, FAQ, CTA, chân trang. Menu ☰ thay thanh điều hướng |
 | 2 | Điều khoản sử dụng | Ngày hiệu lực và cập nhật, mục lục 18 mục, văn bản dài |
 | 3 | Chính sách bảo mật | Cùng bố cục màn 2 |
 | 4 | Hỗ trợ | "Chúng tôi giúp được gì?", câu hỏi thường gặp theo cách dùng app |
@@ -71,5 +71,4 @@ Khung `app_shell`: sidebar với nút "Ghi giao dịch" (phím N), Tổng quan, 
 
 ## Còn lại (chưa yêu cầu)
 
-- W1 · 1b: làm lại theo bản máy tính.
 - W3: các màn Định kỳ, Cho mượn và đi mượn, Đầu tư, Tạo tài khoản; đối chiếu từng màn với API; viền ví đang chọn ở màn Ví đổi sang ink.
