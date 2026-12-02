@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Điều khoản sử dụng</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a,button,input{font-family:inherit}
+a{color:#3F67D1}
+a:hover{color:#3352AA}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1,"cv11" 1}
+.wrap{max-width:1200px;margin:0 auto;padding:0 40px}
+.nav a{color:#5C6378;text-decoration:none}
+.nav a:hover{color:#22283A}
+.nav a.cta{color:#FFFFFF}
+.foot a{color:#5C6378;text-decoration:none}
+.foot a:hover{color:#22283A;text-decoration:underline}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #3F67D1;outline-offset:3px;border-radius:12px}
+details summary{list-style:none;cursor:pointer}
+details summary::-webkit-details-marker{display:none}
+details[open] .chev{transform:rotate(180deg)}
+input:focus{outline:none;border-color:#3F67D1 !important;box-shadow:0 0 0 4px rgba(86,128,233,.16)}
+.glass{color:#22283A;text-align:left;background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.9);box-shadow:0 24px 60px rgba(48,76,170,.16)}
+.doc{display:grid;grid-template-columns:240px minmax(0,1fr);gap:64px;align-items:start}
+.doc h2{margin:44px 0 12px 0;font-size:24px;line-height:30px;font-weight:600;letter-spacing:-0.5px}
+.doc h3{margin:24px 0 8px 0;font-size:18px;line-height:26px;font-weight:600}
+.doc p,.doc li{font-size:16px;line-height:27px;color:#3D4460}
+.doc p{margin:0 0 14px 0}
+.doc ul{margin:0 0 14px 0;padding-left:22px}
+.toc a{display:block;padding:8px 12px;border-radius:10px;font-size:14px;line-height:20px;color:#5C6378;text-decoration:none}
+.toc a:hover{background:#EEF2FD;color:#22283A}
+.toc a.on{background:#EEF2FD;color:#3352AA;font-weight:600}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.f1{animation:float 6s ease-in-out infinite}.f2{animation:float 7s ease-in-out 1s infinite}.f3{animation:float 6.5s ease-in-out .5s infinite}
+@keyframes up{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+.rise{animation:up 900ms cubic-bezier(0.2,0,0,1) 150ms both}
+@media (prefers-reduced-motion: reduce){.f1,.f2,.f3,.rise{animation:none}}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.bento{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:20px}
+.c4{grid-column:span 4}.c2{grid-column:span 2}.c3{grid-column:span 3}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:64px;align-items:center}
+@media (max-width:980px){
+.steps,.split{grid-template-columns:minmax(0,1fr)}
+.bento{grid-template-columns:minmax(0,1fr)}
+.bento>*{grid-column:auto !important}
+.hide-md{display:none !important}
+}
+@media (max-width:760px){
+.wrap{padding:0 16px}
+.hide-sm{display:none !important}
+.stack{flex-direction:column !important;align-items:stretch !important}
+.h1{font-size:42px !important;line-height:48px !important;letter-spacing:-1.4px !important}
+.h2{font-size:32px !important;line-height:38px !important;letter-spacing:-0.8px !important}
+.doc{grid-template-columns:minmax(0,1fr);gap:0}
+.toc{display:none !important}
+.sec{padding-top:72px !important;padding-bottom:72px !important}
+}
+@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.marquee{display:flex;gap:14px;width:max-content;animation:marquee 40s linear infinite}
+.marquee-r{animation-direction:reverse;animation-duration:46s}
+@media (prefers-reduced-motion: reduce){.marquee{animation:none}}
+.grid-bg{background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);background-size:56px 56px;-webkit-mask-image:radial-gradient(70% 60% at 50% 30%,#000 0%,transparent 100%);mask-image:radial-gradient(70% 60% at 50% 30%,#000 0%,transparent 100%)}
+.glass-d{background:rgba(255,255,255,.12);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.28);box-shadow:0 24px 60px rgba(10,20,90,.25)}
+.show{display:grid;grid-template-columns:minmax(0,1fr) 340px minmax(0,1fr);gap:40px;align-items:center}
+@media (max-width:980px){.show{grid-template-columns:minmax(0,1fr)}}
+
+</style>
+</helmet>
+<div style="min-height: 100vh; box-sizing: border-box; background: #FFFFFF; color: #22283A; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column"><header style="position: relative; z-index: 3; background: #FFFFFF"><div class="wrap" style="height: 80px; display: flex; align-items: center; justify-content: space-between; gap: 24px"><a href="WebHome.dc.html" aria-label="Freeva, về trang chủ" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #22283A"><img src="/_blob/3ca49bd99e7967547dffd2fc5c042edd" alt="" style="width: 34px; height: 34px; display: block"><span style="font-size: 21px; font-weight: 600; letter-spacing: -0.5px">Freeva</span></a><nav class="nav" aria-label="Điều hướng chính" style="display: flex; align-items: center; gap: 32px; font-size: 15px; font-weight: 500"><a class="hide-sm" href="WebHome.dc.html#tinh-nang">Tính năng</a><a class="hide-sm" href="WebHome.dc.html#rieng-tu">Riêng tư</a><a class="hide-sm" href="WebSupport.dc.html">Hỏi đáp</a><a class="cta" href="WebHome.dc.html#tai-app" style="height: 44px; padding: 0 22px; border-radius: 999px; background: #22283A; display: flex; align-items: center; font-weight: 600">Tải Freeva</a></nav></div></header><section style="margin: 0 16px; border-radius: 40px; background: radial-gradient(38% 30% at 18% 22%, rgba(255,255,255,.95) 0%, rgba(255,255,255,0) 70%), radial-gradient(30% 22% at 84% 16%, rgba(255,255,255,.9) 0%, rgba(255,255,255,0) 70%), radial-gradient(60% 40% at 50% 100%, rgba(255,255,255,.85) 0%, rgba(255,255,255,0) 70%), linear-gradient(180deg, #DDE6FB 0%, #ECEFFA 45%, #EEF2FD 100%); color: #22283A"><div class="wrap" style="padding-top: 80px; padding-bottom: 72px; display: flex; flex-direction: column; gap: 12px"><h1 class="h1" style="margin: 0; font-size: 56px; line-height: 64px; font-weight: 600; letter-spacing: -2px">Điều khoản sử dụng</h1><span style="font-size: 14px; line-height: 20px; color: #5C6378">Có hiệu lực từ 01/01/2027. Cập nhật lần cuối 19/11/2026.</span></div></section><main class="wrap" style="padding-top: 48px; padding-bottom: 96px; width: 100%"><div class="doc"><nav class="toc" aria-label="Mục lục" style="position: sticky; top: 24px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; line-height: 20px; font-weight: 600; color: #22283A; padding: 0 12px 10px 12px">Mục lục</span><a href="#m1" class="on">1. Giải thích thuật ngữ</a><a href="#m2">2. Giới thiệu và phạm vi dịch vụ</a><a href="#m3">3. Điều kiện sử dụng</a><a href="#m4">4. Đăng ký và quản lý tài khoản</a><a href="#m5">5. Dữ liệu người dùng</a><a href="#m6">6. Phân tích, dự báo và gợi ý</a><a href="#m7">7. Quyền sở hữu trí tuệ</a><a href="#m8">8. Góp ý và phản hồi</a><a href="#m9">9. Thông báo và liên lạc</a><a href="#m10">10. Phí và thanh toán</a><a href="#m11">11. Hành vi bị nghiêm cấm</a><a href="#m12">12. Quyền vận hành Dịch vụ</a><a href="#m13">13. Xoá tài khoản</a><a href="#m14">14. Giới hạn trách nhiệm</a><a href="#m15">15. Khiếu nại và tranh chấp</a><a href="#m16">16. Thay đổi Điều khoản</a><a href="#m17">17. Luật áp dụng và hiệu lực</a><a href="#m18">18. Thông tin đơn vị vận hành</a></nav><article style="max-width: 720px"><p>Chào mừng bạn đến với Freeva!</p><p>Điều khoản sử dụng này ("Điều khoản") là thoả thuận giữa bạn ("Người dùng") và <strong>[Tên người vận hành]</strong> ("Chúng tôi"), cá nhân trực tiếp sở hữu, phát triển và vận hành ứng dụng Freeva.</p><p>Bằng việc đăng ký tài khoản hoặc sử dụng Freeva, bạn xác nhận đã đọc, hiểu và đồng ý với Điều khoản này cùng <a href="WebPrivacy.dc.html">Chính sách bảo mật</a>.</p><h2 id="m1">1. Giải thích thuật ngữ</h2><ul><li><strong>Freeva:</strong> Ứng dụng quản lý tài chính cá nhân do Chúng tôi phát triển, vận hành và cung cấp.</li><li><strong>Dịch vụ:</strong> Các chức năng, tiện ích và nội dung được cung cấp thông qua Freeva.</li><li><strong>Tài khoản:</strong> Tài khoản được tạo bởi Người dùng để truy cập và sử dụng Freeva.</li><li><strong>Dữ liệu Người dùng:</strong> Thông tin và nội dung do Người dùng cung cấp, nhập, tạo hoặc lưu trữ trong Freeva.</li></ul><h2 id="m2">2. Giới thiệu về Freeva và phạm vi dịch vụ</h2><h3>2.1. Chức năng của Freeva</h3><p>Freeva là ứng dụng hỗ trợ quản lý tài chính cá nhân, giúp Người dùng ghi nhận, theo dõi, phân tích và lập kế hoạch tài chính.</p><ul><li>Quản lý ví tiền, tài khoản ngân hàng, tiền mặt, ví điện tử và thẻ tín dụng.</li><li>Ghi nhận thu nhập, chi tiêu, chuyển tiền giữa các ví.</li><li>Theo dõi ngân sách, mục tiêu tiết kiệm và các khoản chi định kỳ.</li><li>Quản lý khoản vay, khoản nợ, trả góp, tài sản và danh mục đầu tư.</li></ul><h3>2.2. Bản chất của dịch vụ</h3><p style="color: #6B7288">…</p></article></div></main><footer style="margin-top: auto; background: #FFFFFF; color: #5C6378; border-top: 1px solid #E4E7F0"><div class="wrap" style="padding-top: 64px; padding-bottom: 40px; display: flex; flex-direction: column; gap: 48px"><div class="stack" style="display: flex; justify-content: space-between; gap: 48px; align-items: flex-start"><div style="display: flex; flex-direction: column; gap: 14px; max-width: 300px"><a href="WebHome.dc.html" aria-label="Freeva, về trang chủ" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #22283A"><img src="/_blob/3ca49bd99e7967547dffd2fc5c042edd" alt="" style="width: 36px; height: 36px; display: block"><span style="font-size: 22px; font-weight: 600; letter-spacing: -0.5px">Freeva</span></a><span style="font-size: 15px; line-height: 23px">Sổ chi tiêu nhỏ gọn cho những ai muốn tiền rõ ràng hơn mỗi tháng.</span></div><nav class="foot" aria-label="Liên kết cuối trang" style="display: flex; flex-wrap: wrap; gap: 32px 64px; font-size: 15px"><div style="display: flex; flex-direction: column; gap: 12px; min-width: 150px"><span style="font-size: 14px; font-weight: 600; color: #22283A">Freeva</span><a href="WebHome.dc.html#tinh-nang">Tính năng</a><a href="WebHome.dc.html#rieng-tu">Riêng tư</a><a href="WebHome.dc.html#tai-app">Tải ứng dụng</a></div><div style="display: flex; flex-direction: column; gap: 12px; min-width: 150px"><span style="font-size: 14px; font-weight: 600; color: #22283A">Trợ giúp</span><a href="WebSupport.dc.html">Hỏi đáp</a><a href="WebDelete.dc.html">Xoá tài khoản</a><a href="#">[Email hỗ trợ]</a></div><div style="display: flex; flex-direction: column; gap: 12px; min-width: 150px"><span style="font-size: 14px; font-weight: 600; color: #22283A">Pháp lý</span><a href="WebTerms.dc.html">Điều khoản sử dụng</a><a href="WebPrivacy.dc.html">Chính sách bảo mật</a></div></nav></div><div style="border-top: 1px solid #E4E7F0; padding-top: 24px; font-size: 13px; color: #6B7288">© 2026 Freeva. Làm tại Việt Nam.</div></div></footer></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1980}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

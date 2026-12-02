@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Đăng nhập</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a,button,input,select,textarea{font-family:inherit}
+a{color:#3F67D1}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1,"cv11" 1}
+.side a{display:flex;align-items:center;gap:12px;height:44px;padding:0 16px;border-radius:999px;color:#5C6378;text-decoration:none;font-size:15px;font-weight:500}
+.side a:hover{background:#F4F6FB;color:#22283A}
+.side a.on{background:#22283A;color:#FFFFFF;font-weight:600}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #3F67D1;outline-offset:2px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#3F67D1 !important;box-shadow:0 0 0 4px rgba(86,128,233,.16)}
+table{border-collapse:collapse;width:100%}
+th{font-size:13px;font-weight:600;color:#5C6378;text-align:left;padding:12px 16px;border-bottom:1px solid #E4E7F0;white-space:nowrap}
+td{font-size:14px;color:#22283A;padding:14px 16px;border-bottom:1px solid #EEF0F5;vertical-align:middle}
+tr.sel td{background:#EEF2FD}
+.btn{height:40px;padding:0 18px;border-radius:999px;border:1px solid #E4E7F0;background:#FFFFFF;color:#22283A;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.btn.pri{background:#3F67D1;border-color:#3F67D1;color:#FFFFFF}
+.btn.dark{background:#22283A;border-color:#22283A;color:#FFFFFF}
+.btn.danger{background:#FFFFFF;border-color:#F29B9B;color:#B83434}
+.field{height:44px;border-radius:16px;border:1px solid #E4E7F0;background:#FFFFFF;padding:0 14px;font-size:14px;color:#22283A}
+@media (max-width:900px){.side{display:none !important}.grid2,.grid3,.grid4{grid-template-columns:minmax(0,1fr) !important}}
+.kbd{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;border-radius:6px;border:1px solid #E4E7F0;background:#FFFFFF;color:#5C6378;font-size:12px;font-weight:600}
+.chip{height:36px;padding:0 14px;border-radius:999px;border:1px solid #E4E7F0;background:#FFFFFF;color:#22283A;font-size:14px;font-weight:500;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.chip.on{background:#22283A;border-color:#22283A;color:#FFFFFF;font-weight:600}
+.side .sec{font-size:12px;font-weight:600;color:#6B7288;padding:14px 14px 6px 14px;letter-spacing:.2px}
+.row-h:hover td{background:#F4F6FB}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #FFFFFF; color: #22283A; font-family: Inter, system-ui, sans-serif; display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr)"><div style="padding: 48px 64px; display: flex; flex-direction: column"><div style="display: flex; align-items: center; gap: 10px"><span style="font-size: 21px; font-weight: 600; letter-spacing: -0.5px">Freeva</span></div><form style="margin: auto 0; max-width: 400px; width: 100%; display: flex; flex-direction: column; gap: 18px"><div style="display: flex; flex-direction: column; gap: 8px"><h1 style="margin: 0; font-size: 34px; line-height: 40px; font-weight: 600; letter-spacing: -1px">Chào bạn quay lại</h1><p style="margin: 0; font-size: 15px; line-height: 23px; color: #5C6378">Dùng chung tài khoản với app Freeva nhé.</p></div><label style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 14px; font-weight: 600">Email</span><input class="field" type="email" value="lan.nguyen@gmail.com" style="width: 100%; height: 48px"></label><label style="display: flex; flex-direction: column; gap: 8px"><span style="display: flex; justify-content: space-between"><span style="font-size: 14px; font-weight: 600">Mật khẩu</span><a href="#" style="font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap">Quên mật khẩu?</a></span><span style="position: relative; display: block"><input class="field" type="password" value="••••••••••" style="width: 100%; height: 48px; padding-right: 48px"><span style="position: absolute; right: 14px; top: 14px; color: #6B7288"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"></path><circle cx="12" cy="12" r="3"></circle></svg></span></span></label><a href="AppHome.dc.html" class="btn pri" style="height: 48px; justify-content: center; text-decoration: none; font-size: 15px">Đăng nhập</a><span style="font-size: 14px; color: #5C6378; text-align: center">Chưa có tài khoản? <a href="#" style="font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap">Tạo tài khoản</a></span></form><span style="font-size: 13px; color: #6B7288">app.freeva.vn</span></div><div style="margin: 16px; border-radius: 36px; background: radial-gradient(120% 90% at 100% 0%, rgba(132,206,235,.50) 0%, rgba(132,206,235,0) 55%), radial-gradient(90% 80% at 0% 100%, rgba(136,96,208,.22) 0%, rgba(136,96,208,0) 60%), #ECEFFA; position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 36px"><div aria-hidden="true" style="position: absolute; inset: 0; background-image: linear-gradient(rgba(34,40,58,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(34,40,58,.04) 1px,transparent 1px); background-size: 48px 48px"></div><div style="position: relative; text-align: center; color: #22283A; display: flex; flex-direction: column; gap: 8px"><span style="font-size: 30px; line-height: 38px; font-weight: 600; letter-spacing: -0.8px">Ghi trên máy tính,<br>xem lại trên điện thoại</span><span style="font-size: 15px; color: #3D4460">Mọi thứ tự đồng bộ, khỏi lo lệch số.</span></div><div style="position: relative; width: 460px; display: flex; flex-direction: column; gap: 14px"><div style="background: rgba(255,255,255,.95); border-radius: 26px; padding: 26px; box-shadow: 0 24px 60px rgba(34,40,58,.10); display: flex; flex-direction: column; gap: 16px"><span style="font-size: 14px; color: #5C6378">Tổng số dư</span><span class="num" style="font-size: 38px; line-height: 42px; font-weight: 600; letter-spacing: -1.2px">86.420.000 ₫</span><div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px"><span style="padding: 12px 14px; border-radius: 16px; background: #F4F6FB; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #5C6378">Thu tháng này</span><span class="num" style="font-size: 16px; font-weight: 600; color: #23795A; white-space: nowrap">+24.500.000 ₫</span></span><span style="padding: 12px 14px; border-radius: 16px; background: #F4F6FB; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #5C6378">Chi tháng này</span><span class="num" style="font-size: 16px; font-weight: 600; color: #22283A; white-space: nowrap">−11.860.000 ₫</span></span></div></div><div style="align-self: flex-end; width: 330px; background: rgba(255,255,255,.95); border-radius: 22px; padding: 16px 18px; display: flex; gap: 12px; align-items: center; box-shadow: 0 20px 50px rgba(34,40,58,.10)"><span style="width: 40px; height: 40px; border-radius: 13px; background: #FBF4E0; color: #7A5A00; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"></path><path d="M7 2v20"></path><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"></path></svg></span><span style="display: flex; flex-direction: column; flex-grow: 1"><span style="font-size: 14px; font-weight: 600">Phở Thìn</span><span style="font-size: 12px; color: #6B7288">Vừa ghi trên điện thoại</span></span><span class="num" style="font-size: 14px; font-weight: 600; color: #22283A; white-space: nowrap">−85.000 ₫</span></div></div></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
