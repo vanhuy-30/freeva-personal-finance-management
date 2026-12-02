@@ -15,6 +15,8 @@ if (!databaseUrl || new URL(databaseUrl).pathname !== '/auth_test') {
   throw new Error('AUTH_TEST_DATABASE_URL must point to an isolated database named auth_test');
 }
 process.env.DATABASE_URL = databaseUrl;
+// Status is computed against the real "today", so an "open" debt needs a due date that never passes.
+const FAR_FUTURE_DUE_DATE = '2999-12-31';
 
 describe('BE-P3-007 personal debts HTTP + PostgreSQL', () => {
   let app: INestApplication;
@@ -108,7 +110,7 @@ describe('BE-P3-007 personal debts HTTP + PostgreSQL', () => {
   it('lending takes money out of the wallet as a debt leg, not an expense; replay is idempotent', async () => {
     const source = await wallet();
     const clientId = randomUUID();
-    const body = { clientId, direction: 'lent', counterparty: 'Minh', amountMinor: '3000000', accountId: source.id, occurredOn: '2026-11-01', dueDate: '2026-11-30' };
+    const body = { clientId, direction: 'lent', counterparty: 'Minh', amountMinor: '3000000', accountId: source.id, occurredOn: '2026-11-01', dueDate: FAR_FUTURE_DUE_DATE };
     const first = await request('POST', '/personal-debts', body);
     expect(first.status).toBe(201);
     expect(first.body).toMatchObject({ direction: 'lent', outstandingMinor: '3000000', paidMinor: '0', currencyCode: 'VND', status: 'open' });
