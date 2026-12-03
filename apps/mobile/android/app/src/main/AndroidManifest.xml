@@ -38,6 +38,13 @@
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data android:scheme="freeva"/>
             </intent-filter>
+            <!-- BE-P2-104: App Link for the reset email; apps/web serves /.well-known/assetlinks.json. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https" android:host="freeva.io.vn" android:path="/reset-password"/>
+            </intent-filter>
         </activity>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->

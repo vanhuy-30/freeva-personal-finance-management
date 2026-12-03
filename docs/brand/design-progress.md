@@ -99,9 +99,9 @@ Chủ dự án bỏ what-if ("Thử bớt chi") và nút "Không đúng" (2026-1
 
 | Phần | Trạng thái | Tài liệu |
 |---|---|---|
-| **W1** Trang công khai (freeva.vn) | **Chốt** 2026-12-01, trang chủ (máy tính và điện thoại) làm lại 2026-12-02 | [patterns/W-website.md](patterns/W-website.md) |
-| **W2** Admin (admin.freeva.vn) | **Chốt** 2026-12-01 | [patterns/W-website.md](patterns/W-website.md) |
-| **W3** Web app (app.freeva.vn) | **Chốt** 2026-12-02, chỉ thiết kế | [patterns/W-website.md](patterns/W-website.md) |
+| **W1** Trang công khai (freeva.io.vn) | **Chốt** 2026-12-01, trang chủ (máy tính và điện thoại) làm lại 2026-12-02 | [patterns/W-website.md](patterns/W-website.md) |
+| **W2** Admin (admin.freeva.io.vn) | **Chốt** 2026-12-01 | [patterns/W-website.md](patterns/W-website.md) |
+| **W3** Web app (app.freeva.io.vn) | **Chốt** 2026-12-02, chỉ thiết kế | [patterns/W-website.md](patterns/W-website.md) |
 
 Cả ba theo token dự án, không có bộ màu riêng cho web (owner sửa 2026-12-02). Board web rộng 1440; trang chủ có thêm bản 390.
 

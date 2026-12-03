@@ -36,6 +36,7 @@ import { AuthMailWorker } from './infrastructure/auth-mail.worker';
     },
     { provide: AUTH_REPOSITORY, useClass: PrismaAuthRepository },
   ],
-  exports: [AuthGuard, AuthService],
+  // AccountModule reuses the rate limit and token hashing for web deletion (BE-P2-102).
+  exports: [AuthGuard, AuthService, AuthRateLimitGuard, AuthCrypto, AUTH_REPOSITORY],
 })
 export class AuthModule {}

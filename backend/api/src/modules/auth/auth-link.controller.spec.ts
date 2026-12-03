@@ -1,7 +1,7 @@
 import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { AuthLinkController } from './auth-link.controller';
-import { AUTH_LINK_PATHS } from './auth-link';
+import { API_LINK_PAGES } from './auth-link';
 import { configureHttp } from '../../core/http/configure-http';
 
 describe('email link pages', () => {
@@ -11,7 +11,7 @@ describe('email link pages', () => {
   beforeAll(async () => {
     const module = await Test.createTestingModule({ controllers: [AuthLinkController] }).compile();
     app = module.createNestApplication();
-    app.setGlobalPrefix('api', { exclude: Object.values(AUTH_LINK_PATHS) });
+    app.setGlobalPrefix('api', { exclude: API_LINK_PAGES });
     configureHttp(app);
     await app.listen(0, '127.0.0.1');
     base = await app.getUrl();

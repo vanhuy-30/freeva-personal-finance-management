@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start -p 3002",
     "lint": "eslint",
-    "test": "node --experimental-strip-types --test src/lib/markdown.test.ts"
+    "test": "node --experimental-strip-types --test src/lib/markdown.test.ts src/lib/link-token.test.ts src/lib/app-links.test.ts"
   },
   "dependencies": {
     "@freeva/design-tokens": "workspace:*",

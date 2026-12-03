@@ -18,11 +18,11 @@ final class InvalidAuthLink extends AuthLink {
 
 /// Turns a URI the OS handed to the app into an [AuthLink].
 ///
-/// Accepts `freeva://reset-password?token=…` (the custom scheme the email
-/// page opens) and `https://<host>/reset-password` with the token in the query
-/// or the fragment (what a Universal Link / App Link will deliver once the
-/// freeva domain exists). Verification links are not handled here: the web
-/// page confirms the email by itself.
+/// Accepts `freeva://reset-password?token=…` (the custom scheme the web page
+/// opens) and `https://freeva.io.vn/reset-password` with the token in the
+/// query or the fragment (what a Universal Link / App Link delivers; the OS
+/// only hands over links from the verified domain). Verification and account
+/// deletion links are not handled here: the web pages finish them.
 abstract final class AuthLinkParser {
   static const scheme = 'freeva';
   static const resetSegment = 'reset-password';

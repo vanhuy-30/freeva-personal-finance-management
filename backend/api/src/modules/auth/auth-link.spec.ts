@@ -1,5 +1,6 @@
 import { ConfigService } from '@nestjs/config';
 import {
+  API_LINK_PAGES,
   AUTH_LINK_PATHS,
   TOKEN_TTL_MINUTES,
   buildAuthEmail,
@@ -81,7 +82,13 @@ describe('buildAuthLink', () => {
   });
 
   it('uses the shared public paths', () => {
-    expect(Object.values(AUTH_LINK_PATHS).sort()).toEqual(['reset-password', 'verify-email']);
+    expect(Object.values(AUTH_LINK_PATHS).sort()).toEqual(['reset-password', 'verify-email', 'xoa-tai-khoan/xac-nhan']);
+    expect([...API_LINK_PAGES].sort()).toEqual(['reset-password', 'verify-email']);
+  });
+
+  it('points the deletion link at the web page with the token in the fragment', () => {
+    expect(buildAuthLink({ baseUrl: 'https://freeva.io.vn' }, 'delete_account', token))
+      .toBe(`https://freeva.io.vn/xoa-tai-khoan/xac-nhan#token=${token}`);
   });
 });
 
@@ -89,16 +96,24 @@ describe('buildAuthEmail', () => {
   const settings = { baseUrl: 'https://freeva.com' };
 
   it('states the lifetime from the shared constants', () => {
-    expect(TOKEN_TTL_MINUTES).toEqual({ verify_email: 1440, reset_password: 30 });
+    expect(TOKEN_TTL_MINUTES).toEqual({ verify_email: 1440, reset_password: 30, delete_account: 30 });
     expect(buildAuthEmail(settings, 'verify_email', token).text).toContain('24 giờ');
     expect(buildAuthEmail(settings, 'reset_password', token).text).toContain('30 phút');
   });
 
-  it.each(['verify_email', 'reset_password'] as const)('%s email carries one link and no bare token', (purpose) => {
+  it.each(['verify_email', 'reset_password', 'delete_account'] as const)('%s email carries one link and no bare token', (purpose) => {
     const { text } = buildAuthEmail(settings, purpose, token);
     expect(text).toContain(buildAuthLink(settings, purpose, token));
     expect(text.split(token)).toHaveLength(2);
     expect(text).not.toMatch(/nhập mã/i);
+  });
+
+  it('says a deletion cannot be undone and can be ignored', () => {
+    const { subject, text } = buildAuthEmail(settings, 'delete_account', token);
+    expect(subject).toContain('xoá tài khoản');
+    expect(text).toContain('30 phút');
+    expect(text).toContain('không khôi phục được');
+    expect(text).toContain('bỏ qua email này');
   });
 
   it('warns that a reset signs out every device and can be ignored', () => {

@@ -1,4 +1,4 @@
-export type TokenPurpose = 'verify_email' | 'reset_password';
+export type TokenPurpose = 'verify_email' | 'reset_password' | 'delete_account';
 export interface AuthUser {
   id: string;
   email: string;

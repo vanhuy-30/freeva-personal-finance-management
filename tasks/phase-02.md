@@ -237,18 +237,19 @@ Phase 1 giữ đóng. Các ticket dưới đây không đổi số 28/28.
 - DoD: hai văn bản dựng từ `docs/legal/*.md` lúc build, mục lục tự sinh; chưa có bản luật sư thì `noindex`. Hỏi đáp theo board W1 · 4.
 
 ### BE-P2-102 / WA-P2-103 — Xoá tài khoản qua web (W1 · 5–5d)
-- Status: todo
+- Status: done
 - Module: website, tài khoản
 - Gate: v1
 - Depends: WA-P2-101, BE-P1-010
 - DoD: `POST /api/v1/account/deletion-requests` (luôn 202, giới hạn tần suất, email có link token ở fragment) và `…/confirm` (token một lần, xoá bằng use case của `DELETE /api/v1/account`, cùng audit). Bốn màn W1 · 5–5d và trạng thái link hết hạn. URL dùng cho hồ sơ Google Play.
 
 ### BE-P2-104 / WA-P2-104 — Trang link email trên web và Universal/App Links
-- Status: todo
+- Status: done
 - Module: website, xác thực
 - Gate: v1
 - Depends: WA-P2-101, BE-P2-016
 - DoD: `/verify-email` và `/reset-password` chuyển từ API sang `apps/web` (W1 · 6, A2 · 10–11), `APP_LINK_BASE_URL` đổi sang domain web; `apps/web` phục vụ `apple-app-site-association` và `assetlinks.json`, mobile mở thẳng app từ link.
+- Note: 2026-12-03. Domain `freeva.io.vn`. API vẫn giữ hai trang cũ cho link đã gửi. Chưa kiểm mở thẳng app trên máy thật: cần domain chạy thật, bật Associated Domains cho App ID và fingerprint ký Android (`ANDROID_CERT_SHA256`).
 
 ### WA-P2-105 — Admin theo thiết kế W2 (màn đã có API)
 - Status: doing

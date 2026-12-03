@@ -10,7 +10,7 @@ import { AuthModule } from '../src/modules/auth/auth.module';
 import { AUTH_REPOSITORY } from '../src/modules/auth/domain/auth.repository';
 import { AuthService, TERMS_VERSION } from '../src/modules/auth/auth.service';
 import { AuthCrypto } from '../src/modules/auth/infrastructure/auth-crypto';
-import { AUTH_LINK_PATHS } from '../src/modules/auth/auth-link';
+import { API_LINK_PAGES } from '../src/modules/auth/auth-link';
 import { AuthMailWorker } from '../src/modules/auth/infrastructure/auth-mail.worker';
 import { PrismaProfileRepository } from '../src/modules/profile/infrastructure/prisma-profile.repository';
 import { PrismaAuthRepository } from '../src/modules/auth/infrastructure/prisma-auth.repository';
@@ -93,7 +93,7 @@ describe('BE-P1-001 / BE-P1-002 HTTP + PostgreSQL', () => {
       .useValue({ assertEnabled: jest.fn(), verify: oauthVerify })
       .compile();
     app = module.createNestApplication();
-    app.setGlobalPrefix('api', { exclude: Object.values(AUTH_LINK_PATHS) });
+    app.setGlobalPrefix('api', { exclude: API_LINK_PAGES });
     app.useGlobalPipes(
       new ValidationPipe({
         whitelist: true,

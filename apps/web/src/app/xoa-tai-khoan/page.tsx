@@ -5,7 +5,8 @@ import { TintIcon } from "@/components/app-mock";
 import { Icon } from "@/components/icon";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { routes, site } from "@/lib/site";
+import { DeleteRequestForm } from "@/components/flows/delete-request-form";
+import { routes } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Xoá tài khoản",
@@ -30,8 +31,6 @@ const STEPS: ReactNode[] = [
 const DELETED = ["Ví, giao dịch và số dư", "Ngân sách, mục tiêu, khoản vay", "Đầu tư và tài sản", "Hồ sơ, cài đặt và phiên đăng nhập"];
 
 export default function DeleteAccountPage() {
-  // Until the web deletion API exists (BE-P2-102), people without the app reach us by email.
-  const mailto = site.supportEmail ? `mailto:${site.supportEmail}?subject=${encodeURIComponent("Xoá tài khoản Freeva")}` : null;
   return (
     <>
       <SiteHeader />
@@ -58,18 +57,14 @@ export default function DeleteAccountPage() {
             </ol>
             <span style={{ fontSize: 14, lineHeight: "20px", color: "var(--web-caption)" }}>Nhanh nhất, xoá ngay sau khi xác nhận.</span>
           </section>
-          {mailto ? (
-            <section style={card}>
-              <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                <TintIcon icon="mail" tone="violet" size={40} iconSize={18} round={false} />
-                <h2 style={{ margin: 0, fontSize: 19, lineHeight: "26px", fontWeight: 600 }}>Không còn ứng dụng?</h2>
-              </div>
-              <p style={body}>Gửi email từ địa chỉ bạn dùng để đăng nhập. Chúng tôi xác nhận lại rồi xoá giúp bạn.</p>
-              <a href={mailto} style={{ height: 52, borderRadius: 999, background: "var(--color-action-ink)", color: "var(--web-white)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16, fontWeight: 600, textDecoration: "none" }}>
-                Gửi email yêu cầu xoá
-              </a>
-            </section>
-          ) : null}
+          <section style={card}>
+            <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+              <TintIcon icon="mail" tone="violet" size={40} iconSize={18} round={false} />
+              <h2 style={{ margin: 0, fontSize: 19, lineHeight: "26px", fontWeight: 600 }}>Không còn ứng dụng?</h2>
+            </div>
+            <p style={body}>Nhập email đăng nhập. Chúng tôi gửi link xác nhận tới email đó.</p>
+            <DeleteRequestForm />
+          </section>
         </div>
         <div className="stack" style={{ display: "flex", gap: 16 }}>
           <section style={{ flex: "1 1 0", borderRadius: 24, background: "var(--color-tint-blue)", padding: 28, display: "flex", flexDirection: "column", gap: 14 }}>

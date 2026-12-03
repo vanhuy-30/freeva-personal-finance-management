@@ -13,16 +13,22 @@ export interface AppLinkSettings {
 export const TOKEN_TTL_MINUTES: Record<TokenPurpose, number> = {
   verify_email: 24 * 60,
   reset_password: 30,
+  delete_account: 30,
 };
 
 /**
- * Public paths of the link pages. They keep the same shape whether the API serves them (staging)
- * or a future freeva web app does, so only `APP_LINK_BASE_URL` changes when the web app exists.
+ * Public paths of the link pages. Verify and reset keep the same shape whether the API serves them
+ * (staging fallback) or the web app (apps/web) does, so only `APP_LINK_BASE_URL` changes.
+ * The account deletion page exists only on the web app (BE-P2-102).
  */
 export const AUTH_LINK_PATHS: Record<TokenPurpose, string> = {
   verify_email: 'verify-email',
   reset_password: 'reset-password',
+  delete_account: 'xoa-tai-khoan/xac-nhan',
 };
+
+/** Link pages the API itself still serves, outside the `/api` prefix (see `main.ts`). */
+export const API_LINK_PAGES = [AUTH_LINK_PATHS.verify_email, AUTH_LINK_PATHS.reset_password];
 
 const LOCAL_BASE_URL = 'http://localhost:3000';
 
@@ -83,6 +89,16 @@ export function buildAuthEmail(
         `Xác nhận email cho tài khoản Freeva của bạn:\n\n${link}\n\n` +
         `Link có hiệu lực tối đa ${lifetime} và chỉ dùng được một lần. ` +
         'Nếu bạn không đăng ký Freeva, hãy bỏ qua email này.',
+    };
+  }
+  if (purpose === 'delete_account') {
+    return {
+      subject: 'Freeva — Xác nhận xoá tài khoản',
+      text:
+        `Bạn vừa yêu cầu xoá tài khoản Freeva. Mở link này để xác nhận:\n\n${link}\n\n` +
+        `Link có hiệu lực tối đa ${lifetime} và chỉ dùng được một lần. ` +
+        'Xoá xong thì toàn bộ dữ liệu không khôi phục được. ' +
+        'Nếu bạn không yêu cầu, hãy bỏ qua email này — tài khoản vẫn giữ nguyên.',
     };
   }
   return {

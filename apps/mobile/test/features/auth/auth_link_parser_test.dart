@@ -15,8 +15,8 @@ void main() {
     });
 
     test('https link with the token in the fragment or the query', () {
-      expect(tokenOf('https://freeva.com/reset-password#token=$token'), token);
-      expect(tokenOf('https://freeva.com/reset-password?token=$token'), token);
+      expect(tokenOf('https://freeva.io.vn/reset-password#token=$token'), token);
+      expect(tokenOf('https://freeva.io.vn/reset-password?token=$token'), token);
       expect(
         tokenOf('https://api.example.test/reset-password/#token=$token'),
         token,
@@ -54,10 +54,10 @@ void main() {
       'freeva://reset-password?token=${'g' * 64}',
       'freeva://reset-password?token=${token}00',
       'freeva://reset-password?token=${token.substring(1)}',
-      'https://freeva.com/reset-password',
-      'https://freeva.com/reset-password#',
-      'https://freeva.com/reset-password#token',
-      'https://freeva.com/reset-password#%',
+      'https://freeva.io.vn/reset-password',
+      'https://freeva.io.vn/reset-password#',
+      'https://freeva.io.vn/reset-password#token',
+      'https://freeva.io.vn/reset-password#%',
     ]) {
       test('is flagged invalid: $uri', () {
         expect(AuthLinkParser.parse(Uri.parse(uri)), isA<InvalidAuthLink>());
@@ -72,10 +72,10 @@ void main() {
       'freeva://',
       'freeva:///',
       'freeva://reset-password/extra?token=$token',
-      'https://freeva.com/',
-      'https://freeva.com/other?token=$token',
-      'https://freeva.com/reset-password/extra?token=$token',
-      'https://freeva.com/a/reset-password?token=$token',
+      'https://freeva.io.vn/',
+      'https://freeva.io.vn/other?token=$token',
+      'https://freeva.io.vn/reset-password/extra?token=$token',
+      'https://freeva.io.vn/a/reset-password?token=$token',
       'http://freeva.com/reset-password?token=$token',
       'otherapp://reset-password?token=$token',
       'mailto:someone@example.test',

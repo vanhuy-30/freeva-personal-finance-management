@@ -5,9 +5,9 @@ Canvas: trang **14 · Website** (id `web`), file `Web*.dc.html` (W1), `Ad*.dc.ht
 
 | Khối | Tên miền | Ứng dụng | Nội dung |
 |---|---|---|---|
-| W1 | freeva.vn | `apps/web` (Next, mới) | Trang công khai: giới thiệu, văn bản pháp lý, hỗ trợ, xoá tài khoản và xác nhận email từ link |
-| W2 | admin.freeva.vn | mở rộng `apps/web-admin` | Quản trị nội bộ |
-| W3 | app.freeva.vn | sau này | Web app cho người dùng, mới thiết kế |
+| W1 | freeva.io.vn | `apps/web` (Next, mới) | Trang công khai: giới thiệu, văn bản pháp lý, hỗ trợ, xoá tài khoản và xác nhận email từ link |
+| W2 | admin.freeva.io.vn | mở rộng `apps/web-admin` | Quản trị nội bộ |
+| W3 | app.freeva.io.vn | sau này | Web app cho người dùng, mới thiết kế |
 
 ## Nguyên tắc chung
 

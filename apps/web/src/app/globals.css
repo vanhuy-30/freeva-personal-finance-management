@@ -900,7 +900,7 @@ details[open] .chev {
 
 .del-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
   gap: 16px;
   align-items: start;
 }
@@ -917,5 +917,94 @@ details[open] .chev {
 @media (max-width: 760px) {
   .del-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* Email link pages and the deletion flow (boards W1 · 5a–5c, 6) */
+.link-main {
+  flex-grow: 1;
+  position: relative;
+  overflow: hidden;
+  background: var(--web-white);
+  padding: 112px 16px 140px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+.link-glow {
+  position: absolute;
+  left: 50%;
+  top: -220px;
+  width: 900px;
+  height: 620px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: radial-gradient(closest-side, var(--color-tint-blue), transparent);
+}
+
+.link-card {
+  position: relative;
+  width: 100%;
+  max-width: 460px;
+  background: var(--web-white);
+  border: 1px solid var(--web-line);
+  border-radius: 32px;
+  padding: 48px 36px 36px 36px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--color-text-primary) 4%, transparent),
+    0 24px 60px color-mix(in srgb, var(--color-action-primary-pressed) 10%, transparent);
+}
+
+.link-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 52px;
+  border-radius: 999px;
+  border: 0;
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.link-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.link-btn-primary {
+  background: var(--color-action-primary);
+  color: var(--web-white);
+}
+
+.link-btn-danger {
+  background: var(--color-action-danger);
+  color: var(--web-white);
+}
+
+.link-btn-ink {
+  background: var(--color-action-ink);
+  color: var(--web-white);
+}
+
+.link-btn-outline {
+  background: var(--web-white);
+  color: var(--web-ink);
+  border: 1px solid var(--web-line);
+}
+
+@media (max-width: 760px) {
+  .link-main {
+    padding: 64px 16px 96px 16px;
+  }
+  .link-card {
+    padding: 40px 24px 28px 24px;
   }
 }

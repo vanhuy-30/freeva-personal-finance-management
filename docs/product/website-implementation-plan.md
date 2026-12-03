@@ -75,13 +75,13 @@ Xong khi: test tích hợp cho cả hai endpoint (email không tồn tại, toke
 
 ## Đợt 7 — Web app (post-v1, epic mới đề xuất `WA-P7-E03`)
 
-- Cần quyết định trước: phiên trên web (cookie httpOnly + CSRF thay Bearer), CORS cho `app.freeva.vn`, có dùng chung code gọi API với admin không.
+- Cần quyết định trước: phiên trên web (cookie httpOnly + CSRF thay Bearer), CORS cho `app.freeva.io.vn`, có dùng chung code gọi API với admin không.
 - Màn theo W3 (Đăng nhập, Tổng quan, Giao dịch + popup ghi, Báo cáo, Ví, Ngân sách, Mục tiêu, Nhập và xuất, Cài đặt); thiết kế còn thiếu Định kỳ, Cho mượn và đi mượn, Đầu tư, Tạo tài khoản.
 - Chỉ online, không hàng đợi offline như mobile.
 
 ## Cần chủ dự án chốt
 
-1. Domain: đã có `freeva.vn` chưa; đường dẫn tiếng Việt (`/dieu-khoan`) hay tiếng Anh (`/terms`).
+1. ~~Domain~~: chốt `freeva.io.vn` (2026-12-03). Đường dẫn tiếng Việt (`/dieu-khoan`), riêng trang link email giữ `/verify-email`, `/reset-password`.
 2. Hosting `apps/web`: Vercel như admin (đề xuất), hay chờ quyết định hosting production ở Việt Nam (DECISIONS-OPEN #4/#5).
 3. Văn bản pháp lý: đăng bản nháp hiện tại (ghi "bản nháp") hay chờ luật sư.
 4. Thứ tự: làm đợt 1–4 (W1) trước rồi mới tới admin như trên, hay đổi.
