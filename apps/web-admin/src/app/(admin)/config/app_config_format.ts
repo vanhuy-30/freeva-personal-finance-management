@@ -150,6 +150,7 @@ export function toInputText(definition: ConfigDefinition, value: ConfigValue): s
 
 /** Readable value for old/new comparison and the "Mặc định" line. */
 export function describeValue(definition: ConfigDefinition, value: ConfigValue): string {
+  if (definition.type === "integer" && typeof value === "number") return groupDigits(String(value));
   const text = toInputText(definition, value);
   if (text === "") return "(trống)";
   if (definition.type === "money_minor_list" && definition.currencyCode) return `${text} ${definition.currencyCode}`;
@@ -198,4 +199,27 @@ export function sameValue(a: unknown, b: unknown): boolean {
 /** "budget.alertThresholdOptions" → "budget"; flags have no group. */
 export function configGroup(key: string): string {
   return key.includes(".") ? key.slice(0, key.indexOf(".")) : "";
+}
+
+// WA-P2-105: labels for the W2 config board.
+
+/** Registry descriptions end with a task reference ("… (BE-P5-E03).") that staff do not need. */
+export function plainDescription(description: string): string {
+  return description.replace(/\s*\((?:[A-Z]{2,4}-P\d+-[A-Z]?\d+[^)]*)\)/g, "").trim();
+}
+
+/** Table cell: long pair lists become a count instead of a wall of text. */
+export function shortValue(definition: ConfigDefinition, value: ConfigValue): string {
+  if (definition.type === "pair_list" && Array.isArray(value)) return value.length === 0 ? "(trống)" : `${value.length} cặp`;
+  return describeValue(definition, value);
+}
+
+/** Chip on a flag row: who gets the feature. */
+export function flagAudience(flag: FlagInput): string {
+  if (!flag.enabled) return "Tắt";
+  if (flag.percentage >= 100) return "Mọi người";
+  const parts: string[] = [];
+  if (flag.percentage > 0) parts.push(`${flag.percentage}% người dùng`);
+  if (flag.userIds.length > 0) parts.push(`${flag.userIds.length} người chọn sẵn`);
+  return parts.length > 0 ? parts.join(" + ") : "Chưa ai";
 }
