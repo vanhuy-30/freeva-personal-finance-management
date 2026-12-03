@@ -252,8 +252,9 @@ Phase 1 giữ đóng. Các ticket dưới đây không đổi số 28/28.
 - Note: 2026-12-03. Domain `freeva.io.vn`. API vẫn giữ hai trang cũ cho link đã gửi. Chưa kiểm mở thẳng app trên máy thật: cần domain chạy thật, bật Associated Domains cho App ID và fingerprint ký Android (`ANDROID_CERT_SHA256`).
 
 ### WA-P2-105 — Admin theo thiết kế W2 (màn đã có API)
-- Status: doing
+- Status: done
 - Module: 26
 - Gate: —
 - Depends: WA-P0-002
 - DoD: khung sidebar, đăng nhập lưu token staff trong cookie httpOnly, Người dùng, Cờ và cấu hình + popup sửa, Gợi ý danh mục theo board `Ad*`; mục chưa có API hiện "Sắp có", không số giả. Màn thiếu API làm ở `WA-P7-E01`.
+- Note: 2026-12-03, #163. Thêm menu trượt dưới 900px, `POST /api/admin/sessions` ghi audit `staff.sign_in`, tên ngắn cho khoá cấu hình ở web admin. Không làm danh tính riêng từng staff (chỉ một admin).
