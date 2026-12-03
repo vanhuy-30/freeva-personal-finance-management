@@ -31,7 +31,7 @@ Canvas tổ chức **theo khu vực sản phẩm**, không theo đợt làm vi�
 - Biến thể của một màn thêm hậu tố chữ: `1b`, `1c` (ví dụ `C2 · 1b. Ghi thu`). Màn mới hẳn thì lấy số kế tiếp.
 - Không đưa số đợt, ngày chốt hay chữ "Phase", "bản đang chạy", "mới" vào tên board.
 
-**Tên file**: `<Khu vực><Màn><Trạng thái>.dc.html`, không dấu, PascalCase. Tiền tố khu vực: `Ob` onboarding, `Au` đăng nhập/đăng ký, `B` Tổng quan, `Tx` giao dịch, `W` ví, `Cat` danh mục, `Rep` báo cáo, `Me` cá nhân, `Sync`, `Goal`, `Debt`, `Loan`, `Rec` định kỳ, `P` đầu tư, `Ins` phân tích, `Import`. Trạng thái là hậu tố: `Empty`, `Hidden`, `Error`. Không dùng hậu tố số để phân biệt đời (`...3`).
+**Tên file**: `<Khu vực><Màn><Trạng thái>.dc.html`, không dấu, PascalCase. Tiền tố khu vực: `Ob` onboarding, `Au` đăng nhập/đăng ký, `B` Tổng quan, `Tx` giao dịch, `W` ví, `Cat` danh mục, `Rep` báo cáo, `Me` cá nhân, `Sync`, `Goal`, `Debt`, `Loan`, `Rec` định kỳ, `P` đầu tư, `Ins` phân tích, `Import`; website: `Web` trang công khai, `Ad` admin, `App` web app. Trạng thái là hậu tố: `Empty`, `Hidden`, `Error`. Không dùng hậu tố số để phân biệt đời (`...3`).
 
 **Khi một màn đổi**: sửa tại chỗ board hiện có (hoặc thay nội dung), không tạo bản song song và để bản cũ. Board cũ không còn dùng thì xoá luôn và nối lại mọi link trỏ tới nó. Chỉ thêm board mới khi là **trạng thái hoặc biến thể mới** của màn đó.
 
@@ -95,6 +95,16 @@ Dọn trùng (2026-11-17): onboarding A3 (ObGoals3, ObIncome, ObSaving, ObBudget
 
 Chủ dự án bỏ what-if ("Thử bớt chi") và nút "Không đúng" (2026-11-11).
 
+### Website (trang 14 · Website của canvas)
+
+| Phần | Trạng thái | Tài liệu |
+|---|---|---|
+| **W1** Trang công khai (freeva.vn) | **Chốt** 2026-12-01, trang chủ (máy tính và điện thoại) làm lại 2026-12-02 | [patterns/W-website.md](patterns/W-website.md) |
+| **W2** Admin (admin.freeva.vn) | **Chốt** 2026-12-01 | [patterns/W-website.md](patterns/W-website.md) |
+| **W3** Web app (app.freeva.vn) | **Chốt** 2026-12-02, chỉ thiết kế | [patterns/W-website.md](patterns/W-website.md) |
+
+Cả ba theo token dự án, không có bộ màu riêng cho web (owner sửa 2026-12-02). Board web rộng 1440; trang chủ có thêm bản 390.
+
 ## Tiến độ code (Flutter)
 
 Thứ tự đã chốt: nền tảng → B → C → D → E → F → G → A → H. Mỗi nhóm một nhánh + một PR vào `develop`; API nhỏ mà màn cần làm luôn trong PR đó, module lớn (ngân sách, thông báo, chế độ khách, deep link email) để trạng thái trống/ẩn.
@@ -130,7 +140,9 @@ Còn lệch có chủ đích hoặc chưa làm: ô thả khi kéo sắp xếp v�
 
 ## Việc thiết kế còn lại
 
-Tám nhóm A–H, bảy nhóm Phase 3, nhóm P, Q của Phase 4 và nhóm R, S, T, U của Phase 5 đã chốt. Còn:
+Tám nhóm A–H, bảy nhóm Phase 3, nhóm P, Q của Phase 4 và nhóm R, S, T, U của Phase 5 và website W1–W3 đã chốt. Còn:
+
+- **Website**: W3 chưa có Định kỳ, Cho mượn và đi mượn, Đầu tư, Tạo tài khoản (xem [W-website.md](patterns/W-website.md)).
 
 - **Board bổ sung 2026-11-27** (đã ghi vào `canvas/`): G · 2c (Hồ sơ · email chưa xác nhận), G · 12 và 12b (xóa tài khoản), A2 · 1b, 8b, 9, 10, 10b, 10c, 11 (xem [A-onboarding-auth.md](patterns/A-onboarding-auth.md)), và giờ trên dòng ở C1 · 1.
 - **Popup xoá tài khoản** (nhóm G, G · 12 và 12b): đã vẽ và làm ở `MOB-P2-019`. Thiếu biến thể tài khoản chỉ đăng nhập OAuth (chờ Google/Apple trên mobile).
@@ -177,6 +189,6 @@ Tám nhóm A–H, bảy nhóm Phase 3, nhóm P, Q của Phase 4 và nhóm R, S, 
 ## Ghi chú kỹ thuật cho người sửa canvas
 
 - Canvas là Artifact loại Design: file `project/canvas.json` (index, `pages`, `boards`, `order`, `notes`) và `project/*.dc.html`. Ảnh logo đã tải lên dạng asset `/_blob/…` (xem `canvas/Logo.dc.html`).
-- Trang canvas (id): `f` Foundations · `t` Tokens · `c` Components · `s` States · `p` Patterns · `ob` Onboarding và tài khoản · `ov` Tổng quan, báo cáo, dự báo · `tx` Giao dịch · `wa` Ví và tài sản · `ca` Danh mục · `pl` Mục tiêu, vay nợ, định kỳ · `me` Cá nhân, dữ liệu, đồng bộ · `g` Guidelines.
+- Trang canvas (id): `f` Foundations · `t` Tokens · `c` Components · `s` States · `p` Patterns · `ob` Onboarding và tài khoản · `ov` Tổng quan, báo cáo, dự báo · `tx` Giao dịch · `wa` Ví và tài sản · `ca` Danh mục · `pl` Mục tiêu, vay nợ, định kỳ · `me` Cá nhân, dữ liệu, đồng bộ · `g` Guidelines · `web` Website.
 - Board Phase 3 có tiêu đề dạng "I · 1. Tên màn"; màn có sheet/popup dùng nguyên nội dung màn nền bên dưới lớp tối.
 - Màu trong artboard là hex theo token v2 (ink `#22283A`, canvas `#FCFDFF`, action `#3F67D1`, wash ở `.wash`).
