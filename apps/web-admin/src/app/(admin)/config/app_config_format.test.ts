@@ -2,7 +2,11 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   configGroup,
+  configLabel,
   describeLimits,
+  flagAudience,
+  plainDescription,
+  shortValue,
   describeValue,
   parseConfigInput,
   parseFlagInput,
@@ -92,5 +96,39 @@ describe("WA-P5-001 helpers", () => {
     assert.equal(configGroup("insights"), "");
     assert.equal(sameValue([80, 100], [80, 100]), true);
     assert.equal(sameValue([80, 100], [100, 80]), false);
+  });
+});
+
+describe("WA-P2-105 board labels", () => {
+  it("drops task references from descriptions", () => {
+    assert.equal(plainDescription("Gợi ý danh mục khi ghi chi và nhập CSV (BE-P5-E03)."), "Gợi ý danh mục khi ghi chi và nhập CSV.");
+    assert.equal(plainDescription("Thẻ insight (BE-P5-E04, MOB-P5-E04)."), "Thẻ insight.");
+    assert.equal(plainDescription('Đăng nhập bằng Google (đang hiện "Sắp có").'), 'Đăng nhập bằng Google (đang hiện "Sắp có").');
+  });
+
+  it("groups integers and shortens pair lists in the table", () => {
+    assert.equal(describeValue(integer, 4), "4");
+    assert.equal(describeValue({ ...integer, max: 100000 }, 50000), "50.000");
+    const pairs: ConfigDefinition = { type: "pair_list", default: [], values: ["food"], description: "" };
+    assert.equal(shortValue(pairs, ["Grab: food", "KFC: food"]), "2 cặp");
+    assert.equal(shortValue(pairs, []), "(trống)");
+    assert.equal(shortValue(list, [80, 100]), "80, 100");
+  });
+
+  it("names who gets a flag", () => {
+    assert.equal(flagAudience({ enabled: false, percentage: 100, userIds: [] }), "Tắt");
+    assert.equal(flagAudience({ enabled: true, percentage: 100, userIds: [] }), "Mọi người");
+    assert.equal(flagAudience({ enabled: true, percentage: 50, userIds: [] }), "50% người dùng");
+    assert.equal(flagAudience({ enabled: true, percentage: 0, userIds: ["a", "b"] }), "2 người chọn sẵn");
+    assert.equal(flagAudience({ enabled: true, percentage: 10, userIds: ["a"] }), "10% người dùng + 1 người chọn sẵn");
+    assert.equal(flagAudience({ enabled: true, percentage: 0, userIds: [] }), "Chưa ai");
+  });
+});
+
+describe("WA-P2-105 config labels", () => {
+  it("uses the short name, else the description without the task id", () => {
+    assert.equal(configLabel("budget.defaultAlertThresholds", "Mốc cảnh báo mặc định khi tạo ngân sách."), "Mốc báo mặc định");
+    assert.equal(configLabel("limit.emailMaxLength", "Độ dài email tối đa."), "Độ dài email tối đa.");
+    assert.equal(configLabel("new.key", "Khoá mới (BE-P9-001)."), "Khoá mới.");
   });
 });

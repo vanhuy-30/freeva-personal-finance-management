@@ -101,6 +101,7 @@ Boundary bắt buộc:
 - Không đưa full PII vào client log, analytics hoặc query string.
 - Mọi chức năng nhạy cảm phải kiểm tra quyền `staff` ở backend; kiểm tra phía UI không phải security boundary.
 - Staff auth P0 hiện là opaque Bearer credential từ env và một actor UUID. Identity/session/revoke cho nhiều staff phải thay thế cơ chế này trước production.
+- Đăng nhập một lần ở `/login`, token giữ trong cookie httpOnly 8 giờ (`WA-P2-105`), chi tiết ở [security.md](security.md#admin). Giao diện theo board W2 (`docs/brand/patterns/W-website.md`).
 
 ### Shared packages
 

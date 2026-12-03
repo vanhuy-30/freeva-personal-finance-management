@@ -1,6 +1,8 @@
 "use server";
 
-import { apiBase } from "../lib/api_base";
+import { endStaffSession, staffFetch } from "../../../lib/staff_api";
+
+// WA-P0-002 lookup; WA-P2-105: the staff token now comes from the session cookie, not the form.
 
 export type UserAccountSummary = {
   id: string;
@@ -21,14 +23,13 @@ export async function lookupUserAccount(
   _previousState: UserLookupState,
   formData: FormData,
 ): Promise<UserLookupState> {
-  const staffToken = formValue(formData, "staffToken");
   const lookupType = formValue(formData, "lookupType");
   const lookupValue = formValue(formData, "lookupValue");
 
-  if (!staffToken || !lookupValue) {
+  if (!lookupValue) {
     return {
       status: "error",
-      message: "Nhập credential staff và giá trị cần tra cứu.",
+      message: lookupType === "userId" ? "Nhập mã người dùng cần tra cứu." : "Nhập email cần tra cứu.",
     };
   }
   if (lookupType !== "email" && lookupType !== "userId") {
@@ -38,17 +39,19 @@ export async function lookupUserAccount(
     };
   }
 
+  const response = await staffFetch("/api/admin/user-lookups", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ [lookupType]: lookupValue }),
+  });
+  if (!response) {
+    return {
+      status: "error",
+      message: "Không kết nối được máy chủ. Thử lại sau nhé.",
+    };
+  }
+  if (response.status === 401) await endStaffSession();
   try {
-    const response = await fetch(`${apiBase()}/api/admin/user-lookups`, {
-      method: "POST",
-      cache: "no-store",
-      headers: {
-        Authorization: `Bearer ${staffToken}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ [lookupType]: lookupValue }),
-    });
-
     if (response.ok) {
       return {
         status: "success",
@@ -62,7 +65,7 @@ export async function lookupUserAccount(
   } catch {
     return {
       status: "error",
-      message: "Không kết nối được API. Kiểm tra dịch vụ backend.",
+      message: "Tra cứu thất bại. Thử lại nhé.",
     };
   }
 }
@@ -75,14 +78,12 @@ function formValue(formData: FormData, key: string): string {
 function messageForStatus(status: number): string {
   switch (status) {
     case 400:
-      return "Giá trị tra cứu không đúng định dạng.";
-    case 401:
-      return "Credential staff không hợp lệ.";
+      return "Email hoặc mã chưa đúng định dạng.";
     case 404:
-      return "Không tìm thấy tài khoản phù hợp.";
+      return "Không tìm thấy tài khoản nào khớp.";
     case 503:
-      return "Tra cứu tạm thời không khả dụng hoặc không thể ghi audit.";
+      return "Tra cứu đang tạm dừng vì chưa ghi được nhật ký. Thử lại sau nhé.";
     default:
-      return "Tra cứu thất bại. Vui lòng thử lại.";
+      return "Tra cứu thất bại. Thử lại nhé.";
   }
 }

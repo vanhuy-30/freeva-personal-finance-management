@@ -6079,6 +6079,41 @@ paths:
           $ref: '#/components/responses/AppConfigConflict'
         '503':
           $ref: '#/components/responses/AppConfigUnavailable'
+  /api/admin/sessions:
+    post:
+      operationId: signInStaff
+      tags: [Admin]
+      summary: Admin sign-in check, audited
+      description: Checks the staff Bearer token and writes audit staff.sign_in (success as actor staff; failure as actor system, no token stored). Rate limited per source IP (30 per 15 minutes), which also caps guessing the token. The admin web calls it once at sign-in. Cache-Control no-store.
+      security:
+        - StaffBearer: []
+      responses:
+        '204':
+          description: Token accepted
+        '401':
+          description: Missing or wrong staff token (STAFF_AUTH_INVALID)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: Rate limit reached.
+          headers:
+            Retry-After:
+              description: Seconds until the limiting window expires.
+              schema:
+                type: integer
+                minimum: 1
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '503':
+          description: Staff auth not configured, or audit storage unavailable; fails closed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
   /api/admin/user-lookups:
     post:
       operationId: lookupUserAccountForStaff
