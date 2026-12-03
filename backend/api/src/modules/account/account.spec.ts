@@ -1,4 +1,4 @@
-import { AccountService } from './account.service';
+import { AccountService, maskEmail } from './account.service';
 import { toAccountExport, type ExportSource } from './domain/account-export';
 import { AccountPrivacyError } from './domain/account-privacy';
 import { PrismaAccountRepository } from './infrastructure/prisma-account.repository';
@@ -100,6 +100,8 @@ describe('BE-P1-010 account service', () => {
   const repository = {
     exportForUser: jest.fn(),
     deleteAccount: jest.fn(),
+    findDeletionEmail: jest.fn(),
+    deleteAccountByToken: jest.fn(),
   };
   const service = new AccountService(repository);
 
@@ -124,6 +126,31 @@ describe('BE-P1-010 account service', () => {
     await expect(service.remove(id)).rejects.toMatchObject({ code: 'SESSION_INVALID' });
     repository.deleteAccount.mockRejectedValueOnce(new Error('audit down'));
     await expect(service.remove(id)).rejects.toThrow('audit down');
+  });
+
+  it('BE-P2-102 shows the masked owner of a live deletion link and rejects a dead one', async () => {
+    repository.findDeletionEmail.mockResolvedValueOnce('minh@gmail.com');
+    await expect(service.deletionEmail('h')).resolves.toEqual({ email: 'mi•••@gmail.com' });
+    repository.findDeletionEmail.mockResolvedValueOnce(null);
+    await expect(service.deletionEmail('h')).rejects.toMatchObject({ response: { error: { code: 'INVALID_TOKEN' } } });
+  });
+
+  it('BE-P2-102 deletes by link only when the repository spent the token', async () => {
+    repository.deleteAccountByToken.mockResolvedValueOnce(true);
+    await expect(service.removeByToken('h')).resolves.toBeUndefined();
+    repository.deleteAccountByToken.mockResolvedValueOnce(false);
+    await expect(service.removeByToken('h')).rejects.toMatchObject({ status: 400 });
+  });
+});
+
+describe('BE-P2-102 maskEmail', () => {
+  it.each([
+    ['minh@gmail.com', 'mi•••@gmail.com'],
+    ['ab@x.vn', 'a•••@x.vn'],
+    ['a@x.vn', 'a•••@x.vn'],
+    ['broken', '•••'],
+  ])('%s → %s', (email, masked) => {
+    expect(maskEmail(email)).toBe(masked);
   });
 });
 

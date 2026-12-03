@@ -3,7 +3,7 @@ import './instrument';
 import { HttpAdapterHost, NestFactory } from '@nestjs/core';
 import { Logger } from 'nestjs-pino';
 import { AppModule } from './app.module';
-import { AUTH_LINK_PATHS } from './modules/auth/auth-link';
+import { API_LINK_PAGES } from './modules/auth/auth-link';
 import { configureHttp } from './core/http/configure-http';
 import { SentryExceptionFilter } from './core/sentry/sentry-exception.filter';
 
@@ -11,7 +11,7 @@ async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule, { bufferLogs: true });
   app.useLogger(app.get(Logger));
   // Email link pages keep their public URL shape (`/verify-email`, `/reset-password`) outside `/api`.
-  app.setGlobalPrefix('api', { exclude: Object.values(AUTH_LINK_PATHS) });
+  app.setGlobalPrefix('api', { exclude: API_LINK_PAGES });
   configureHttp(app);
   const { httpAdapter } = app.get(HttpAdapterHost);
   app.useGlobalFilters(new SentryExceptionFilter(httpAdapter));

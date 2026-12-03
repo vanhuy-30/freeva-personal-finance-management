@@ -137,11 +137,10 @@ export class PrismaAuthRepository implements AuthRepository {
       >`
         SELECT "id", "passwordHash", "emailVerifiedAt" FROM "User" WHERE "email" = ${email} FOR UPDATE`;
       const user = users[0];
-      if (
-        !user?.passwordHash ||
-        (purpose === 'verify_email' && user.emailVerifiedAt)
-      )
-        return;
+      // Deletion by email also serves Google/Apple-only accounts (no password): BE-P2-102.
+      if (!user) return;
+      if (purpose !== 'delete_account' && !user.passwordHash) return;
+      if (purpose === 'verify_email' && user.emailVerifiedAt) return;
       await this.saveChallenge(tx, user.id, purpose, challenge);
     });
   }
@@ -186,6 +185,8 @@ export class PrismaAuthRepository implements AuthRepository {
     passwordHash?: string,
   ): Promise<boolean> {
     return this.prisma.$transaction(async (tx) => {
+      // Deletion tokens are spent by AccountRepository.deleteAccountByToken, never here.
+      if (purpose === 'delete_account') return false;
       const token = await tx.authToken.findUnique({ where: { tokenHash } });
       if (!token || token.purpose !== purpose) return false;
       // All credential mutations and session creation serialize on the user row.

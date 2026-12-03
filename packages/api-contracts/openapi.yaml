@@ -6728,6 +6728,140 @@ paths:
           type: string
           format: uuid
           description: UUID v4
+  /api/v1/account/deletion-requests:
+    post:
+      operationId: requestAccountDeletion
+      tags: [Account]
+      summary: Email a link to delete the account, for people without the app (BE-P2-102)
+      description: Always 202 with the same body, whether or not the email has an account. Works for accounts without a password (Google/Apple only). The email links to APP_LINK_BASE_URL/delete-account/confirm#token=…, valid 30 minutes, single use; a new request replaces the previous link. Cache-Control no-store.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthEmailRequest'
+      responses:
+        '202':
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthAccepted'
+        '400':
+          description: Invalid request. Validation errors never echo submitted values.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: 'Rate limit reached: 30 attempts per source IP and operation, 5 per normalized email and operation, per 15-minute fixed window.'
+          headers:
+            Retry-After:
+              description: Seconds until the limiting window expires.
+              schema:
+                type: integer
+                minimum: 1
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '503':
+          description: Storage temporarily unavailable; fails closed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /api/v1/account/deletion-requests/check:
+    post:
+      operationId: checkAccountDeletion
+      tags: [Account]
+      summary: Show whose account a deletion link belongs to, without spending it
+      description: 200 with the masked email (first two characters of the local part, then •••, then the domain) while the token is live. 400 INVALID_TOKEN for an unknown, used, replaced or expired token. Cache-Control no-store.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthTokenRequest'
+      responses:
+        '200':
+          description: The token is live
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [email]
+                properties:
+                  email:
+                    type: string
+                    example: mi•••@gmail.com
+        '400':
+          description: Invalid request or invalid, expired, used or replaced token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: 'Rate limit reached: 30 attempts per source IP and operation, 5 per normalized email and operation, per 15-minute fixed window.'
+          headers:
+            Retry-After:
+              description: Seconds until the limiting window expires.
+              schema:
+                type: integer
+                minimum: 1
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '503':
+          description: Storage temporarily unavailable; fails closed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /api/v1/account/deletion-requests/confirm:
+    post:
+      operationId: confirmAccountDeletion
+      tags: [Account]
+      summary: Spend a deletion link and delete the account
+      description: Spends the token and runs the same deletion as DELETE /v1/account in one transaction, including audit user.account_delete. A second call with the same token gets 400. Cache-Control no-store.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthTokenRequest'
+      responses:
+        '204':
+          description: Account deleted
+        '400':
+          description: Invalid request or invalid, expired, used or replaced token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: 'Rate limit reached: 30 attempts per source IP and operation, 5 per normalized email and operation, per 15-minute fixed window.'
+          headers:
+            Retry-After:
+              description: Seconds until the limiting window expires.
+              schema:
+                type: integer
+                minimum: 1
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '503':
+          description: Storage temporarily unavailable; fails closed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
   /api/v1/account/export:
     post:
       operationId: exportAccount

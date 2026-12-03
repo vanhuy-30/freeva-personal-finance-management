@@ -221,3 +221,39 @@ Phase 1 giữ đóng. Các ticket dưới đây không đổi số 28/28.
 - DoD: mở link đặt lại mật khẩu mà token hỏng thì hiện ngay màn "Link đã hết hạn" với "Yêu cầu link mới", không hiện ô mật khẩu. `POST /auth/reset-password/check` trả 204 hoặc 400 `INVALID_TOKEN`, không tiêu thụ token, có rate limit như các endpoint token khác. Không kiểm tra được thì vẫn mở form. Hồ sơ chưa xác nhận: chip "Chưa xác nhận" cạnh nhãn Email và nút "Xác nhận email", không còn dòng giải thích. Popup xóa tài khoản có dòng "Cần xác nhận mật khẩu để xoá tài khoản". Trang web link theo board A2 · 10-11. Test tích hợp, widget, golden; OpenAPI.
 - Note: 2026-11-30. Theo góp ý chủ dự án trên canvas. Chưa kiểm trang web trên trình duyệt thật sau khi thiết kế lại (chỉ test markup và CSP).
 
+
+### WA-P2-101 — Trang công khai: khung `apps/web` và trang chủ (W1 · 1, 1b)
+- Status: done
+- Module: website
+- Gate: v1
+- Depends: —
+- DoD: app Next mới `apps/web` dùng token dự án, trang chủ một bố cục theo board 1440 và 390, tĩnh hoàn toàn, SEO cơ bản (metadata, sitemap, robots), job CI `web`. Kế hoạch: [website-implementation-plan.md](../docs/product/website-implementation-plan.md).
+
+### WA-P2-102 — Trang công khai: điều khoản, chính sách bảo mật, hỏi đáp (W1 · 2–4)
+- Status: done
+- Module: website
+- Gate: v1
+- Depends: WA-P2-101
+- DoD: hai văn bản dựng từ `docs/legal/*.md` lúc build, mục lục tự sinh; chưa có bản luật sư thì `noindex`. Hỏi đáp theo board W1 · 4.
+
+### BE-P2-102 / WA-P2-103 — Xoá tài khoản qua web (W1 · 5–5d)
+- Status: done
+- Module: website, tài khoản
+- Gate: v1
+- Depends: WA-P2-101, BE-P1-010
+- DoD: `POST /api/v1/account/deletion-requests` (luôn 202, giới hạn tần suất, email có link token ở fragment) và `…/confirm` (token một lần, xoá bằng use case của `DELETE /api/v1/account`, cùng audit). Bốn màn W1 · 5–5d và trạng thái link hết hạn. URL dùng cho hồ sơ Google Play.
+
+### BE-P2-104 / WA-P2-104 — Trang link email trên web và Universal/App Links
+- Status: done
+- Module: website, xác thực
+- Gate: v1
+- Depends: WA-P2-101, BE-P2-016
+- DoD: `/verify-email` và `/reset-password` chuyển từ API sang `apps/web` (W1 · 6, A2 · 10–11), `APP_LINK_BASE_URL` đổi sang domain web; `apps/web` phục vụ `apple-app-site-association` và `assetlinks.json`, mobile mở thẳng app từ link.
+- Note: 2026-12-03. Domain `freeva.io.vn`. API vẫn giữ hai trang cũ cho link đã gửi. Chưa kiểm mở thẳng app trên máy thật: cần domain chạy thật, bật Associated Domains cho App ID và fingerprint ký Android (`ANDROID_CERT_SHA256`).
+
+### WA-P2-105 — Admin theo thiết kế W2 (màn đã có API)
+- Status: doing
+- Module: 26
+- Gate: —
+- Depends: WA-P0-002
+- DoD: khung sidebar, đăng nhập lưu token staff trong cookie httpOnly, Người dùng, Cờ và cấu hình + popup sửa, Gợi ý danh mục theo board `Ad*`; mục chưa có API hiện "Sắp có", không số giả. Màn thiếu API làm ở `WA-P7-E01`.

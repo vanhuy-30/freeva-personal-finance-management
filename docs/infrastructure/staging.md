@@ -61,11 +61,13 @@ Staff token cho form lookup: nhập tay trên UI khi gọi API; không nhúng v�
 |---|---|---|
 | `DATABASE_URL` | Render (từ DB) | Blueprint gắn sẵn |
 | `PORT` | Render | Platform set; app đọc `process.env.PORT` |
-| `CORS_ORIGINS` | Render | Origin Vercel |
+| `CORS_ORIGINS` | Render | Origin Vercel của admin và của web `apps/web`, cách nhau dấu phẩy (web gọi API cho xoá tài khoản và trang link email) |
 | `STAFF_AUTH_TOKEN` / `STAFF_ACTOR_ID` | Render | Secrets |
 | `NODE_ENV` | Render | `staging` |
 | `TRUST_PROXY_HOPS` | Render | `SEC-P6-002`. Số proxy trước API (Blueprint đặt `1`). Rate limit auth theo IP client thay vì IP proxy. Đặt lớn hơn số hop thật thì client giả được IP; kiểm tra lại khi đổi hạ tầng |
-| `NEXT_PUBLIC_API_BASE_URL` | Vercel | Public URL API |
+| `NEXT_PUBLIC_API_BASE_URL` | Vercel (admin và web) | Public URL API |
+| `NEXT_PUBLIC_SITE_URL` | Vercel (web) | `https://freeva.io.vn` |
+| `ANDROID_CERT_SHA256` | Vercel (web) | Fingerprint SHA-256 chứng chỉ ký Android (Play App Signing, thêm key upload khi test), cách nhau dấu phẩy. Trống thì `assetlinks.json` rỗng, link không mở thẳng app Android |
 | `SENTRY_DSN` | Render và Vercel (server) | `INF-P1-001`. Không commit. Trống = không gửi crash |
 | `NEXT_PUBLIC_SENTRY_DSN` | Vercel | Chỉ crash trình duyệt admin. Write key, vẫn không commit |
 

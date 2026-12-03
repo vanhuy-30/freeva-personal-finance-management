@@ -13,7 +13,7 @@
 | `SMTP_PORT` | `2465` |
 | `RESEND_API_KEY` | API key có quyền gửi email, lưu dưới dạng secret |
 | `AUTH_SECRET_KEY` | Key 64 hex hiện có; giữ ổn định giữa các lần deploy |
-| `APP_LINK_BASE_URL` | Gốc của link trong email, https, không query/fragment. Staging: URL của chính API (`https://freeva-api-staging.onrender.com`). Khi có web freeva: đổi sang domain web, không sửa code. Bắt buộc ngoài development/test; sai thì API không khởi động |
+| `APP_LINK_BASE_URL` | Gốc của link trong email, https, không query/fragment. Trỏ về web `apps/web`: production `https://freeva.io.vn`. Web phục vụ `/verify-email`, `/reset-password` và `/delete-account/confirm` (link xoá tài khoản chỉ có trên web). Khi web chưa deploy có thể tạm để URL của chính API (`https://freeva-api-staging.onrender.com`): API vẫn phục vụ hai trang xác nhận email và đặt lại mật khẩu, nhưng link xoá tài khoản sẽ không mở được. Bắt buộc ngoài development/test; sai thì API không khởi động |
 
 Preset cố định host `smtp.resend.com`, username `resend`, dùng API key làm password, TLS với kiểm tra certificate. Không cần `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD`; bỏ `SMTP_SECURE` cũ nếu đang override sai mode.
 

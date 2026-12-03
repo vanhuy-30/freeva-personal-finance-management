@@ -2,6 +2,12 @@
 
 Nhật ký repo/process — không phải App Store release notes.
 
+## 2026-12-03
+
+- `WA-P2-101`, `WA-P2-102`: trang công khai `apps/web` (trang chủ, Hỏi đáp, Xoá tài khoản, Điều khoản, Chính sách bảo mật), domain `freeva.io.vn`.
+- `BE-P2-102` / `WA-P2-103`: xoá tài khoản qua web không cần app. `POST /api/v1/account/deletion-requests` (luôn 202, cả tài khoản chỉ Google/Apple), `…/check` (email che một phần), `…/confirm` (token một lần 30 phút, xoá cùng transaction và audit như `DELETE /v1/account`). Migration thêm giá trị `delete_account` cho `AuthTokenPurpose`. Cần thêm origin web vào `CORS_ORIGINS` và trỏ `APP_LINK_BASE_URL` về web.
+- `BE-P2-104` / `WA-P2-104`: trang `/verify-email`, `/reset-password` trên web; web phục vụ `apple-app-site-association` và `assetlinks.json`; mobile thêm Associated Domains `applinks:freeva.io.vn` và App Link `https://freeva.io.vn/reset-password`. API vẫn giữ hai trang cũ cho link đã gửi.
+
 ## 2026-11-30
 
 - `BE-P2-021` / `MOB-P2-021`: link đặt lại mật khẩu hết hạn được báo ngay khi mở (màn "Link đã hết hạn") nhờ `POST /auth/reset-password/check` (không tiêu thụ token). Hồ sơ: chip "Chưa xác nhận" và nút "Xác nhận email" (bỏ dòng giải thích); popup xóa tài khoản có dòng "Cần xác nhận mật khẩu để xoá tài khoản". Trang web `/verify-email`, `/reset-password` thiết kế lại. Không migration.

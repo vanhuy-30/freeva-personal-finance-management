@@ -1,0 +1,26 @@
+{
+  "name": "@freeva/web",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -p 3002",
+    "build": "next build",
+    "start": "next start -p 3002",
+    "lint": "eslint",
+    "test": "node --experimental-strip-types --test src/lib/markdown.test.ts src/lib/link-token.test.ts src/lib/app-links.test.ts"
+  },
+  "dependencies": {
+    "@freeva/design-tokens": "workspace:*",
+    "next": "16.4.5",
+    "react": "19.2.8",
+    "react-dom": "19.2.8"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.5",
+    "typescript": "^5"
+  }
+}

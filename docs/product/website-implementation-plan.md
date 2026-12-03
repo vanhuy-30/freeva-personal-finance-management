@@ -39,21 +39,21 @@ Bản nháp ngày 2026-12-02, chưa đưa vào `tasks/`. Thiết kế: [W-websit
 
 ## Đợt 2 — Pháp lý và hỗ trợ (`WA-P2-102`)
 
-- `/dieu-khoan`, `/chinh-sach-bao-mat`: dựng từ `docs/legal/*.md` lúc build, mục lục tự sinh từ tiêu đề. Ghi rõ ngày hiệu lực; chưa có bản luật sư thì không bật index của công cụ tìm kiếm.
-- `/hoi-dap`: câu hỏi thường gặp. Nội dung tạm lấy từ FAQ đang viết trong app (một nguồn chung; khi `WA-P7-E01` có API nội dung thì đổi sang đọc API).
+- `/terms`, `/privacy`: dựng từ `docs/legal/*.md` lúc build, mục lục tự sinh từ tiêu đề. Ghi rõ ngày hiệu lực; chưa có bản luật sư thì không bật index của công cụ tìm kiếm.
+- `/support`: câu hỏi thường gặp. Nội dung tạm lấy từ FAQ đang viết trong app (một nguồn chung; khi `WA-P7-E01` có API nội dung thì đổi sang đọc API).
 - Xong khi: link từ app (Cá nhân → Điều khoản, Chính sách) trỏ được tới trang web; nội dung khớp bản trong repo.
 
 ## Đợt 3 — Xoá tài khoản qua web (`BE-P2-102` + `WA-P2-103`)
 
 API mới (OpenAPI trước):
 
-- `POST /api/v1/account/deletion-requests` `{ email }`: luôn trả 202 dù email có hay không (không lộ tài khoản), giới hạn tần suất theo IP và email, gửi email có link `…/xoa-tai-khoan/xac-nhan#token=…` (token ở fragment như link xác nhận email).
+- `POST /api/v1/account/deletion-requests` `{ email }`: luôn trả 202 dù email có hay không (không lộ tài khoản), giới hạn tần suất theo IP và email, gửi email có link `…/delete-account/confirm#token=…` (token ở fragment như link xác nhận email).
 - `POST /api/v1/account/deletion-requests/confirm` `{ token }`: token dùng một lần, hết hạn ngắn; xoá bằng đúng use case của `DELETE /api/v1/account` (cùng transaction, cùng audit `user.account_delete`).
 - Không log email hay token.
 
 Web: các màn W1 · 5 (hướng dẫn trong app và ô email), 5b (đã gửi), 5c (xác nhận, email che một phần), 5d (đã xoá), cộng trạng thái link hết hạn.
 
-Xong khi: test tích hợp cho cả hai endpoint (email không tồn tại, token hết hạn, token dùng lại, giới hạn tần suất); điền URL `/xoa-tai-khoan` vào hồ sơ Google Play.
+Xong khi: test tích hợp cho cả hai endpoint (email không tồn tại, token hết hạn, token dùng lại, giới hạn tần suất); điền URL `/delete-account` vào hồ sơ Google Play.
 
 ## Đợt 4 — Trang link email và mở app (`WA-P2-104` + `BE-P2-104` + `MOB`)
 
@@ -75,13 +75,13 @@ Xong khi: test tích hợp cho cả hai endpoint (email không tồn tại, toke
 
 ## Đợt 7 — Web app (post-v1, epic mới đề xuất `WA-P7-E03`)
 
-- Cần quyết định trước: phiên trên web (cookie httpOnly + CSRF thay Bearer), CORS cho `app.freeva.vn`, có dùng chung code gọi API với admin không.
+- Cần quyết định trước: phiên trên web (cookie httpOnly + CSRF thay Bearer), CORS cho `app.freeva.io.vn`, có dùng chung code gọi API với admin không.
 - Màn theo W3 (Đăng nhập, Tổng quan, Giao dịch + popup ghi, Báo cáo, Ví, Ngân sách, Mục tiêu, Nhập và xuất, Cài đặt); thiết kế còn thiếu Định kỳ, Cho mượn và đi mượn, Đầu tư, Tạo tài khoản.
 - Chỉ online, không hàng đợi offline như mobile.
 
 ## Cần chủ dự án chốt
 
-1. Domain: đã có `freeva.vn` chưa; đường dẫn tiếng Việt (`/dieu-khoan`) hay tiếng Anh (`/terms`).
+1. ~~Domain~~: chốt `freeva.io.vn` (2026-12-03). Đường dẫn tiếng Anh (chủ dự án chốt 2026-12-03): `/terms`, `/privacy`, `/support`, `/delete-account` (`/sent`, `/confirm`), `/verify-email`, `/reset-password`.
 2. Hosting `apps/web`: Vercel như admin (đề xuất), hay chờ quyết định hosting production ở Việt Nam (DECISIONS-OPEN #4/#5).
 3. Văn bản pháp lý: đăng bản nháp hiện tại (ghi "bản nháp") hay chờ luật sư.
 4. Thứ tự: làm đợt 1–4 (W1) trước rồi mới tới admin như trên, hay đổi.
