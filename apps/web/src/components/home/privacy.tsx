@@ -10,7 +10,7 @@ const POINTS: [IconName, string, string][] = [
 
 export function Privacy() {
   return (
-    <section id="rieng-tu" className="privacy-sec">
+    <section id="privacy" className="privacy-sec">
       <div className="privacy-card">
         <div className="wrap sec split privacy-inner">
           <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>

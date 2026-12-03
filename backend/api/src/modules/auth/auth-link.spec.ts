@@ -82,13 +82,13 @@ describe('buildAuthLink', () => {
   });
 
   it('uses the shared public paths', () => {
-    expect(Object.values(AUTH_LINK_PATHS).sort()).toEqual(['reset-password', 'verify-email', 'xoa-tai-khoan/xac-nhan']);
+    expect(Object.values(AUTH_LINK_PATHS).sort()).toEqual(['delete-account/confirm', 'reset-password', 'verify-email']);
     expect([...API_LINK_PAGES].sort()).toEqual(['reset-password', 'verify-email']);
   });
 
   it('points the deletion link at the web page with the token in the fragment', () => {
     expect(buildAuthLink({ baseUrl: 'https://freeva.io.vn' }, 'delete_account', token))
-      .toBe(`https://freeva.io.vn/xoa-tai-khoan/xac-nhan#token=${token}`);
+      .toBe(`https://freeva.io.vn/delete-account/confirm#token=${token}`);
   });
 });
 

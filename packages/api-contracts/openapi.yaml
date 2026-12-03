@@ -6733,7 +6733,7 @@ paths:
       operationId: requestAccountDeletion
       tags: [Account]
       summary: Email a link to delete the account, for people without the app (BE-P2-102)
-      description: Always 202 with the same body, whether or not the email has an account. Works for accounts without a password (Google/Apple only). The email links to APP_LINK_BASE_URL/xoa-tai-khoan/xac-nhan#token=…, valid 30 minutes, single use; a new request replaces the previous link. Cache-Control no-store.
+      description: Always 202 with the same body, whether or not the email has an account. Works for accounts without a password (Google/Apple only). The email links to APP_LINK_BASE_URL/delete-account/confirm#token=…, valid 30 minutes, single use; a new request replaces the previous link. Cache-Control no-store.
       security: []
       requestBody:
         required: true

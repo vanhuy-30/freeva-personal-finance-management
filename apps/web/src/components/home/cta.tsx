@@ -3,7 +3,7 @@ import { StoreButtons } from "../store-buttons";
 
 export function Cta() {
   return (
-    <section id="tai-app" className="cta-sec">
+    <section id="download" className="cta-sec">
       <div className="cta-card">
         <div className="grid-bg" aria-hidden="true" style={{ position: "absolute", inset: 0 }} />
         <div className="wrap cta-copy">

@@ -15,8 +15,14 @@ void main() {
     });
 
     test('https link with the token in the fragment or the query', () {
-      expect(tokenOf('https://freeva.io.vn/reset-password#token=$token'), token);
-      expect(tokenOf('https://freeva.io.vn/reset-password?token=$token'), token);
+      expect(
+        tokenOf('https://freeva.io.vn/reset-password#token=$token'),
+        token,
+      );
+      expect(
+        tokenOf('https://freeva.io.vn/reset-password?token=$token'),
+        token,
+      );
       expect(
         tokenOf('https://api.example.test/reset-password/#token=$token'),
         token,

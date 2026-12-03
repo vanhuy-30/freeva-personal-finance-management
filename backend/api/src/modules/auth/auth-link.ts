@@ -24,7 +24,7 @@ export const TOKEN_TTL_MINUTES: Record<TokenPurpose, number> = {
 export const AUTH_LINK_PATHS: Record<TokenPurpose, string> = {
   verify_email: 'verify-email',
   reset_password: 'reset-password',
-  delete_account: 'xoa-tai-khoan/xac-nhan',
+  delete_account: 'delete-account/confirm',
 };
 
 /** Link pages the API itself still serves, outside the `/api` prefix (see `main.ts`). */

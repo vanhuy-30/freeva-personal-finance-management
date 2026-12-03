@@ -48,7 +48,7 @@ const muted: CSSProperties = { color: "var(--web-muted)" };
 export function Bento() {
   const line = NET_POINTS.map(([x, y], i) => `${i === 0 ? "M" : "L"} ${x} ${y}`).join(" ");
   return (
-    <section id="tinh-nang" style={{ background: "var(--web-white)", scrollMarginTop: 16 }}>
+    <section id="features" style={{ background: "var(--web-white)", scrollMarginTop: 16 }}>
       <div className="wrap bento-wrap">
         <div className="bento-head">
           <h2 className="sec-h2" style={{ maxWidth: 620 }}>Nhỏ gọn mà đủ dùng</h2>
