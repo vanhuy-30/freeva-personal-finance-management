@@ -145,6 +145,14 @@ export const IconPencil = ({ size = 15 }: IconProps) => (
   </Svg>
 );
 
+export const IconMenu = ({ size = 20 }: IconProps) => (
+  <Svg size={size}>
+    <path d="M4 6h16" />
+    <path d="M4 12h16" />
+    <path d="M4 18h16" />
+  </Svg>
+);
+
 export const IconX = ({ size = 18 }: IconProps) => (
   <Svg size={size}>
     <path d="M18 6 6 18" />

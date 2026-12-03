@@ -9,7 +9,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { isUUID } from 'class-validator';
 import type { Request } from 'express';
-import type { StaffRequest } from './staff-principal';
+import type { StaffPrincipal, StaffRequest } from './staff-principal';
 
 const staffTokenPlaceholder = 'replace-with-a-long-random-token';
 
@@ -19,6 +19,12 @@ export class StaffAuthGuard implements CanActivate {
 
   canActivate(context: ExecutionContext): boolean {
     const request = context.switchToHttp().getRequest<Request>();
+    (request as StaffRequest).staff = this.authenticate(request);
+    return true;
+  }
+
+  /** Checks the staff Bearer token; throws 503 when unconfigured, 401 when wrong. */
+  authenticate(request: Request): StaffPrincipal {
     const configuredToken = this.config.get<string>('STAFF_AUTH_TOKEN');
     const staffActorId = this.config.get<string>('STAFF_ACTOR_ID');
 
@@ -47,11 +53,7 @@ export class StaffAuthGuard implements CanActivate {
       });
     }
 
-    (request as StaffRequest).staff = {
-      id: staffActorId,
-      role: 'staff',
-    };
-    return true;
+    return { id: staffActorId, role: 'staff' };
   }
 
   private readBearerToken(request: Request): string | null {

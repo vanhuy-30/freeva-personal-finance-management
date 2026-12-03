@@ -11,13 +11,13 @@ export default function LoginPage() {
       className="grid min-h-screen grid-cols-1 min-[901px]:grid-cols-2"
       style={{ background: "var(--color-bg-surface)", color: "var(--color-text-primary)" }}
     >
-      <div className="flex flex-col" style={{ padding: "48px 64px" }}>
+      <div className="ad-login-pane flex flex-col" style={{ padding: "48px 64px" }}>
         <div className="flex items-center" style={{ gap: 10 }}>
           <span style={{ fontSize: 21, fontWeight: 600, letterSpacing: "-0.5px" }}>Freeva</span>
           <AdminBadge />
         </div>
         <LoginForm />
-        <span style={{ fontSize: 13, color: "var(--color-text-disabled)" }}>admin.freeva.vn</span>
+        <span style={{ fontSize: 13, color: "var(--color-text-disabled)" }}>admin.freeva.io.vn</span>
       </div>
       <div
         className="relative hidden items-center justify-center overflow-hidden min-[901px]:flex"
@@ -59,8 +59,8 @@ export default function LoginPage() {
               Quyền riêng tư đi trước
             </span>
             <span style={{ fontSize: 15, lineHeight: "23px", color: "var(--color-text-secondary)" }}>
-              Trang quản trị không hiện số dư, giao dịch hay ghi chú của người dùng. Mỗi thao tác đều để lại dấu vết
-              trong nhật ký.
+              Trang quản trị không hiện số dư, giao dịch hay ghi chú của người dùng. Đăng nhập, tra cứu và mỗi lần
+              sửa cấu hình đều được ghi nhật ký.
             </span>
           </div>
         </div>
