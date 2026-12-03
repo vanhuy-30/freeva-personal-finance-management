@@ -16,6 +16,7 @@ import {
 } from "./app_config_actions";
 import {
   configGroup,
+  configLabel,
   describeLimits,
   describeValue,
   flagAudience,
@@ -53,6 +54,10 @@ const GROUP_LABELS: Record<string, string> = {
   export: "Xuất CSV",
   transaction: "Giao dịch",
   limit: "Giới hạn cố định",
+  categorySuggest: "Gợi ý danh mục",
+  insights: "Điều đáng chú ý",
+  spendForecast: "Dự báo chi",
+  goalForecast: "Dự báo mục tiêu",
 };
 
 /** Short names and captions drawn on the board for the flags that exist today. */
@@ -138,7 +143,7 @@ export function AppConfigPanel({ title, subtitle, initial }: { title: string; su
       {tab === "values" ? (
         <div className="grid2 grid items-start" style={{ gridTemplateColumns: "minmax(0,1.6fr) minmax(0,1fr)", gap: 16 }}>
           <ConfigTable
-            entries={editable.filter((entry) => matches(entry.key, entry.definition.description))}
+            entries={editable.filter((entry) => matches(entry.key, configLabel(entry.key, entry.definition.description) + " " + entry.definition.description))}
             selectedKey={editing?.kind === "config" ? editing.key : null}
             onEdit={(key) => setEditing({ kind: "config", key })}
           />
@@ -233,11 +238,12 @@ function GroupRows({ label, rows, columns, selectedKey, onEdit }: {
       </tr>
       {rows.map((entry) => (
         <tr key={entry.key} className={entry.key === selectedKey ? "sel" : undefined}>
-          {/* width 100% + max-width 0: this column takes the spare width and long names end in "…". */}
-          <td style={{ width: "100%", maxWidth: 0 }}>
+          {/* width 100% + max-width 0: this column takes the spare width and long names end in "…".
+              The 220px floor keeps short names readable on phones; the card scrolls sideways instead. */}
+          <td style={{ width: "100%", maxWidth: 0, minWidth: 220 }}>
             <div className="flex flex-col" style={{ gap: 2 }} title={plainDescription(entry.definition.description)}>
               <span className="truncate" style={{ fontWeight: 600 }}>
-                {plainDescription(entry.definition.description)}
+                {configLabel(entry.key, entry.definition.description)}
               </span>
               <span className="mono truncate" style={{ fontSize: 12, color: "var(--color-text-disabled)" }}>
                 {entry.key}
@@ -523,9 +529,9 @@ function ConfigDialog({ entry, apply, onClose }: { entry: AdminConfigEntry; appl
   const inputId = `config-${entry.key}`;
 
   return (
-    <Dialog title={plainDescription(definition.description)} subtitle={entry.key} onClose={onClose}>
+    <Dialog title={configLabel(entry.key, definition.description)} subtitle={entry.key} onClose={onClose}>
       <p style={DIALOG_TEXT}>
-        {limits ? `${limits}. ` : ""}Mặc định: {describeValue(definition, definition.default)}.
+        {plainDescription(definition.description)} {limits ? `${limits}. ` : ""}Mặc định: {describeValue(definition, definition.default)}.
       </p>
       {definition.type === "enum" ? (
         <div role="radiogroup" aria-label="Giá trị" className="flex flex-wrap" style={{ gap: 8 }}>

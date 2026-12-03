@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   configGroup,
+  configLabel,
   describeLimits,
   flagAudience,
   plainDescription,
@@ -121,5 +122,13 @@ describe("WA-P2-105 board labels", () => {
     assert.equal(flagAudience({ enabled: true, percentage: 0, userIds: ["a", "b"] }), "2 người chọn sẵn");
     assert.equal(flagAudience({ enabled: true, percentage: 10, userIds: ["a"] }), "10% người dùng + 1 người chọn sẵn");
     assert.equal(flagAudience({ enabled: true, percentage: 0, userIds: [] }), "Chưa ai");
+  });
+});
+
+describe("WA-P2-105 config labels", () => {
+  it("uses the short name, else the description without the task id", () => {
+    assert.equal(configLabel("budget.defaultAlertThresholds", "Mốc cảnh báo mặc định khi tạo ngân sách."), "Mốc báo mặc định");
+    assert.equal(configLabel("limit.emailMaxLength", "Độ dài email tối đa."), "Độ dài email tối đa.");
+    assert.equal(configLabel("new.key", "Khoá mới (BE-P9-001)."), "Khoá mới.");
   });
 });
