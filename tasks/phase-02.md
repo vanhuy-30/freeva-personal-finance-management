@@ -234,7 +234,7 @@ Phase 1 giữ đóng. Các ticket dưới đây không đổi số 28/28.
 - Module: website
 - Gate: v1
 - Depends: WA-P2-101
-- DoD: hai văn bản dựng từ `docs/legal/*.md` lúc build, mục lục tự sinh; chưa có bản luật sư thì `noindex`. Hỏi đáp theo board W1 · 4.
+- DoD: hai văn bản dựng từ `docs/legal/*.md` lúc build, mục lục tự sinh; khi còn là bản nháp thì `noindex`. Hỏi đáp theo board W1 · 4.
 
 ### BE-P2-102 / WA-P2-103 — Xoá tài khoản qua web (W1 · 5–5d)
 - Status: done

@@ -8,7 +8,7 @@ Bản nháp ngày 2026-12-02, chưa đưa vào `tasks/`. Thiết kế: [W-websit
 - Chưa có `apps/web`.
 - API đang tự phục vụ hai trang HTML ngoài `/api` là `/verify-email` và `/reset-password` (`auth-link.controller.ts`, `BE-P2-021`). Link trong email lấy gốc từ `APP_LINK_BASE_URL`.
 - Xoá tài khoản chỉ làm được trong app (`DELETE /api/v1/account`, cần đăng nhập). Chưa có luồng xoá qua email cho người không còn app.
-- Văn bản pháp lý nằm ở `docs/legal/` (bản nháp, chờ luật sư).
+- Văn bản pháp lý nằm ở `docs/legal/` (bản nháp).
 - Universal/App Links chưa có vì chưa có domain.
 
 ## Thứ tự đề xuất
@@ -39,7 +39,7 @@ Bản nháp ngày 2026-12-02, chưa đưa vào `tasks/`. Thiết kế: [W-websit
 
 ## Đợt 2 — Pháp lý và hỗ trợ (`WA-P2-102`)
 
-- `/terms`, `/privacy`: dựng từ `docs/legal/*.md` lúc build, mục lục tự sinh từ tiêu đề. Ghi rõ ngày hiệu lực; chưa có bản luật sư thì không bật index của công cụ tìm kiếm.
+- `/terms`, `/privacy`: dựng từ `docs/legal/*.md` lúc build, mục lục tự sinh từ tiêu đề. Ghi rõ ngày hiệu lực; khi còn là bản nháp thì không bật index của công cụ tìm kiếm.
 - `/support`: câu hỏi thường gặp. Nội dung tạm lấy từ FAQ đang viết trong app (một nguồn chung; khi `WA-P7-E01` có API nội dung thì đổi sang đọc API).
 - Xong khi: link từ app (Cá nhân → Điều khoản, Chính sách) trỏ được tới trang web; nội dung khớp bản trong repo.
 
@@ -82,6 +82,6 @@ Xong khi: test tích hợp cho cả hai endpoint (email không tồn tại, toke
 ## Cần chủ dự án chốt
 
 1. ~~Domain~~: chốt `freeva.io.vn` (2026-12-03). Đường dẫn tiếng Anh (chủ dự án chốt 2026-12-03): `/terms`, `/privacy`, `/support`, `/delete-account` (`/sent`, `/confirm`), `/verify-email`, `/reset-password`.
-2. Hosting `apps/web`: Vercel như admin (đề xuất), hay chờ quyết định hosting production ở Việt Nam (DECISIONS-OPEN #4/#5).
-3. Văn bản pháp lý: đăng bản nháp hiện tại (ghi "bản nháp") hay chờ luật sư.
+2. Hosting `apps/web`: Vercel như admin (đề xuất), hay chờ quyết định hosting production (DECISIONS-OPEN #4).
+3. Văn bản pháp lý: đăng bản nháp hiện tại (ghi "bản nháp").
 4. Thứ tự: làm đợt 1–4 (W1) trước rồi mới tới admin như trên, hay đổi.

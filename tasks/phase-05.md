@@ -68,7 +68,7 @@ Thứ tự: `BE-P5-E08` → `WA-P5-001` → `MOB-P5-E08` → `BE-P5-001` / `MOB-
   - **Server đã có hằng số, app giữ bản sao:** độ dài mật khẩu và email, độ dài tên/ghi chú/nhãn, số nhãn tối đa, giới hạn ngân sách (tối đa 4 mốc, 1–100), ngày đầu kỳ 1–28, dự báo 1–12 tháng, trả góp 2–60 kỳ, giới hạn khoản vay và định kỳ, giới hạn nhập CSV (2 000 dòng, 1 000 000 ký tự) và xuất CSV (50 000 dòng), khoảng báo cáo tối đa, các khoảng tài sản ròng, loại và đơn vị đầu tư, loại và chủ đề phản hồi. App đọc từ `app-config` sinh từ cùng hằng số ở backend.
   - **Server đã trả mà app bỏ qua:** `categories/options.iconTokens` (app dùng nhóm icon và icon chọn nhanh tự viết), `GET goals/presets` (app dùng `goal_look.dart`). Nhóm icon và icon chọn nhanh chuyển lên server.
   - **Đang lệch với server (chốt 2026-11-11):** giờ nhắc ghi chi mặc định lấy `21:00` theo board (server đang `20:00`, sửa default kèm migration). Độ dài tên hiển thị lấy 60 theo server (app đang 50).
-  - **Để sang Phase 7:** nội dung FAQ và điều khoản/chính sách bảo mật đang viết trong app. Chuyển lên server cùng màn quản trị FAQ của `WA-P7-E01`; nội dung pháp lý còn chờ luật sư.
+  - **Để sang Phase 7:** nội dung FAQ và điều khoản/chính sách bảo mật đang viết trong app. Chuyển lên server cùng màn quản trị FAQ của `WA-P7-E01`; nội dung pháp lý vẫn là bản nháp.
   - **Tiền tệ:** quy tắc `VND ? 0 : 2` chữ số lẻ, ký hiệu `₫` và mặc định `VND` rải ở khoảng 30 file. Dùng `minorDigits` server đã trả và thêm ký hiệu vào bảng `Currency`.
   - **Bật/tắt viết cứng:** Google/Apple ("Sắp có"), sửa hồ sơ, các dòng thông báo "Sắp có" bỏ qua cờ `available` của server. Chuyển thành cờ.
   - **Copy chứa số:** "80% và 100%", "8 ký tự", "6 số", "2 000 dòng", "50 000 dòng"… dựng chuỗi từ giá trị cấu hình.

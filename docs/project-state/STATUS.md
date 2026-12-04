@@ -51,13 +51,13 @@
 - **Tags / merchant:** `BE-P1-012` done. Migration `transaction_merchant`. [Thiết kế](../architecture/tags.md).
 - **Sync queue:** `BE-P1-009` done: `POST /api/v1/sync` áp hàng đợi giao dịch, idempotent theo `clientId`, conflict không ghi đè, gợi ý trùng 10 phút. 19 unit suites / 179 tests và 6 PostgreSQL suites / 75 tests, build/OpenAPI pass. Một migration seed `SchemaMeta`. [Thiết kế](../architecture/sync.md).
 - **Export / xóa tài khoản:** `BE-P1-010` done: `GET /api/v1/account/export` và `DELETE /api/v1/account`, audit fail closed, UUID audit được giữ. 20 unit suites / 185 tests và 7 PostgreSQL suites / 79 tests, build/OpenAPI pass. Không migration. [Thiết kế](../architecture/account-privacy.md).
-- **Security Phase 1:** `SEC-P1-001` done ([security-test-phase1.md](../architecture/security-test-phase1.md)); residual `deepmerge-ts` trong Prisma, audit chưa append-only, luật sư trước store.
+- **Security Phase 1:** `SEC-P1-001` done ([security-test-phase1.md](../architecture/security-test-phase1.md)); residual `deepmerge-ts` trong Prisma, audit chưa append-only.
 - **Data model:** `BE-P0-001` xong (ADR 007, Prisma lõi). CRUD ví đã có ở `BE-P1-004`; CRUD giao dịch đã có ở `BE-P1-005`.
 - **Threat model:** `SEC-P0-001` xong ([threat-model.md](../architecture/threat-model.md)).
 - **PII logs:** `SEC-P0-003` xong ([pii-log-checklist.md](../architecture/pii-log-checklist.md)).
 - **Personas / use case ghi chi:** `PRD-P0-001` xong ([personas.md](../product/personas.md), [use-cases.md](../product/use-cases.md)).
-- **ToS / privacy nháp:** `PRD-P0-002` xong ([terms-of-service.md](../legal/terms-of-service.md), [privacy-policy.md](../legal/privacy-policy.md)). Cần luật sư trước store.
-- **Region dữ liệu:** chốt **Việt Nam** (DECISIONS-OPEN #5, 2026-09-18). Vendor hosting production cụ thể vẫn TBD tới Store.
+- **ToS / privacy nháp:** `PRD-P0-002` xong ([terms-of-service.md](../legal/terms-of-service.md), [privacy-policy.md](../legal/privacy-policy.md)).
+- **Region dữ liệu:** bỏ ràng buộc Việt Nam (2026-12-04, DECISIONS-OPEN #5). Vendor hosting production cụ thể vẫn TBD tới Store.
 
 ## Backlog Phase 0
 
@@ -86,9 +86,9 @@ Theo [điều kiện hoàn thành Phase 0](../product/phases/phase-00.md) và [D
 | Backup/restore thử | Done local (`BE-P0-005`); production PITR chưa |
 | Staging cloud | Done — `INF-P0-004`; URL ở mục Staging trên |
 | Crash monitoring | SDK done (`INF-P1-001`) |
-| Region dữ liệu | **Chốt VN** — DECISIONS-OPEN #5 (2026-09-18) |
+| Region dữ liệu | Chốt VN 2026-09-18, **bỏ 2026-12-04** — DECISIONS-OPEN #5 |
 | Logging JSON + redact | Done (`BE-P0-003` / `SEC-P0-003`) |
-| PDPD / compliance skeleton | Có docs; luật sư trước store (không chặn foundation nếu chấp nhận nháp) |
+| PDPD / compliance skeleton | Có docs (bản nháp, không cần luật sư — owner 2026-12-04) |
 | Prototype ghi thu chi với user | Không bắt buộc trong lần foundation này (Phase 1) |
 
 Đóng theo option **B**: `INF-P0-004` xong + residual crash ghi rõ → mở Phase 1.

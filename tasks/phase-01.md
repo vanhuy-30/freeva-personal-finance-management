@@ -248,4 +248,4 @@
 - Gate: v1
 - DoD: Checklist authn/z, secrets, log PII, export/xóa và rate limit có bằng chứng test hoặc residual có chủ đích. Helmet, CORS allowlist và ValidationPipe dùng chung với runtime và có test. Payload auth không hợp lệ vẫn bị giới hạn theo IP, không lưu email thô. Audit dependency được ghi; chỉ vá trong cùng major. Không payload exploit, không cert pinning, không gắn biometric vào hardware key.
 - Verification: 22 unit suites / 192 tests và 8 HTTP/PostgreSQL suites / 82 tests (3 mới) pass; API build pass. Admin lint và build pass sau Next `16.3.8`. `pnpm audit --prod` còn 1 high `deepmerge-ts`. Không migration mới.
-- Note: [security-test-phase1.md](../docs/architecture/security-test-phase1.md). Residual: enumeration `email-step`, edge/WAF, biometric/smoke thiết bị, audit chưa append-only, luật sư, `deepmerge-ts` 7 trong Prisma.
+- Note: [security-test-phase1.md](../docs/architecture/security-test-phase1.md). Residual: enumeration `email-step`, edge/WAF, biometric/smoke thiết bị, audit chưa append-only, `deepmerge-ts` 7 trong Prisma.

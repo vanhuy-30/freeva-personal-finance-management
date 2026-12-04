@@ -10,7 +10,7 @@ export const site = {
   appStoreUrl: null as string | null,
   playStoreUrl: null as string | null,
   supportEmail: process.env.NEXT_PUBLIC_SUPPORT_EMAIL ?? null,
-  /** Legal texts are drafts awaiting a lawyer: keep them out of search engines until this flips. */
+  /** Legal texts are still drafts: keep them out of search engines until this flips. */
   legalFinal: false,
 };
 

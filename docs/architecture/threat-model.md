@@ -147,12 +147,12 @@ Auth user: Bearer (`/api/v1` khi gắn Phase 1). Admin dùng phiên opaque 8 gi�
 |---|---|
 | `GET /api/health` unauth + `database` | Chấp nhận P0. Cắt hoặc tách endpoint trước staging public. |
 | Redis compose không AUTH | Chỉ local. Prod: AUTH + không expose port. |
-| Staging Render/Vercel | Stack chốt; provision `INF-P0-004`. Staging có thể Singapore (Render); prod region VN. |
-| Region dữ liệu chốt VN | DECISIONS-OPEN #5 (2026-09-18). Vendor hosting production vẫn TBD tới Store. |
+| Staging Render/Vercel | Stack chốt; provision `INF-P0-004`. Staging Singapore (Render); prod không ràng buộc region (2026-12-04). |
+| Region dữ liệu | DECISIONS-OPEN #5: bỏ ràng buộc Việt Nam (2026-12-04). Dữ liệu có thể nằm ngoài Việt Nam: giữ TLS và backup mã hoá. |
 | Crash SaaS (Sentry staging) | SDK `INF-P1-001` / ADR 011. Tắt khi không có DSN. Event live chờ DSN dashboard. |
 | `security@` TBD | DECISIONS-OPEN #10. |
 | Sync trùng GD | Server queue `BE-P1-009` và hàng đợi offline mobile `MOB-P1-008`. RISKS R2. |
-| PDPD / store reject | RISKS R3 — API export/xóa `BE-P1-010` đã có; UI app và review luật sư vẫn còn trước store. Draft ToS/privacy `PRD-P0-002`. |
+| PDPD / store reject | RISKS R3 — API export/xóa `BE-P1-010` đã có; UI app vẫn còn trước store. Draft ToS/privacy `PRD-P0-002`. |
 | Audit chưa bảo vệ sửa/xóa | Writer `staff.user_lookup`, auth success, `user.data_export` và `user.account_delete` đã có. Bảng vẫn chưa append-only; quyền DB/integrity control chưa có. |
 | Web admin một tài khoản, chưa 2FA | `BE-P7-E03`: một người, email + mật khẩu, phiên có hạn và thu hồi được, chặn đoán. Lộ mật khẩu thì chạy lại script đổi mật khẩu (xoá mọi phiên). Thêm người hoặc 2FA là task sau. |
 | UUID audit có thể liên kết người dùng | Không FK/cascade. `BE-P1-010` giữ UUID sau khi xóa tài khoản để không phủ nhận yêu cầu; không thêm job retention. Xem ADR 008. |
@@ -203,7 +203,7 @@ Bề mặt: `GET /api/v1/account/export`, `DELETE /api/v1/account`. [Thiết k�
 - Authorization: Bearer session, owner từ session, không body `userId`. Không đòi mật khẩu vì OAuth có thể không có hash.
 - Export: snapshot của đúng owner, `no-store`, không log email/ghi chú/số tiền. Audit `user.data_export` cùng transaction; lỗi audit không trả dữ liệu.
 - Xóa: xóa dữ liệu sở hữu rồi user trong một transaction; cascade session/token/mail/OAuth. Audit `user.account_delete` trước khi xóa hàng user; lỗi audit thì rollback. UUID audit được giữ. Không grace period trên ứng dụng.
-- Residual: file JSON trên thiết bị vẫn phụ thuộc app lock; bảng audit chưa append-only; CSV và UI mobile chưa có; bản nháp retention 30 ngày chưa chốt luật sư.
+- Residual: file JSON trên thiết bị vẫn phụ thuộc app lock; bảng audit chưa append-only; CSV và UI mobile chưa có; bản nháp retention 30 ngày chưa chốt.
 
 ## SEC-P1-001 — Security test trước store
 
@@ -211,4 +211,4 @@ Review 2026-10-12: [security-test-phase1.md](security-test-phase1.md). Helmet, C
 
 `pnpm audit --prod` sau vá còn 1 high: `deepmerge-ts@7.1.5` trong `@prisma/config`. Bản vá là major 8; không nâng Prisma. Flutter outdated không có advisory; không nâng major mobile.
 
-Residual giữ nguyên: enumeration `email-step`, edge/WAF, biometric không gắn hardware key, smoke thiết bị thật, audit chưa append-only, cert pinning, luật sư trước store.
+Residual giữ nguyên: enumeration `email-step`, edge/WAF, biometric không gắn hardware key, smoke thiết bị thật, audit chưa append-only, cert pinning.
