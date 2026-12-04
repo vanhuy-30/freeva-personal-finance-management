@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { SUPPORT_FAQ } from "@/lib/faq";
+import type { FaqPair } from "@/lib/faq";
 import { routes, site } from "@/lib/site";
 import { TintIcon, type Tone } from "../app-mock";
 import { Icon, type IconName } from "../icon";
@@ -36,12 +36,12 @@ function HelpRow({ icon, tone, title, text, href }: { icon: IconName; tone: Tone
   );
 }
 
-export function SupportContent() {
+export function SupportContent({ faq }: { faq: FaqPair[] }) {
   const [query, setQuery] = useState("");
   const items = useMemo(() => {
     const q = fold(query.trim());
-    return q ? SUPPORT_FAQ.filter(([question, answer]) => fold(`${question} ${answer}`).includes(q)) : SUPPORT_FAQ;
-  }, [query]);
+    return q ? faq.filter(([question, answer]) => fold(`${question} ${answer}`).includes(q)) : faq;
+  }, [query, faq]);
 
   return (
     <>

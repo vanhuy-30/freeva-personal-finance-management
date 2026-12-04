@@ -49,7 +49,7 @@ Khung: sidebar trái, nội dung bên phải. Đăng nhập bằng staff access 
 | 4, 4b | Cờ và cấu hình, sửa giá trị (popup) | Có API |
 | 5 | Góp ý | Không (danh sách, chi tiết, đã xử lý có từ `WA-P7-E01`). Bỏ dòng "Thiết bị": app chưa gửi |
 | 6 | Gợi ý danh mục | Có API |
-| 7 | Nội dung | Lưu FAQ và văn bản pháp lý có phiên bản (`WA-P7-E01`) |
+| 7 | Nội dung | Không (FAQ có từ `WA-P7-E01`). Văn bản pháp lý chỉ xem, sửa trong repo theo chủ dự án, nên bỏ nút Sửa |
 | 8 | Nhật ký | Không (API đọc và chống sửa/xoá có từ `WA-P7-E01`) |
 
 ## W3 · Web app

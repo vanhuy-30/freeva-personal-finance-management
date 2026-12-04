@@ -1103,3 +1103,22 @@ model AppConfigMeta {
   version   Int      @default(1)
   updatedAt DateTime @updatedAt @db.Timestamptz
 }
+
+/// WA-P7-E01: one FAQ list for the app, the web support page and the web home page.
+/// Staff edit it on web admin; only published items are served. English falls back to Vietnamese.
+model FaqItem {
+  id            String   @id @default(uuid()) @db.Uuid
+  questionVi    String   @db.VarChar(200)
+  answerVi      String   @db.VarChar(2000)
+  questionEn    String?  @db.VarChar(200)
+  answerEn      String?  @db.VarChar(2000)
+  showInApp     Boolean  @default(false)
+  showOnSupport Boolean  @default(false)
+  showOnHome    Boolean  @default(false)
+  published     Boolean  @default(false)
+  sortOrder     Int
+  createdAt     DateTime @default(now()) @db.Timestamptz
+  updatedAt     DateTime @default(now()) @updatedAt @db.Timestamptz
+
+  @@index([sortOrder])
+}
