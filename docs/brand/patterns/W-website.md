@@ -47,7 +47,7 @@ Khung: sidebar trái, nội dung bên phải. Đăng nhập bằng staff access 
 | 2 | Tổng quan | Số đếm và biểu đồ (`WA-P7-E01`); tỷ lệ không lỗi lấy từ Sentry |
 | 3 | Người dùng | Không (khoá, đăng xuất mọi thiết bị, tra cứu gần đây có từ `WA-P7-E01`). Xoá tài khoản: hướng dẫn tự xoá trong app hoặc trang web xoá tài khoản |
 | 4, 4b | Cờ và cấu hình, sửa giá trị (popup) | Có API |
-| 5 | Góp ý | Danh sách, chi tiết, trạng thái (hiện chỉ có `POST /feedback`) |
+| 5 | Góp ý | Không (danh sách, chi tiết, đã xử lý có từ `WA-P7-E01`). Bỏ dòng "Thiết bị": app chưa gửi |
 | 6 | Gợi ý danh mục | Có API |
 | 7 | Nội dung | Lưu FAQ và văn bản pháp lý có phiên bản (`WA-P7-E01`) |
 | 8 | Nhật ký | Không (API đọc và chống sửa/xoá có từ `WA-P7-E01`) |

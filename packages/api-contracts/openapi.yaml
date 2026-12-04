@@ -6300,6 +6300,183 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorEnvelope'
+  /api/admin/feedback:
+    get:
+      operationId: listFeedback
+      tags: [Admin]
+      summary: List what users sent from Góp ý (WA-P7-E01)
+      description: Newest first. No email or user id. counts gives the tab numbers per kind for the same topic and status (kind filter ignored). Cache-Control no-store.
+      security:
+        - StaffBearer: []
+      parameters:
+        - name: kind
+          in: query
+          schema:
+            type: string
+            enum: [bug, idea, praise]
+        - name: topic
+          in: query
+          schema:
+            type: string
+            enum: [record, reports, wallets, categories, appearance, other]
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [open, handled, all]
+            default: open
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100000
+            default: 1
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 500
+            default: 50
+      responses:
+        '200':
+          description: One page and the totals
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminFeedbackPage'
+        '400':
+          description: Invalid filter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '401':
+          description: Missing or invalid staff credential
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /api/admin/feedback/{id}:
+    get:
+      operationId: getFeedback
+      tags: [Admin]
+      summary: One feedback item (WA-P7-E01)
+      description: replyEmail is the sender's account email, only when allowReply is true; that read writes audit staff.feedback_view in the same transaction. Cache-Control no-store.
+      security:
+        - StaffBearer: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The item
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminFeedbackDetail'
+        '400':
+          description: id is not a UUID
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '401':
+          description: Missing or invalid staff credential
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: No such feedback (FEEDBACK_NOT_FOUND)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /api/admin/feedback/{id}/handled:
+    put:
+      operationId: markFeedbackHandled
+      tags: [Admin]
+      summary: Mark handled (WA-P7-E01)
+      description: Sets handledAt (kept if already set) and writes audit staff.feedback_handle. Cache-Control no-store.
+      security:
+        - StaffBearer: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The item after the change
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminFeedbackItem'
+        '400':
+          description: id is not a UUID
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '401':
+          description: Missing or invalid staff credential
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: No such feedback (FEEDBACK_NOT_FOUND)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+    delete:
+      operationId: reopenFeedback
+      tags: [Admin]
+      summary: Back to not handled (WA-P7-E01)
+      description: Clears handledAt and writes audit staff.feedback_reopen. Cache-Control no-store.
+      security:
+        - StaffBearer: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The item after the change
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminFeedbackItem'
+        '400':
+          description: id is not a UUID
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '401':
+          description: Missing or invalid staff credential
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: No such feedback (FEEDBACK_NOT_FOUND)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
   /api/admin/audit-events:
     get:
       operationId: listAuditEvents
@@ -11780,6 +11957,72 @@ components:
                 description: What was searched (never the value). Null for lookups recorded before WA-P7-E01.
               found:
                 type: boolean
+    AdminFeedbackItem:
+      type: object
+      additionalProperties: false
+      required: [id, kind, topic, message, allowReply, appVersion, createdAt, handledAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum: [bug, idea, praise]
+        topic:
+          type: string
+          enum: [record, reports, wallets, categories, appearance, other]
+        message:
+          type: string
+          maxLength: 2000
+        allowReply:
+          type: boolean
+        appVersion:
+          type: string
+          example: 1.0.0+12
+        createdAt:
+          type: string
+          format: date-time
+        handledAt:
+          type: [string, 'null']
+          format: date-time
+    AdminFeedbackDetail:
+      allOf:
+        - $ref: '#/components/schemas/AdminFeedbackItem'
+        - type: object
+          required: [replyEmail]
+          properties:
+            replyEmail:
+              type: [string, 'null']
+              format: email
+              description: Only when allowReply; null otherwise.
+    AdminFeedbackPage:
+      type: object
+      additionalProperties: false
+      required: [total, counts, page, pageSize, items]
+      properties:
+        total:
+          type: integer
+          minimum: 0
+        counts:
+          type: object
+          additionalProperties: false
+          required: [all, bug, idea, praise]
+          properties:
+            all: {type: integer, minimum: 0}
+            bug: {type: integer, minimum: 0}
+            idea: {type: integer, minimum: 0}
+            praise: {type: integer, minimum: 0}
+        page:
+          type: integer
+          minimum: 1
+        pageSize:
+          type: integer
+          minimum: 1
+          maximum: 500
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminFeedbackItem'
     AdminAuditEventPage:
       type: object
       additionalProperties: false

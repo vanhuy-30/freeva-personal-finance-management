@@ -273,18 +273,21 @@ model Category {
 
 /// Support feedback from the Góp ý screen (DS-P2-003). Text only; deleted with the account.
 model Feedback {
-  id         String   @id @default(uuid()) @db.Uuid
-  userId     String   @db.Uuid
-  kind       String   @db.VarChar(10)
-  topic      String   @db.VarChar(20)
-  message    String   @db.VarChar(2000)
+  id         String    @id @default(uuid()) @db.Uuid
+  userId     String    @db.Uuid
+  kind       String    @db.VarChar(10)
+  topic      String    @db.VarChar(20)
+  message    String    @db.VarChar(2000)
   allowReply Boolean
-  appVersion String   @db.VarChar(30)
-  createdAt  DateTime @default(now()) @db.Timestamptz
+  appVersion String    @db.VarChar(30)
+  createdAt  DateTime  @default(now()) @db.Timestamptz
+  /// WA-P7-E01: when staff marked it handled on web admin; null = not handled yet.
+  handledAt  DateTime? @db.Timestamptz
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, createdAt])
+  @@index([createdAt])
 }
 
 /// PRD-P5-E01: a merchant the user filed under a category after a suggestion (BE-P5-E03 writes it).
