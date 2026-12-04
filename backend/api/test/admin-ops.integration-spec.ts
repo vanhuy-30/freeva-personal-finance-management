@@ -11,6 +11,7 @@ import { AuthModule } from '../src/modules/auth/auth.module';
 import { AuthCrypto } from '../src/modules/auth/infrastructure/auth-crypto';
 import { AuthMailWorker } from '../src/modules/auth/infrastructure/auth-mail.worker';
 import { purgeAuditEvents } from './support/audit-purge';
+import { removeStaff, seedStaffSession } from './support/staff-session';
 
 const databaseUrl = process.env.AUTH_TEST_DATABASE_URL;
 if (!databaseUrl || new URL(databaseUrl).pathname !== '/auth_test') {
@@ -34,7 +35,6 @@ describe('WA-P7-E01 admin: audit log, lock, sign out everywhere (HTTP + PostgreS
         ConfigModule.forRoot({ ignoreEnvFile: true, isGlobal: true, load: [() => ({
           AUTH_SECRET_KEY: randomBytes(32).toString('hex'), NODE_ENV: 'test', MAIL_PROVIDER: 'smtp',
           SMTP_HOST: 'localhost', SMTP_PORT: '1025', MAIL_FROM: 'noreply@example.test',
-          STAFF_AUTH_TOKEN: staffToken, STAFF_ACTOR_ID: staffActorId,
         })] }),
         PrismaModule, AuthModule, AdminUserLookupModule, AdminAuditModule,
       ],
@@ -45,6 +45,7 @@ describe('WA-P7-E01 admin: audit log, lock, sign out everywhere (HTTP + PostgreS
     await app.listen(0, '127.0.0.1');
     base = await app.getUrl();
     prisma = app.get(PrismaService);
+    await seedStaffSession(prisma, staffActorId, staffToken);
     await app.get(AuthMailWorker).onModuleDestroy();
   });
 
@@ -65,6 +66,7 @@ describe('WA-P7-E01 admin: audit log, lock, sign out everywhere (HTTP + PostgreS
     await prisma.user.deleteMany({ where: { id: userId } });
   });
   afterAll(async () => {
+    await removeStaff(prisma, staffActorId);
     await app?.close();
   });
 

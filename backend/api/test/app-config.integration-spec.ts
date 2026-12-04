@@ -12,6 +12,7 @@ import { ProfileModule } from '../src/modules/profile/profile.module';
 import { TransactionImportModule } from '../src/modules/transaction-import/transaction-import.module';
 import { TransactionModule } from '../src/modules/transactions/transaction.module';
 import { purgeAuditEvents } from './support/audit-purge';
+import { removeStaff, seedStaffSession } from './support/staff-session';
 
 const databaseUrl = process.env.AUTH_TEST_DATABASE_URL;
 if (!databaseUrl || new URL(databaseUrl).pathname !== '/auth_test') {
@@ -33,7 +34,6 @@ describe('BE-P5-E08 app config HTTP + PostgreSQL', () => {
         ConfigModule.forRoot({ ignoreEnvFile: true, isGlobal: true, load: [() => ({
           AUTH_SECRET_KEY: randomBytes(32).toString('hex'), NODE_ENV: 'test', MAIL_PROVIDER: 'smtp',
           SMTP_HOST: 'localhost', SMTP_PORT: '1025', MAIL_FROM: 'noreply@example.test',
-          STAFF_AUTH_TOKEN: staffToken, STAFF_ACTOR_ID: staffActorId,
         })] }),
         PrismaModule, AppConfigModule, AccountModule, TransactionModule, TransactionImportModule, ProfileModule,
       ],
@@ -44,6 +44,7 @@ describe('BE-P5-E08 app config HTTP + PostgreSQL', () => {
     await app.listen(0, '127.0.0.1');
     base = await app.getUrl();
     prisma = app.get(PrismaService);
+    await seedStaffSession(prisma, staffActorId, staffToken);
     await app.get(AuthMailWorker).onModuleDestroy();
   });
 
@@ -69,6 +70,7 @@ describe('BE-P5-E08 app config HTTP + PostgreSQL', () => {
       await prisma.authSession.deleteMany({ where: { userId: { in: fixtureUsers } } });
       await prisma.user.deleteMany({ where: { id: { in: fixtureUsers } } });
     }
+    await removeStaff(prisma, staffActorId);
     await app?.close();
   });
 

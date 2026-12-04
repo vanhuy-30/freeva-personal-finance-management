@@ -20,6 +20,9 @@ export type AuditPage = { total: number; page: number; pageSize: number; items: 
 /** Event keys staff can filter by, in the order the menu shows them. */
 export const ACTION_LABELS: Record<string, string> = {
   "staff.sign_in": "Đăng nhập quản trị",
+  "staff.sign_out": "Đăng xuất quản trị",
+  "staff.account_create": "Tạo tài khoản quản trị",
+  "staff.account_reset": "Đổi mật khẩu quản trị",
   "staff.user_lookup": "Tra cứu người dùng",
   "staff.user_sign_out_all": "Đăng xuất mọi thiết bị",
   "staff.user_lock": "Khoá tài khoản",

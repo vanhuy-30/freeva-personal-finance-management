@@ -6089,15 +6089,29 @@ paths:
     post:
       operationId: signInStaff
       tags: [Admin]
-      summary: Admin sign-in check, audited
-      description: Checks the staff Bearer token and writes audit staff.sign_in (success as actor staff; failure as actor system, no token stored). Rate limited per source IP (30 per 15 minutes), which also caps guessing the token. The admin web calls it once at sign-in. Cache-Control no-store.
-      security:
-        - StaffBearer: []
+      summary: Web admin sign-in with email and password
+      description: BE-P7-E03. The one admin account (StaffAccount, set by `pnpm --filter @freeva/api staff:account`). Returns an opaque session token for StaffBearer, valid 8 hours, not extended by use. Wrong password and unknown email both return 401 STAFF_AUTH_INVALID. Every attempt writes audit staff.sign_in (success as actor staff with the session, in one transaction; failure as actor system). Rate limited 5 per email and 30 per source IP in 15 minutes. Cache-Control no-store.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffSignInRequest'
       responses:
-        '204':
-          description: Token accepted
+        '201':
+          description: Signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffSession'
+        '400':
+          description: Body is not an email and a password (VALIDATION_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
         '401':
-          description: Missing or wrong staff token (STAFF_AUTH_INVALID)
+          description: Wrong email or password (STAFF_AUTH_INVALID)
           content:
             application/json:
               schema:
@@ -6115,7 +6129,44 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorEnvelope'
         '503':
-          description: Staff auth not configured, or audit storage unavailable; fails closed.
+          description: Database or audit storage unavailable; fails closed (AUTH_UNAVAILABLE).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /api/admin/sessions/current:
+    get:
+      operationId: getCurrentStaffSession
+      tags: [Admin]
+      summary: Who is signed in to web admin
+      description: BE-P7-E03. The account's email and when this session ends. Cache-Control no-store.
+      security:
+        - StaffBearer: []
+      responses:
+        '200':
+          description: Current session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffCurrentSession'
+        '401':
+          description: Missing, expired or signed-out session (STAFF_AUTH_INVALID)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+    delete:
+      operationId: signOutStaff
+      tags: [Admin]
+      summary: Sign out of web admin
+      description: BE-P7-E03. Deletes this session, so its token stops working at once, and writes audit staff.sign_out.
+      security:
+        - StaffBearer: []
+      responses:
+        '204':
+          description: Signed out
+        '401':
+          description: Missing, expired or signed-out session (STAFF_AUTH_INVALID)
           content:
             application/json:
               schema:
@@ -8409,7 +8460,7 @@ components:
           schema:
             $ref: '#/components/schemas/ErrorEnvelope'
     AppConfigUnavailable:
-      description: APP_CONFIG_UNAVAILABLE, STAFF_AUTH_NOT_CONFIGURED or authentication unavailable
+      description: APP_CONFIG_UNAVAILABLE or authentication unavailable
       headers:
         Cache-Control:
           schema:
@@ -8574,6 +8625,7 @@ components:
       type: http
       scheme: bearer
       bearerFormat: opaque
+      description: BE-P7-E03. Session token from POST /api/admin/sessions (64 hex, 8 hours). App user tokens are not accepted.
     UserBearer:
       type: http
       scheme: bearer
@@ -12132,6 +12184,43 @@ components:
         database:
           type: string
           enum: [up, down]
+    StaffSignInRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+          description: Trimmed and lower-cased before matching.
+        password:
+          type: string
+          minLength: 1
+          maxLength: 128
+    StaffSession:
+      type: object
+      required: [token, expiresAt, email]
+      properties:
+        token:
+          type: string
+          pattern: '^[a-f0-9]{64}$'
+          description: Send as StaffBearer. Only its SHA-256 is stored.
+        expiresAt:
+          type: string
+          format: date-time
+        email:
+          type: string
+          format: email
+    StaffCurrentSession:
+      type: object
+      required: [expiresAt, email]
+      properties:
+        expiresAt:
+          type: string
+          format: date-time
+        email:
+          type: string
+          format: email
     StaffUserLookupRequest:
       oneOf:
         - type: object

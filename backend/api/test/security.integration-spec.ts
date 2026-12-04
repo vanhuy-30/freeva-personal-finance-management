@@ -9,6 +9,7 @@ import { AdminUserLookupModule } from '../src/modules/admin-user-lookup/admin-us
 import { AuthModule } from '../src/modules/auth/auth.module';
 import { AuthMailWorker } from '../src/modules/auth/infrastructure/auth-mail.worker';
 import { HealthModule } from '../src/modules/health/health.module';
+import { removeStaff, seedStaffSession } from './support/staff-session';
 
 const databaseUrl = process.env.AUTH_TEST_DATABASE_URL;
 if (!databaseUrl || new URL(databaseUrl).pathname !== '/auth_test') {
@@ -18,8 +19,8 @@ if (!databaseUrl || new URL(databaseUrl).pathname !== '/auth_test') {
 }
 process.env.DATABASE_URL = databaseUrl;
 
-const staffToken = 's'.repeat(40);
-const staffActorId = '00000000-0000-4000-8000-000000000001';
+const staffToken = randomBytes(32).toString('hex');
+const staffActorId = randomUUID();
 const allowedOrigin = 'http://localhost:3001';
 
 describe('SEC-P1-001 HTTP + PostgreSQL', () => {
@@ -43,8 +44,6 @@ describe('SEC-P1-001 HTTP + PostgreSQL', () => {
               SMTP_HOST: 'localhost',
               SMTP_PORT: '1025',
               MAIL_FROM: 'noreply@example.test',
-              STAFF_AUTH_TOKEN: staffToken,
-              STAFF_ACTOR_ID: staffActorId,
             }),
           ],
         }),
@@ -60,6 +59,7 @@ describe('SEC-P1-001 HTTP + PostgreSQL', () => {
     await app.listen(0, '127.0.0.1');
     base = await app.getUrl();
     prisma = app.get(PrismaService);
+    await seedStaffSession(prisma, staffActorId, staffToken);
     await app.get(AuthMailWorker).onModuleDestroy();
   });
 
@@ -67,6 +67,7 @@ describe('SEC-P1-001 HTTP + PostgreSQL', () => {
     if (previousCors === undefined) delete process.env.CORS_ORIGINS;
     else process.env.CORS_ORIGINS = previousCors;
     if (prisma) await prisma.authRateLimit.deleteMany();
+    await removeStaff(prisma, staffActorId);
     await app?.close();
   });
 

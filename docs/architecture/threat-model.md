@@ -16,7 +16,7 @@ Cập nhật khi thêm bề mặt (endpoint, client, bên thứ ba) hoặc trư�
 | Actor | Mô tả |
 |---|---|
 | End user | Chủ tài khoản trên Flutter. |
-| Staff admin | Nhân viên nội bộ; role `staff` trên cùng API. Không phải user. |
+| Staff admin | Một người vận hành, một tài khoản email + mật khẩu riêng (`BE-P7-E03`) trên cùng API. Không phải user. |
 | Attacker mạng | Không auth; quét API, giả origin, brute-force (P1). |
 | Attacker thiết bị | Máy mất / mượn; đọc số dư, session trên client. |
 | Staff độc hại / tài khoản staff lộ | Tra cứu PII ngoài nhu cầu hỗ trợ. |
@@ -81,8 +81,8 @@ Chỉ những gì đang chạy.
 | Compose Postgres `:5434` | User/password dev `freeva`/`freeva`. Chỉ local. |
 | Redis `:6379` | Không AUTH trên compose. Chỉ local. |
 | Mailhog `:1025` / `:8025` | Fake SMTP + UI. Không dùng prod. |
-| Web admin `:3001` | Health + form tra cứu chính xác email/UUID. Credential nhập dạng password cho từng request, không lưu URL/local storage. |
-| `POST /api/admin/user-lookups` | Bearer staff từ env (tối thiểu 32 ký tự), trả hồ sơ tối thiểu, không dữ liệu tài chính. Thiếu/sai config thì fail closed. |
+| Web admin `:3001` | Đăng nhập email + mật khẩu, token phiên chỉ trong cookie httpOnly 8 giờ; không lưu URL/local storage (`BE-P7-E03`). |
+| `POST /api/admin/user-lookups` | Bearer phiên staff (`StaffAuthGuard`), trả hồ sơ tối thiểu, không dữ liệu tài chính. |
 | Flutter shell | Splash + home. Chưa gọi API. |
 | Logger Pino | Redact nested 1–2 cấp (`pino-redact.ts`). Checklist: [pii-log-checklist.md](pii-log-checklist.md) (`SEC-P0-003`). |
 | Git / CI / `.env.example` | Secret không commit ([secrets.md](../infrastructure/secrets.md)). Prod secret manager TBD. |
@@ -109,7 +109,7 @@ Các hàng dưới còn planned; auth/session đã triển khai được ghi ri�
 | Security test trước store | `SEC-P1-001` đã rà 2026-10-12 — [security-test-phase1.md](security-test-phase1.md) |
 | Ghi audit thực tế cho export / xóa | `BE-P1-010` ghi `user.data_export` và `user.account_delete` fail closed; schema nền `BE-P0-004`; lookup staff `WA-P0-002` |
 
-Auth user: Bearer (`/api/v1` khi gắn Phase 1). Admin P0 dùng opaque Bearer secret ánh xạ một staff UUID; mobile không nhúng API secret.
+Auth user: Bearer (`/api/v1` khi gắn Phase 1). Admin dùng phiên opaque 8 giờ từ đăng nhập email + mật khẩu của một tài khoản staff (`BE-P7-E03`); mobile không nhúng API secret.
 
 ## STRIDE
 
@@ -117,7 +117,7 @@ Auth user: Bearer (`/api/v1` khi gắn Phase 1). Admin P0 dùng opaque Bearer se
 |---|---|---|---|---|
 | T-S01 | S | API P1 | Giả danh user (credential stuffing, session đánh cắp) | Đã có Argon2id, email verification độc lập với login, DB session 7 ngày, revoke tức thời ở request tiếp theo, reset thu hồi toàn bộ. [ADR 009](adr/009-email-auth-sessions.md). |
 | T-S02 | S | Mobile | Mở app trên máy người khác | `MOB-P1-001` PIN/biometric. P0: chưa lock. |
-| T-S03 | S | Admin | Giả staff / đánh cắp shared credential | Role `staff` ≠ user; Bearer token tối thiểu 32 ký tự, timing-safe compare, header redact, actor UUID từ server env. Single-staff credential P0 phải rotate khi nghi lộ và thay bằng identity/session/revoke trước production. |
+| T-S03 | S | Admin | Đoán / đánh cắp mật khẩu hoặc phiên admin | `BE-P7-E03`: mật khẩu argon2id ≥12 ký tự đặt bằng script, không có API tạo tài khoản hay quên mật khẩu. Đăng nhập chặn 5 lần/email, 30 lần/IP mỗi 15 phút; email lạ và sai mật khẩu trả lỗi như nhau, thời gian như nhau. Phiên 8 giờ, DB chỉ giữ SHA-256, đăng xuất xoá phiên; đổi mật khẩu bằng script xoá mọi phiên. Cookie httpOnly, SameSite=Strict, Secure. Chưa có 2FA. |
 | T-T01 | T | CRUD GD P1 | Sửa số tiền / transfer lệch / IDOR `userId` | Isolation theo `userId`. Transfer hai leg cân bằng — `BE-P1-005`, `QA-P0-002`. ValidationPipe đã chặn field lạ P0. |
 | T-T02 | T | Sync P1 | Trùng hoặc ghi đè GD khi offline | `POST /api/v1/sync`: unique `(userId, clientId)`, conflict version không ghi đè, `review` khi amount khác, gợi ý trùng 10 phút. Hàng đợi mobile `MOB-P1-008` gộp mutation và retry theo `clientId`. [sync.md](sync.md), [mobile-sync.md](mobile-sync.md). |
 | T-T03 | T | Compose | Đổi data local nếu port bind máy | Chấp nhận local. Không bind compose ra internet; không trỏ local vào prod DB. |
@@ -130,7 +130,7 @@ Auth user: Bearer (`/api/v1` khi gắn Phase 1). Admin P0 dùng opaque Bearer se
 | T-I05 | I | Export | File xuất chứa PII trên thiết bị mất | API trả JSON chỉ cho session của owner và `no-store` (`BE-P1-010`). File nằm trên thiết bị vẫn phụ thuộc app lock. Privacy: [privacy-compliance.md](privacy-compliance.md). |
 | T-D01 | D | `GET /api/health` | Flood health / mở connection DB | P0: chấp nhận local. P1 staging: rate limit / tách liveness không đụng DB nếu cần. |
 | T-D02 | D | Login P1 | Brute-force / OTP spam | Đã có atomic PostgreSQL rate limit 30/IP + 5/email/operation/15 phút, trước hash/validation; Retry-After, storage lỗi fail closed. |
-| T-E01 | E | Admin | Staff thấy dữ liệu user hoặc dashboard KD | Endpoint staff chỉ exact lookup, response hồ sơ tối thiểu, không số dư/GD/list tổng; **không** dashboard kinh doanh P0. Shared role chưa phân quyền chi tiết. |
+| T-E01 | E | Admin | Staff thấy dữ liệu user hoặc dashboard KD | Endpoint staff chỉ exact lookup, response hồ sơ tối thiểu, không số dư/GD/list tổng; **không** dashboard kinh doanh P0. Chỉ một tài khoản admin, không phân vai trò (chủ dự án chốt 2026-12-04). |
 | T-E02 | E | API P1 | User A đọc/ghi resource user B | Mọi query user-owned lọc `userId`. OpenAPI + guard Phase 1. |
 
 ## Ngoài phạm vi P0/P1
@@ -154,7 +154,7 @@ Auth user: Bearer (`/api/v1` khi gắn Phase 1). Admin P0 dùng opaque Bearer se
 | Sync trùng GD | Server queue `BE-P1-009` và hàng đợi offline mobile `MOB-P1-008`. RISKS R2. |
 | PDPD / store reject | RISKS R3 — API export/xóa `BE-P1-010` đã có; UI app và review luật sư vẫn còn trước store. Draft ToS/privacy `PRD-P0-002`. |
 | Audit chưa bảo vệ sửa/xóa | Writer `staff.user_lookup`, auth success, `user.data_export` và `user.account_delete` đã có. Bảng vẫn chưa append-only; quyền DB/integrity control chưa có. |
-| Credential staff P0 dùng chung cho một actor | Chỉ dùng nội bộ; token dài, secret env, timing-safe compare, rotate khi nghi lộ. Chưa có individual identity/session/revoke/rate limit; phải thay trước production hoặc nhiều staff. |
+| Web admin một tài khoản, chưa 2FA | `BE-P7-E03`: một người, email + mật khẩu, phiên có hạn và thu hồi được, chặn đoán. Lộ mật khẩu thì chạy lại script đổi mật khẩu (xoá mọi phiên). Thêm người hoặc 2FA là task sau. |
 | UUID audit có thể liên kết người dùng | Không FK/cascade. `BE-P1-010` giữ UUID sau khi xóa tài khoản để không phủ nhận yêu cầu; không thêm job retention. Xem ADR 008. |
 
 ## Cách cập nhật

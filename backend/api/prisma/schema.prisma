@@ -1122,3 +1122,29 @@ model FaqItem {
 
   @@index([sortOrder])
 }
+
+/// BE-P7-E03: the one person who signs in to web admin. Not an app user: own table, own sessions.
+/// Exactly one row, set by `pnpm --filter @freeva/api staff:account` (scripts/staff-account.cjs).
+/// Email is stored trimmed and lower-cased; only the argon2id hash of the password is kept.
+model StaffAccount {
+  id           String         @id @default(uuid()) @db.Uuid
+  email        String         @unique @db.VarChar(254)
+  passwordHash String
+  createdAt    DateTime       @default(now()) @db.Timestamptz
+  updatedAt    DateTime       @default(now()) @updatedAt @db.Timestamptz
+  sessions     StaffSession[]
+}
+
+/// BE-P7-E03: one web admin sign-in. Only the SHA-256 of the token is kept; it ends at expiresAt
+/// (8 hours, no sliding) or when deleted (sign out, password reset).
+model StaffSession {
+  id        String       @id @default(uuid()) @db.Uuid
+  staffId   String       @db.Uuid
+  tokenHash String       @unique @db.Char(64)
+  createdAt DateTime     @default(now()) @db.Timestamptz
+  expiresAt DateTime     @db.Timestamptz
+  staff     StaffAccount @relation(fields: [staffId], references: [id], onDelete: Cascade)
+
+  @@index([staffId, createdAt])
+  @@index([expiresAt])
+}

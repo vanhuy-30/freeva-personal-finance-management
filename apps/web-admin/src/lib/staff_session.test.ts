@@ -4,6 +4,7 @@ import {
   STAFF_SESSION_MAX_AGE,
   clearedStaffCookieOptions,
   normalizeStaffToken,
+  readSignIn,
   staffCookieOptions,
 } from "./staff_session.ts";
 
@@ -30,20 +31,28 @@ describe("WA-P2-105 staff cookie", () => {
   });
 });
 
-describe("WA-P2-105 staff token input", () => {
-  const token = "a".repeat(32);
-
-  it("trims and accepts a long printable token", () => {
-    assert.equal(normalizeStaffToken(`  ${token}\n`), token);
-    assert.equal(normalizeStaffToken("Zx9-_.~+/=" + "k".repeat(30)), "Zx9-_.~+/=" + "k".repeat(30));
-  });
-
-  it("rejects what the API would refuse anyway", () => {
+describe("BE-P7-E03 session token in the cookie", () => {
+  it("accepts only the API's 64-hex session token", () => {
+    const token = "0123456789abcdef".repeat(4);
+    assert.equal(normalizeStaffToken(token), token);
     assert.equal(normalizeStaffToken(undefined), null);
     assert.equal(normalizeStaffToken(""), null);
-    assert.equal(normalizeStaffToken("a".repeat(31)), null);
-    assert.equal(normalizeStaffToken("a".repeat(513)), null);
-    assert.equal(normalizeStaffToken(`${token} b`), null);
-    assert.equal(normalizeStaffToken(`${token}é`), null);
+    assert.equal(normalizeStaffToken(token.slice(1)), null);
+    assert.equal(normalizeStaffToken(token.toUpperCase()), null);
+    assert.equal(normalizeStaffToken(`${token} `), null);
+  });
+});
+
+describe("BE-P7-E03 sign-in form input", () => {
+  it("trims and lower-cases the email and keeps the password as typed", () => {
+    assert.deepEqual(readSignIn("  Owner@Example.com ", " pass word "), { email: "owner@example.com", password: " pass word " });
+  });
+
+  it("refuses what the API would refuse anyway", () => {
+    assert.equal(readSignIn(null, "x"), null);
+    assert.equal(readSignIn("not-an-email", "x"), null);
+    assert.equal(readSignIn("a@b.c", ""), null);
+    assert.equal(readSignIn("a@b.c", "x".repeat(129)), null);
+    assert.equal(readSignIn(`${"a".repeat(251)}@b.c`, "x"), null);
   });
 });

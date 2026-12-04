@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { readStaffToken } from "../../lib/staff_api";
+import { staffFetch } from "../../lib/staff_api";
 import { IconLogOut } from "../icons";
 import { signOut } from "../login/actions";
 import { AdminBadge } from "../ui";
@@ -11,7 +11,12 @@ export const dynamic = "force-dynamic";
 
 // WA-P2-105 · shell from the W2 boards: 260px white sidebar, content on the subtle background.
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  if (!(await readStaffToken())) redirect("/login");
+  // BE-P7-E03: no cookie → staffFetch sends to /login; a session the API ended (signed out,
+  // expired, password reset) → /login too. A network blip still shows the page without the email.
+  const response = await staffFetch("/api/admin/sessions/current");
+  if (response?.status === 401) redirect("/login");
+  const email = response?.ok ? (((await response.json()) as { email?: unknown }).email ?? null) : null;
+  const staffEmail = typeof email === "string" ? email : null;
 
   return (
     <div className="ad-shell flex min-h-screen" style={{ background: "var(--color-bg-subtle)", color: "var(--color-text-primary)" }}>
@@ -35,11 +40,11 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <AdminBadge style={{ marginLeft: "auto" }} />
         </Link>
         <SidebarNav />
-        <StaffCard />
+        <StaffCard email={staffEmail} />
       </aside>
       <MobileNav>
         <SidebarNav />
-        <StaffCard />
+        <StaffCard email={staffEmail} />
       </MobileNav>
       <main className="ad-main flex min-w-0 grow flex-col" style={{ padding: "32px 40px 48px 40px", gap: 24 }}>
         {children}
@@ -49,7 +54,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 }
 
 /** Shared by the sidebar and the phone menu: who is signed in, and sign out. */
-function StaffCard() {
+function StaffCard({ email }: { email: string | null }) {
   return (
     <div className="flex flex-col" style={{ marginTop: "auto", gap: 12 }}>
       <div
@@ -69,11 +74,15 @@ function StaffCard() {
           }}
           aria-hidden="true"
         >
-          Q
+          {email ? email[0].toUpperCase() : "Q"}
         </span>
         <span className="flex min-w-0 flex-col">
           <span style={{ fontSize: 14, fontWeight: 600 }}>Quản trị viên</span>
-          <span style={{ fontSize: 12, color: "var(--color-text-disabled)" }}>Tài khoản chung</span>
+          {email ? (
+            <span className="truncate" style={{ fontSize: 12, color: "var(--color-text-disabled)" }} title={email}>
+              {email}
+            </span>
+          ) : null}
         </span>
         <form action={signOut} style={{ marginLeft: "auto" }}>
           <button
