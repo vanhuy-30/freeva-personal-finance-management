@@ -115,6 +115,8 @@ class ExportHarness {
       profile,
       auth,
       testServerConfigModel(),
+      // Pinned so "this month" (and the goldens) don't move with today's date.
+      () => DateTime(2026, 11, 15, 12),
     );
     return ExportHarness._(model, api, sharer, transactions, profile, auth);
   }
