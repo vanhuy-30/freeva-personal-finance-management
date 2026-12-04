@@ -6300,6 +6300,41 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorEnvelope'
+  /api/admin/overview:
+    get:
+      operationId: getAdminOverview
+      tags: [Admin]
+      summary: Counts for Tổng quan (WA-P7-E01)
+      description: Straight from the database, counts only (no amounts, notes, emails or ids). Days are Vietnam days (UTC+7). activeLast30Days = users with a session used in the last 30 days (sessions are touched at most hourly). transactions counts rows created that day and not deleted. Cache-Control no-store.
+      security:
+        - StaffBearer: []
+      parameters:
+        - name: days
+          in: query
+          description: Window of newUsersPerDay, ending today.
+          schema:
+            type: integer
+            enum: [7, 30, 90]
+            default: 30
+      responses:
+        '200':
+          description: The counts
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminOverview'
+        '400':
+          description: days not 7, 30 or 90
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '401':
+          description: Missing or invalid staff credential
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
   /api/admin/feedback:
     get:
       operationId: listFeedback
@@ -11957,6 +11992,53 @@ components:
                 description: What was searched (never the value). Null for lookups recorded before WA-P7-E01.
               found:
                 type: boolean
+    AdminOverview:
+      type: object
+      additionalProperties: false
+      required: [generatedAt, users, transactions, newUsersPerDay, recentConfigChanges]
+      properties:
+        generatedAt:
+          type: string
+          format: date-time
+        users:
+          type: object
+          additionalProperties: false
+          required: [total, newLast7Days, activeLast30Days]
+          properties:
+            total: {type: integer, minimum: 0}
+            newLast7Days: {type: integer, minimum: 0}
+            activeLast30Days: {type: integer, minimum: 0}
+        transactions:
+          type: object
+          additionalProperties: false
+          required: [today, yesterday]
+          properties:
+            today: {type: integer, minimum: 0}
+            yesterday: {type: integer, minimum: 0}
+        newUsersPerDay:
+          type: array
+          description: One entry per Vietnam day, oldest first, zeros included.
+          items:
+            type: object
+            additionalProperties: false
+            required: [date, count]
+            properties:
+              date: {type: string, format: date}
+              count: {type: integer, minimum: 0}
+        recentConfigChanges:
+          type: array
+          maxItems: 3
+          description: Latest flag or config changes, newest first. before/after null = default (value) or never set (flag).
+          items:
+            type: object
+            additionalProperties: false
+            required: [kind, key, before, after, occurredAt]
+            properties:
+              kind: {type: string, enum: [flag, value]}
+              key: {type: string}
+              before: {}
+              after: {}
+              occurredAt: {type: string, format: date-time}
     AdminFeedbackItem:
       type: object
       additionalProperties: false
