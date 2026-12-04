@@ -7,6 +7,7 @@ import { PrismaModule } from '../src/infrastructure/prisma/prisma.module';
 import { PrismaService } from '../src/infrastructure/prisma/prisma.service';
 import { AdminFeedbackModule } from '../src/modules/admin-feedback/admin-feedback.module';
 import { purgeAuditEvents } from './support/audit-purge';
+import { removeStaff, seedStaffSession } from './support/staff-session';
 
 const databaseUrl = process.env.AUTH_TEST_DATABASE_URL;
 if (!databaseUrl || new URL(databaseUrl).pathname !== '/auth_test') {
@@ -31,7 +32,7 @@ describe('WA-P7-E01 admin Góp ý (HTTP + PostgreSQL)', () => {
     const module = await Test.createTestingModule({
       imports: [
         ConfigModule.forRoot({ ignoreEnvFile: true, isGlobal: true, load: [() => ({
-          NODE_ENV: 'test', STAFF_AUTH_TOKEN: staffToken, STAFF_ACTOR_ID: staffActorId,
+          NODE_ENV: 'test',
         })] }),
         PrismaModule, AdminFeedbackModule,
       ],
@@ -42,6 +43,7 @@ describe('WA-P7-E01 admin Góp ý (HTTP + PostgreSQL)', () => {
     await app.listen(0, '127.0.0.1');
     base = await app.getUrl();
     prisma = app.get(PrismaService);
+    await seedStaffSession(prisma, staffActorId, staffToken);
   });
 
   beforeEach(async () => {
@@ -66,6 +68,7 @@ describe('WA-P7-E01 admin Góp ý (HTTP + PostgreSQL)', () => {
     await prisma.user.deleteMany({ where: { id: userId } });
   });
   afterAll(async () => {
+    await removeStaff(prisma, staffActorId);
     await app?.close();
   });
 

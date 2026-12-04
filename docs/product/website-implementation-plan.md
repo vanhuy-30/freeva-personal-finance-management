@@ -4,7 +4,7 @@ Bản nháp ngày 2026-12-02, chưa đưa vào `tasks/`. Thiết kế: [W-websit
 
 ## Hiện trạng
 
-- `apps/web-admin`: Next 16 (App Router), Tailwind 4, `@freeva/design-tokens`, Sentry, deploy Vercel. Đang có hai trang: tra cứu người dùng và cờ/cấu hình. Đăng nhập staff bằng token chung trong env (`STAFF_AUTH_TOKEN`).
+- `apps/web-admin`: Next 16 (App Router), Tailwind 4, `@freeva/design-tokens`, Sentry, deploy Vercel. Đang có hai trang: tra cứu người dùng và cờ/cấu hình. Đăng nhập bằng một tài khoản email + mật khẩu (`BE-P7-E03`, thay token chung `STAFF_AUTH_TOKEN`).
 - Chưa có `apps/web`.
 - API đang tự phục vụ hai trang HTML ngoài `/api` là `/verify-email` và `/reset-password` (`auth-link.controller.ts`, `BE-P2-021`). Link trong email lấy gốc từ `APP_LINK_BASE_URL`.
 - Xoá tài khoản chỉ làm được trong app (`DELETE /api/v1/account`, cần đăng nhập). Chưa có luồng xoá qua email cho người không còn app.

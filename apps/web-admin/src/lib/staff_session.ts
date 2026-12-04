@@ -1,14 +1,15 @@
 /**
- * WA-P2-105: staff session cookie for the admin.
+ * WA-P2-105 / BE-P7-E03: admin session cookie.
  *
- * Pure (no Next imports) so it runs under `node --test`. The cookie carries the shared staff
- * token, so it is httpOnly (never readable by page JS), SameSite=Strict, Secure in production
- * and short-lived. The token never goes into a URL, a log or Sentry.
+ * Pure (no Next imports) so it runs under `node --test`. The cookie carries the session token
+ * from POST /api/admin/sessions (email + password), so it is httpOnly (never readable by page
+ * JS), SameSite=Strict, Secure in production and lives as long as the API session (8 hours).
+ * The token never goes into a URL, a log or Sentry.
  */
 
 export const STAFF_COOKIE = "freeva_admin_staff";
 
-/** 8 hours: one working shift, then sign in again. */
+/** 8 hours: one working shift, same as the API session, then sign in again. */
 export const STAFF_SESSION_MAX_AGE = 8 * 60 * 60;
 
 export type StaffCookieOptions = {
@@ -38,15 +39,19 @@ export function clearedStaffCookieOptions(
   return { ...staffCookieOptions(env), maxAge: 0 };
 }
 
-/**
- * What staff typed → a token worth sending to the API, or null.
- * The API requires at least 32 characters; anything outside visible ASCII could not go in an
- * Authorization header anyway, so it is rejected without a network call.
- */
+/** The cookie value → a session token the API could accept (64 hex), or null. */
 export function normalizeStaffToken(raw: unknown): string | null {
-  if (typeof raw !== "string") return null;
-  const token = raw.trim();
-  if (token.length < 32 || token.length > 512) return null;
-  if (!/^[\x21-\x7e]+$/.test(token)) return null;
-  return token;
+  return typeof raw === "string" && /^[a-f0-9]{64}$/.test(raw) ? raw : null;
+}
+
+/**
+ * What was typed on the login form → something worth sending, or null (then the form says the
+ * email or password is wrong without a network call). Email is trimmed and lower-cased like the API.
+ */
+export function readSignIn(email: unknown, password: unknown): { email: string; password: string } | null {
+  if (typeof email !== "string" || typeof password !== "string") return null;
+  const normalized = email.trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+$/.test(normalized) || normalized.length > 254) return null;
+  if (password.length === 0 || password.length > 128) return null;
+  return { email: normalized, password };
 }

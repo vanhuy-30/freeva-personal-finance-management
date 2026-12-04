@@ -7,6 +7,7 @@ import { PrismaModule } from '../src/infrastructure/prisma/prisma.module';
 import { PrismaService } from '../src/infrastructure/prisma/prisma.service';
 import { FaqModule } from '../src/modules/faq/faq.module';
 import { purgeAuditEvents } from './support/audit-purge';
+import { removeStaff, seedStaffSession } from './support/staff-session';
 
 const databaseUrl = process.env.AUTH_TEST_DATABASE_URL;
 if (!databaseUrl || new URL(databaseUrl).pathname !== '/auth_test') {
@@ -29,7 +30,7 @@ describe('WA-P7-E01 FAQ: public read and staff editing (HTTP + PostgreSQL)', () 
     const module = await Test.createTestingModule({
       imports: [
         ConfigModule.forRoot({ ignoreEnvFile: true, isGlobal: true, load: [() => ({
-          NODE_ENV: 'test', STAFF_AUTH_TOKEN: staffToken, STAFF_ACTOR_ID: staffActorId,
+          NODE_ENV: 'test',
         })] }),
         PrismaModule, FaqModule,
       ],
@@ -40,6 +41,7 @@ describe('WA-P7-E01 FAQ: public read and staff editing (HTTP + PostgreSQL)', () 
     await app.listen(0, '127.0.0.1');
     base = await app.getUrl();
     prisma = app.get(PrismaService);
+    await seedStaffSession(prisma, staffActorId, staffToken);
     // The migration's rows; restored after each test so other runs see the same list.
     seeded = await prisma.faqItem.findMany({ orderBy: { sortOrder: 'asc' } });
   });
@@ -50,6 +52,7 @@ describe('WA-P7-E01 FAQ: public read and staff editing (HTTP + PostgreSQL)', () 
     await purgeAuditEvents(prisma, { actorId: staffActorId });
   });
   afterAll(async () => {
+    await removeStaff(prisma, staffActorId);
     await app?.close();
   });
 

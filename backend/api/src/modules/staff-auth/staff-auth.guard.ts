@@ -1,77 +1,38 @@
-import { timingSafeEqual } from 'node:crypto';
-import {
-  CanActivate,
-  ExecutionContext,
-  Injectable,
-  ServiceUnavailableException,
-  UnauthorizedException,
-} from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
-import { isUUID } from 'class-validator';
+import { createHash } from 'node:crypto';
+import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from '@nestjs/common';
 import type { Request } from 'express';
+import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import type { StaffPrincipal, StaffRequest } from './staff-principal';
 
-const staffTokenPlaceholder = 'replace-with-a-long-random-token';
+export const staffAuthInvalid = () =>
+  new UnauthorizedException({
+    error: { code: 'STAFF_AUTH_INVALID', message: 'Staff authentication failed' },
+  });
 
+/**
+ * BE-P7-E03: every admin endpoint. The Bearer token is a session from POST /admin/sessions
+ * (email + password); only its SHA-256 is looked up. Unknown, expired or signed-out → 401.
+ * The audit log gets the account's id as the actor.
+ */
 @Injectable()
 export class StaffAuthGuard implements CanActivate {
-  constructor(private readonly config: ConfigService) {}
+  constructor(private readonly prisma: PrismaService) {}
 
-  canActivate(context: ExecutionContext): boolean {
+  async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<Request>();
-    (request as StaffRequest).staff = this.authenticate(request);
+    (request as StaffRequest).staff = await this.authenticate(request);
     return true;
   }
 
-  /** Checks the staff Bearer token; throws 503 when unconfigured, 401 when wrong. */
-  authenticate(request: Request): StaffPrincipal {
-    const configuredToken = this.config.get<string>('STAFF_AUTH_TOKEN');
-    const staffActorId = this.config.get<string>('STAFF_ACTOR_ID');
+  private async authenticate(request: Request): Promise<StaffPrincipal> {
+    const match = /^Bearer ([a-f0-9]{64})$/.exec(request.headers.authorization ?? '');
+    if (!match) throw staffAuthInvalid();
 
-    if (
-      !configuredToken ||
-      configuredToken.length < 32 ||
-      configuredToken === staffTokenPlaceholder ||
-      !staffActorId ||
-      !isUUID(staffActorId)
-    ) {
-      throw new ServiceUnavailableException({
-        error: {
-          code: 'STAFF_AUTH_NOT_CONFIGURED',
-          message: 'Staff authentication is not configured',
-        },
-      });
-    }
-
-    const suppliedToken = this.readBearerToken(request);
-    if (!suppliedToken || !this.tokensMatch(suppliedToken, configuredToken)) {
-      throw new UnauthorizedException({
-        error: {
-          code: 'STAFF_AUTH_INVALID',
-          message: 'Staff authentication failed',
-        },
-      });
-    }
-
-    return { id: staffActorId, role: 'staff' };
-  }
-
-  private readBearerToken(request: Request): string | null {
-    const authorization = request.headers.authorization;
-    if (!authorization?.startsWith('Bearer ')) {
-      return null;
-    }
-
-    const token = authorization.slice('Bearer '.length);
-    return token.length > 0 ? token : null;
-  }
-
-  private tokensMatch(supplied: string, configured: string): boolean {
-    const suppliedBuffer = Buffer.from(supplied);
-    const configuredBuffer = Buffer.from(configured);
-    return (
-      suppliedBuffer.length === configuredBuffer.length &&
-      timingSafeEqual(suppliedBuffer, configuredBuffer)
-    );
+    const session = await this.prisma.staffSession.findUnique({
+      where: { tokenHash: createHash('sha256').update(match[1]).digest('hex') },
+      select: { id: true, staffId: true, expiresAt: true },
+    });
+    if (!session || session.expiresAt.getTime() <= Date.now()) throw staffAuthInvalid();
+    return { id: session.staffId, sessionId: session.id };
   }
 }

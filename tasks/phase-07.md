@@ -23,13 +23,13 @@
 - Note: 2026-11-11 thêm: nội dung FAQ và điều khoản/chính sách bảo mật (đang viết trong app) chuyển lên server, sửa trên web admin, dùng cơ chế cấu hình của `BE-P5-E08`.
 - Note: 2026-12-04 chủ dự án chốt chia 4 PR: (1) Nhật ký đọc được + chống sửa/xoá, Người dùng: khoá/mở khoá, đăng xuất mọi thiết bị, tra cứu gần đây, trạng thái xác nhận email; (2) Góp ý; (3) Tổng quan, số đếm từ DB; (4) Nội dung. Bỏ thẻ tỷ lệ lỗi Sentry. Ngoài phạm vi: số request AI/OCR, tra cứu theo gói, quyền mở dữ liệu tài chính. PR 1–4: #164–#167. Done theo phạm vi 4 PR đã chốt; các mục DoD ngoài phạm vi (AI/OCR, tra theo gói, quyền mở dữ liệu tài chính) để task sau. PR 2 (Góp ý): chỉ một trạng thái "Đã xử lý", bỏ dòng Thiết bị, email chỉ hiện khi người dùng muốn được trả lời. PR 3 (Tổng quan): 3 thẻ số (không có thẻ Sentry), hoạt động = có phiên dùng trong 30 ngày. PR 4 (Nội dung): văn bản pháp lý giữ trong `docs/legal`, admin chỉ xem; Hỏi đáp tiếng Việt + tiếng Anh (thiếu tiếng Anh thì dùng tiếng Việt), một danh sách cho app, trang Hỏi đáp và trang chủ web, mỗi câu chọn nơi hiện; app hiện bản tải gần nhất, chưa tải thì dùng 6 câu có sẵn. Dùng bảng `FaqItem` riêng thay cho cơ chế cấu hình `BE-P5-E08` (cần nháp, thứ tự, hai ngôn ngữ), thay ghi chú 2026-11-11.
 
-### BE-P7-E03 / WA-P7-E04 — Tài khoản staff thật cho web admin (module 26)
-- Status: todo
+### BE-P7-E03 / WA-P7-E04 — Tài khoản đăng nhập cho web admin (module 26)
+- Status: doing
 - Module: 26
 - Gate: should
 - Depends: WA-P0-002, WA-P2-105, WA-P7-E01
-- DoD: mỗi nhân viên có tài khoản riêng, bỏ `STAFF_AUTH_TOKEN` dùng chung và `STAFF_ACTOR_ID`. Phiên có hạn, thu hồi được từng phiên, khoá được từng nhân viên. Có vai trò tối thiểu (ví dụ quản trị và chỉ xem), API kiểm vai trò ở mọi endpoint admin. Nhật ký ghi đúng người làm. Đăng nhập sai nhiều lần bị chặn. Cập nhật security.md và threat model.
-- Note: 2026-12-04 thêm theo kế hoạch website (đợt 6: "trước production thay token chung"). Phải xong trước khi dùng web admin trên production. Cần chủ dự án chốt cách đăng nhập (email + mật khẩu + 2FA, hay SSO) và danh sách vai trò. `WA-P7-E03` để dành cho web app (đợt 7).
+- DoD: một tài khoản email + mật khẩu cho một người, bỏ `STAFF_AUTH_TOKEN` dùng chung và `STAFF_ACTOR_ID`. Tạo / đổi mật khẩu bằng script. Phiên có hạn, đăng xuất là phiên hết dùng được. Nhật ký ghi đúng tài khoản. Đăng nhập sai nhiều lần bị chặn. Cập nhật security.md và threat model.
+- Note: 2026-12-04 thêm theo kế hoạch website (đợt 6: "trước production thay token chung"). Phải xong trước khi dùng web admin trên production. Cần chủ dự án chốt cách đăng nhập (email + mật khẩu + 2FA, hay SSO) và danh sách vai trò. `WA-P7-E03` để dành cho web app (đợt 7). 2026-12-04 chủ dự án chốt: chỉ cần một tài khoản cho một người, đăng nhập email + mật khẩu. Không vai trò, không trang quản lý nhân viên, không 2FA; thêm người hoặc 2FA là task sau nếu cần.
 
 ### WA-P7-E02 / MOB-P7-E02 — Support mở rộng (module 25)
 - Status: todo

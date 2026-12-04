@@ -1,7 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
-import { IconKey, IconShield } from "../icons";
+import { useActionState, type ReactNode } from "react";
+import { IconKey, IconMail, IconShield } from "../icons";
 import { signIn, type SignInState } from "./actions";
 
 const initialState: SignInState = { status: "idle" };
@@ -20,29 +20,36 @@ export function LoginForm() {
           Chỉ dành cho người vận hành Freeva.
         </p>
       </div>
-      <label className="flex flex-col" style={{ gap: 8 }}>
-        <span style={{ fontSize: 14, fontWeight: 600 }}>Mã truy cập</span>
-        <span className="relative block">
-          <span className="absolute" style={{ left: 14, top: 15, color: "var(--color-text-disabled)" }}>
-            <IconKey />
-          </span>
-          <input
-            className="ad-field"
-            type="password"
-            name="staffToken"
-            autoComplete="current-password"
-            required
-            aria-invalid={error ? true : undefined}
-            aria-describedby={error ? "login-error" : undefined}
-            style={{ width: "100%", height: 48, paddingLeft: 44 }}
-          />
+      <Field label="Email" icon={<IconMail />} input={
+        <input
+          className="ad-field"
+          type="email"
+          name="email"
+          autoComplete="username"
+          required
+          defaultValue={state.email}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? "login-error" : undefined}
+          style={{ width: "100%", height: 48, paddingLeft: 44 }}
+        />
+      } />
+      <Field label="Mật khẩu" icon={<IconKey />} input={
+        <input
+          className="ad-field"
+          type="password"
+          name="password"
+          autoComplete="current-password"
+          required
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? "login-error" : undefined}
+          style={{ width: "100%", height: 48, paddingLeft: 44 }}
+        />
+      } />
+      {error ? (
+        <span id="login-error" role="alert" style={{ marginTop: -12, fontSize: 13, color: "var(--color-status-danger)" }}>
+          {error}
         </span>
-        {error ? (
-          <span id="login-error" role="alert" style={{ fontSize: 13, color: "var(--color-status-danger)" }}>
-            {error}
-          </span>
-        ) : null}
-      </label>
+      ) : null}
       <button
         type="submit"
         className="ad-btn pri"
@@ -56,5 +63,19 @@ export function LoginForm() {
         Mỗi lần đăng nhập và tra cứu đều được ghi nhật ký.
       </span>
     </form>
+  );
+}
+
+function Field({ label, icon, input }: { label: string; icon: ReactNode; input: ReactNode }) {
+  return (
+    <label className="flex flex-col" style={{ gap: 8 }}>
+      <span style={{ fontSize: 14, fontWeight: 600 }}>{label}</span>
+      <span className="relative block">
+        <span className="absolute" style={{ left: 14, top: 15, color: "var(--color-text-disabled)" }}>
+          {icon}
+        </span>
+        {input}
+      </span>
+    </label>
   );
 }
