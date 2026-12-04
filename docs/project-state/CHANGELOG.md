@@ -4,6 +4,7 @@ Nhật ký repo/process — không phải App Store release notes.
 
 ## 2026-12-04
 
+- `WA-P7-E01` (PR 3/4): màn Tổng quan trên web admin dùng số thật. `GET /api/admin/overview?days=7|30|90`: tổng người dùng, mới 7 ngày, hoạt động 30 ngày (có phiên dùng trong 30 ngày), giao dịch ghi hôm nay/hôm qua (theo ngày Việt Nam), người dùng mới mỗi ngày, 3 thay đổi cấu hình gần nhất. Góp ý mới lấy từ danh sách góp ý. Bỏ thẻ "Không gặp lỗi" (Sentry) và thẻ Máy chủ cũ. Không migration.
 - `WA-P7-E01` (PR 2/4): màn Góp ý trên web admin. `GET /api/admin/feedback` (lọc loại, chủ đề, đã xử lý; số đếm theo loại), `GET …/{id}` (email chỉ khi người dùng muốn được trả lời, có ghi nhật ký), `PUT|DELETE …/{id}/handled`. Xuất CSV không có email. Migration `20261204120000_feedback_handled` (cột `Feedback.handledAt` + index `createdAt`).
 - `WA-P7-E01` (PR 1/4): bảng `AuditEvent` chỉ ghi thêm (trigger chặn sửa, xoá, truncate; test xoá qua `purgeAuditEvents`). Admin đọc Nhật ký (`GET /api/admin/audit-events`, lọc, phân trang, xuất CSV). Màn Người dùng: trạng thái xác nhận email và khoá, đăng xuất mọi thiết bị (`DELETE /api/admin/users/{id}/sessions`), khoá/mở khoá (`PUT|DELETE …/lock`), 10 lần tra cứu gần nhất (`GET /api/admin/user-lookups`, không lưu giá trị đã tìm). Tài khoản bị khoá: đăng nhập đúng mật khẩu nhận 403 `ACCOUNT_LOCKED`, app báo "Tài khoản này đang tạm khoá…". Migration `20261204090000_admin_ops` (cột `User.lockedAt` + trigger). [Chi tiết](../architecture/security.md#admin).
 

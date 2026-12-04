@@ -44,7 +44,7 @@ Khung: sidebar trái, nội dung bên phải. Đăng nhập bằng staff access 
 | # | Màn | Thiếu API (dải vàng trên board) |
 |---|---|---|
 | 1 | Đăng nhập | Nền phải wash, lưới mờ |
-| 2 | Tổng quan | Số đếm và biểu đồ (`WA-P7-E01`); tỷ lệ không lỗi lấy từ Sentry |
+| 2 | Tổng quan | Không (số đếm và biểu đồ có từ `WA-P7-E01`). Bỏ thẻ "Không gặp lỗi" (Sentry) theo chủ dự án |
 | 3 | Người dùng | Không (khoá, đăng xuất mọi thiết bị, tra cứu gần đây có từ `WA-P7-E01`). Xoá tài khoản: hướng dẫn tự xoá trong app hoặc trang web xoá tài khoản |
 | 4, 4b | Cờ và cấu hình, sửa giá trị (popup) | Có API |
 | 5 | Góp ý | Không (danh sách, chi tiết, đã xử lý có từ `WA-P7-E01`). Bỏ dòng "Thiết bị": app chưa gửi |

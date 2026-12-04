@@ -21,7 +21,7 @@
 - Depends: WA-P0-002, INF-P1-001
 - DoD: số user, user hoạt động, user mới, số giao dịch, số request AI, số request OCR, tỷ lệ crash. Tra cứu tài khoản theo trạng thái, khóa, xóa, gói. Màn hình mặc định không có số dư, giao dịch hay ghi chú. Mở dữ liệu tài chính để hỗ trợ là quyền riêng, có audit, tắt mặc định.
 - Note: 2026-11-11 thêm: nội dung FAQ và điều khoản/chính sách bảo mật (đang viết trong app) chuyển lên server, sửa trên web admin, dùng cơ chế cấu hình của `BE-P5-E08`.
-- Note: 2026-12-04 chủ dự án chốt chia 4 PR: (1) Nhật ký đọc được + chống sửa/xoá, Người dùng: khoá/mở khoá, đăng xuất mọi thiết bị, tra cứu gần đây, trạng thái xác nhận email; (2) Góp ý; (3) Tổng quan, số đếm từ DB; (4) Nội dung (bàn sau). Bỏ thẻ tỷ lệ lỗi Sentry. Ngoài phạm vi: số request AI/OCR, tra cứu theo gói, quyền mở dữ liệu tài chính. PR 1 đang review. PR 2 (Góp ý): chỉ một trạng thái "Đã xử lý", bỏ dòng Thiết bị, email chỉ hiện khi người dùng muốn được trả lời.
+- Note: 2026-12-04 chủ dự án chốt chia 4 PR: (1) Nhật ký đọc được + chống sửa/xoá, Người dùng: khoá/mở khoá, đăng xuất mọi thiết bị, tra cứu gần đây, trạng thái xác nhận email; (2) Góp ý; (3) Tổng quan, số đếm từ DB; (4) Nội dung (bàn sau). Bỏ thẻ tỷ lệ lỗi Sentry. Ngoài phạm vi: số request AI/OCR, tra cứu theo gói, quyền mở dữ liệu tài chính. PR 1 đang review. PR 2 (Góp ý): chỉ một trạng thái "Đã xử lý", bỏ dòng Thiết bị, email chỉ hiện khi người dùng muốn được trả lời. PR 3 (Tổng quan): 3 thẻ số (không có thẻ Sentry), hoạt động = có phiên dùng trong 30 ngày.
 
 ### WA-P7-E02 / MOB-P7-E02 — Support mở rộng (module 25)
 - Status: todo

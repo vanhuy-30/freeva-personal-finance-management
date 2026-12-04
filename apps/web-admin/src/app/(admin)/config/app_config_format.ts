@@ -279,3 +279,13 @@ const CONFIG_LABELS: Record<string, string> = {
 export function configLabel(key: string, description: string): string {
   return CONFIG_LABELS[key] ?? plainDescription(description);
 }
+
+/** Short names and captions drawn on the board for the flags that exist today. */
+export const FLAG_LABELS: Record<string, { name: string; caption: string }> = {
+  category_suggest: { name: "Gợi ý danh mục", caption: "Khi ghi chi và nhập CSV" },
+  insights: { name: "Điều đáng chú ý", caption: "Thẻ trên Tổng quan và màn Phân tích" },
+  forecast: { name: "Dự báo chi", caption: "Dự báo cuối tháng, ngày đạt mục tiêu" },
+  google_sign_in: { name: "Đăng nhập Google", caption: "Đang hiện “Sắp có” trên app" },
+  apple_sign_in: { name: "Đăng nhập Apple", caption: "Đang hiện “Sắp có” trên app" },
+  profile_edit: { name: "Sửa hồ sơ", caption: "Đổi email ở màn Hồ sơ" },
+};
