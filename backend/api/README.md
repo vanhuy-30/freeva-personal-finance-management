@@ -15,9 +15,15 @@ Money helpers: `src/core/money`. Schema: ADR 007 / `prisma/schema.prisma`.
 
 Staging (Render): [docs/infrastructure/staging.md](../../docs/infrastructure/staging.md), Blueprint `render.yaml` ở root. Migrate: `prisma:migrate:deploy`.
 
-## Staff lookup (Phase 0)
+## Tài khoản web admin (BE-P7-E03)
 
-`POST /api/admin/user-lookups` yêu cầu Bearer token tối thiểu 32 ký tự trong `STAFF_AUTH_TOKEN`; actor audit là UUID `STAFF_ACTOR_ID`. Đây là credential staff tối thiểu cho môi trường nội bộ, không phải user auth Phase 1. Không commit giá trị thật.
+Web admin có đúng một tài khoản (email + mật khẩu), lưu trong bảng `StaffAccount`. Tạo lần đầu, hoặc đổi email/mật khẩu (đăng xuất mọi phiên cũ), bằng:
+
+```sh
+pnpm --filter @freeva/api staff:account -- --email you@example.com
+```
+
+Script hỏi mật khẩu hai lần, không hiện chữ (12–128 ký tự, có chữ và số), cần `DATABASE_URL` trỏ đúng DB đã migrate. Staging trên Render: chạy từ máy local với `DATABASE_URL` là External Database URL, xem [staging.md](../../docs/infrastructure/staging.md). Đăng nhập qua `POST /api/admin/sessions`; mọi endpoint `/api/admin/*` cần Bearer phiên đó.
 
 ## Email auth / sessions — BE-P1-001, BE-P1-002
 

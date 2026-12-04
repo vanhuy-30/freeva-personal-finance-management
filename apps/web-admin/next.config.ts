@@ -16,6 +16,8 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   agentRules: false,
+  // WA-P7-E01: Nội dung reads version and effective date from the legal texts at request time.
+  outputFileTracingIncludes: { "/content": ["../../docs/legal/*.md"] },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

@@ -11,9 +11,6 @@ class AppLimits {
     required this.budgetDefaultThresholds,
     required this.budgetMaxThresholds,
     required this.budgetThresholdMax,
-    required this.forecastMonthOptions,
-    required this.forecastDefaultMonths,
-    required this.forecastMaxMonths,
     required this.installmentTermOptions,
     required this.installmentDefaultTerm,
     required this.installmentMinTerm,
@@ -40,7 +37,7 @@ class AppLimits {
     required this.emailMaxLength,
     required this.displayNameMaxLength,
     required this.onboardingMaxGoals,
-    required this.onboardingIncomeSuggestionsVnd,
+    required this.onboardingIncomeBandsVnd,
     required this.onboardingSavingsSharePercent,
     required this.onboardingGoalKinds,
     required this.importMaxRows,
@@ -66,9 +63,6 @@ class AppLimits {
   final List<int> budgetDefaultThresholds;
   final int budgetMaxThresholds;
   final int budgetThresholdMax;
-  final List<int> forecastMonthOptions;
-  final int forecastDefaultMonths;
-  final int forecastMaxMonths;
   final List<int> installmentTermOptions;
   final int installmentDefaultTerm;
   final int installmentMinTerm;
@@ -100,7 +94,9 @@ class AppLimits {
   final int emailMaxLength;
   final int displayNameMaxLength;
   final int onboardingMaxGoals;
-  final List<BigInt> onboardingIncomeSuggestionsVnd;
+
+  /// Bounds between the income bands of question 2 (VND), increasing.
+  final List<BigInt> onboardingIncomeBandsVnd;
   final int onboardingSavingsSharePercent;
   final List<String> onboardingGoalKinds;
   final int importMaxRows;
@@ -133,9 +129,6 @@ class AppLimits {
         budgetDefaultThresholds: ns('budget.defaultAlertThresholds'),
         budgetMaxThresholds: n('budget.maxAlertThresholds'),
         budgetThresholdMax: n('limit.budgetThresholdMax'),
-        forecastMonthOptions: ns('forecast.monthOptions'),
-        forecastDefaultMonths: n('forecast.defaultMonths'),
-        forecastMaxMonths: n('limit.forecastMaxMonths'),
         installmentTermOptions: ns('installment.termOptions'),
         installmentDefaultTerm: n('installment.defaultTerm'),
         installmentMinTerm: n('limit.installmentMinTerm'),
@@ -162,9 +155,7 @@ class AppLimits {
         emailMaxLength: n('limit.emailMaxLength'),
         displayNameMaxLength: n('profile.displayNameMaxLength'),
         onboardingMaxGoals: n('onboarding.maxGoals'),
-        onboardingIncomeSuggestionsVnd: money(
-          'onboarding.incomeSuggestionsVnd',
-        ),
+        onboardingIncomeBandsVnd: money('onboarding.incomeBandsVnd'),
         onboardingSavingsSharePercent: n('onboarding.savingsSharePercent'),
         onboardingGoalKinds: ts('onboarding.goalKinds'),
         importMaxRows: n('import.maxRows'),

@@ -6,6 +6,11 @@
   <array>
     <string>$(AppIdentifierPrefix)$(PRODUCT_BUNDLE_IDENTIFIER)</string>
   </array>
+  <!-- BE-P2-104: https://freeva.io.vn/reset-password opens the app (apps/web serves the AASA file). -->
+  <key>com.apple.developer.associated-domains</key>
+  <array>
+    <string>applinks:freeva.io.vn</string>
+  </array>
   <key>aps-environment</key>
   <string>development</string>
 </dict>

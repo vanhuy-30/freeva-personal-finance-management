@@ -2,7 +2,7 @@ import type { Request } from 'express';
 
 export type StaffPrincipal = {
   id: string;
-  role: 'staff';
+  sessionId: string;
 };
 
 export type StaffRequest = Request & {

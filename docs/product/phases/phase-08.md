@@ -2,7 +2,7 @@
 
 Module 18 (phần cần mô hình), 13 (OCR). Gom ngày 2026-11-11: chưa chốt AI chạy trên máy hay dùng dịch vụ bên ngoài.
 
-**Điều kiện tiên quyết:** ADR hướng AI và nhà cung cấp (`PRD-P8-E01`), luật sư xem việc gửi dữ liệu tài chính ra ngoài.
+**Điều kiện tiên quyết:** ADR hướng AI và nhà cung cấp (`PRD-P8-E01`).
 
 ## Điều kiện hoàn thành
 

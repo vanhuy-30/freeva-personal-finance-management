@@ -122,6 +122,29 @@ void main() {
     },
   );
 
+  test(
+    'WA-P7-E01: 403 ACCOUNT_LOCKED on sign-in is a locked account',
+    () async {
+      final api = HttpAuthApi.withClient(
+        MockClient(
+          (_) async =>
+              http.Response('{"error":{"code":"ACCOUNT_LOCKED"}}', 403),
+        ),
+        'https://api.example.com',
+      );
+      await expectLater(
+        api.request('POST', 'auth/login'),
+        throwsA(
+          isA<AuthFailure>().having(
+            (e) => e.code,
+            'code',
+            AuthError.accountLocked,
+          ),
+        ),
+      );
+    },
+  );
+
   test('SEC-P6-002: requestText sends the JSON body', () async {
     late http.Request sent;
     final api = HttpAuthApi.withClient(
@@ -140,5 +163,34 @@ void main() {
     expect(sent.method, 'POST');
     expect(sent.url.path, '/api/v1/account/export');
     expect(sent.body, '{"password":"mk-bi-mat-7"}');
+  });
+
+  test('keeps the server error code next to the mapped error', () async {
+    Future<AuthFailure> failureFor(int status, String body) async {
+      final api = HttpAuthApi.withClient(
+        MockClient((_) async => http.Response(body, status)),
+        'https://api.example.com',
+      );
+      try {
+        await api.request('POST', 'sync', token: 'secret');
+      } on AuthFailure catch (failure) {
+        return failure;
+      }
+      throw StateError('expected a failure');
+    }
+
+    final mismatch = await failureFor(
+      409,
+      '{"error":{"code":"SYNC_SCHEMA_MISMATCH","message":"x"}}',
+    );
+    expect(mismatch.code, AuthError.conflict);
+    expect(mismatch.serverCode, 'SYNC_SCHEMA_MISMATCH');
+    final other = await failureFor(409, '{"error":{"code":"SOMETHING_ELSE"}}');
+    expect(other.code, AuthError.conflict);
+    expect(other.serverCode, 'SOMETHING_ELSE');
+    // No code at all (HTML from a proxy, empty body, bad JSON): none kept.
+    for (final body in ['', '<html>conflict</html>', '[]', '{"error":"x"}']) {
+      expect((await failureFor(409, body)).serverCode, isNull, reason: body);
+    }
   });
 }

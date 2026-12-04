@@ -39,6 +39,28 @@ export class PrismaAccountRepository implements AccountRepository {
     return this.prisma.$transaction(tx => this.removeAccount(tx, userId), options);
   }
 
+  async findDeletionEmail(tokenHash: string): Promise<string | null> {
+    const token = await this.prisma.authToken.findFirst({
+      where: { tokenHash, purpose: 'delete_account', expiresAt: { gt: new Date() } },
+      select: { user: { select: { email: true } } },
+    });
+    return token?.user.email ?? null;
+  }
+
+  deleteAccountByToken(tokenHash: string) {
+    return this.prisma.$transaction(async tx => {
+      const token = await tx.authToken.findUnique({ where: { tokenHash } });
+      if (!token || token.purpose !== 'delete_account') return false;
+      if (!(await lockUser(tx, token.userId))) return false;
+      // Re-checked under the user lock so two taps cannot both pass.
+      const spent = await tx.authToken.deleteMany({
+        where: { id: token.id, tokenHash, purpose: 'delete_account', expiresAt: { gt: new Date() } },
+      });
+      if (spent.count !== 1) return false;
+      return this.removeAccount(tx, token.userId);
+    }, options);
+  }
+
   private async readExport(tx: Prisma.TransactionClient, userId: string) {
     if (!(await lockUser(tx, userId))) return null;
     const schema = await tx.schemaMeta.findUnique({ where: { id: 1 } });
@@ -48,7 +70,7 @@ export class PrismaAccountRepository implements AccountRepository {
       select: {
         id: true, email: true, displayName: true, locale: true, timezone: true, defaultCurrencyCode: true,
         fiscalMonthStartDay: true, onboardingGoals: true,
-        monthlyIncomeMinor: true, displayCurrencyCode: true, emailVerifiedAt: true, categoriesInitializedAt: true, categoriesSupplementedAt: true, autoSuggestEnabled: true,
+        declaredIncomeMinMinor: true, declaredIncomeMaxMinor: true, displayCurrencyCode: true, emailVerifiedAt: true, categoriesInitializedAt: true, categoriesSupplementedAt: true, autoSuggestEnabled: true,
         createdAt: true, updatedAt: true, oauthIdentities: { select: { provider: true } },
       },
     });

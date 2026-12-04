@@ -1,4 +1,4 @@
-import { AccountService } from './account.service';
+import { AccountService, maskEmail } from './account.service';
 import { toAccountExport, type ExportSource } from './domain/account-export';
 import { AccountPrivacyError } from './domain/account-privacy';
 import { PrismaAccountRepository } from './infrastructure/prisma-account.repository';
@@ -15,7 +15,7 @@ function source(): ExportSource {
     user: {
       id, email: 'owner@example.test', locale: 'vi', timezone: 'Asia/Ho_Chi_Minh', defaultCurrencyCode: 'VND',
       displayName: null, fiscalMonthStartDay: 1,
-      onboardingGoals: ['save', 'budget'], monthlyIncomeMinor: 15000000n, displayCurrencyCode: 'USD',
+      onboardingGoals: ['save', 'budget'], declaredIncomeMinMinor: 10000000n, declaredIncomeMaxMinor: 20000000n, displayCurrencyCode: 'USD',
       emailVerifiedAt: at, categoriesInitializedAt: null, categoriesSupplementedAt: null, autoSuggestEnabled: false, createdAt: at, updatedAt: at,
     },
     oauthProviders: ['apple', 'google'],
@@ -59,6 +59,15 @@ function source(): ExportSource {
 }
 
 describe('BE-P1-010 account export mapping', () => {
+  it('BE-P6-002 exports the declared income band, open top band and none', () => {
+    const open = source();
+    open.user = { ...open.user, declaredIncomeMinMinor: 40000000n, declaredIncomeMaxMinor: null };
+    expect(toAccountExport(open).profile.declaredIncome).toEqual({ minMinor: '40000000', maxMinor: null });
+    const none = source();
+    none.user = { ...none.user, declaredIncomeMinMinor: null, declaredIncomeMaxMinor: null };
+    expect(toAccountExport(none).profile.declaredIncome).toBeNull();
+  });
+
   it('serializes money as strings and keeps a deleted transaction', () => {
     const snapshot = toAccountExport(source());
     expect(snapshot).toMatchObject({
@@ -67,7 +76,7 @@ describe('BE-P1-010 account export mapping', () => {
       oauthProviders: ['apple', 'google'],
       profile: {
         email: 'owner@example.test', emailVerifiedAt: at.toISOString(), categoriesInitializedAt: null,
-        onboardingGoals: ['save', 'budget'], monthlyIncomeMinor: '15000000', displayCurrencyCode: 'USD',
+        onboardingGoals: ['save', 'budget'], declaredIncome: { minMinor: '10000000', maxMinor: '20000000' }, displayCurrencyCode: 'USD',
         autoSuggestEnabled: false,
       },
       categorySuggestionMappings: [{ id, merchant: 'Highlands Coffee', categoryId: clientId, createdAt: at.toISOString(), updatedAt: at.toISOString() }],
@@ -91,6 +100,8 @@ describe('BE-P1-010 account service', () => {
   const repository = {
     exportForUser: jest.fn(),
     deleteAccount: jest.fn(),
+    findDeletionEmail: jest.fn(),
+    deleteAccountByToken: jest.fn(),
   };
   const service = new AccountService(repository);
 
@@ -116,6 +127,31 @@ describe('BE-P1-010 account service', () => {
     repository.deleteAccount.mockRejectedValueOnce(new Error('audit down'));
     await expect(service.remove(id)).rejects.toThrow('audit down');
   });
+
+  it('BE-P2-102 shows the masked owner of a live deletion link and rejects a dead one', async () => {
+    repository.findDeletionEmail.mockResolvedValueOnce('minh@gmail.com');
+    await expect(service.deletionEmail('h')).resolves.toEqual({ email: 'mi•••@gmail.com' });
+    repository.findDeletionEmail.mockResolvedValueOnce(null);
+    await expect(service.deletionEmail('h')).rejects.toMatchObject({ response: { error: { code: 'INVALID_TOKEN' } } });
+  });
+
+  it('BE-P2-102 deletes by link only when the repository spent the token', async () => {
+    repository.deleteAccountByToken.mockResolvedValueOnce(true);
+    await expect(service.removeByToken('h')).resolves.toBeUndefined();
+    repository.deleteAccountByToken.mockResolvedValueOnce(false);
+    await expect(service.removeByToken('h')).rejects.toMatchObject({ status: 400 });
+  });
+});
+
+describe('BE-P2-102 maskEmail', () => {
+  it.each([
+    ['minh@gmail.com', 'mi•••@gmail.com'],
+    ['ab@x.vn', 'a•••@x.vn'],
+    ['a@x.vn', 'a•••@x.vn'],
+    ['broken', '•••'],
+  ])('%s → %s', (email, masked) => {
+    expect(maskEmail(email)).toBe(masked);
+  });
 });
 
 describe('BE-P1-010 account repository audit', () => {
@@ -127,7 +163,7 @@ describe('BE-P1-010 account repository audit', () => {
       user: {
         findUnique: jest.fn().mockResolvedValue({
           id, email: 'owner@example.test', locale: 'vi', timezone: 'Asia/Ho_Chi_Minh', defaultCurrencyCode: 'VND',
-          displayName: null, fiscalMonthStartDay: 1, onboardingGoals: [], monthlyIncomeMinor: null, displayCurrencyCode: null,
+          displayName: null, fiscalMonthStartDay: 1, onboardingGoals: [], declaredIncomeMinMinor: null, declaredIncomeMaxMinor: null, displayCurrencyCode: null,
           emailVerifiedAt: null, categoriesInitializedAt: null, categoriesSupplementedAt: null, createdAt: at, updatedAt: at,
           oauthIdentities: [{ provider: 'google' }],
         }),

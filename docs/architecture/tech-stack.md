@@ -101,6 +101,7 @@ Boundary bắt buộc:
 - Không đưa full PII vào client log, analytics hoặc query string.
 - Mọi chức năng nhạy cảm phải kiểm tra quyền `staff` ở backend; kiểm tra phía UI không phải security boundary.
 - Staff auth P0 hiện là opaque Bearer credential từ env và một actor UUID. Identity/session/revoke cho nhiều staff phải thay thế cơ chế này trước production.
+- Đăng nhập một lần ở `/login`, token giữ trong cookie httpOnly 8 giờ (`WA-P2-105`), chi tiết ở [security.md](security.md#admin). Giao diện theo board W2 (`docs/brand/patterns/W-website.md`).
 
 ### Shared packages
 
@@ -131,13 +132,13 @@ Chi tiết model/invariant: [Data model](data-model.md), [Money & FX ADR](adr/00
 | Local | Docker Compose: PostgreSQL, Redis, Mailhog; API `:4000`; admin `:3001` | Chỉ dữ liệu dev. |
 | Test/CI | Node + Flutter jobs; PostgreSQL service container khi cần | Fixture/test data. |
 | Staging | Render: API + PostgreSQL; Vercel: web admin | Isolated/seed data, không dùng PII thật. |
-| Production | Region dữ liệu primary: Việt Nam | Vendor hosting chưa chốt; phải hoàn tất security, backup/PITR và observability trước Store. |
+| Production | Không ràng buộc region (DECISIONS-OPEN #5, 2026-12-04) | Vendor hosting chưa chốt, chọn theo chi phí; phải hoàn tất security, backup/PITR và observability trước Store. |
 
 ## Các quyết định còn mở
 
 | Chủ đề | Hiện trạng | Điều kiện chốt |
 |---|---|---|
-| Production hosting | Vendor chưa chọn; region Việt Nam đã chốt | Trước khi chuẩn bị phát hành Store. |
+| Production hosting | Vendor chưa chọn; không ràng buộc region (2026-12-04) | Trước khi chuẩn bị phát hành Store. |
 | Offline conflict | `POST /api/v1/sync` cho giao dịch: optimistic version, không ghi đè, không CRDT | Chốt `BE-P1-009` 2026-10-09 |
 | Redis responsibility | Dự kiến queue/cache/session | Mỗi use case phải có owner, TTL/durability và failure policy trước khi dùng. |
 | FX/bank/market provider | FX nhập tay ở MVP; external partner để sau | Khi vào scope tích hợp Phase 6. |

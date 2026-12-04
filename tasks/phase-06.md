@@ -11,6 +11,7 @@
 - Depends: BE-P5-E08, SEC-P6-E01
 - DoD: đồng bộ không ghi đè giao dịch sửa tay. Mỗi dòng có nguồn. Ngắt kết nối thì thu hồi hoặc xóa token đối tác. Cờ `bank_connect` tắt thì không hiện lối kết nối. Lỗi đối tác có runbook.
 - Note: 2026-11-11 bỏ phụ thuộc `BE-P5-E01` (nhập sao kê file không làm). Chống trùng dùng lại quy tắc của `BE-P3-011`.
+- Note: 2026-11-18 chủ dự án chốt: tùy chọn, hoãn, chưa làm lúc này.
 
 ### BE-P6-E02 / MOB-P6-E02 — Gia đình và chia sẻ (module 16)
 - Status: todo
@@ -18,6 +19,7 @@
 - Gate: post-v1
 - Depends: SEC-P6-E01, BE-P5-E08
 - DoD: ma trận quyền ghi rõ ví nào được chia sẻ. Ví không chia sẻ không xuất hiện với thành viên khác. Cờ `family`. Mời và rời nhóm có audit.
+- Note: 2026-11-18 chủ dự án chốt: tùy chọn, hoãn, chưa làm lúc này.
 
 ### SEC-P6-E01 — Token đối tác, xung đột nhiều người, audit
 - Status: todo
@@ -25,6 +27,7 @@
 - Gate: post-v1
 - Depends: SEC-P0-001
 - DoD: threat model cập nhật cho token đối tác và hai người sửa cùng một sổ. Audit gắn actor. Không log số dư trong payload đối tác.
+- Note: 2026-11-18 hoãn theo `BE-P6-E01` và `BE-P6-E02` (chỉ cần khi làm một trong hai).
 
 ### SEC-P6-002 — Rà soát test sâu và vá bảo mật trước store
 - Status: done
@@ -40,3 +43,102 @@
   - Đăng nhập không bắt email đã xác minh: có thể đăng ký trước email của người khác.
   - Android release còn ký bằng debug key; iOS `aps-environment` = development.
   - `deepmerge-ts` 7 (Prisma 6), `glob`/`minimatch` trong tooling build của `@sentry/nextjs` cần major mới.
+
+### MOB-P6-001 — Cài lại app đăng nhập lại từ đầu; bottom nav sát mép dưới
+- Status: done — 2026-11-19 (PR #147)
+- Module: 22, UI shell
+- Gate: v1
+- DoD: xóa app rồi cài lại thì vào Welcome và phải đăng nhập lại (iOS giữ Keychain sau khi xóa app; marker trong thư mục support của app, không có marker thì xóa toàn bộ vault). Bottom nav cách mép dưới 28 như board trên máy vuốt (inset ≤ 34); máy có thanh nút hệ thống thì nằm trên các nút, cách 8.
+- Note: bản cài đang có (chưa có marker) sẽ phải đăng nhập lại một lần sau khi cập nhật.
+- Đợt 2 (cùng task, phản hồi test tay):
+  - Bàn phím số ghi giao dịch: mở sẵn khi vào màn, hạ xuống khi chạm chỗ khác (trừ ô số tiền), chạm số tiền thì hiện lại; con trỏ chỉ hiện khi bàn phím mở.
+  - Lưu khoản chi chưa có danh mục: chặn ở app, báo "Chọn danh mục cho khoản chi." và mở luôn ô chọn danh mục; thiếu số tiền thì mở bàn phím. Sửa bất kỳ trường nào thì lỗi biến mất.
+  - Chọn nhãn: luôn có dòng "Tạo nhãn" (hỏi tên), kể cả khi chưa có nhãn nào; tạo xong thì ô tìm được xóa.
+  - Tổng quan tải lại khi quay về từ màn được `push` (ghi chi): go_router 14 bỏ route push khỏi `uri`, dùng `topLocation`.
+  - Sheet mở trên root navigator: không còn bị bottom nav đè và tràn (sheet "Nhắc ghi chi mỗi tối?").
+- Đợt 3 (phản hồi test tay):
+  - Sheet nhắc ghi chi: tiêu đề bỏ dấu `?`, bỏ câu phụ "Hôm nào đã ghi thì không nhắc.", nút "Bật nhắc" thành "Bật"; popup chọn giờ cũng bỏ câu đó. Board `DailyLogAsk`, `NotifyTime` và pattern A3, N sửa theo.
+  - Ví của tôi khi "Ẩn số dư" đang bật: có nút mắt cạnh tổng số dư để hiện lại ngay tại màn này (cùng một cài đặt với Tổng quan).
+  - Ghi thu: nhãn "Danh mục" trên hàng chip; chưa có lịch sử thì chip lấy vài danh mục đầu của loại thu (Lương, Quà tặng, Thưởng…). Ghi thu không có ô "Cửa hàng" (khoản thu đang sửa đã có cửa hàng thì vẫn hiện).
+- Đợt 4 (phản hồi test tay):
+  - Ghi chi không còn tự chọn danh mục của loại thu: danh mục mặc định lấy từ các danh mục gần đây nhưng chỉ loại hợp với chi (trước đây vừa ghi thu "Lương" thì Chi cũng chọn sẵn "Lương").
+  - Splash làm lại cho cân: biểu tượng nhỏ lại (62% bề rộng, tối đa 260), chữ FREEVA font Sora 600 (file `assets/fonts/Sora-Variable.ttf`, OFL), tiêu đề "Your financial freedom journey" (17px, ink600), nền sáng sạch (trắng sang xanh nhạt, chỉ chút tím ở góc dưới). Thêm golden `test/goldens/splash.png`.
+- Đợt 5 (phản hồi test tay):
+  - Xuất dữ liệu / Nhập từ app khác báo lỗi `GetIt ... DataExportViewModel is not registered`: hai view model chỉ đăng ký theo kiểu cài đặt, nay đăng ký theo kiểu trừu tượng; thêm test quét mọi `getIt<...ViewModel>` đều đã đăng ký.
+  - Đổi mật khẩu: 3 ô có nút mắt hiện/ẩn (ô PIN giữ nguyên, không có mắt).
+  - Đặt mã PIN từ Cài đặt: bỏ "Để sau" (onboarding vẫn giữ); đặt xong về thẳng Bảo mật bằng `go`, không còn nằm lại màn đặt PIN.
+  - Ô Ngày khi ghi thu/chi: Hôm nay / Hôm qua / Ngày mai, ngày khác hiện 20/11 (thêm năm nếu khác năm nay), không hiện "Thứ Sáu". Phần chi tiết thêm cũng theo.
+  - Chuyển ví: chọn ví luôn hiện số dư dù đang "Ẩn số dư".
+  - Danh mục: vuốt hàng sang trái ra "Ẩn" và "Xoá" (cả danh mục con); dùng đúng luật của màn sửa (còn danh mục con thì báo "Còn n danh mục con"; xoá vẫn hỏi chuyển giao dịch sang đâu). Widget dùng chung `SwipeActions`.
+  - Tìm kiếm ở Tổng quan: tìm được cả chức năng (Ví, Danh mục, Ngân sách, Xuất dữ liệu, Đổi mật khẩu…, không dấu và theo từ khoá), có "Mở nhanh" khi chưa gõ.
+  - Empty state: hình mới (trang giấy nổi, đồng xu, đốm sáng) thay chữ F, chuyển động 3 vòng rồi dừng, tắt khi giảm chuyển động; bỏ `FStrokesMark`.
+- Đợt 6 (phản hồi test tay):
+  - Thông báo chưa có: chỉ một câu "Bạn chưa có thông báo nào để hiển thị".
+  - Phiên đăng nhập: bỏ câu "Không nhận ra phiên nào thì thu hồi ngay."; nút thành "Đăng xuất khỏi mọi thiết bị" (máy này vẫn đăng nhập).
+  - Cá nhân bỏ "Múi giờ": tài khoản theo múi giờ của máy, mỗi lần tải hồ sơ app so với múi giờ máy và tự lưu nếu khác (server phải có trong danh sách). Thêm `flutter_timezone`.
+  - Cá nhân bỏ "Ẩn số dư": chỉ bật/tắt bằng nút mắt ở Tổng quan (và Ví của tôi).
+  - Danh mục: hàng đang mở vuốt sang phải thì đóng lại (trước đó vuốt phải không ăn).
+  - Nút nhanh ở Tổng quan: "Danh mục" thành "Đầu tư" (Ghi thu · Chuyển ví · Ví của tôi · Đầu tư).
+  - Cá nhân chia nhóm lại (board `MeHome`): Tài sản (Ví · Tài sản ròng · Đầu tư · Vay và nợ) và Kế hoạch (Ngân sách · Mục tiêu · Định kỳ · Lịch), mỗi nhóm một hàng 4 ô không số phụ; Gợi ý tự động sang Thiết lập; Dữ liệu và Hỗ trợ gộp một nhóm.
+
+### BE-P6-001 / MOB-P6-002 — Quản lý phiên đăng nhập theo thiết bị
+- Status: done — 2026-11-19 (PR #147)
+- Module: 22
+- Gate: v1
+- Depends: MOB-P6-001
+- DoD:
+  - App gửi `device` khi đăng nhập: `id` (UUID tạo một lần, giữ qua lần cài lại trên iOS), `name` (tên máy, ví dụ "iPhone 15 Pro"), `platform` (`ios`/`android`), `osVersion`. Không gửi tên máy do người dùng đặt.
+  - `AuthSession` thêm `deviceId`, `deviceName`, `platform`, `osVersion`, `lastUsedAt`. Đăng nhập lại cùng `deviceId` thì xoá phiên cũ của máy đó trong cùng giao dịch: mỗi máy chỉ còn một phiên.
+  - `lastUsedAt` cập nhật khi phiên được dùng, tối đa một lần mỗi giờ.
+  - `GET /v1/sessions` trả thêm `deviceName`, `platform`, `osVersion`, `lastUsedAt`; phiên cũ không có thông tin máy vẫn hiện.
+  - Màn Phiên đăng nhập: mỗi dòng là một thiết bị (tên máy; dòng phụ "Android 14 · 3 giờ trước" theo lần dùng gần nhất, máy này "iOS 18.1 · Đăng nhập 02/10" + chip "Đang dùng"). Không có tên máy thì "Thiết bị không rõ" + ngày đăng nhập. "Thu hồi" thành "Đăng xuất".
+  - OpenAPI, migration Prisma, test BE (unit + integration) và mobile.
+
+### PRD-P6-001 — Bản nháp Điều khoản sử dụng và Chính sách bảo mật theo app hiện tại
+- Status: done — 2026-11-19 (bản nháp)
+- Module: 21
+- Gate: v1
+- Depends: PRD-P0-002
+- DoD: viết lại [terms-of-service.md](../docs/legal/terms-of-service.md) và [privacy-policy.md](../docs/legal/privacy-policy.md) cho người dùng đọc (không tên task, API hay bảng), khớp tính năng và dữ liệu app đang có sau Phase 5–6. Chỗ chưa chốt (pháp nhân, email liên hệ, nhà cung cấp hosting production, thời hạn lưu) để trong ngoặc vuông. Vẫn là bản nháp.
+
+### MOB-P6-003 — Sửa theo phản hồi test tay (đợt sau Phase 6)
+- Status: done — 2026-12-04 (đợt 1, PR #149; đợt mới ghi thêm bên dưới khi có phản hồi)
+- Module: UI
+- Gate: v1
+- DoD: mỗi đợt ghi các thay đổi bên dưới; board và pattern sửa theo khi đổi câu chữ hoặc giao diện.
+- Đợt 1:
+  - Xác nhận email: "Lấy lại mật khẩu khi quên" thành "Lấy lại mật khẩu"; "Không lỡ thông báo quan trọng về tài khoản" thành "Không bỏ lỡ thông báo quan trọng về tài khoản"; câu cuối chỉ còn "Bạn có thể xác nhận sau ở màn hình Cá nhân."
+
+### BE-P6-002 / MOB-P6-004 — Onboarding làm lại: thu nhập theo khoảng, Hoàn tất, ví / PIN / ngân sách vào trong app
+- Status: done — 2026-12-04 (BE `099e850`, mobile `8b3e6e4`, PR #149)
+- Module: 01, 02, 07, 09
+- Gate: v1
+- Depends: MOB-P3-012
+- DoD:
+  - Thiết kế owner duyệt trên canvas (bản 184–190): [A3-onboarding-three-questions.md](../docs/brand/patterns/A3-onboarding-three-questions.md).
+  - BE: thu nhập khai báo lưu theo khoảng (`declaredIncomeMinMinor` / `declaredIncomeMaxMinor`, migration chuyển số cũ thành [x, x]), `declaredIncome` trên hồ sơ có `midpointMinor`, `PUT /profile/declared-income` thay `/profile/monthly-income`. Sáu mục tiêu sử dụng (`track`, `budget`, `save`, `debt`, `assets`, `habits`), `onboarding.maxGoals` tối đa 6. Loại mục tiêu thêm `children`, `business`, `health`. Cấu hình `onboarding.incomeBandsVnd` thay `onboarding.incomeSuggestionsVnd`. Export, OpenAPI, test unit + integration.
+  - App: ba câu theo board mới, "Khác" có tên mục tiêu, màn Hoàn tất. Bỏ bước ví, PIN, Face ID và gợi ý ngân sách khỏi onboarding. Tổng quan: checklist "Thêm ví đầu tiên", sheet "Đặt ngân sách tháng" một lần. Cá nhân chọn khoảng thu nhập. Câu A1.2, A2.5, A2.6 theo canvas.
+  - Golden sáng/tối, đối chiếu board, test luồng và 320 pt.
+- Verification 2026-12-04: backend 670 unit + 285 integration pass; `flutter analyze` sạch, 1247 test pass. Golden sáng/tối cho cả năm màn ba câu + Hoàn tất (`test/features/auth/goldens/a1_a3_*`, thêm bản tối và hai bản 320 pt × 1.3 ngày này); đối chiếu board ObGoals3, ObIncome, ObSavingOther, ObDone: khớp, Hoàn tất lệch ~10 px so với board ngoài thanh trạng thái. Chưa chạy trên thiết bị thật với backend thật.
+- Note: nếu production đã lưu `onboarding.maxGoals` = 1 hoặc 2 trên web admin thì onboarding vẫn giới hạn ở số đó tới khi staff sửa lại.
+- Note: 2026-11-19 board I.3 Mục tiêu mới thêm ba chip Con cái, Kinh doanh, Sức khỏe theo app.
+
+### MOB-P6-005 / BE-P6-003 — Chọn tiền tệ trước câu thu nhập và mục tiêu trong onboarding
+- Status: todo
+- Module: 01, 02
+- Gate: v1
+- Depends: BE-P6-002 / MOB-P6-004
+- DoD: trước câu 2 (Thu nhập) có bước chọn tiền tệ của tài khoản (mặc định theo server, đổi được). Khoảng thu nhập và ô "Số tiền" ở câu 3 dùng tiền tệ đã chọn; mốc khoảng cấu hình theo từng tiền tệ thay cho chỉ VND (`onboarding.incomeBandsVnd`). Thiết kế qua canvas trước khi code.
+- Note: owner chốt 2026-11-19 làm sau. Hiện tài khoản mới mặc định VND nên khoảng "triệu" đúng; tài khoản đổi sang tiền tệ khác vẫn thấy khoảng theo triệu đồng.
+
+
+### DS-P6-001 — Dọn design system: một thang cỡ chữ, icon, bo góc cho canvas và app; thẻ tổng phẳng
+- Status: done
+- Module: UI
+- Gate: v1
+- DoD:
+  - Token: thêm `bodyL` (16/22), `iconMicro` (12), `space.1h…5h` (6, 10, 14, 18, 22); `design-system.md` ghi lại thang và bỏ mục "Nội dung và UX writing".
+  - Canvas: số tiền khi nhập 40/44 (`moneyDisplay`), số tiền trên thẻ 28 (`moneyL`); nét icon mặc định Lucide, cỡ icon và bo góc về thang; màu rời về token; số liệu Tổng quan, Tài sản ròng, Tiền gửi khớp nhau; bỏ board Content & UX writing; sắp xếp lại layout trang 07 và 09.
+  - App: cùng thang (số tiền nhập, cỡ chữ PIN/Welcome/chi tiết, icon, bo góc, `bodyL` thay `fontSize: 16`); thẻ tổng Đầu tư và Báo cáo theo PA1 (nền phẳng, đường giá trị, hàng số liệu có đường kẻ), thêm `core/widgets/total_card.dart`.
+  - Golden sáng/tối tạo lại, test xanh.
+- Note: owner chọn PA1 cho thẻ tổng ngày 2026-11-26; thẻ số dư ở Tổng quan giữ lớp wash.

@@ -7,9 +7,18 @@ import type {
   AuthRepository,
   EmailChallenge,
   MailJob,
+  SessionDevice,
   TermsConsent,
   TokenPurpose,
 } from '../domain/auth.repository';
+
+const SESSION = {
+  id: true,
+  userId: true,
+  createdAt: true,
+  expiresAt: true,
+  lastUsedAt: true,
+} as const;
 
 @Injectable()
 export class PrismaAuthRepository implements AuthRepository {
@@ -64,6 +73,7 @@ export class PrismaAuthRepository implements AuthRepository {
         email: true,
         passwordHash: true,
         emailVerifiedAt: true,
+        lockedAt: true,
       },
     });
   }
@@ -76,6 +86,7 @@ export class PrismaAuthRepository implements AuthRepository {
         email: true,
         passwordHash: true,
         emailVerifiedAt: true,
+        lockedAt: true,
       },
     });
   }
@@ -128,11 +139,10 @@ export class PrismaAuthRepository implements AuthRepository {
       >`
         SELECT "id", "passwordHash", "emailVerifiedAt" FROM "User" WHERE "email" = ${email} FOR UPDATE`;
       const user = users[0];
-      if (
-        !user?.passwordHash ||
-        (purpose === 'verify_email' && user.emailVerifiedAt)
-      )
-        return;
+      // Deletion by email also serves Google/Apple-only accounts (no password): BE-P2-102.
+      if (!user) return;
+      if (purpose !== 'delete_account' && !user.passwordHash) return;
+      if (purpose === 'verify_email' && user.emailVerifiedAt) return;
       await this.saveChallenge(tx, user.id, purpose, challenge);
     });
   }
@@ -163,12 +173,22 @@ export class PrismaAuthRepository implements AuthRepository {
     });
   }
 
+  async peekChallenge(tokenHash: string, purpose: TokenPurpose): Promise<boolean> {
+    const found = await this.prisma.authToken.findFirst({
+      where: { tokenHash, purpose, expiresAt: { gt: new Date() } },
+      select: { id: true },
+    });
+    return found !== null;
+  }
+
   async consumeChallenge(
     tokenHash: string,
     purpose: TokenPurpose,
     passwordHash?: string,
   ): Promise<boolean> {
     return this.prisma.$transaction(async (tx) => {
+      // Deletion tokens are spent by AccountRepository.deleteAccountByToken, never here.
+      if (purpose === 'delete_account') return false;
       const token = await tx.authToken.findUnique({ where: { tokenHash } });
       if (!token || token.purpose !== purpose) return false;
       // All credential mutations and session creation serialize on the user row.
@@ -222,20 +242,35 @@ export class PrismaAuthRepository implements AuthRepository {
     passwordHash: string,
     tokenHash: string,
     expiresAt: Date,
+    device?: SessionDevice,
   ) {
     return this.prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT "id" FROM "User" WHERE "id" = ${userId}::uuid FOR UPDATE`;
       const user = await tx.user.findUnique({ where: { id: userId } });
-      if (!user?.passwordHash || user.passwordHash !== passwordHash)
+      // A lock that landed after the password check still wins (WA-P7-E01).
+      if (
+        !user?.passwordHash ||
+        user.passwordHash !== passwordHash ||
+        user.lockedAt
+      )
         return null;
+      // One session per device: signing in again on the same phone (or after
+      // a reinstall that kept the device id) replaces the old session.
+      if (device)
+        await tx.authSession.deleteMany({
+          where: { userId, deviceId: device.id },
+        });
       const session = await tx.authSession.create({
-        data: { userId, tokenHash, expiresAt },
-        select: {
-          id: true,
-          userId: true,
-          createdAt: true,
-          expiresAt: true,
+        data: {
+          userId,
+          tokenHash,
+          expiresAt,
+          deviceId: device?.id,
+          deviceName: device?.name,
+          platform: device?.platform,
+          osVersion: device?.osVersion,
         },
+        select: SESSION,
       });
       await tx.auditEvent.create({
         data: {
@@ -254,20 +289,27 @@ export class PrismaAuthRepository implements AuthRepository {
   findSession(tokenHash: string) {
     return this.prisma.authSession.findFirst({
       where: { tokenHash, expiresAt: { gt: new Date() } },
-      select: {
-        id: true,
-        userId: true,
-        createdAt: true,
-        expiresAt: true,
-      },
+      select: SESSION,
+    });
+  }
+
+  async touchSession(sessionId: string, at: Date): Promise<void> {
+    await this.prisma.authSession.updateMany({
+      where: { id: sessionId, lastUsedAt: { lt: at } },
+      data: { lastUsedAt: at },
     });
   }
 
   listSessions(userId: string) {
     return this.prisma.authSession.findMany({
       where: { userId, expiresAt: { gt: new Date() } },
-      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-      select: { id: true, userId: true, createdAt: true, expiresAt: true },
+      orderBy: [{ lastUsedAt: 'desc' }, { id: 'desc' }],
+      select: {
+        ...SESSION,
+        deviceName: true,
+        platform: true,
+        osVersion: true,
+      },
     });
   }
 

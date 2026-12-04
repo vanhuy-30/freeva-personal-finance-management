@@ -1,10 +1,29 @@
 # Nhóm B — Tổng quan
 
 Trạng thái: **chốt thiết kế 2026-10-21**, **đã code 2026-10-22** (`lib/features/home/`). Task: `DS-P2-003` (màn Tổng quan).
-Canvas: trang **05 · Patterns**, hàng B
+Canvas: trang **07 · Tổng quan, báo cáo, dự báo**, khối B. 
 (<https://claude.ai/artifact/SmyaVvz57doJiAM6Kn678T>, riêng tư). Spec chung:
 [design-system.md](../design-system.md). Màn lần đầu (checklist "Bắt đầu nào") ở
 [A-onboarding-auth.md](A-onboarding-auth.md) A1.7.
+
+## PA 3 · Tài sản ròng + ô nhanh (`MOB-P6-005`, 2026-11-20)
+
+Owner chọn PA 3 trong 5 phương án làm lại; các phương án còn lại và board cũ B9/B10 đã xoá khỏi canvas (2026-11-20). PA 3 là board `BHome` (B1). Board B1–B5, B7 và `InsHome` (nay xếp ở hàng B, tên "B · 9. Có điều đáng chú ý (S.1)") đã vẽ lại theo PA 3 với số liệu của golden; B6 (đang tải) và B8 (lỗi) không đổi. Thay màn 1 bên dưới; quy tắc của các trạng thái 2–8 giữ nguyên, trừ B4: không còn đưa thẻ lên trên theo mục tiêu "Quản lý khoản nợ", board đổi tên "Có thẻ tín dụng" (ô Thẻ một mình thì chiếm cả hàng).
+
+Thứ tự: lời chào + tìm + chuông → thẻ **Tài sản ròng** (wash) → 4 nút nhanh (Ghi thu · Chuyển ví · Ví của tôi · Đầu tư) → lưới ô → Xem lại tháng trước (chỉ đầu tháng) → Đáng chú ý → Gần đây.
+
+| Khối | Nội dung | Ghi chú |
+|---|---|---|
+| Thẻ Tài sản ròng | "Tài sản ròng", nút mắt, số `moneyDisplay`, tag "▲ 1,8% tháng này", hai ô **Có** / **Nợ** (số 17/600, thanh 6, dòng phụ "Đầu tư chiếm 92%" hoặc "Trong N ví" / "Bằng 27% tài sản" hoặc "Chưa có khoản nợ") | Có = tài sản, Nợ = thẻ tín dụng + đi mượn + khoản vay chưa lưu trữ. Tag so với ngày cuối trước kỳ (lịch sử 30 ngày, tiền tệ hồ sơ); ẩn khi số đó ≤ 0, khi đang quy đổi sang tiền tệ khác, hoặc khi thiếu dữ liệu. Ẩn số dư che số lớn và hai ô, tag % vẫn hiện. Viên tiền tệ khác, dòng chưa quy đổi, "Xem tổng theo …" giữ như B3. Có mở Ví, Nợ mở Vay và nợ |
+| Ô Tháng (rộng) | Vòng 88 (72 ở màn ≤ 340) % ngân sách đã dùng, chấm đen là hôm nay; "Tháng 11 còn" + tag trạng thái ngân sách ("Đúng nhịp"…), số còn lại 24/600, "Khoảng 480.000 mỗi ngày", "Đã chi … / …" | Mỗi ngày = còn lại / số ngày sau hôm nay (giống Dự báo chi), ẩn ở ngày cuối kỳ và khi đã vượt ("Tháng 11 vượt", số đỏ). Chưa có ngân sách: "Chi tháng 11", số đã chi, "Đặt ngân sách". Mở Ngân sách |
+| Ô Sắp phải trả | Tổng đến cuối kỳ, "3 khoản đến 30/11", tag khoản gần nhất "Học phí còn 5 ngày" (vàng; đỏ "… quá hạn") | Gồm hóa đơn chưa trả (cả quá hạn), định kỳ chi từ hôm nay, kỳ trả khoản vay (`installmentMinor`), dư nợ thẻ có hạn trong kỳ. Chỉ tiền tệ chính. Ẩn khi không có khoản nào hoặc lịch/khoản vay tải lỗi. Mở Lịch |
+| Ô Thẻ tín dụng | "78% đã dùng", thanh màu theo mức (như B4), "Thẻ chính · hạn 25/11" | Thẻ dùng nhiều nhất, rồi hạn gần nhất. Mở chi tiết thẻ |
+| Ô Mục tiêu | Hai vòng 52 với % và tên | Hai mục tiêu đang góp đầu tiên; thay khối Mục tiêu cũ dưới thẻ số dư. Mở Mục tiêu |
+| Ô Đầu tư | Đường 30 ngày, "+8,0%" xanh (lỗ: đỏ, "−"), "Lãi …" / "Lỗ …" | Từ `GET /investments/summary` và phần đầu tư của lịch sử tài sản ròng. Mở Đầu tư |
+
+- Ô nhỏ cao tối thiểu 152, hai ô một hàng cao bằng nhau; ô nào không có dữ liệu thì bỏ, ô lẻ cuối chiếm cả hàng.
+- Bỏ khối "Chi tháng" (phân bổ danh mục) và khối Thẻ tín dụng cũ; phân bổ chi xem ở Báo cáo. Dòng "Ví USD: chi … tháng này" của B3 cũng bỏ theo.
+- Dữ liệu ô (lịch sử tài sản ròng, đầu tư, khoản vay, lịch) tải cùng lúc với Tổng quan, lỗi riêng từng phần chỉ làm ẩn ô đó.
 
 ## Nguyên tắc riêng cho nhóm này
 
@@ -17,7 +36,7 @@ Canvas: trang **05 · Patterns**, hàng B
 
 | # | Màn | Nội dung | Ghi chú |
 |---|---|---|---|
-| 1 | Tổng quan | "Thứ Ba, 21/10" · "Chào Minh", nút tìm (mở C1.2), nút chuông. Thẻ số dư: "Tổng số dư · 4 ví", số `moneyDisplay`, nút mắt, hai ô Thu/Chi tháng. Nút nhanh: Ghi thu · Chuyển ví · Ví của tôi · Danh mục. Khối "Chi tháng 10" (thanh phân bổ 4 màu dữ liệu + chú thích %). "Gần đây" 3 dòng + "Xem giao dịch" | Chạm khối chi mở Báo cáo; chạm dòng mở C1.5 |
+| 1 | Tổng quan | "Thứ Ba, 21/10" · "Chào Minh", nút tìm (mở C1.2), nút chuông. Thẻ số dư: "Tổng số dư · 4 ví", số `moneyDisplay`, nút mắt, hai ô Thu/Chi tháng. Nút nhanh: Ghi thu · Chuyển ví · Ví của tôi · Đầu tư. Khối "Chi tháng 10" (thanh phân bổ 4 màu dữ liệu + chú thích %). "Gần đây" 3 dòng + "Xem giao dịch" | Chạm khối chi mở Báo cáo; chạm dòng mở C1.5 |
 | 2 | Ẩn số dư | Chỉ tổng số dư thành `••••••`, nút mắt gạch chéo. Thu/chi, khối chi, giao dịch vẫn hiện | Xem quy tắc ẩn số dư bên dưới |
 | 3 | Nhiều tiền tệ | Số lớn là tổng các ví cùng tiền tệ hồ sơ ("Tổng số dư · 4 ví VND"). Tiền tệ khác thành viên nhỏ dưới số: "1.250,00 USD · 1 ví" (chạm mở danh sách ví). Khối chi tính theo tiền tệ hồ sơ, thêm một dòng "Ví USD: chi 35,00 USD tháng này" | Số lớn mặc định **không quy đổi**. Có tỷ giá người dùng nhập thì số lớn thành "Tổng quy đổi VND · N ví" (chỉ cộng tiền tệ đổi đúng minor unit), Thu/Chi tháng theo cùng cách; viên tiền tệ vẫn giữ số gốc. Tiền tệ thiếu tỷ giá hoặc lệch lẻ hiện dòng "USD: chưa có tỷ giá, chạm để nhập" và không vào tổng. Dòng "Xem tổng theo …" đổi tiền tệ hiển thị (lưu trên tài khoản). Chỉ hiển thị, xem [ADR 006](../../architecture/adr/006-money-and-fx.md). **Chỉ hiện khi dùng từ hai loại tiền** (ví kể cả ví ẩn, hoặc tiền trong báo cáo): một loại tiền thì không có tổng quy đổi, dòng chưa quy đổi, "Xem tổng theo …" (`MOB-P3-004`). Chưa có trên board: viên "Xem tổng theo", dòng chưa quy đổi, ô nhập tỷ giá |
 | 4 | Mục tiêu quản lý nợ | Người dùng chọn "Quản lý khoản nợ" ở A1.2 → khối **Thẻ tín dụng** lên trên khối chi. Mỗi thẻ: tên, thanh đã dùng / hạn mức, "Đến hạn 25/10" | Thanh: < 70% `data.1`, 70–90% `amber.500`, > 90% `red.500`. Đến hạn trong 7 ngày: chip `status.warningBg` |

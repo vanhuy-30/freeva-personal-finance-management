@@ -10,6 +10,7 @@ import { InvestmentModule } from '../src/modules/investments/investment.module';
 import { PersonalDebtModule } from '../src/modules/personal-debts/personal-debt.module';
 import { ReportModule } from '../src/modules/reports/report.module';
 import { TransactionModule } from '../src/modules/transactions/transaction.module';
+import { purgeAuditEvents } from './support/audit-purge';
 
 const databaseUrl = process.env.AUTH_TEST_DATABASE_URL;
 if (!databaseUrl || new URL(databaseUrl).pathname !== '/auth_test') {
@@ -65,6 +66,8 @@ describe('BE-P4-E02 net worth history HTTP + PostgreSQL', () => {
   afterAll(async () => {
     if (prisma) {
       const where = { userId: { in: fixtureUsers } };
+      await prisma.loanPayment.deleteMany({ where });
+      await prisma.loan.deleteMany({ where });
       await prisma.investmentPrice.deleteMany({ where });
       await prisma.investmentTrade.deleteMany({ where });
       await prisma.investment.deleteMany({ where });
@@ -74,7 +77,7 @@ describe('BE-P4-E02 net worth history HTTP + PostgreSQL', () => {
       await prisma.transaction.deleteMany({ where });
       await prisma.category.deleteMany({ where });
       await prisma.financialAccount.deleteMany({ where });
-      await prisma.auditEvent.deleteMany({ where: { actorId: { in: fixtureUsers } } });
+      await purgeAuditEvents(prisma, { actorId: { in: fixtureUsers } });
       await prisma.authSession.deleteMany({ where });
       await prisma.user.deleteMany({ where: { id: { in: fixtureUsers } } });
     }
@@ -190,6 +193,27 @@ describe('BE-P4-E02 net worth history HTTP + PostgreSQL', () => {
     await prisma.personalDebt.update({ where: { id: debt.id }, data: { archivedAt: new Date() } });
     const oct = (await history('window=6m&on=2026-10-15')).points.at(-1)!;
     expect(oct.items[0]!.netWorthMinor).toBe('122000000');
+  });
+
+  it('counts loans that are not archived as debt, now and on earlier days (MOB-P6-005)', async () => {
+    await story();
+    const loan = (startDate: string, outstandingMinor: bigint, archivedAt: Date | null = null) => prisma.loan.create({ data: {
+      userId: owner, clientId: randomUUID(), kind: 'mortgage', name: 'Nhà', currencyCode: 'VND', principalMinor: 60_000_000n,
+      outstandingMinor, startDate: new Date(`${startDate}T00:00:00.000Z`), archivedAt,
+    } });
+    const home = await loan('2026-09-01', 40_000_000n);
+    await prisma.loanPayment.create({ data: {
+      loanId: home.id, userId: owner, clientId: randomUUID(), principalMinor: 10_000_000n, interestMinor: 0n,
+      paidOn: new Date('2026-10-01T00:00:00.000Z'),
+    } });
+    await loan('2026-09-01', 99_000_000n, new Date());
+    const points = (await history('window=6m&on=2026-10-15')).points;
+    // Aug: before the loan; Sep 30: 40m + 10m paid later; Oct 15: 40m. Story nets are 117m, 122m.
+    expect(points.at(-3)!.items[0]!.liabilitiesMinor).toBe('-5000000');
+    expect(points.at(-2)!.items[0]!.liabilitiesMinor).toBe('-55000000');
+    expect(points.at(-1)!.items[0]!.netWorthMinor).toBe('82000000');
+    const live = await request('GET', '/reports/net-worth');
+    expect(live.body.items[0].liabilitiesMinor).toBe('-45000000');
   });
 
   it('all starts at the first activity of any kind', async () => {

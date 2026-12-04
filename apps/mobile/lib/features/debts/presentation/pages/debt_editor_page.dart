@@ -278,9 +278,6 @@ class _DebtEditorPageState extends State<DebtEditorPage> {
                 digits: digits,
                 locale: locale,
                 symbol: MoneyDisplay.symbolFor(_currency),
-                fontSize: 48,
-                lineHeight: 52,
-                caretHeight: 34,
                 onChanged: () => setState(() {}),
               ),
             ],
@@ -347,17 +344,6 @@ class _DebtEditorPageState extends State<DebtEditorPage> {
                 ),
               ),
             ),
-            if (dueDate != null)
-              TextButton(
-                onPressed: () => setState(() => dueDate = null),
-                child: Text(
-                  s.debtClearDue,
-                  style: FreevaTypography.bodyS.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: c.textLink,
-                  ),
-                ),
-              ),
           ],
         ),
       ),

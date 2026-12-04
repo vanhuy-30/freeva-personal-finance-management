@@ -11,8 +11,10 @@ import {
   AUTH_REPOSITORY,
   type AuthRepository,
   type Session,
+  type SessionDevice,
   type TokenPurpose,
 } from './domain/auth.repository';
+import { TOKEN_TTL_MINUTES } from './auth-link';
 import { AuthCrypto } from './infrastructure/auth-crypto';
 
 /** Version of the Terms and Privacy policy people agree to at sign-up. */
@@ -21,6 +23,9 @@ export const TERMS_VERSION = '2026-10';
 export const accepted = {
   message: 'If the account is eligible, an email will be sent.',
 };
+/** "Last used" on a session moves at most this often (one write per hour). */
+const TOUCH_EVERY_MS = 60 * 60_000;
+
 /** How recent an OAuth-only session must be to delete or export the account. */
 export const REAUTH_WINDOW_MS = 10 * 60_000;
 
@@ -29,6 +34,15 @@ export const unauthorized = () =>
     error: {
       code: 'INVALID_CREDENTIALS',
       message: 'Invalid credentials',
+    },
+  });
+
+/** WA-P7-E01: staff locked the account. Only said after a correct password. */
+export const accountLocked = () =>
+  new ForbiddenException({
+    error: {
+      code: 'ACCOUNT_LOCKED',
+      message: 'This account is locked',
     },
   });
 
@@ -57,9 +71,7 @@ export class AuthService {
     return {
       tokenHash: this.crypto.digest(token),
       encryptedToken: this.crypto.encrypt(token),
-      expiresAt: new Date(
-        Date.now() + (purpose === 'verify_email' ? 24 * 60 : 30) * 60_000,
-      ),
+      expiresAt: new Date(Date.now() + TOKEN_TTL_MINUTES[purpose] * 60_000),
     };
   }
 
@@ -91,6 +103,19 @@ export class AuthService {
     return accepted;
   }
 
+  /**
+   * Tells the app whether a reset link can still be used, before the person types a new password.
+   * Spends nothing: the token stays valid until `consume`. Same error as `consume` for an unknown,
+   * used, replaced or expired token, so it reveals no more than trying to reset would.
+   */
+  async check(token: string, purpose: TokenPurpose): Promise<void> {
+    if (!(await this.repository.peekChallenge(this.crypto.digest(token), purpose))) {
+      throw new BadRequestException({
+        error: { code: 'INVALID_TOKEN', message: 'Token is invalid or expired' },
+      });
+    }
+  }
+
   async consume(
     token: string,
     purpose: TokenPurpose,
@@ -117,19 +142,21 @@ export class AuthService {
     }
   }
 
-  async login(email: string, password: string) {
+  async login(email: string, password: string, device?: SessionDevice) {
     const user = await this.repository.findUser(email);
     const valid = await this.crypto.verifyPassword(
       user?.passwordHash ?? null,
       password,
     );
     if (!valid || !user?.passwordHash) throw unauthorized();
+    if (user.lockedAt) throw accountLocked();
     const accessToken = this.crypto.token();
     const session = await this.repository.createSession(
       user.id,
       user.passwordHash,
       this.crypto.digest(accessToken),
       new Date(Date.now() + 7 * 24 * 60 * 60_000),
+      device,
     );
     if (!session) throw unauthorized();
     return {
@@ -146,16 +173,33 @@ export class AuthService {
       this.crypto.digest(token),
     );
     if (!session) throw unauthorized();
+    const now = new Date();
+    if (now.getTime() - session.lastUsedAt.getTime() >= TOUCH_EVERY_MS) {
+      // Best effort: "Hoạt động …" on Phiên đăng nhập must never fail a request.
+      await this.repository.touchSession(session.id, now).catch(() => {});
+    }
     return session;
   }
 
   async sessions(userId: string, currentId: string) {
     return {
       sessions: (await this.repository.listSessions(userId)).map(
-        ({ id, createdAt, expiresAt }) => ({
+        ({
           id,
           createdAt,
           expiresAt,
+          lastUsedAt,
+          deviceName,
+          platform,
+          osVersion,
+        }) => ({
+          id,
+          createdAt,
+          expiresAt,
+          lastUsedAt,
+          deviceName,
+          platform,
+          osVersion,
           current: id === currentId,
         }),
       ),

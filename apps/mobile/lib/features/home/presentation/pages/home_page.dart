@@ -4,16 +4,17 @@ import 'package:intl/intl.dart';
 import 'package:mobile/core/theme/lucide_icons.g.dart';
 
 import '../../../../core/di/injection.dart';
+import '../../../../core/router/top_location.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/theme/tokens.g.dart';
 import '../../../../core/widgets/freeva_banner.dart';
 import '../../../auth/presentation/widgets/session_alert_banner.dart';
 import '../../../goals/presentation/viewmodels/goal_view_model.dart';
-import '../../../goals/presentation/widgets/goals_home_block.dart';
 import '../../../insights/presentation/viewmodels/insights_view_model.dart';
 import '../../../notifications/presentation/viewmodels/notification_view_model.dart';
 import '../../../onboarding/presentation/viewmodels/first_run_nudges_view_model.dart';
+import '../../../onboarding/presentation/widgets/budget_ask_sheet.dart';
 import '../../../onboarding/presentation/widgets/daily_log_ask_sheet.dart';
 import '../viewmodels/home_view_model.dart';
 import '../../domain/first_run_checklist.dart';
@@ -75,7 +76,7 @@ class _HomePageState extends State<HomePage> {
   }
 
   /// After each fresh load: create the waiting saving goal, maybe offer the
-  /// daily log reminder.
+  /// monthly budget or the daily log reminder.
   Future<void> _modelChanged() async {
     final data = model.data;
     final nudges = _nudges;
@@ -84,20 +85,33 @@ class _HomePageState extends State<HomePage> {
     final created = await nudges.check(
       trackGoal: model.trackGoal,
       hasTransactions: data.recent.isNotEmpty,
+      incomeMidpointMinor: model.incomeMidpointMinor,
     );
     if (created && model.saveGoal) getIt<GoalViewModel>().load();
   }
 
   void _nudgesChanged() {
     final nudges = _nudges;
-    if (nudges == null || !nudges.askDailyLog || _sheetOpen || !mounted) {
-      return;
-    }
+    if (nudges == null || _sheetOpen || !mounted) return;
+    if (!nudges.askBudget && !nudges.askDailyLog) return;
     // Only over Tổng quan itself, not a screen pushed on top of it.
     if (_lastPath != null && _lastPath != '/home') return;
     _sheetOpen = true;
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
+      if (nudges.askBudget) {
+        await showBudgetAskSheet(
+          context,
+          nudges,
+          currency: model.currency,
+          today: model.today,
+        );
+        _sheetOpen = false;
+        await nudges.budgetAnswered();
+        // The budget block reads the new budget.
+        if (mounted) model.load();
+        return;
+      }
       await showDailyLogAskSheet(context, getIt<NotificationViewModel>());
       _sheetOpen = false;
       await nudges.dailyLogAnswered();
@@ -115,7 +129,8 @@ class _HomePageState extends State<HomePage> {
 
   /// Coming back to Overview (after recording, editing a wallet…) refreshes.
   void _routeChanged() {
-    final path = _router?.routerDelegate.currentConfiguration.uri.path;
+    final router = _router;
+    final path = router == null ? null : topLocation(router);
     if (path == '/home' && _lastPath != null && _lastPath != '/home') {
       model.load();
       if (model.saveGoal) getIt<GoalViewModel>().load();
@@ -185,11 +200,10 @@ class _HomePageState extends State<HomePage> {
                 BalanceSection(model: model, compact: firstRun),
                 gap,
                 if (firstRun) ...[
-                  FirstRunCard(checklist: checklist),
+                  FirstRunCard(checklist: checklist, onWalletAdded: model.load),
                   gap,
                   const RecentEmptyHint(),
                 ] else ...[
-                  if (model.saveGoal) const GoalsHomeBlock(),
                   const QuickActions(),
                   gap,
                   if (data != null)

@@ -86,13 +86,38 @@ void main() {
       expect(model.items.single.serverUpdatedAt, DateTime.utc(2026, 1, 16));
       expect(analytics.events, isEmpty);
 
-      repository.failure = const AuthFailure(AuthError.conflict);
+      repository.failure = const AuthFailure(
+        AuthError.conflict,
+        serverCode: 'SYNC_SCHEMA_MISMATCH',
+      );
       repository.items = [_item('two')];
       model.items = repository.items;
       await model.flush();
       expect(model.schemaMismatch, isTrue);
       expect(model.items, hasLength(1));
       expect(analytics.events, isEmpty);
+      model.dispose();
+    },
+  );
+
+  test(
+    'a 409 that is not the schema mismatch does not park the queue',
+    () async {
+      final repository = _Repository([_item('one')]);
+      final model = _model(repository, auth, analytics);
+      for (final failure in [
+        const AuthFailure(AuthError.conflict),
+        const AuthFailure(
+          AuthError.conflict,
+          serverCode: 'TRANSACTION_CONFLICT',
+        ),
+      ]) {
+        repository.failure = failure;
+        await model.flush();
+        expect(model.schemaMismatch, isFalse, reason: '${failure.serverCode}');
+        // Still queued, still pending: the next flush tries again.
+        expect(model.items.single.status, SyncItemStatus.pending);
+      }
       model.dispose();
     },
   );

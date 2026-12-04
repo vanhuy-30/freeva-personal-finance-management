@@ -113,32 +113,39 @@ class HttpAuthApi implements AuthApi {
         return response;
       }
       _logger?.http('← $method $path ${response.statusCode} ${ms}ms');
-      throw AuthFailure(switch (response.statusCode) {
-        401 => token == null ? AuthError.credentials : AuthError.expired,
-        // SEC-P6-002: the server wants a fresh sign-in before export/delete.
-        403
-            when token != null &&
-                _errorCode(response.body) == 'REAUTH_REQUIRED' =>
-          AuthError.expired,
-        // Signed in but refused: the current password was wrong.
-        403 when token != null => AuthError.credentials,
-        429 => AuthError.rateLimited,
-        400 =>
-          _errorCode(response.body) == 'CATEGORY_KIND_MISMATCH'
-              ? AuthError.categoryKind
-              : AuthError.invalidToken,
-        409 => switch (_errorCode(response.body)) {
-          'REFUND_EXISTS' => AuthError.refundExists,
-          'REFUND_EXCEEDS_ORIGINAL' => AuthError.refundExceeds,
-          _ => AuthError.conflict,
-        },
-        422 => switch (_errorCode(response.body)) {
-          'INVESTMENT_OVERSELL' => AuthError.investmentOversell,
-          'INVESTMENT_UNSUPPORTED' => AuthError.investmentUnsupported,
+      throw AuthFailure(
+        switch (response.statusCode) {
+          401 => token == null ? AuthError.credentials : AuthError.expired,
+          // SEC-P6-002: the server wants a fresh sign-in before export/delete.
+          403
+              when token != null &&
+                  _errorCode(response.body) == 'REAUTH_REQUIRED' =>
+            AuthError.expired,
+          // Signed in but refused: the current password was wrong.
+          403 when token != null => AuthError.credentials,
+          // WA-P7-E01: right password, but staff locked the account.
+          403 when _errorCode(response.body) == 'ACCOUNT_LOCKED' =>
+            AuthError.accountLocked,
+          429 => AuthError.rateLimited,
+          400 =>
+            _errorCode(response.body) == 'CATEGORY_KIND_MISMATCH'
+                ? AuthError.categoryKind
+                : AuthError.invalidToken,
+          409 => switch (_errorCode(response.body)) {
+            'REFUND_EXISTS' => AuthError.refundExists,
+            'REFUND_EXCEEDS_ORIGINAL' => AuthError.refundExceeds,
+            _ => AuthError.conflict,
+          },
+          422 => switch (_errorCode(response.body)) {
+            'INVESTMENT_OVERSELL' => AuthError.investmentOversell,
+            'INVESTMENT_UNSUPPORTED' => AuthError.investmentUnsupported,
+            _ => AuthError.unavailable,
+          },
           _ => AuthError.unavailable,
         },
-        _ => AuthError.unavailable,
-      }, retryAfter: int.tryParse(response.headers['retry-after'] ?? ''));
+        retryAfter: int.tryParse(response.headers['retry-after'] ?? ''),
+        serverCode: _errorCode(response.body),
+      );
     } on AuthFailure {
       rethrow;
     } catch (error, stackTrace) {

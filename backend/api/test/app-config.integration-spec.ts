@@ -11,6 +11,8 @@ import { AuthMailWorker } from '../src/modules/auth/infrastructure/auth-mail.wor
 import { ProfileModule } from '../src/modules/profile/profile.module';
 import { TransactionImportModule } from '../src/modules/transaction-import/transaction-import.module';
 import { TransactionModule } from '../src/modules/transactions/transaction.module';
+import { purgeAuditEvents } from './support/audit-purge';
+import { removeStaff, seedStaffSession } from './support/staff-session';
 
 const databaseUrl = process.env.AUTH_TEST_DATABASE_URL;
 if (!databaseUrl || new URL(databaseUrl).pathname !== '/auth_test') {
@@ -32,7 +34,6 @@ describe('BE-P5-E08 app config HTTP + PostgreSQL', () => {
         ConfigModule.forRoot({ ignoreEnvFile: true, isGlobal: true, load: [() => ({
           AUTH_SECRET_KEY: randomBytes(32).toString('hex'), NODE_ENV: 'test', MAIL_PROVIDER: 'smtp',
           SMTP_HOST: 'localhost', SMTP_PORT: '1025', MAIL_FROM: 'noreply@example.test',
-          STAFF_AUTH_TOKEN: staffToken, STAFF_ACTOR_ID: staffActorId,
         })] }),
         PrismaModule, AppConfigModule, AccountModule, TransactionModule, TransactionImportModule, ProfileModule,
       ],
@@ -43,6 +44,7 @@ describe('BE-P5-E08 app config HTTP + PostgreSQL', () => {
     await app.listen(0, '127.0.0.1');
     base = await app.getUrl();
     prisma = app.get(PrismaService);
+    await seedStaffSession(prisma, staffActorId, staffToken);
     await app.get(AuthMailWorker).onModuleDestroy();
   });
 
@@ -50,7 +52,7 @@ describe('BE-P5-E08 app config HTTP + PostgreSQL', () => {
     await prisma.featureFlag.deleteMany();
     await prisma.appConfigValue.deleteMany();
     await prisma.appConfigChange.deleteMany({ where: { actorId: staffActorId } });
-    await prisma.auditEvent.deleteMany({ where: { actorId: staffActorId } });
+    await purgeAuditEvents(prisma, { actorId: staffActorId });
   }
 
   beforeEach(cleanConfig);
@@ -64,10 +66,11 @@ describe('BE-P5-E08 app config HTTP + PostgreSQL', () => {
       await prisma.tag.deleteMany({ where: { userId: { in: fixtureUsers } } });
       await prisma.category.deleteMany({ where: { userId: { in: fixtureUsers } } });
       await prisma.financialAccount.deleteMany({ where: { userId: { in: fixtureUsers } } });
-      await prisma.auditEvent.deleteMany({ where: { actorId: { in: fixtureUsers } } });
+      await purgeAuditEvents(prisma, { actorId: { in: fixtureUsers } });
       await prisma.authSession.deleteMany({ where: { userId: { in: fixtureUsers } } });
       await prisma.user.deleteMany({ where: { id: { in: fixtureUsers } } });
     }
+    await removeStaff(prisma, staffActorId);
     await app?.close();
   });
 
@@ -99,7 +102,8 @@ describe('BE-P5-E08 app config HTTP + PostgreSQL', () => {
     expect(result.cache).toBe('no-store');
     expect(Object.values(result.body.flags).every((on) => on === false)).toBe(true);
     expect(result.body.config['budget.defaultAlertThresholds']).toEqual([80, 100]);
-    expect(result.body.config['onboarding.incomeSuggestionsVnd']).toEqual(['10000000', '15000000', '25000000', '40000000']);
+    expect(result.body.config['onboarding.incomeBandsVnd']).toEqual(['5000000', '10000000', '20000000', '40000000']);
+    expect(result.body.config).not.toHaveProperty('onboarding.incomeSuggestionsVnd');
     expect(typeof result.body.version).toBe('number');
   });
 
@@ -138,31 +142,31 @@ describe('BE-P5-E08 app config HTTP + PostgreSQL', () => {
 
   it('saves, conflicts on a stale version without writing, and resets a value', async () => {
     const { bearer } = await user();
-    const first = await call('PUT', '/admin/app-config/values/forecast.monthOptions', staffToken, { value: [1, 3, 6], version: 0 });
+    const first = await call('PUT', '/admin/app-config/values/budget.alertThresholdOptions', staffToken, { value: [50, 80, 100], version: 0 });
     expect(first.status).toBe(200);
-    expect((await call('GET', '/v1/app-config', bearer)).body.config['forecast.monthOptions']).toEqual([1, 3, 6]);
+    expect((await call('GET', '/v1/app-config', bearer)).body.config['budget.alertThresholdOptions']).toEqual([50, 80, 100]);
 
-    const stale = await call('PUT', '/admin/app-config/values/forecast.monthOptions', staffToken, { value: [3, 6], version: 0 });
+    const stale = await call('PUT', '/admin/app-config/values/budget.alertThresholdOptions', staffToken, { value: [80, 100], version: 0 });
     expect(stale.status).toBe(409);
     expect(stale.body.error.code).toBe('CONFIG_CONFLICT');
-    expect(await prisma.appConfigChange.count({ where: { key: 'forecast.monthOptions' } })).toBe(1);
+    expect(await prisma.appConfigChange.count({ where: { key: 'budget.alertThresholdOptions' } })).toBe(1);
 
-    const second = await call('PUT', '/admin/app-config/values/forecast.monthOptions', staffToken, { value: [3, 6], version: 1 });
+    const second = await call('PUT', '/admin/app-config/values/budget.alertThresholdOptions', staffToken, { value: [80, 100], version: 1 });
     expect(second.status).toBe(200);
-    const row = second.body.config.find((entry: { key: string }) => entry.key === 'forecast.monthOptions');
-    expect(row).toMatchObject({ value: [3, 6], isDefault: false, version: 2 });
+    const row = second.body.config.find((entry: { key: string }) => entry.key === 'budget.alertThresholdOptions');
+    expect(row).toMatchObject({ value: [80, 100], isDefault: false, version: 2 });
 
-    expect((await call('DELETE', '/admin/app-config/values/forecast.monthOptions?version=1', staffToken)).status).toBe(409);
-    const reset = await call('DELETE', '/admin/app-config/values/forecast.monthOptions?version=2', staffToken);
+    expect((await call('DELETE', '/admin/app-config/values/budget.alertThresholdOptions?version=1', staffToken)).status).toBe(409);
+    const reset = await call('DELETE', '/admin/app-config/values/budget.alertThresholdOptions?version=2', staffToken);
     expect(reset.status).toBe(200);
-    expect((await call('GET', '/v1/app-config', bearer)).body.config['forecast.monthOptions']).toEqual([3, 6, 12]);
-    const changes = await prisma.appConfigChange.findMany({ where: { key: 'forecast.monthOptions' }, orderBy: { occurredAt: 'asc' } });
-    expect(changes.map((change) => change.after)).toEqual([[1, 3, 6], [3, 6], null]);
+    expect((await call('GET', '/v1/app-config', bearer)).body.config['budget.alertThresholdOptions']).toEqual([70, 80, 90, 100]);
+    const changes = await prisma.appConfigChange.findMany({ where: { key: 'budget.alertThresholdOptions' }, orderBy: { occurredAt: 'asc' } });
+    expect(changes.map((change) => change.after)).toEqual([[50, 80, 100], [80, 100], null]);
     expect(await prisma.auditEvent.count({ where: { actorId: staffActorId, action: 'staff.app_config_update' } })).toBe(3);
   });
 
   it('rejects bad values and unknown keys', async () => {
-    const bad = await call('PUT', '/admin/app-config/values/forecast.monthOptions', staffToken, { value: [6, 3], version: 0 });
+    const bad = await call('PUT', '/admin/app-config/values/budget.alertThresholdOptions', staffToken, { value: [100, 80], version: 0 });
     expect(bad.status).toBe(400);
     expect(bad.body.error).toMatchObject({ code: 'CONFIG_VALUE_INVALID' });
     expect(bad.body.error.details[0].reason).toContain('ascending');

@@ -1,12 +1,14 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mobile/core/time/device_time_zone.dart';
 import 'package:mobile/features/auth/data/auth_repository_impl.dart';
 import 'package:mobile/features/auth/domain/auth_repository.dart';
 import 'package:mobile/features/auth/domain/auth_use_cases.dart';
 import 'package:mobile/features/auth/presentation/viewmodels/auth_view_model.dart';
 import 'package:mobile/features/onboarding/domain/onboarding_answers.dart';
 import 'package:mobile/features/profile/data/profile_repository_impl.dart';
+import 'package:mobile/features/profile/domain/declared_income.dart';
 import 'package:mobile/features/profile/domain/profile_use_cases.dart';
 import 'package:mobile/features/profile/presentation/viewmodels/profile_view_model.dart';
 
@@ -105,51 +107,106 @@ void main() {
     },
   );
   test(
-    'income goes out as a string, can be set or cleared, and is read back',
+    'repository reads the confirmed state: date, null, or unknown',
     () async {
       final api = Transport();
       final repo = ProfileRepositoryImpl(api);
-      final cases = ProfileUseCases(repo, testServerConfigModel());
-      expect(
-        (await cases.saveOnboarding(
-          OnboardingAnswers(monthlyIncomeMinor: BigInt.from(25000000)),
-        )).isRight(),
-        true,
-      );
-      expect(api.body, {'monthlyIncomeMinor': '25000000'});
-      api.method = null;
-      expect(
-        (await cases.saveOnboarding(
-          OnboardingAnswers(monthlyIncomeMinor: BigInt.zero),
-        )).isLeft(),
-        true,
-      );
-      expect(api.method, isNull);
-      expect(
-        (await cases.saveMonthlyIncome(BigInt.from(30000000))).isRight(),
-        true,
-      );
-      expect(api.method, 'PUT');
-      expect(api.path, 'profile/monthly-income');
-      expect(api.body, {'monthlyIncomeMinor': '30000000'});
-      expect((await cases.saveMonthlyIncome(null)).isRight(), true);
-      expect(api.body, {'monthlyIncomeMinor': null});
-      api.response = {
+      final base = {
         'locale': 'vi',
         'defaultCurrencyCode': 'VND',
         'timezone': 'UTC',
         'fiscalMonthStartDay': 1,
         'version': 1,
-        'goals': ['save'],
-        'monthlyIncomeMinor': '25000000',
       };
-      final loaded = (await repo.load()).getOrElse(() => throw StateError('x'));
-      expect(loaded.monthlyIncomeMinor, BigInt.from(25000000));
-      api.response = {...api.response, 'monthlyIncomeMinor': 'abc'};
-      final bad = (await repo.load()).getOrElse(() => throw StateError('x'));
-      expect(bad.monthlyIncomeMinor, isNull);
+      Future<bool?> read(Map<String, dynamic> json) async {
+        api.response = json;
+        return (await repo.load())
+            .getOrElse(() => throw StateError(''))
+            .emailVerified;
+      }
+
+      expect(
+        await read({...base, 'emailVerifiedAt': '2026-11-27T03:00:00.000Z'}),
+        true,
+      );
+      expect(await read({...base, 'emailVerifiedAt': null}), false);
+      // An older server sends nothing: unknown, so the screen shows no claim.
+      expect(await read(base), isNull);
     },
   );
+
+  test('declared income goes out as a band, can be set or cleared, and is read '
+      'back with its midpoint', () async {
+    final api = Transport();
+    final repo = ProfileRepositoryImpl(api);
+    final cases = ProfileUseCases(repo, testServerConfigModel());
+    final band = DeclaredIncome(
+      minMinor: BigInt.from(10000000),
+      maxMinor: BigInt.from(20000000),
+    );
+    expect(band.midpointMinor, BigInt.from(15000000));
+    expect(
+      (await cases.saveOnboarding(OnboardingAnswers(declaredIncome: band)))
+          .isRight(),
+      true,
+    );
+    expect(api.body, {
+      'declaredIncome': {'minMinor': '10000000', 'maxMinor': '20000000'},
+    });
+    api.method = null;
+    expect(
+      (await cases.saveOnboarding(
+        OnboardingAnswers(
+          declaredIncome: DeclaredIncome(minMinor: BigInt.zero),
+        ),
+      )).isLeft(),
+      true,
+    );
+    expect(api.method, isNull);
+    final top = DeclaredIncome(minMinor: BigInt.from(40000000));
+    expect(top.midpointMinor, BigInt.from(50000000));
+    expect((await cases.saveDeclaredIncome(top)).isRight(), true);
+    expect(api.method, 'PUT');
+    expect(api.path, 'profile/declared-income');
+    expect(api.body, {
+      'declaredIncome': {'minMinor': '40000000', 'maxMinor': null},
+    });
+    expect((await cases.saveDeclaredIncome(null)).isRight(), true);
+    expect(api.body, {'declaredIncome': null});
+    api.response = {
+      'locale': 'vi',
+      'defaultCurrencyCode': 'VND',
+      'timezone': 'UTC',
+      'fiscalMonthStartDay': 1,
+      'version': 1,
+      'goals': ['save'],
+      'declaredIncome': {
+        'minMinor': '0',
+        'maxMinor': '5000000',
+        'midpointMinor': '2500000',
+      },
+    };
+    final loaded = (await repo.load()).getOrElse(() => throw StateError('x'));
+    expect(loaded.declaredIncome!.maxMinor, BigInt.from(5000000));
+    expect(loaded.declaredIncome!.midpointMinor, BigInt.from(2500000));
+    api.response = {
+      ...api.response,
+      'declaredIncome': {'minMinor': 'abc', 'maxMinor': null},
+    };
+    final bad = (await repo.load()).getOrElse(() => throw StateError('x'));
+    expect(bad.declaredIncome, isNull);
+  });
+  test('bands come from the configured bounds', () {
+    final bands = incomeBandsFrom([
+      BigInt.from(5000000),
+      BigInt.from(10000000),
+      BigInt.from(10000000),
+    ]);
+    expect(bands.length, 3);
+    expect(bands.first.minMinor, BigInt.zero);
+    expect(bands.last.maxMinor, isNull);
+    expect(bands.last.minMinor, BigInt.from(10000000));
+  });
   test(
     'onboarding answers go out as a PATCH with only the set parts',
     () async {
@@ -178,14 +235,11 @@ void main() {
       expect(
         (await cases.saveOnboarding(
           const OnboardingAnswers(
-            goals: [
-              OnboardingGoal.save,
-              OnboardingGoal.budget,
-              OnboardingGoal.track,
-            ],
+            goals: [OnboardingGoal.save, OnboardingGoal.save],
           ),
         )).isLeft(),
         true,
+        reason: 'the same goal twice',
       );
     },
   );
@@ -252,6 +306,35 @@ void main() {
     tearDown(() {
       model.dispose();
       auth.dispose();
+    });
+    test('follows the phone time zone when the server lists it', () async {
+      DefaultProfileViewModel withZone(String? zone) => DefaultProfileViewModel(
+        ProfileUseCases(repo, testServerConfigModel()),
+        auth,
+        exportCase(authRepo, sharer),
+        deviceZone: _Zone(zone),
+      );
+      final before = repo.saves;
+      final unknown = withZone('Mars/Base');
+      await unknown.load();
+      await pumpEventQueue();
+      expect(unknown.saved!.timezone, 'Asia/Ho_Chi_Minh');
+      expect(repo.saves, before);
+      unknown.dispose();
+
+      final travel = withZone('America/New_York');
+      await travel.load();
+      await pumpEventQueue();
+      expect(travel.saved!.timezone, 'America/New_York');
+      expect(travel.draft!.timezone, 'America/New_York');
+      expect(repo.saves, before + 1);
+      travel.dispose();
+
+      final same = withZone('America/New_York');
+      await same.load();
+      await pumpEventQueue();
+      expect(repo.saves, before + 1);
+      same.dispose();
     });
     test('saves the display currency apart from the profile PUT', () async {
       await model.load();
@@ -482,4 +565,12 @@ void main() {
       expect(vault.value, isNotNull);
     });
   });
+}
+
+class _Zone implements DeviceTimeZone {
+  _Zone(this.zone);
+  final String? zone;
+
+  @override
+  Future<String?> current() async => zone;
 }

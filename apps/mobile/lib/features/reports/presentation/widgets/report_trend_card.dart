@@ -5,15 +5,15 @@ import '../../../../core/money/money_text.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/theme/tokens.g.dart';
 import '../../../../core/widgets/freeva_card.dart';
-import '../../../../core/widgets/freeva_segmented.dart';
 import '../../../../core/widgets/skeleton.dart';
 import '../../domain/report.dart';
+import '../../domain/report_period.dart';
 import '../../domain/report_trend.dart';
 import '../viewmodels/report_view_model.dart';
 import 'trend_bars.dart';
 import 'trend_labels.dart';
 
-/// "Xu hướng chi": bars for 8 weeks, 6 months or the years with data, plus
+/// "Xu hướng chi" follows the Tuần · Tháng · Năm filter above it: bars for 8 weeks, 6 months or the years with data, plus
 /// their average. Hidden when the trend cannot be loaded; the totals above it
 /// do not depend on it.
 class ReportTrendCard extends StatelessWidget {
@@ -21,12 +21,16 @@ class ReportTrendCard extends StatelessWidget {
     required this.model,
     required this.currency,
     required this.digits,
+    required this.today,
     super.key,
   });
 
   final ReportViewModel model;
   final String currency;
   final int digits;
+
+  /// Device calendar date: the last bar is still running when it ends later.
+  final String today;
 
   @override
   Widget build(BuildContext context) {
@@ -36,12 +40,44 @@ class ReportTrendCard extends StatelessWidget {
     if (trend == null && model.trendFailed) return const SizedBox.shrink();
     final locale = Localizations.localeOf(context).toString();
     final series = trend == null ? null : trendSeries(trend, currency);
+    final partial = series == null ? null : _partial(series.bars.last, today);
     return FreevaCard(
       padding: const EdgeInsets.all(18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _Header(model: model),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  s.reportTrendTitle,
+                  style: FreevaTypography.titleM.copyWith(color: c.textPrimary),
+                ),
+              ),
+              if (partial != null) ...[
+                const SizedBox(width: FreevaSpace.s2),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: c.tintBlue,
+                    borderRadius: BorderRadius.circular(FreevaRadius.full),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    child: Text(
+                      s.reportTrendOngoing,
+                      style: FreevaTypography.label.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: c.tintBlueFg,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
           const SizedBox(height: 14),
           if (series == null)
             const SkeletonBox(height: 164, radius: 12)
@@ -51,7 +87,33 @@ class ReportTrendCard extends StatelessWidget {
               kind: model.trendKind,
               currency: currency,
               digits: digits,
+              markLast: partial != null,
             ),
+            if (partial != null) ...[
+              const SizedBox(height: FreevaSpace.s2),
+              Text(
+                switch (model.trendKind) {
+                  ReportPeriodKind.week => s.reportTrendPartialWeek(
+                    partial.elapsed,
+                    partial.total,
+                  ),
+                  ReportPeriodKind.year => s.reportTrendPartialYear(
+                    '${DateTime.parse(series.bars.last.from).year}',
+                    partial.elapsed,
+                    partial.total,
+                  ),
+                  _ => s.reportTrendPartialMonth(
+                    '${trendBarMonth(series.bars.last)}',
+                    partial.elapsed,
+                    partial.total,
+                  ),
+                },
+                style: FreevaTypography.label.copyWith(
+                  fontWeight: FontWeight.w400,
+                  color: c.textSecondary,
+                ),
+              ),
+            ],
             const SizedBox(height: 14),
             Text.rich(
               TextSpan(
@@ -81,48 +143,13 @@ class ReportTrendCard extends StatelessWidget {
   }
 }
 
-/// Title with the Tuần · Tháng · Năm switch; the switch drops under the title
-/// at large text so it never gets cut.
-class _Header extends StatelessWidget {
-  const _Header({required this.model});
-
-  final ReportViewModel model;
-
-  @override
-  Widget build(BuildContext context) {
-    final s = S.of(context);
-    final c = context.colors;
-    final stack = MediaQuery.textScalerOf(context).scale(1) > 1.15;
-    final title = Text(
-      s.reportTrendTitle,
-      style: FreevaTypography.titleM.copyWith(color: c.textPrimary),
-    );
-    final switcher = FreevaSegmented<ReportPeriodKind>(
-      compact: true,
-      expand: stack,
-      selected: model.trendKind,
-      onChanged: model.selectTrend,
-      segments: [
-        FreevaSegment(ReportPeriodKind.week, s.reportWeek),
-        FreevaSegment(ReportPeriodKind.month, s.reportMonth),
-        FreevaSegment(ReportPeriodKind.year, s.reportYear),
-      ],
-    );
-    if (stack) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          title,
-          const SizedBox(height: FreevaSpace.s2),
-          switcher,
-        ],
-      );
-    }
-    return Wrap(
-      alignment: WrapAlignment.spaceBetween,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      runSpacing: FreevaSpace.s2,
-      children: [title, switcher],
-    );
-  }
+/// How far a bar that is still running has got: days so far and in all, or
+/// null when the bar has ended (or has not begun) as of [today].
+({int elapsed, int total})? _partial(TrendBar bar, String today) {
+  final untilEnd = daysApart(today, bar.to);
+  final sinceStart = daysApart(bar.from, today);
+  final total = periodDays(bar.from, bar.to);
+  if (untilEnd == null || sinceStart == null || total == null) return null;
+  if (untilEnd <= 0 || sinceStart < 0) return null;
+  return (elapsed: sinceStart + 1, total: total);
 }

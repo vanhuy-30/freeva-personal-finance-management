@@ -12,6 +12,9 @@ enum AuthAction {
   requestVerification,
   verifyEmail,
   requestReset,
+
+  /// Asks whether a reset link can still be used; spends nothing.
+  checkReset,
   resetPassword,
 }
 
@@ -44,20 +47,47 @@ enum AuthError {
   unavailable,
   wrongPin,
   expired,
+
+  /// WA-P7-E01: staff locked the account; sign-in is refused until they unlock it.
+  accountLocked,
 }
 
 class AuthFailure {
-  const AuthFailure(this.code, {this.retryAfter});
+  const AuthFailure(this.code, {this.retryAfter, this.serverCode});
   final AuthError code;
   final int? retryAfter;
+
+  /// The server's own error code (`error.code` of the body), when it sent
+  /// one. Lets a caller tell apart failures that share an [AuthError], such as
+  /// the 409 of a schema mismatch and any other 409.
+  final String? serverCode;
 }
 
+/// One signed-in device. Device fields are null for sessions made before the
+/// server knew devices (BE-P6-001).
 class AuthSession {
-  const AuthSession(this.id, this.createdAt, this.expiresAt, this.current);
+  const AuthSession(
+    this.id,
+    this.createdAt,
+    this.expiresAt,
+    this.current, {
+    this.lastUsedAt,
+    this.deviceName,
+    this.platform,
+    this.osVersion,
+  });
   final String id;
   final DateTime createdAt;
   final DateTime expiresAt;
   final bool current;
+  final DateTime? lastUsedAt;
+
+  /// Model, e.g. "iPhone 15 Pro".
+  final String? deviceName;
+
+  /// `ios` or `android`.
+  final String? platform;
+  final String? osVersion;
 }
 
 abstract class AuthRepository {

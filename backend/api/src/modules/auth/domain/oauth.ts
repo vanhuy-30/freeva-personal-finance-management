@@ -28,5 +28,5 @@ export interface OAuthRepository {
     challengeHash: string,
     sessionHash: string,
     expiresAt: Date,
-  ): Promise<Session | null>;
+  ): Promise<Session | 'locked' | null>;
 }

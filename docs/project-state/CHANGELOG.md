@@ -2,6 +2,38 @@
 
 Nhật ký repo/process — không phải App Store release notes.
 
+## 2026-12-04
+
+- Owner bỏ yêu cầu luật sư rà trước store (app thử nghiệm): sửa DECISIONS-OPEN #2, STATUS, threat model, privacy-compliance, task phase-00/02/05/06/08, chữ trong app, web, web admin.
+- DECISIONS-OPEN #5: owner bỏ ràng buộc region Việt Nam cho production (thay quyết định 2026-09-18). Sửa theo: tech-stack, ADR 005, threat model, environments, staging, overview, STATUS, `render.yaml`, task `phase-08`; chính sách bảo mật nháp §6.1 không còn ghi cố định Việt Nam.
+- `WA-P7-E01` (PR 4/4): màn Nội dung trên web admin. Một danh sách Hỏi đáp (tiếng Việt, tiếng Anh tuỳ chọn) thay 3 bộ câu viết sẵn ở app, trang Hỏi đáp và trang chủ web; mỗi câu chọn nơi hiện, có nháp, xuất bản, kéo đổi thứ tự. `GET /api/v1/faq` (công khai), `/api/admin/faq` (`GET`, `POST`, `PUT order`, `PUT|DELETE {id}`, có ghi nhật ký). Web tải danh sách từ API (làm mới 5 phút, lỗi thì dùng bản viết sẵn). App hiện bản tải gần nhất, chưa tải lần nào thì dùng 6 câu có sẵn. Văn bản pháp lý chỉ xem (phiên bản, hiệu lực, trạng thái), sửa trong `docs/legal`. Migration `20261204150000_faq_items` (bảng `FaqItem` + 11 câu hiện có).
+- `WA-P7-E01` (PR 3/4): màn Tổng quan trên web admin dùng số thật. `GET /api/admin/overview?days=7|30|90`: tổng người dùng, mới 7 ngày, hoạt động 30 ngày (có phiên dùng trong 30 ngày), giao dịch ghi hôm nay/hôm qua (theo ngày Việt Nam), người dùng mới mỗi ngày, 3 thay đổi cấu hình gần nhất. Góp ý mới lấy từ danh sách góp ý. Bỏ thẻ "Không gặp lỗi" (Sentry) và thẻ Máy chủ cũ. Không migration.
+- `WA-P7-E01` (PR 2/4): màn Góp ý trên web admin. `GET /api/admin/feedback` (lọc loại, chủ đề, đã xử lý; số đếm theo loại), `GET …/{id}` (email chỉ khi người dùng muốn được trả lời, có ghi nhật ký), `PUT|DELETE …/{id}/handled`. Xuất CSV không có email. Migration `20261204120000_feedback_handled` (cột `Feedback.handledAt` + index `createdAt`).
+- `WA-P7-E01` (PR 1/4): bảng `AuditEvent` chỉ ghi thêm (trigger chặn sửa, xoá, truncate; test xoá qua `purgeAuditEvents`). Admin đọc Nhật ký (`GET /api/admin/audit-events`, lọc, phân trang, xuất CSV). Màn Người dùng: trạng thái xác nhận email và khoá, đăng xuất mọi thiết bị (`DELETE /api/admin/users/{id}/sessions`), khoá/mở khoá (`PUT|DELETE …/lock`), 10 lần tra cứu gần nhất (`GET /api/admin/user-lookups`, không lưu giá trị đã tìm). Tài khoản bị khoá: đăng nhập đúng mật khẩu nhận 403 `ACCOUNT_LOCKED`, app báo "Tài khoản này đang tạm khoá…". Migration `20261204090000_admin_ops` (cột `User.lockedAt` + trigger). [Chi tiết](../architecture/security.md#admin).
+
+## 2026-12-03
+
+- `WA-P2-101`, `WA-P2-102`: trang công khai `apps/web` (trang chủ, Hỏi đáp, Xoá tài khoản, Điều khoản, Chính sách bảo mật), domain `freeva.io.vn`.
+- `BE-P2-102` / `WA-P2-103`: xoá tài khoản qua web không cần app. `POST /api/v1/account/deletion-requests` (luôn 202, cả tài khoản chỉ Google/Apple), `…/check` (email che một phần), `…/confirm` (token một lần 30 phút, xoá cùng transaction và audit như `DELETE /v1/account`). Migration thêm giá trị `delete_account` cho `AuthTokenPurpose`. Cần thêm origin web vào `CORS_ORIGINS` và trỏ `APP_LINK_BASE_URL` về web.
+- `BE-P2-104` / `WA-P2-104`: trang `/verify-email`, `/reset-password` trên web; web phục vụ `apple-app-site-association` và `assetlinks.json`; mobile thêm Associated Domains `applinks:freeva.io.vn` và App Link `https://freeva.io.vn/reset-password`. API vẫn giữ hai trang cũ cho link đã gửi.
+
+## 2026-11-30
+
+- `BE-P2-021` / `MOB-P2-021`: link đặt lại mật khẩu hết hạn được báo ngay khi mở (màn "Link đã hết hạn") nhờ `POST /auth/reset-password/check` (không tiêu thụ token). Hồ sơ: chip "Chưa xác nhận" và nút "Xác nhận email" (bỏ dòng giải thích); popup xóa tài khoản có dòng "Cần xác nhận mật khẩu để xoá tài khoản". Trang web `/verify-email`, `/reset-password` thiết kế lại. Không migration.
+
+## 2026-11-27
+
+- `BE-P2-016` / `MOB-P2-016`: email xác nhận và đặt lại mật khẩu gửi link thay token trần. API: biến `APP_LINK_BASE_URL` (https, kiểm khi khởi động), trang `/verify-email` và `/reset-password` ngoài `/api` (token trong fragment, CSP nonce, GET không tiêu thụ token), hằng số thời hạn token dùng chung; không migration. Mobile: `freeva://reset-password` mở màn mật khẩu mới (`app_links`), hỏi xác nhận nếu đang đăng nhập, nút "Yêu cầu link mới" khi link hết hạn. Cần đặt `APP_LINK_BASE_URL` trên Render (đã có trong `render.yaml`). Mail cũ gửi trước bản này (chỉ có token) không dùng được. [Chi tiết](../architecture/mobile-auth.md).
+- ADR 015 (đề xuất, chưa quyết): đầu tư ngoại tệ và giá/tỷ giá tự động, kèm 8 câu cần chủ dự án chốt; thêm task `BE-P4-E04`, `BE-P4-E05` (`todo`, `Gate: post-v1`). Không code.
+- `MOB-P2-019`: popup xóa tài khoản riêng (cảnh báo, xuất dữ liệu trước, mật khẩu, lỗi ngay dưới ô), xóa xong về đăng nhập với "Đã xóa tài khoản.". Board G · 12 và 12b. Không đổi API.
+- `MOB-P2-018`: màn Đồng bộ có nút "Cập nhật" (mở App Store / Play Store; iOS ẩn tới khi có `STORE_URL_IOS`) và "Sửa" cho thay đổi lỗi do dữ liệu (thay tại chỗ trong hàng đợi, gửi ngay). Không đổi API. [Chi tiết](../architecture/mobile-sync.md).
+- `BE-P2-017` / `MOB-P2-017`: Hồ sơ cho biết email đã xác nhận hay chưa (`GET /profile` thêm `emailVerifiedAt`, chỉ đọc; không migration) và có "Gửi link xác nhận" khi chưa; tự cập nhật khi quay lại app. Board G · 2c.
+- `BE-P2-020` / `MOB-P2-020`: danh sách giao dịch và xuất CSV sắp theo giờ trong ngày (dòng không có giờ xếp cuối ngày); dòng danh sách hiện giờ nhỏ dưới số tiền. Không migration.
+
+## 2026-11-21
+
+- Báo cáo tài chính (mobile + API): card đầu có so sánh kỳ trước, tiết kiệm và tỷ lệ, tổng số dư ví; dòng tiền cộng dồn; xu hướng chi đánh dấu kỳ chưa kết thúc; cơ cấu có màn xem toàn bộ (`/reports/breakdown`); card Nợ và vay, Đầu tư theo kỳ; Nhận định lấy từ Phân tích. API thêm `walletBalances` (cashflow), `GET /reports/flow`, `GET /reports/holdings`; không migration. Bỏ dòng "Xem bản soát tháng" ở Báo cáo và màn Dự báo số dư cũ; gỡ luôn endpoint `GET /forecast`, module backend và ba khoá cấu hình `forecast.monthOptions`, `forecast.defaultMonths`, `limit.forecastMaxMonths` (không migration; giá trị đã lưu trong bảng cấu hình, nếu có, bị bỏ qua). [Chi tiết](../architecture/mobile-reports.md).
+
 ## 2026-11-12
 
 - **Phase 5 closed**: backlog 9/9 done (cờ và cấu hình trên web admin, số hardcode lên server, gợi ý danh mục, điều đáng chú ý, dự báo chi và ngày dự kiến đạt mục tiêu theo quy tắc, công tắc Gợi ý tự động), 4 wont. Mở Phase 6 (chờ đối tác ngân hàng, DPA).
@@ -54,7 +86,7 @@ Nhật ký repo/process — không phải App Store release notes.
 
 - **Phase 3 closed**: backlog 16/17 done, `BE-P3-E03` wont (gộp vào `BE-P4-E01`); gồm mục tiêu, vay và nợ, dự báo số dư, ticket `P3-001`…`012` (`Gate: v1`). Mở Phase 4.
 - Dọn backlog: xóa bảng `Bill` cũ (migration `drop_bill_table`), module `/bills` 410 và trường `bills` trong export tài khoản; xóa các tồn đọng bị chặn vì chưa có tài khoản store/server deploy, đã lỗi thời hoặc không cần; căn lại 6 foreign key tùy chọn về `ON DELETE SET NULL` đúng schema (migration `align_optional_fk_actions`); 23 suite integration PostgreSQL chạy xanh trên Postgres local.
-- `MOB-P3-E04`: dự báo số dư trên app — dòng "Dự báo số dư" ở Báo cáo tháng mở màn công tắc 3/6/12 tháng, thẻ số dư cuối kỳ và chênh so với hôm nay, cột số dư từng tháng, thẻ Cách tính (sửa số dư gốc), danh sách khoản định kỳ/hóa đơn có công tắc bật/tắt. Không đổi backend. Golden sáng/tối, đối chiếu board nhóm N. [Thiết kế](../architecture/mobile-forecast.md).
+- `MOB-P3-E04`: dự báo số dư trên app — dòng "Dự báo số dư" ở Báo cáo tháng mở màn công tắc 3/6/12 tháng, thẻ số dư cuối kỳ và chênh so với hôm nay, cột số dư từng tháng, thẻ Cách tính (sửa số dư gốc), danh sách khoản định kỳ/hóa đơn có công tắc bật/tắt. Không đổi backend. Golden sáng/tối, đối chiếu board nhóm N. (màn đã gỡ 2026-11-21).
 - `MOB-P3-011`: nhập CSV từ app khác trên app — dòng "Nhập từ app khác" ở Hồ sơ mở màn Nhập giao dịch: chọn nguồn (Money Lover, MISA, Freeva, Nơi khác), chọn file CSV, chọn cột cho file Nơi khác, ghép ví và danh mục chưa khớp, xem trước Sẵn sàng/Trùng/Lỗi, nhập một lô và hoàn tác cả lô. Thêm dependency `file_picker`. Không đổi backend. [Thiết kế](../architecture/mobile-transaction-import.md).
 - `MOB-P3-012` (+ `BE-P3-012` bổ sung): onboarding ba câu trên app — mục tiêu sử dụng (tối đa 2), thu nhập tháng, mục tiêu tiết kiệm; màn gợi ý ngân sách khi có thu nhập; sheet mời bật nhắc ghi chi trên Tổng quan sau giao dịch đầu; dòng "Thu nhập hàng tháng" ở Cá nhân. Hết lỗi 400 ở onboarding. API thêm `POST /goals/preview` (không migration). Mục tiêu tiết kiệm tạo khi đã có ví. Token `data.saving`. Golden sáng/tối, đối chiếu board A3. [Thiết kế](../architecture/mobile-onboarding-three-questions.md).
 - `MOB-P3-009` (+ `BE-P3-009` bổ sung): trả góp thẻ trên app — hàng "Chuyển thành trả góp" trong chi tiết khoản chi trên thẻ, màn tạo lịch (số kỳ, mỗi kỳ, kỳ đầu; mọi số từ API preview), lịch trả góp và kết thúc sớm, "Phải trả kỳ này" + nhóm TRẢ GÓP trên chi tiết thẻ. Kết thúc rồi tạo lại để sửa kế hoạch sai; khoản chi đang trả góp có hàng "Xem lịch trả góp". API thêm `POST /card-installments/preview`, tên khoản mua trên kế hoạch, `installmentPlanId` trên khoản chi, tạo mới thay kế hoạch đã kết thúc (không migration). Golden sáng/tối + 1.3×, đối chiếu board nhóm M. [Thiết kế](../architecture/mobile-card-installments.md).

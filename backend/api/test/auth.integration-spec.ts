@@ -10,9 +10,11 @@ import { AuthModule } from '../src/modules/auth/auth.module';
 import { AUTH_REPOSITORY } from '../src/modules/auth/domain/auth.repository';
 import { AuthService, TERMS_VERSION } from '../src/modules/auth/auth.service';
 import { AuthCrypto } from '../src/modules/auth/infrastructure/auth-crypto';
+import { API_LINK_PAGES } from '../src/modules/auth/auth-link';
 import { AuthMailWorker } from '../src/modules/auth/infrastructure/auth-mail.worker';
 import { PrismaProfileRepository } from '../src/modules/profile/infrastructure/prisma-profile.repository';
 import { PrismaAuthRepository } from '../src/modules/auth/infrastructure/prisma-auth.repository';
+import { purgeAuditEvents } from './support/audit-purge';
 
 const oauthVerify = jest.fn();
 const sendMail = jest
@@ -92,7 +94,7 @@ describe('BE-P1-001 / BE-P1-002 HTTP + PostgreSQL', () => {
       .useValue({ assertEnabled: jest.fn(), verify: oauthVerify })
       .compile();
     app = module.createNestApplication();
-    app.setGlobalPrefix('api');
+    app.setGlobalPrefix('api', { exclude: API_LINK_PAGES });
     app.useGlobalPipes(
       new ValidationPipe({
         whitelist: true,
@@ -117,7 +119,7 @@ describe('BE-P1-001 / BE-P1-002 HTTP + PostgreSQL', () => {
   beforeEach(async () => {
     oauthVerify.mockReset();
     await prisma.oAuthChallenge.deleteMany();
-    await prisma.auditEvent.deleteMany();
+    await purgeAuditEvents(prisma);
     await prisma.authRateLimit.deleteMany();
     await prisma.authMailJob.deleteMany();
     await prisma.authToken.deleteMany();
@@ -236,12 +238,23 @@ describe('BE-P1-001 / BE-P1-002 HTTP + PostgreSQL', () => {
     expect(user.onboardingGoals).toEqual([]);
     const repository = new PrismaProfileRepository(prisma);
     expect(await repository.saveOnboarding(user.id, { goals: ['save', 'budget'] })).toBe(true);
-    expect(await repository.saveOnboarding(user.id, { monthlyIncomeMinor: '15000000' })).toBe(true);
+    expect(await repository.saveOnboarding(user.id, { declaredIncome: { minMinor: 10_000_000n, maxMinor: 20_000_000n } })).toBe(true);
     const saved = await prisma.user.findUniqueOrThrow({ where: { id: user.id } });
     expect(saved.onboardingGoals).toEqual(['save', 'budget']);
-    expect(saved.monthlyIncomeMinor).toBe(15000000n);
-    expect(await repository.saveMonthlyIncome(user.id, null)).toBe(true);
-    expect((await prisma.user.findUniqueOrThrow({ where: { id: user.id } })).monthlyIncomeMinor).toBeNull();
+    expect([saved.declaredIncomeMinMinor, saved.declaredIncomeMaxMinor]).toEqual([10_000_000n, 20_000_000n]);
+    expect((await repository.find(user.id))?.declaredIncome)
+      .toEqual({ minMinor: '10000000', maxMinor: '20000000', midpointMinor: '15000000' });
+    expect(await repository.saveDeclaredIncome(user.id, { minMinor: 40_000_000n, maxMinor: null })).toBe(true);
+    expect((await repository.find(user.id))?.declaredIncome)
+      .toEqual({ minMinor: '40000000', maxMinor: null, midpointMinor: '50000000' });
+    expect(await repository.saveDeclaredIncome(user.id, null)).toBe(true);
+    const cleared = await prisma.user.findUniqueOrThrow({ where: { id: user.id } });
+    expect([cleared.declaredIncomeMinMinor, cleared.declaredIncomeMaxMinor]).toEqual([null, null]);
+    // BE-P6-002: the DB check rejects a band the API would refuse.
+    for (const data of [{ declaredIncomeMinMinor: 0n, declaredIncomeMaxMinor: null }, { declaredIncomeMinMinor: 20n, declaredIncomeMaxMinor: 10n },
+      { declaredIncomeMinMinor: -1n, declaredIncomeMaxMinor: 10n }, { declaredIncomeMinMinor: null, declaredIncomeMaxMinor: 10n }]) {
+      await expect(prisma.user.update({ where: { id: user.id }, data })).rejects.toThrow();
+    }
     expect(await repository.saveOnboarding('00000000-0000-4000-8000-000000000000', {})).toBe(false);
   });
 
@@ -373,9 +386,10 @@ describe('BE-P1-001 / BE-P1-002 HTTP + PostgreSQL', () => {
     const current = await request('profile', undefined, owner.accessToken, 'GET');
     expect(current.status).toBe(200);
     // The onboarding answers are read only on this endpoint, so they are not sent back.
-    const { goals, monthlyIncomeMinor, displayCurrencyCode, autoSuggestEnabled, ...editable } = current.body;
+    const { goals, declaredIncome, displayCurrencyCode, autoSuggestEnabled, avatarUpdatedAt, emailVerifiedAt, ...editable } = current.body;
+    expect(emailVerifiedAt).not.toBeNull();
     expect(goals).toEqual([]);
-    expect(monthlyIncomeMinor).toBeNull();
+    expect(declaredIncome).toBeNull();
     const changes = { ...editable, locale: 'en', defaultCurrencyCode: 'USD',
       timezone: 'America/New_York', fiscalMonthStartDay: 28 };
     const writes = await Promise.all([
@@ -384,7 +398,7 @@ describe('BE-P1-001 / BE-P1-002 HTTP + PostgreSQL', () => {
     ]);
     expect(writes.map(r => r.status).sort()).toEqual([200, 409]);
     expect((await request('profile', undefined, owner.accessToken, 'GET')).body)
-      .toEqual({ ...changes, goals, monthlyIncomeMinor, displayCurrencyCode, autoSuggestEnabled, version: current.body.version + 1 });
+      .toEqual({ ...changes, goals, declaredIncome, displayCurrencyCode, autoSuggestEnabled, avatarUpdatedAt, emailVerifiedAt, version: current.body.version + 1 });
     expect((await request('profile', undefined, other.accessToken, 'GET')).body)
       .toMatchObject({ locale: 'vi', defaultCurrencyCode: 'VND', fiscalMonthStartDay: 1 });
     await request('auth/logout', undefined, owner.accessToken);
@@ -568,6 +582,80 @@ describe('BE-P1-001 / BE-P1-002 HTTP + PostgreSQL', () => {
     ).toBe(401);
   });
 
+  it('BE-P6-001 keeps one session per device and lists device details', async () => {
+    const email = 'owner@example.test';
+    const first = await verified(email);
+    const phone = {
+      id: '5b0f3c1e-8d7a-4c2b-9e6f-1a2b3c4d5e6f',
+      name: ' iPhone 15 Pro ',
+      platform: 'ios',
+      osVersion: '18.1',
+    };
+    const before = (
+      await request('auth/login', { email, password, device: phone })
+    ).body;
+    const again = await request('auth/login', {
+      email,
+      password,
+      device: { ...phone, osVersion: '18.2' },
+    });
+    expect(again.status).toBe(200);
+    // The same phone signing in again ends its previous session only.
+    expect(
+      (await request('sessions', undefined, before.accessToken, 'GET')).status,
+    ).toBe(401);
+    const list = await request(
+      'sessions',
+      undefined,
+      again.body.accessToken,
+      'GET',
+    );
+    expect(list.status).toBe(200);
+    expect(list.body.sessions).toHaveLength(2);
+    const mine = list.body.sessions.find(
+      (s: { current: boolean }) => s.current,
+    );
+    expect(mine).toMatchObject({
+      id: again.body.sessionId,
+      deviceName: 'iPhone 15 Pro',
+      platform: 'ios',
+      osVersion: '18.2',
+    });
+    expect(typeof mine.lastUsedAt).toBe('string');
+    const legacy = list.body.sessions.find(
+      (s: { id: string }) => s.id === first.sessionId,
+    );
+    expect(legacy).toMatchObject({
+      deviceName: null,
+      platform: null,
+      osVersion: null,
+    });
+
+    // Use moves lastUsedAt, at most once an hour.
+    const old = new Date(Date.now() - 2 * 60 * 60_000);
+    await prisma.authSession.update({
+      where: { id: first.sessionId },
+      data: { lastUsedAt: old },
+    });
+    await request('sessions', undefined, first.accessToken, 'GET');
+    const touched = await prisma.authSession.findUniqueOrThrow({
+      where: { id: first.sessionId },
+    });
+    expect(touched.lastUsedAt.getTime()).toBeGreaterThan(old.getTime());
+
+    for (const device of [
+      { ...phone, id: 'not-a-uuid' },
+      { ...phone, platform: 'web' },
+      { ...phone, name: 'x'.repeat(81) },
+      { ...phone, extra: true },
+    ]) {
+      await prisma.authRateLimit.deleteMany();
+      expect(
+        (await request('auth/login', { email, password, device })).status,
+      ).toBe(400);
+    }
+  });
+
   it('DS-P2-003 changes the password while signed in, keeps this session and ends the others', async () => {
     const email = 'owner@example.test';
     const first = await verified();
@@ -642,6 +730,95 @@ describe('BE-P1-001 / BE-P1-002 HTTP + PostgreSQL', () => {
         where: { action: 'auth.reset_password', outcome: 'success' },
       }),
     ).toBe(1);
+  });
+
+  it('MOB-P2-017 profile shows when the email was confirmed', async () => {
+    const email = 'flag@example.test';
+    await request('auth/register', { email, password });
+    const login = await request('auth/login', { email, password });
+    expect(login.status).toBe(200);
+    const before = await request('profile', undefined, login.body.accessToken, 'GET');
+    expect(before.status).toBe(200);
+    expect(before.body.emailVerifiedAt).toBeNull();
+    const token = await emailToken(email, 'verify_email');
+    expect((await request('auth/verify-email', { token })).status).toBe(204);
+    const after = await request('profile', undefined, login.body.accessToken, 'GET');
+    expect(Date.parse(after.body.emailVerifiedAt)).toBeGreaterThan(Date.now() - 60_000);
+    // Asking for another email once confirmed changes nothing, and the flag stays.
+    expect((await request('auth/email-verifications', { email })).status).toBe(202);
+    expect((await request('profile', undefined, login.body.accessToken, 'GET')).body.emailVerifiedAt).toBe(after.body.emailVerifiedAt);
+  });
+
+  it('emails a link whose fragment token works, and opening the landing page never consumes it', async () => {
+    const email = 'owner@example.test';
+    const linkToken = async (purpose: 'verify' | 'reset') => {
+      await worker.flush();
+      const message = sendMail.mock.calls.at(-1)?.[0] as { text: string };
+      const url = new URL(/https?:\/\/\S+/.exec(message.text)![0]);
+      expect(url.pathname).toBe(purpose === 'verify' ? '/verify-email' : '/reset-password');
+      expect(url.search).toBe('');
+      const token = new URLSearchParams(url.hash.slice(1)).get('token')!;
+      expect(token).toMatch(/^[a-f0-9]{64}$/);
+      expect(message.text.split(token)).toHaveLength(2);
+      return { token, path: url.pathname };
+    };
+
+    await request('auth/register', { email, password });
+    const verify = await linkToken('verify');
+    for (const method of ['GET', 'HEAD']) {
+      const page = await fetch(`${base}${verify.path}`, { method });
+      expect(page.status).toBe(200);
+    }
+    expect((await request('auth/verify-email', { token: verify.token })).status).toBe(204);
+    expect((await request('auth/verify-email', { token: verify.token })).status).toBe(400);
+
+    await request('auth/password-resets', { email });
+    const reset = await linkToken('reset');
+    expect((await fetch(`${base}${reset.path}`)).status).toBe(200);
+    const newPassword = 'brand new secure password 5';
+    expect((await request('auth/reset-password', { token: reset.token, password: newPassword })).status).toBe(204);
+    expect((await request('auth/reset-password', { token: reset.token, password: newPassword })).status).toBe(400);
+    expect((await request('auth/login', { email, password: newPassword })).status).toBe(200);
+  });
+
+  it('MOB-P2-021 checks a reset token without spending it', async () => {
+    const email = 'check@example.test';
+    await verified(email);
+    await request('auth/password-resets', { email });
+    const token = await emailToken(email, 'reset_password');
+    const tokens = () => prisma.authToken.count({ where: { purpose: 'reset_password' } });
+    expect(await tokens()).toBe(1);
+    // Asking any number of times changes nothing and the token still works.
+    for (let i = 0; i < 3; i++) {
+      expect((await request('auth/reset-password/check', { token })).status).toBe(204);
+    }
+    expect(await tokens()).toBe(1);
+    // A verification token is not a reset token.
+    expect((await request('auth/reset-password/check', { token: await emailToken(email, 'verify_email').catch(() => 'f'.repeat(64)) })).status).toBe(400);
+    // A newer email replaces the older link.
+    await request('auth/password-resets', { email });
+    expect((await request('auth/reset-password/check', { token })).status).toBe(400);
+    const current = await emailToken(email, 'reset_password');
+    expect((await request('auth/reset-password/check', { token: current })).status).toBe(204);
+    // Expired.
+    await prisma.authToken.updateMany({ data: { expiresAt: new Date(Date.now() - 1000) } });
+    const expired = await request('auth/reset-password/check', { token: current });
+    expect(expired.status).toBe(400);
+    expect(expired.body.error.code).toBe('INVALID_TOKEN');
+    // Malformed or missing tokens are plain validation errors.
+    for (const body of [{ token: 'abc' }, { token: 'g'.repeat(64) }, {}, { token: current, extra: 1 }]) {
+      expect((await request('auth/reset-password/check', body)).status).toBe(400);
+    }
+  });
+
+  it('MOB-P2-021 a used reset token no longer passes the check', async () => {
+    const email = 'used@example.test';
+    await verified(email);
+    await request('auth/password-resets', { email });
+    const token = await emailToken(email, 'reset_password');
+    expect((await request('auth/reset-password/check', { token })).status).toBe(204);
+    expect((await request('auth/reset-password', { token, password: 'brand new secure password 5' })).status).toBe(204);
+    expect((await request('auth/reset-password/check', { token })).status).toBe(400);
   });
 
   it('rejects expired/replaced tokens; reset does not verify unverified accounts', async () => {

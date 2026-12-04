@@ -28,7 +28,7 @@ class VerifyEmailStep extends StatelessWidget {
     final message = S.of(context).authVerificationSent;
     await model.resendVerification();
     if (context.mounted && model.failure == null) {
-      showFreevaToast(context, message: message, aboveNav: false);
+      showFreevaToast(context, message: message);
     }
   }
 
@@ -295,7 +295,7 @@ class _Why extends StatelessWidget {
             alignment: Alignment.center,
             child: icon == null
                 ? KeyGlyph(color: c.tintBlueFg, size: 17)
-                : Icon(icon, size: 17, color: c.tintBlueFg),
+                : Icon(icon, size: 18, color: c.tintBlueFg),
           ),
           const SizedBox(width: FreevaSpace.s3),
           Expanded(

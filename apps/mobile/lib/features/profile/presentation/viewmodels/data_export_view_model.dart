@@ -49,7 +49,7 @@ abstract class DataExportViewModel extends ChangeNotifier {
   Future<bool> export({String? password});
 }
 
-@injectable
+@Injectable(as: DataExportViewModel)
 class DefaultDataExportViewModel extends DataExportViewModel {
   DefaultDataExportViewModel(
     this._profileUseCases,
@@ -58,8 +58,9 @@ class DefaultDataExportViewModel extends DataExportViewModel {
     this._csv,
     this._profile,
     this._auth,
-    this._limits,
-  );
+    this._limits, [
+    @ignoreParam DateTime Function()? clock,
+  ]) : _clock = clock ?? DateTime.now;
 
   /// Server limits (MOB-P5-001).
   final AppLimitsSource _limits;
@@ -69,6 +70,7 @@ class DefaultDataExportViewModel extends DataExportViewModel {
   final TransactionsCsvExportUseCase _csv;
   final ProfileViewModel _profile;
   final AuthViewModel _auth;
+  final DateTime Function() _clock;
 
   int _epoch = 0;
   int _countEpoch = 0;
@@ -130,7 +132,7 @@ class DefaultDataExportViewModel extends DataExportViewModel {
     if (epoch != _epoch) return;
     profile.fold(_fail, (value) {
       _fiscalDay = value.fiscalDay;
-      final now = DateTime.now();
+      final now = _clock();
       _today =
           calendarDate(now, value.timezone) ??
           now.toIso8601String().substring(0, 10);
@@ -202,7 +204,7 @@ class DefaultDataExportViewModel extends DataExportViewModel {
       if (_profile.failure != null) failure = _profile.failure;
     } else {
       final result = await _csv(
-        now: DateTime.now(),
+        now: _clock(),
         range: range,
         accountIds: accountIds,
       );

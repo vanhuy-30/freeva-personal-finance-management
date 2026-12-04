@@ -13,7 +13,7 @@ class SVi extends S {
   String get appTitle => 'Freeva';
 
   @override
-  String get splashTagline => 'Your money. Your freedom.';
+  String get splashTagline => 'Your financial freedom journey';
 
   @override
   String get brandWordmark => 'FREEVA';
@@ -37,7 +37,7 @@ class SVi extends S {
   String get authInvalidCredentials => 'Email hoặc mật khẩu không đúng.';
 
   @override
-  String get authInvalidToken => 'Mã không hợp lệ, đã dùng hoặc đã hết hạn.';
+  String get authInvalidToken => 'Link không hợp lệ, đã dùng hoặc đã hết hạn.';
 
   @override
   String authRateLimited(int seconds) {
@@ -64,6 +64,10 @@ class SVi extends S {
   @override
   String get authExpired =>
       'Phiên hết hạn, bị thu hồi hoặc PIN sai quá giới hạn. Vui lòng đăng nhập lại.';
+
+  @override
+  String get authAccountLocked =>
+      'Tài khoản này đang tạm khoá. Liên hệ hỗ trợ Freeva để mở lại nhé.';
 
   @override
   String get authBiometricReason => 'Xác thực để mở khóa Freeva';
@@ -192,9 +196,6 @@ class SVi extends S {
 
   @override
   String get profileBack => 'Về trang chủ';
-
-  @override
-  String get profileSearch => 'Tìm múi giờ';
 
   @override
   String get walletTitle => 'Ví của tôi';
@@ -402,7 +403,7 @@ class SVi extends S {
   String get categoryError => 'Chưa lưu được danh mục. Thử lại nhé.';
 
   @override
-  String get reportTitle => 'Báo cáo';
+  String get reportTitle => 'Báo cáo tài chính';
 
   @override
   String get reportOverview => 'Tổng quan';
@@ -427,9 +428,6 @@ class SVi extends S {
 
   @override
   String get monthReviewTitle => 'Soát tháng';
-
-  @override
-  String get monthReviewOpen => 'Xem bản soát tháng';
 
   @override
   String get monthReviewSavings => 'Tiết kiệm';
@@ -557,14 +555,14 @@ class SVi extends S {
 
   @override
   String get tosBody =>
-      'Freeva để bạn ghi ví và giao dịch do bạn nhập. Bạn giữ dữ liệu tài chính của mình. Đơn vị vận hành chưa được chốt. Bạn có thể xuất dữ liệu và xóa tài khoản trong Hồ sơ. Bản tóm tắt này không thay điều khoản đã được luật sư rà.';
+      'Freeva để bạn ghi ví và giao dịch do bạn nhập. Bạn giữ dữ liệu tài chính của mình. Đơn vị vận hành chưa được chốt. Bạn có thể xuất dữ liệu và xóa tài khoản trong Hồ sơ. Bản tóm tắt này không thay điều khoản đầy đủ.';
 
   @override
   String get privacyTitle => 'Chính sách bảo mật';
 
   @override
   String get privacyBody =>
-      'Tài khoản lưu email, ngôn ngữ, múi giờ, tiền tệ mặc định và ngày bắt đầu tháng tài chính. Số tiền bạn nhập không được ghi vào log. Phản hồi bạn soạn ở lại trên thiết bị cho đến khi có kênh liên hệ. Sự kiện phân tích không gồm email, số dư hoặc số tài khoản. Bản tóm tắt này không thay chính sách đã được luật sư rà.';
+      'Tài khoản lưu email, ngôn ngữ, múi giờ, tiền tệ mặc định và ngày bắt đầu tháng tài chính. Số tiền bạn nhập không được ghi vào log. Phản hồi bạn soạn ở lại trên thiết bị cho đến khi có kênh liên hệ. Sự kiện phân tích không gồm email, số dư hoặc số tài khoản. Bản tóm tắt này không thay chính sách đầy đủ.';
 
   @override
   String get balanceHiddenMask => '••••';
@@ -693,13 +691,13 @@ class SVi extends S {
   String get homeQuickIncome => 'Ghi thu';
 
   @override
-  String get homeQuickTransfer => 'Chuyển ví';
+  String get homeQuickTransfer => 'Chuyển tiền';
 
   @override
   String get homeQuickWallets => 'Ví của tôi';
 
   @override
-  String get homeQuickCategories => 'Danh mục';
+  String get homeQuickInvestments => 'Đầu tư';
 
   @override
   String get homeSpendOther => 'Khác';
@@ -780,7 +778,7 @@ class SVi extends S {
   String get homeUncategorized => 'Chưa phân loại';
 
   @override
-  String get notificationsEmpty => 'Chưa có thông báo';
+  String get notificationsEmpty => 'Bạn chưa có thông báo nào để hiển thị';
 
   @override
   String get notificationsEmptyBody => 'Nhắc việc và cảnh báo sẽ hiện ở đây.';
@@ -891,7 +889,7 @@ class SVi extends S {
   String get txEmptyAction => 'Ghi khoản chi';
 
   @override
-  String get txSearchHint => 'Tìm giao dịch';
+  String get txSearchHint => 'Tìm giao dịch hoặc chức năng';
 
   @override
   String get txSearchCancel => 'Huỷ';
@@ -906,6 +904,12 @@ class SVi extends S {
 
   @override
   String get txSearchPrompt => 'Tìm theo cửa hàng, ghi chú hoặc số tiền.';
+
+  @override
+  String get searchFeaturesTitle => 'Chức năng';
+
+  @override
+  String get searchQuickTitle => 'Mở nhanh';
 
   @override
   String get txDetailCategory => 'Danh mục';
@@ -1023,6 +1027,40 @@ class SVi extends S {
   String get txFrequent => 'Hay dùng';
 
   @override
+  String get txNewCategory => 'Tạo danh mục';
+
+  @override
+  String get txNewCategoryCta => 'Tạo danh mục mới';
+
+  @override
+  String txNewCategoryCtaNamed(String name) {
+    return 'Tạo “$name”';
+  }
+
+  @override
+  String get txNewCategoryName => 'Tên danh mục';
+
+  @override
+  String get txNewCategoryNameHint => 'Nhập tên danh mục';
+
+  @override
+  String get txNewCategoryExists => 'Đã có danh mục tên này';
+
+  @override
+  String get txNewCategoryFailed => 'Chưa tạo được. Thử lại nhé.';
+
+  @override
+  String get txNewCategoryNoteExpense =>
+      'Sẽ thêm vào danh mục chi. Đổi biểu tượng và màu ở mục Danh mục.';
+
+  @override
+  String get txNewCategoryNoteIncome =>
+      'Sẽ thêm vào danh mục thu. Đổi biểu tượng và màu ở mục Danh mục.';
+
+  @override
+  String get txNewCategoryCreate => 'Tạo và chọn';
+
+  @override
   String get txFindOrCreateTag => 'Tìm hoặc tạo nhãn';
 
   @override
@@ -1086,6 +1124,9 @@ class SVi extends S {
   String get txYesterday => 'Hôm qua';
 
   @override
+  String get txTomorrow => 'Ngày mai';
+
+  @override
   String txSavedToast(String kind) {
     return 'Đã lưu $kind';
   }
@@ -1109,6 +1150,9 @@ class SVi extends S {
 
   @override
   String get txPickDestination => 'Chọn ví nhận tiền.';
+
+  @override
+  String get txCategoryMissing => 'Chọn danh mục cho khoản chi.';
 
   @override
   String get txRateInvalid => 'Tỷ giá chưa hợp lệ với số tiền này.';
@@ -1271,9 +1315,6 @@ class SVi extends S {
 
   @override
   String get walletCurrentBalance => 'Số dư hiện tại';
-
-  @override
-  String get walletBalanceHint => 'Nhập số gần đúng, có thể sửa lại sau.';
 
   @override
   String get creditCurrentDebt => 'Dư nợ hiện tại';
@@ -1696,30 +1737,6 @@ class SVi extends S {
   String get reportAverageDay => 'Chi trung bình/ngày';
 
   @override
-  String get reportRemaining => 'Còn lại';
-
-  @override
-  String reportVsMonth(String month) {
-    return 'so với T$month';
-  }
-
-  @override
-  String get reportVsWeek => 'so với tuần trước';
-
-  @override
-  String reportVsYear(String year) {
-    return 'so với $year';
-  }
-
-  @override
-  String get reportVsPeriod => 'so với kỳ trước';
-
-  @override
-  String reportChange(String percent, String versus) {
-    return '$percent% $versus';
-  }
-
-  @override
   String get reportBudgetSet => 'Đặt ngân sách tháng';
 
   @override
@@ -1727,6 +1744,222 @@ class SVi extends S {
 
   @override
   String get reportTrendTitle => 'Xu hướng chi';
+
+  @override
+  String get reportTotalIncome => 'Tổng thu nhập';
+
+  @override
+  String get reportTotalExpense => 'Tổng chi tiêu';
+
+  @override
+  String get reportSavings => 'Tiết kiệm (thu − chi)';
+
+  @override
+  String get reportSavingsRate => 'Tỷ lệ tiết kiệm';
+
+  @override
+  String get reportWalletTotal => 'Tổng số dư ví';
+
+  @override
+  String get reportCompareWeek => 'so với tuần trước';
+
+  @override
+  String get reportCompareMonth => 'so với tháng trước';
+
+  @override
+  String get reportCompareYear => 'so với năm trước';
+
+  @override
+  String reportChangePoints(String points) {
+    return '$points điểm';
+  }
+
+  @override
+  String get reportBudgetTitle => 'Ngân sách tháng';
+
+  @override
+  String reportBudgetOf(String amount) {
+    return 'trên $amount';
+  }
+
+  @override
+  String get reportInsightsTitle => 'Nhận định';
+
+  @override
+  String get reportInsightsMonth => 'Tháng này';
+
+  @override
+  String get reportInsightsAll => 'Xem tất cả ở Phân tích';
+
+  @override
+  String get reportFlowTitleWeek => 'Dòng tiền trong tuần';
+
+  @override
+  String get reportFlowTitleMonth => 'Dòng tiền trong tháng';
+
+  @override
+  String get reportFlowTitleYear => 'Dòng tiền trong năm';
+
+  @override
+  String get reportFlowTitleRange => 'Dòng tiền trong kỳ';
+
+  @override
+  String get reportFlowSubDay => 'Thu − chi, cộng dồn';
+
+  @override
+  String get reportFlowSubWeek => 'Thu − chi, cộng dồn theo tuần';
+
+  @override
+  String get reportFlowSubMonth => 'Thu − chi, cộng dồn theo tháng';
+
+  @override
+  String get reportFlowZero => 'Mốc 0';
+
+  @override
+  String reportFlowToday(String date) {
+    return '$date · hôm nay';
+  }
+
+  @override
+  String reportFlowBiggestIncome(String date) {
+    return 'Thu lớn nhất · $date';
+  }
+
+  @override
+  String reportFlowBiggestExpense(String date) {
+    return 'Chi lớn nhất · $date';
+  }
+
+  @override
+  String get reportFlowBiggestIncomeNone => 'Thu lớn nhất';
+
+  @override
+  String get reportFlowBiggestExpenseNone => 'Chi lớn nhất';
+
+  @override
+  String get reportFlowNone => '—';
+
+  @override
+  String get reportFlowEmpty => 'Chưa có thu chi trong kỳ này';
+
+  @override
+  String get reportFlowEmptyBody =>
+      'Biểu đồ dòng tiền sẽ hiện khi bạn ghi giao dịch đầu tiên.';
+
+  @override
+  String reportFlowSemantics(String last, String high, String low) {
+    return 'Dòng tiền ròng cộng dồn: hiện $last, cao nhất $high, thấp nhất $low';
+  }
+
+  @override
+  String get reportTrendOngoing => 'Đang diễn ra';
+
+  @override
+  String reportTrendPartialMonth(String month, int elapsed, int total) {
+    return '* Tháng $month đã qua $elapsed/$total ngày';
+  }
+
+  @override
+  String reportTrendPartialWeek(int elapsed, int total) {
+    return '* Tuần này đã qua $elapsed/$total ngày';
+  }
+
+  @override
+  String reportTrendPartialYear(String year, int elapsed, int total) {
+    return '* Năm $year đã qua $elapsed/$total ngày';
+  }
+
+  @override
+  String get reportBreakdownTitle => 'Cơ cấu';
+
+  @override
+  String get reportBreakdownSubExpense => 'Chi tiêu theo danh mục';
+
+  @override
+  String get reportBreakdownSubIncome => 'Thu nhập theo danh mục';
+
+  @override
+  String get reportBreakdownSubWallets => 'Thu chi theo ví';
+
+  @override
+  String get reportBreakdownAllExpense => 'Xem toàn bộ cơ cấu chi tiêu';
+
+  @override
+  String get reportBreakdownAllIncome => 'Xem toàn bộ cơ cấu thu nhập';
+
+  @override
+  String get reportBreakdownPageExpense => 'Cơ cấu chi tiêu';
+
+  @override
+  String get reportBreakdownPageIncome => 'Cơ cấu thu nhập';
+
+  @override
+  String reportBreakdownCount(int count) {
+    return '$count danh mục';
+  }
+
+  @override
+  String get reportBreakdownNote =>
+      'Danh mục con được gộp vào danh mục cha. Chạm một dòng để xem từng giao dịch.';
+
+  @override
+  String get reportInWeek => 'Trong tuần';
+
+  @override
+  String reportInMonth(String month) {
+    return 'Trong tháng $month';
+  }
+
+  @override
+  String reportInYear(String year) {
+    return 'Trong năm $year';
+  }
+
+  @override
+  String get reportInRange => 'Trong khoảng đã chọn';
+
+  @override
+  String get reportDetail => 'Chi tiết';
+
+  @override
+  String get reportDebtTitle => 'Nợ và vay';
+
+  @override
+  String get reportDebtChange => 'Dư nợ thay đổi';
+
+  @override
+  String get reportDebtFalling => 'Đang giảm';
+
+  @override
+  String get reportDebtRising => 'Đang tăng';
+
+  @override
+  String get reportDebtPaid => 'Đã trả trong kỳ';
+
+  @override
+  String get reportDebtBorrowed => 'Vay và dùng thẻ thêm';
+
+  @override
+  String reportDebtDue(String amount, String date) {
+    return 'Sắp phải trả: $amount khoản vay vào $date';
+  }
+
+  @override
+  String reportDebtDueNoAmount(String date) {
+    return 'Khoản vay đến hạn $date';
+  }
+
+  @override
+  String get reportInvestTitle => 'Đầu tư';
+
+  @override
+  String get reportInvestPnl => 'Lãi/lỗ trong kỳ';
+
+  @override
+  String get reportInvestAdded => 'Đầu tư thêm';
+
+  @override
+  String get reportInvestWithdrawn => 'Đã rút hoặc bán';
 
   @override
   String reportTrendAverageWeeks(int count) {
@@ -1873,12 +2106,25 @@ class SVi extends S {
   }
 
   @override
-  String get reportLargest => 'Giao dịch lớn nhất';
+  String get reportTransactions => 'Giao dịch';
 
   @override
-  String reportSeeAll(int count) {
-    return 'Xem cả $count';
-  }
+  String get reportLoadMore => 'Xem thêm';
+
+  @override
+  String get reportSortNewest => 'Mới nhất';
+
+  @override
+  String get reportSortOldest => 'Cũ nhất';
+
+  @override
+  String get reportSortLargest => 'Lớn nhất';
+
+  @override
+  String get reportSortSmallest => 'Nhỏ nhất';
+
+  @override
+  String get reportSortLabel => 'Sắp xếp giao dịch';
 
   @override
   String get reportLargestError => 'Không tải được giao dịch';
@@ -1888,9 +2134,6 @@ class SVi extends S {
 
   @override
   String get meGroupApp => 'Ứng dụng';
-
-  @override
-  String get meGroupHelp => 'Hỗ trợ';
 
   @override
   String get meWallets => 'Ví của tôi';
@@ -2152,13 +2395,7 @@ class SVi extends S {
   String get meLanguage => 'Ngôn ngữ';
 
   @override
-  String get meTimezone => 'Múi giờ';
-
-  @override
   String get meNotifications => 'Thông báo';
-
-  @override
-  String get meHideBalances => 'Ẩn số dư';
 
   @override
   String get meSecurity => 'Bảo mật';
@@ -2242,41 +2479,51 @@ class SVi extends S {
   String get meSecChangePassword => 'Đổi mật khẩu';
 
   @override
-  String get meSessionsHint => 'Không nhận ra phiên nào thì thu hồi ngay.';
-
-  @override
   String get meSessionThis => 'Máy này';
-
-  @override
-  String get meSessionOther => 'Phiên khác';
 
   @override
   String get meSessionInUse => 'Đang dùng';
 
   @override
-  String meSessionDates(String from, String to) {
-    return 'Từ $from · hết hạn $to';
+  String get meSessionUnknown => 'Thiết bị không rõ';
+
+  @override
+  String meSessionSince(String date) {
+    return 'Đăng nhập $date';
   }
 
   @override
-  String get meRevoke => 'Thu hồi';
+  String get meSessionActiveNow => 'Vừa dùng';
 
   @override
-  String meRevokeSemantics(String date) {
-    return 'Thu hồi phiên đăng nhập ngày $date';
+  String meSessionActiveHours(int count) {
+    return '$count giờ trước';
   }
 
   @override
-  String get meRevokeTitle => 'Thu hồi phiên này?';
+  String meSessionActiveDays(int count) {
+    return '$count ngày trước';
+  }
 
   @override
-  String get meRevokeBody => 'Máy đó sẽ bị đăng xuất.';
+  String get meRevoke => 'Đăng xuất';
 
   @override
-  String get meRevokeOthers => 'Đăng xuất mọi máy khác';
+  String meRevokeSemantics(String device) {
+    return 'Đăng xuất $device';
+  }
 
   @override
-  String get meRevokeOthersTitle => 'Đăng xuất mọi máy khác?';
+  String get meRevokeTitle => 'Đăng xuất thiết bị này?';
+
+  @override
+  String get meRevokeBody => 'Máy đó sẽ phải đăng nhập lại.';
+
+  @override
+  String get meRevokeOthers => 'Đăng xuất khỏi mọi thiết bị';
+
+  @override
+  String get meRevokeOthersTitle => 'Đăng xuất khỏi mọi thiết bị?';
 
   @override
   String get meRevokeOthersBody => 'Máy này vẫn đăng nhập.';
@@ -2504,9 +2751,6 @@ class SVi extends S {
   String get notifyTimeTitle => 'Chọn giờ nhắc';
 
   @override
-  String get notifyTimeHint => 'Hôm nào đã ghi thì không nhắc.';
-
-  @override
   String notifyTimePick(String time) {
     return 'Chọn $time';
   }
@@ -2685,14 +2929,14 @@ class SVi extends S {
   String get authVerifyWhyTitle => 'Email đã xác nhận giúp bạn';
 
   @override
-  String get authVerifyWhyReset => 'Lấy lại mật khẩu khi quên';
+  String get authVerifyWhyReset => 'Lấy lại mật khẩu';
 
   @override
   String get authVerifyWhyAlert => 'Nhận cảnh báo khi có đăng nhập lạ';
 
   @override
   String get authVerifyWhyNotice =>
-      'Không lỡ thông báo quan trọng về tài khoản';
+      'Không bỏ lỡ thông báo quan trọng về tài khoản';
 
   @override
   String get authResendPrompt => 'Chưa nhận được?';
@@ -2704,8 +2948,7 @@ class SVi extends S {
   String get authVerificationSent => 'Đã gửi lại link xác nhận.';
 
   @override
-  String get authVerifyLater =>
-      'Chưa xác nhận vẫn dùng app bình thường. Bạn có thể xác nhận sau ở Cá nhân.';
+  String get authVerifyLater => 'Bạn có thể xác nhận sau ở màn hình Cá nhân.';
 
   @override
   String get authSendResetLink => 'Gửi link đặt lại';
@@ -2790,9 +3033,6 @@ class SVi extends S {
   String get authPinConfirmSub => 'Nhập lại 6 số vừa đặt để chắc chắn.';
 
   @override
-  String get authPinConfirmHint => 'Không khớp sẽ được nhập lại từ đầu.';
-
-  @override
   String get authPinMismatch => 'Hai mã chưa khớp. Đặt lại từ đầu nhé.';
 
   @override
@@ -2802,8 +3042,7 @@ class SVi extends S {
   String get authBiometricTitleFace => 'Thiết lập Face ID';
 
   @override
-  String get authBiometricSubFace =>
-      'Mở khoá Freeva bằng khuôn mặt, nhanh hơn nhập PIN.';
+  String get authBiometricSubFace => 'Mở khoá Freeva nhanh hơn với Face ID';
 
   @override
   String get authBiometricTitle => 'Mở khoá nhanh hơn';
@@ -2876,7 +3115,8 @@ class SVi extends S {
   String get signUpTitle => 'Tạo tài khoản Freeva';
 
   @override
-  String get signUpSub => 'Dữ liệu được lưu an toàn, đổi máy không mất.';
+  String get signUpSub =>
+      'Bắt đầu hành trình quản lý tài chính thông minh cùng Freeva.';
 
   @override
   String get authContinueEmail => 'Tiếp tục với email';
@@ -2896,106 +3136,110 @@ class SVi extends S {
   }
 
   @override
-  String get onbGoalsTitle => 'Freeva giúp bạn việc gì?';
+  String get onbGoalsTitle => 'Bạn muốn Freeva giúp gì cho mình?';
 
   @override
-  String onbGoalsSub(int count) {
-    return 'Chọn tối đa $count.';
+  String get onbGoalsIntro =>
+      'Mỗi người có một cách quản lý tài chính riêng. Hãy cho chúng tôi biết điều bạn quan tâm nhất.';
+
+  @override
+  String get onbGoalsMulti => 'Bạn có thể chọn nhiều đáp án';
+
+  @override
+  String get onbGoalTrack => 'Quản lý thu nhập và chi tiêu';
+
+  @override
+  String get onbGoalSave => 'Tiết kiệm tiền';
+
+  @override
+  String get onbGoalBudget => 'Kiểm soát ngân sách';
+
+  @override
+  String get onbGoalDebt => 'Quản lý các khoản nợ';
+
+  @override
+  String get onbGoalAssets => 'Theo dõi tài sản';
+
+  @override
+  String get onbGoalHabits => 'Cải thiện thói quen tài chính';
+
+  @override
+  String get onbIncomeTitle => 'Thu nhập hàng tháng của bạn là bao nhiêu?';
+
+  @override
+  String get onbIncomeSub =>
+      'Thông tin này giúp Freeva đưa ra những gợi ý ngân sách và kế hoạch tài chính phù hợp hơn với bạn.';
+
+  @override
+  String get onbIncomePrivacy =>
+      'Thông tin của bạn được bảo mật và chỉ sử dụng để cá nhân hóa trải nghiệm.';
+
+  @override
+  String incomeBandUnder(String amount) {
+    return 'Dưới $amount triệu';
   }
 
   @override
-  String get onbGoalTrack => 'Quản lý chi tiêu';
-
-  @override
-  String get onbGoalTrackSub => 'Biết tiền đi đâu mỗi tháng';
-
-  @override
-  String get onbGoalSave => 'Tiết kiệm';
-
-  @override
-  String get onbGoalSaveSub => 'Để dành cho một việc cụ thể';
-
-  @override
-  String get onbGoalBudget => 'Quản lý ngân sách';
-
-  @override
-  String get onbGoalBudgetSub => 'Đặt mức chi và bám theo';
-
-  @override
-  String get onbIncomeTitle => 'Thu nhập mỗi tháng khoảng bao nhiêu?';
-
-  @override
-  String get onbIncomeSub => 'Để gợi ý ngân sách vừa sức.';
-
-  @override
-  String get onbIncomeHint => 'Nhập số gần đúng, sửa lại được trong Cá nhân.';
-
-  @override
-  String get onbIncomeAmount => 'Thu nhập mỗi tháng';
-
-  @override
-  String onbIncomeChip(String amount) {
-    return '$amount triệu';
+  String incomeBandBetween(String from, String to) {
+    return '$from – $to triệu';
   }
 
   @override
-  String get onbSavingTitle => 'Bạn để dành cho việc gì?';
-
-  @override
-  String get onbSavingTarget => 'Cần có';
-
-  @override
-  String get onbSavingDate => 'Đến khi';
-
-  @override
-  String get onbSavingNeed => 'Mỗi tháng cần để dành';
-
-  @override
-  String onbSavingShare(String percent) {
-    return '$percent% thu nhập';
+  String incomeBandOver(String amount) {
+    return 'Trên $amount triệu';
   }
 
   @override
-  String get onbSuggestTitle => 'Mỗi tháng nên chi khoảng';
+  String get incomeBandNone => 'Không muốn chia sẻ';
 
   @override
-  String get onbSuggestIncome => 'Thu nhập';
+  String get onbSavingTitle => 'Bạn đang hướng đến mục tiêu tài chính nào?';
 
   @override
-  String onbSuggestSaveFor(String goal) {
-    return 'Để dành cho $goal';
-  }
+  String get onbSavingSub =>
+      'Những mục tiêu nhỏ hôm nay sẽ tạo nên sự khác biệt lớn trong tương lai. Hãy chọn điều bạn muốn đạt được.';
 
   @override
-  String onbSuggestSaveDefault(int percent) {
-    return 'Để dành $percent% thu nhập';
-  }
+  String get onbSavingTarget => 'Số tiền';
 
   @override
-  String get onbSuggestSpend => 'Chi tiêu';
+  String get onbSavingDate => 'Thời hạn';
 
   @override
-  String onbSuggestNoGoal(int percent) {
-    return 'Chưa có mục tiêu nên tạm để dành $percent%.';
-  }
+  String get onbSavingName => 'Tên mục tiêu';
 
   @override
-  String get onbSuggestHint => 'Sửa được bất cứ lúc nào trong Ngân sách tháng.';
+  String get onbDoneTitle => 'Hành trình tài chính của bạn bắt đầu từ đây!';
 
   @override
-  String get onbSuggestUse => 'Dùng mức này';
+  String get onbDoneSub =>
+      'Freeva đã sẵn sàng đồng hành cùng bạn trên hành trình quản lý tiền bạc thông minh và đạt được những mục tiêu tài chính.';
 
   @override
-  String get dailyLogAskTitle => 'Nhắc ghi chi mỗi tối?';
+  String get onbDoneStart => 'Khám phá Freeva';
 
   @override
-  String get dailyLogAskBody => 'Hôm nào đã ghi thì không nhắc.';
+  String get dailyLogAskTitle => 'Nhắc ghi chi mỗi tối';
 
   @override
   String get dailyLogAskTime => 'Giờ nhắc';
 
   @override
-  String get dailyLogAskOn => 'Bật nhắc';
+  String get dailyLogAskOn => 'Bật';
+
+  @override
+  String budgetAskTitle(String month) {
+    return 'Đặt ngân sách tháng $month';
+  }
+
+  @override
+  String get budgetAskLimit => 'Mức chi tối đa';
+
+  @override
+  String get budgetAskHint => 'Gợi ý theo thu nhập bạn chọn.';
+
+  @override
+  String get budgetAskSet => 'Đặt ngân sách';
 
   @override
   String get meIncome => 'Thu nhập hàng tháng';
@@ -3004,31 +3248,16 @@ class SVi extends S {
   String get meIncomeNone => 'Chưa đặt';
 
   @override
-  String get meIncomeClear => 'Xoá thu nhập';
-
-  @override
-  String get meIncomeSave => 'Lưu';
-
-  @override
   String get meIncomeFailed => 'Chưa lưu được, thử lại sau.';
-
-  @override
-  String get setupWalletsTitle => 'Tiền của bạn ở đâu?';
-
-  @override
-  String get setupWalletsSub => 'Thêm ví và số dư. Ước chừng là đủ.';
-
-  @override
-  String get setupAdd => 'Thêm';
-
-  @override
-  String get setupSkip => 'Bỏ qua';
 
   @override
   String get checklistTitle => 'Bắt đầu nào';
 
   @override
-  String get checklistWallet => 'Tạo ví';
+  String get checklistWallet => 'Thêm ví đầu tiên';
+
+  @override
+  String get checklistAddWallet => 'Thêm ví';
 
   @override
   String get checklistExpense => 'Ghi khoản chi đầu tiên';
@@ -3094,6 +3323,9 @@ class SVi extends S {
 
   @override
   String get syncRetry => 'Thử lại';
+
+  @override
+  String get syncEditAction => 'Sửa';
 
   @override
   String syncSending(int count) {
@@ -3168,6 +3400,13 @@ class SVi extends S {
 
   @override
   String get syncUpdateBody => 'Để tiếp tục đồng bộ. Thay đổi vẫn được giữ.';
+
+  @override
+  String get syncUpdateAction => 'Cập nhật';
+
+  @override
+  String get syncUpdateOpenError =>
+      'Chưa mở được cửa hàng ứng dụng. Hãy tự mở rồi cập nhật Freeva.';
 
   @override
   String get syncDiscardTitle => 'Bỏ thay đổi này?';
@@ -3313,24 +3552,28 @@ class SVi extends S {
   }
 
   @override
-  String meGoalsCount(Object count) {
-    return '$count mục tiêu';
-  }
-
-  @override
   String get meProfileEmailVerified => 'Email · đã xác nhận';
 
   @override
   String get meProfileEmailUnverified => 'Email · chưa xác nhận';
 
   @override
+  String get meEmailSendLink => 'Xác nhận email';
+
+  @override
+  String get meEmailChipUnverified => 'Chưa xác nhận';
+
+  @override
+  String get meEmailSent => 'Đã gửi link. Kiểm tra email rồi quay lại đây.';
+
+  @override
+  String get meEmailSendError => 'Chưa gửi được. Kiểm tra mạng rồi thử lại.';
+
+  @override
   String get meDeleteAccount => 'Xoá tài khoản';
 
   @override
   String get meExportData => 'Xuất dữ liệu';
-
-  @override
-  String get meExportHint => 'Lưu hoặc gửi một bản sao dữ liệu của bạn';
 
   @override
   String get meExportError => 'Chưa xuất được. Thử lại nhé.';
@@ -3340,10 +3583,19 @@ class SVi extends S {
 
   @override
   String get meDeleteBody =>
-      'Mọi dữ liệu của bạn sẽ bị xóa ngay và không khôi phục được. Bạn có thể xuất dữ liệu trước.';
+      'Mọi dữ liệu của bạn sẽ bị xóa ngay và không khôi phục được.';
 
   @override
   String get meDeleteConfirm => 'Xóa vĩnh viễn';
+
+  @override
+  String get meDeleteExportFirst => 'Xuất dữ liệu trước';
+
+  @override
+  String get meDeletePasswordAsk => 'Cần xác nhận mật khẩu để xoá tài khoản';
+
+  @override
+  String get authAccountDeleted => 'Đã xóa tài khoản.';
 
   @override
   String get meDeleteError => 'Chưa xóa được. Dữ liệu của bạn vẫn còn nguyên.';
@@ -3353,6 +3605,27 @@ class SVi extends S {
 
   @override
   String get meChangeAvatar => 'Đổi ảnh đại diện';
+
+  @override
+  String get meAvatarCamera => 'Chụp ảnh mới';
+
+  @override
+  String get meAvatarPick => 'Chọn ảnh từ thư viện';
+
+  @override
+  String get meAvatarRemove => 'Xóa ảnh đại diện';
+
+  @override
+  String get meAvatarSaved => 'Đã cập nhật ảnh đại diện';
+
+  @override
+  String get meAvatarRemoved => 'Đã xóa ảnh đại diện';
+
+  @override
+  String get meAvatarUnreadable => 'Không đọc được ảnh này. Hãy thử ảnh khác.';
+
+  @override
+  String get meAvatarError => 'Chưa cập nhật được ảnh đại diện. Thử lại sau.';
 
   @override
   String get meSecurityValueFaceId => 'PIN · Face ID';
@@ -3580,6 +3853,15 @@ class SVi extends S {
 
   @override
   String get goalKindRetirement => 'Nghỉ hưu';
+
+  @override
+  String get goalKindChildren => 'Con cái';
+
+  @override
+  String get goalKindBusiness => 'Kinh doanh';
+
+  @override
+  String get goalKindHealth => 'Sức khỏe';
 
   @override
   String get goalKindCustom => 'Khác';
@@ -4037,11 +4319,6 @@ class SVi extends S {
   String get meDebts => 'Vay và nợ';
 
   @override
-  String meDebtsCount(int count) {
-    return '$count khoản';
-  }
-
-  @override
   String get transactionDebt => 'Vay mượn';
 
   @override
@@ -4064,7 +4341,7 @@ class SVi extends S {
   String get debtsAdd => 'Ghi khoản mượn';
 
   @override
-  String get debtsEmptyTitle => 'Chưa ai nợ ai';
+  String get debtsEmptyTitle => 'Chưa có khoản mượn nào';
 
   @override
   String get debtsEmptyBody =>
@@ -4154,9 +4431,6 @@ class SVi extends S {
 
   @override
   String get debtPickDate => 'Chọn ngày';
-
-  @override
-  String get debtClearDue => 'Bỏ hạn';
 
   @override
   String get debtDueBeforeDate => 'Hạn trả phải sau ngày mượn.';
@@ -5014,13 +5288,16 @@ class SVi extends S {
   String get importUndoError => 'Chưa hoàn tác được';
 
   @override
-  String get meGroupManage => 'Quản lý tiền';
+  String get meGroupAssets => 'Tài sản';
+
+  @override
+  String get meGroupPlans => 'Kế hoạch';
+
+  @override
+  String get meGroupDataHelp => 'Dữ liệu và hỗ trợ';
 
   @override
   String get meGroupSetup => 'Thiết lập';
-
-  @override
-  String get meGroupData => 'Dữ liệu';
 
   @override
   String get meBudgetShort => 'Ngân sách';
@@ -5034,121 +5311,6 @@ class SVi extends S {
   @override
   String get meMoneyHint =>
       'Lương về giữa tháng? Đặt theo ngày lương để ngân sách và báo cáo tính đúng kỳ.';
-
-  @override
-  String meWalletsCount(int count) {
-    return '$count ví';
-  }
-
-  @override
-  String meRecurringCount(int count) {
-    return '$count khoản';
-  }
-
-  @override
-  String meCalendarMonth(int month) {
-    return 'Tháng $month';
-  }
-
-  @override
-  String get forecastTitle => 'Dự báo số dư';
-
-  @override
-  String forecastRange(int count) {
-    return '$count tháng';
-  }
-
-  @override
-  String get forecastRangeSemantics => 'Khoảng dự báo';
-
-  @override
-  String forecastEndOfMonth(int month) {
-    return 'Cuối tháng $month còn khoảng';
-  }
-
-  @override
-  String forecastChange(String amount) {
-    return '$amount so với hôm nay';
-  }
-
-  @override
-  String get forecastToday => 'Hôm nay';
-
-  @override
-  String get forecastHowTitle => 'Cách tính';
-
-  @override
-  String get forecastStartsFrom => 'Bắt đầu từ số dư';
-
-  @override
-  String forecastStartsFromWallets(String amount, int count) {
-    return '$amount · $count ví';
-  }
-
-  @override
-  String forecastStartsFromYou(String amount) {
-    return '$amount · bạn nhập';
-  }
-
-  @override
-  String get forecastEdit => 'Sửa';
-
-  @override
-  String get forecastScope =>
-      'Chỉ gồm định kỳ và hóa đơn, chưa gồm chi tiêu hằng ngày.';
-
-  @override
-  String forecastOtherCurrency(int count) {
-    return '$count khoản khác loại tiền chưa được tính.';
-  }
-
-  @override
-  String get forecastRulesHeader => 'Khoản được tính';
-
-  @override
-  String forecastRuleToggle(String name) {
-    return 'Tính $name';
-  }
-
-  @override
-  String forecastEstimated(String schedule) {
-    return '$schedule · số ước tính';
-  }
-
-  @override
-  String forecastOneOff(String date) {
-    return 'Một lần, $date';
-  }
-
-  @override
-  String get forecastNoRules =>
-      'Chưa có khoản định kỳ hay hóa đơn nào, nên số dư giữ nguyên.';
-
-  @override
-  String forecastChartSemantics(String items) {
-    return 'Số dư dự báo cuối từng tháng: $items';
-  }
-
-  @override
-  String get forecastBalanceTitle => 'Số dư bắt đầu';
-
-  @override
-  String get forecastBalanceHint =>
-      'Dự báo sẽ cộng các khoản định kỳ vào số này.';
-
-  @override
-  String get forecastBalanceApply => 'Dùng số này';
-
-  @override
-  String get forecastBalanceReset => 'Dùng tổng số dư các ví';
-
-  @override
-  String get forecastBalanceInvalid => 'Nhập một số hợp lệ.';
-
-  @override
-  String forecastDayEstimated(int day) {
-    return 'Ngày $day · số ước tính';
-  }
 
   @override
   String get meNetWorth => 'Tài sản ròng';
@@ -5302,6 +5464,20 @@ class SVi extends S {
   String get investmentName => 'Tên tài sản';
 
   @override
+  String investmentNameOf(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'gold': 'Loại vàng',
+      'stock': 'Mã cổ phiếu',
+      'fund': 'Tên quỹ',
+      'savings_deposit': 'Tên khoản gửi',
+      'real_estate': 'Tên bất động sản',
+      'crypto': 'Tên coin',
+      'other': 'Tên tài sản',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get investmentGoldByChi => 'Tính theo chỉ';
 
   @override
@@ -5316,7 +5492,7 @@ class SVi extends S {
       'chi': 'chỉ',
       'luong': 'lượng',
       'share': 'cổ phiếu',
-      'unit': 'chứng chỉ',
+      'unit': 'CCQ',
       'coin': 'coin',
       'other': '',
     });
@@ -5329,7 +5505,7 @@ class SVi extends S {
       'chi': 'Giá mua một chỉ',
       'luong': 'Giá mua một lượng',
       'share': 'Giá mua một cổ phiếu',
-      'unit': 'Giá mua một chứng chỉ',
+      'unit': 'Giá mua một CCQ',
       'coin': 'Giá mua một coin',
       'other': 'Giá mua',
     });
@@ -5348,6 +5524,16 @@ class SVi extends S {
   @override
   String investmentWalletLeft(String amount) {
     return 'Còn $amount';
+  }
+
+  @override
+  String walletCreditDebt(String amount) {
+    return 'Dư nợ $amount';
+  }
+
+  @override
+  String walletCreditAvailable(String amount) {
+    return 'Khả dụng $amount';
   }
 
   @override
@@ -5378,6 +5564,14 @@ class SVi extends S {
   String get investmentMaturity => 'Ngày đáo hạn';
 
   @override
+  String get depositTerm => 'Kỳ hạn';
+
+  @override
+  String depositTermMonths(int months) {
+    return '$months tháng';
+  }
+
+  @override
   String get investmentPickDate => 'Chọn ngày';
 
   @override
@@ -5387,6 +5581,22 @@ class SVi extends S {
 
   @override
   String get investmentTradesHeader => 'Các lần mua';
+
+  @override
+  String investmentTradesCount(int count) {
+    return '$count lần';
+  }
+
+  @override
+  String investmentTradesMore(int count) {
+    return 'Xem thêm $count lần mua';
+  }
+
+  @override
+  String get investmentTradesLess => 'Thu gọn';
+
+  @override
+  String get investmentExistingTag => 'Có sẵn';
 
   @override
   String get investmentBuyMore => 'Mua thêm';
@@ -5450,7 +5660,7 @@ class SVi extends S {
       'chi': 'Giá bán một chỉ',
       'luong': 'Giá bán một lượng',
       'share': 'Giá bán một cổ phiếu',
-      'unit': 'Giá bán một chứng chỉ',
+      'unit': 'Giá bán một CCQ',
       'coin': 'Giá bán một coin',
       'other': 'Giá bán',
     });
@@ -5489,7 +5699,7 @@ class SVi extends S {
       'chi': 'Giá một chỉ',
       'luong': 'Giá một lượng',
       'share': 'Giá một cổ phiếu',
-      'unit': 'Giá một chứng chỉ',
+      'unit': 'Giá một CCQ',
       'coin': 'Giá một coin',
       'other': 'Giá',
     });
@@ -5508,13 +5718,26 @@ class SVi extends S {
   String get investmentSavePrice => 'Lưu giá';
 
   @override
-  String get depositValueToday => 'Giá trị hôm nay';
+  String get depositValueToday => 'Số tiền gửi';
 
   @override
   String get depositPrincipal => 'Gốc';
 
   @override
-  String get depositInterest => 'Lãi tạm tính';
+  String get depositInterest => 'Lãi dự kiến';
+
+  @override
+  String depositDaysLeft(int count) {
+    return 'Còn $count ngày';
+  }
+
+  @override
+  String depositMaturesOn(String date) {
+    return 'Đáo hạn $date';
+  }
+
+  @override
+  String get depositMaturedTag => 'Đã đáo hạn';
 
   @override
   String get depositRateLabel => 'Lãi suất';
@@ -5572,6 +5795,40 @@ class SVi extends S {
 
   @override
   String get depositMaturityRow => 'Đáo hạn';
+
+  @override
+  String get depositNoteRow => 'Ghi chú';
+
+  @override
+  String get depositNoteNone => 'Không có';
+
+  @override
+  String get depositPayout => 'Nhận khi đáo hạn';
+
+  @override
+  String get depositMaturedPaidTitle => 'Khoản gửi đã đáo hạn';
+
+  @override
+  String depositMaturedPaidBody(String name, String amount, String wallet) {
+    return '$name: $amount đã được cộng vào ví $wallet.';
+  }
+
+  @override
+  String get depositMaturedChoiceTitle => 'Khoản gửi đã đáo hạn';
+
+  @override
+  String depositMaturedChoiceBody(String name, String amount) {
+    return '$name đã đáo hạn, bạn nhận về $amount (gồm gốc và lãi). Chuyển vào ví hoặc gửi tiếp?';
+  }
+
+  @override
+  String get depositMaturedToWallet => 'Chuyển vào ví';
+
+  @override
+  String get depositMaturedRenew => 'Tái gửi';
+
+  @override
+  String get depositMaturedLater => 'Để sau';
 
   @override
   String tradeTitle(String date) {
@@ -5968,6 +6225,51 @@ class SVi extends S {
   }
 
   @override
+  String spendBalanceHeadline(String month) {
+    return 'Cuối tháng $month còn khoảng';
+  }
+
+  @override
+  String spendBalanceRange(String low, String high) {
+    return 'Khoảng $low đến $high';
+  }
+
+  @override
+  String spendBalanceRunsOut(String date) {
+    return 'Với nhịp này, bạn sẽ hết tiền vào ngày $date';
+  }
+
+  @override
+  String get spendBalanceNow => 'Số dư các ví hiện tại';
+
+  @override
+  String get spendBalanceIncome => 'Thu định kỳ sắp về';
+
+  @override
+  String get spendBalanceBills => 'Chi định kỳ sắp đến';
+
+  @override
+  String get spendBalanceDaily => 'Chi thường ngày (ước tính)';
+
+  @override
+  String get spendBalanceNoDaily =>
+      'Chưa gồm chi thường ngày, cần thêm vài ngày dữ liệu.';
+
+  @override
+  String get spendBalanceNote =>
+      'Dự đoán, chưa gồm thanh toán thẻ tín dụng, trả góp và khoản vay.';
+
+  @override
+  String spendBalanceCard(String amount) {
+    return 'Cuối tháng còn khoảng $amount';
+  }
+
+  @override
+  String spendBalanceCardOut(String date) {
+    return 'Hết tiền vào ngày $date';
+  }
+
+  @override
   String get goalForecastPace => 'Với mức góp gần đây';
 
   @override
@@ -6030,4 +6332,144 @@ class SVi extends S {
 
   @override
   String get goalDue => 'Hạn';
+
+  @override
+  String get homeNetWorth => 'Tài sản ròng';
+
+  @override
+  String homeNetWorthChange(String percent) {
+    return '$percent tháng này';
+  }
+
+  @override
+  String get homeAssets => 'Có';
+
+  @override
+  String get homeDebts => 'Nợ';
+
+  @override
+  String homeAssetsInvestShare(int percent) {
+    return 'Đầu tư chiếm $percent%';
+  }
+
+  @override
+  String homeAssetsWallets(int count) {
+    return 'Trong $count ví';
+  }
+
+  @override
+  String homeDebtsShare(int percent) {
+    return 'Bằng $percent% tài sản';
+  }
+
+  @override
+  String get homeDebtsNone => 'Chưa có khoản nợ';
+
+  @override
+  String homeMonthLeft(String month) {
+    return 'Tháng $month còn';
+  }
+
+  @override
+  String homeMonthOver(String month) {
+    return 'Tháng $month vượt';
+  }
+
+  @override
+  String homeMonthPerDay(String amount) {
+    return 'Khoảng $amount mỗi ngày';
+  }
+
+  @override
+  String get homeMonthUsed => 'đã dùng';
+
+  @override
+  String get homeMonthSetBudget => 'Đặt ngân sách';
+
+  @override
+  String get homeUpcomingTitle => 'Sắp phải trả';
+
+  @override
+  String homeUpcomingCount(int count, String date) {
+    return '$count khoản đến $date';
+  }
+
+  @override
+  String homeUpcomingDays(String name, int days) {
+    return '$name còn $days ngày';
+  }
+
+  @override
+  String homeUpcomingToday(String name) {
+    return '$name hôm nay';
+  }
+
+  @override
+  String homeUpcomingOverdue(String name) {
+    return '$name quá hạn';
+  }
+
+  @override
+  String get homeUpcomingRecurring => 'Định kỳ';
+
+  @override
+  String get homeCardUsed => 'đã dùng';
+
+  @override
+  String homeCardDue(String name, String date) {
+    return '$name · hạn $date';
+  }
+
+  @override
+  String get homeGoalsTile => 'Mục tiêu';
+
+  @override
+  String get homeInvestTile => 'Đầu tư';
+
+  @override
+  String homeInvestGain(String amount) {
+    return 'Lãi $amount';
+  }
+
+  @override
+  String homeInvestVsCost(String amount) {
+    return '$amount';
+  }
+
+  @override
+  String homeInvestLoss(String amount) {
+    return 'Lỗ $amount';
+  }
+
+  @override
+  String get authLinkInvalid =>
+      'Link không hợp lệ. Hãy mở lại link trong email.';
+
+  @override
+  String get authLinkSignOutTitle => 'Đặt lại mật khẩu?';
+
+  @override
+  String get authLinkSignOutBody =>
+      'Bạn sẽ được đăng xuất khỏi máy này để đặt mật khẩu mới. Dữ liệu vẫn nằm trong tài khoản của bạn.';
+
+  @override
+  String get authLinkSignOutUnsynced =>
+      'Bạn sẽ được đăng xuất khỏi máy này để đặt mật khẩu mới. Thay đổi chưa đồng bộ trên máy này sẽ mất.';
+
+  @override
+  String get authLinkSignOutConfirm => 'Đặt lại';
+
+  @override
+  String get authLinkSignOutFailed =>
+      'Chưa đăng xuất được. Hãy thử mở lại link trong email.';
+
+  @override
+  String get authRequestNewLink => 'Yêu cầu link mới';
+
+  @override
+  String get authLinkExpiredTitle => 'Link đã hết hạn';
+
+  @override
+  String get authLinkExpiredBody =>
+      'Link đặt lại mật khẩu chỉ dùng được một lần trong 30 phút. Hãy yêu cầu link mới.';
 }

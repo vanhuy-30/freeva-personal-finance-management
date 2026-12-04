@@ -9,9 +9,9 @@ Môi trường trước phát hành: **API + Postgres trên Render**, **web-admi
 | Web admin (`@freeva/web-admin`) | [Vercel](https://vercel.com) | Root Directory `apps/web-admin` + [vercel.json](../../apps/web-admin/vercel.json) |
 | Mobile | Không deploy store staging trong task này | Trỏ `API_BASE` thủ công khi cần |
 
-**Không** dùng staging làm production. **Vendor hosting production** (đúng region VN) chốt khi chuẩn bị release Store — [DECISIONS-OPEN](../project-state/DECISIONS-OPEN.md) #4 / #5.
+**Không** dùng staging làm production. **Vendor hosting production** (không ràng buộc region) chốt khi chuẩn bị release Store — [DECISIONS-OPEN](../project-state/DECISIONS-OPEN.md) #4 / #5.
 
-Render hiện không có region Việt Nam; Blueprint dùng `singapore` (gần VN). Chấp nhận cho **staging** (không user thật). Production primary vẫn **Việt Nam**.
+Render hiện không có region Việt Nam; Blueprint dùng `singapore` (gần VN). Từ 2026-12-04 production không còn bắt buộc đặt ở Việt Nam (DECISIONS-OPEN #5).
 
 Redis: chưa runtime-dependent ở P0 — không provision trên staging.
 
@@ -22,7 +22,7 @@ Verified 2026-09-21 — task **done**.
 - [x] Blueprint Render tạo được service + DB; `GET /api/health` → 200, `database` = up.
 - [x] Vercel deploy admin; trang health hiển thị status từ API staging.
 - [x] `CORS_ORIGINS` = URL Vercel; `NEXT_PUBLIC_API_BASE_URL` = URL Render (HTTPS, không slash cuối).
-- [x] `STAFF_AUTH_TOKEN` (≥32) + `STAFF_ACTOR_ID` (UUID) chỉ trên Render dashboard — không commit, không `NEXT_PUBLIC_*`.
+- [ ] Tài khoản web admin (`BE-P7-E03`): sau khi deploy chạy migration, từ máy local chạy `DATABASE_URL='<External Database URL của freeva-staging-db>' pnpm --filter @freeva/api staff:account -- --email <email>` (gói free không có Shell). Biến chỉ đặt cho lệnh đó, không ghi vào `.env`. Xoá `STAFF_AUTH_TOKEN` / `STAFF_ACTOR_ID` cũ khỏi dashboard.
 - [x] URL staging ghi vào [STATUS](../project-state/STATUS.md).
 
 | Thành phần | URL staging |
@@ -36,8 +36,6 @@ Verified 2026-09-21 — task **done**.
 2. Tạo service + DB theo Blueprint.
 3. Dashboard API → Environment:
    - `CORS_ORIGINS` = `https://<vercel-admin-host>` (bước Vercel có host).
-   - `STAFF_AUTH_TOKEN` = secret ngẫu nhiên ≥32 ký tự.
-   - `STAFF_ACTOR_ID` = UUID v4 ổn định cho staging (khác prod sau này).
 4. Deploy; mở `https://<api-host>/api/health`.
 5. Migrate chạy trong `startCommand` (`prisma migrate deploy`). Lỗi migrate → xem log Render, không chạy migrate prod từ máy local vào staging trừ khi cố ý.
 
@@ -61,11 +59,12 @@ Staff token cho form lookup: nhập tay trên UI khi gọi API; không nhúng v�
 |---|---|---|
 | `DATABASE_URL` | Render (từ DB) | Blueprint gắn sẵn |
 | `PORT` | Render | Platform set; app đọc `process.env.PORT` |
-| `CORS_ORIGINS` | Render | Origin Vercel |
-| `STAFF_AUTH_TOKEN` / `STAFF_ACTOR_ID` | Render | Secrets |
+| `CORS_ORIGINS` | Render | Origin Vercel của admin và của web `apps/web`, cách nhau dấu phẩy (web gọi API cho xoá tài khoản và trang link email) |
 | `NODE_ENV` | Render | `staging` |
 | `TRUST_PROXY_HOPS` | Render | `SEC-P6-002`. Số proxy trước API (Blueprint đặt `1`). Rate limit auth theo IP client thay vì IP proxy. Đặt lớn hơn số hop thật thì client giả được IP; kiểm tra lại khi đổi hạ tầng |
-| `NEXT_PUBLIC_API_BASE_URL` | Vercel | Public URL API |
+| `NEXT_PUBLIC_API_BASE_URL` | Vercel (admin và web) | Public URL API |
+| `NEXT_PUBLIC_SITE_URL` | Vercel (web) | `https://freeva.io.vn` |
+| `ANDROID_CERT_SHA256` | Vercel (web) | Fingerprint SHA-256 chứng chỉ ký Android (Play App Signing, thêm key upload khi test), cách nhau dấu phẩy. Trống thì `assetlinks.json` rỗng, link không mở thẳng app Android |
 | `SENTRY_DSN` | Render và Vercel (server) | `INF-P1-001`. Không commit. Trống = không gửi crash |
 | `NEXT_PUBLIC_SENTRY_DSN` | Vercel | Chỉ crash trình duyệt admin. Write key, vẫn không commit |
 

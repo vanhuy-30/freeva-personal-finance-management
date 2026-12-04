@@ -11,6 +11,7 @@ import { PrismaService } from '../src/infrastructure/prisma/prisma.service';
 import { AccountModule } from '../src/modules/account/account.module';
 import { AuthCrypto } from '../src/modules/auth/infrastructure/auth-crypto';
 import { AuthMailWorker } from '../src/modules/auth/infrastructure/auth-mail.worker';
+import { purgeAuditEvents } from './support/audit-purge';
 
 const databaseUrl = process.env.AUTH_TEST_DATABASE_URL;
 if (!databaseUrl || new URL(databaseUrl).pathname !== '/auth_test') {
@@ -93,7 +94,7 @@ describe('BE-P1-010 HTTP + PostgreSQL', () => {
     await prisma.tag.deleteMany({ where: { userId: { in: userIds } } });
     await prisma.financialAccount.deleteMany({ where: { userId: { in: userIds } } });
     await prisma.fxQuote.deleteMany({ where: { userId: { in: userIds } } });
-    await prisma.auditEvent.deleteMany({ where: { OR: [{ actorId: { in: userIds } }, { targetId: { in: userIds } }] } });
+    await purgeAuditEvents(prisma, { OR: [{ actorId: { in: userIds } }, { targetId: { in: userIds } }] });
     await prisma.user.deleteMany({ where: { id: { in: userIds } } });
     await prisma.schemaMeta.upsert({ where: { id: 1 }, create: { id: 1, version: 1 }, update: { version: 1 } });
   }
@@ -167,7 +168,7 @@ describe('BE-P1-010 HTTP + PostgreSQL', () => {
     const body = result.body as {
       schemaVersion: number;
       userId: string;
-      profile: { email: string; onboardingGoals: string[]; monthlyIncomeMinor: string | null; displayCurrencyCode: string | null };
+      profile: { email: string; onboardingGoals: string[]; declaredIncome: { minMinor: string; maxMinor: string | null } | null; displayCurrencyCode: string | null };
       oauthProviders: string[];
       financialAccounts: Array<{ id: string; initialBalanceMinor: string; name: string }>;
       transactions: Array<{ id: string; amountMinor: string; deletedAt: string | null; notes: string | null; tagIds: string[] }>;
@@ -179,7 +180,7 @@ describe('BE-P1-010 HTTP + PostgreSQL', () => {
     expect(body.schemaVersion).toBe(1);
     expect(body.userId).toBe(owner);
     expect(body.profile.email).toBe(ownerEmail);
-    expect(body.profile).toMatchObject({ onboardingGoals: [], monthlyIncomeMinor: null, displayCurrencyCode: null, autoSuggestEnabled: true });
+    expect(body.profile).toMatchObject({ onboardingGoals: [], declaredIncome: null, displayCurrencyCode: null, autoSuggestEnabled: true });
     expect(body.categorySuggestionMappings).toEqual([expect.objectContaining({ merchant: 'Highlands Coffee', categoryId: mappedCategory.id })]);
     expect(body.fxRates).toEqual([]);
     expect(body.oauthProviders).toEqual(['google']);
@@ -313,6 +314,68 @@ describe('BE-P1-010 HTTP + PostgreSQL', () => {
       expect((await request('DELETE', '', token, { password: 'x', force: true })).status).toBe(400);
       const old = await fetch(`${base}/api/v1/account/export`, { headers: { Authorization: `Bearer ${token}` } });
       expect(old.status).toBe(404);
+    });
+  });
+
+  describe('BE-P2-102 delete from the web by emailed link', () => {
+    beforeEach(() => prisma.authRateLimit.deleteMany());
+
+    async function deletion(path: string, body: unknown) {
+      const res = await fetch(`${base}/api/v1/account/deletion-requests${path}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      const text = await res.text();
+      expect(res.headers.get('cache-control')).toBe('no-store');
+      return { status: res.status, body: text ? JSON.parse(text) as Record<string, unknown> : undefined };
+    }
+
+    async function liveToken(userId: string, expiresAt = new Date(Date.now() + 60_000)) {
+      const raw = randomBytes(32).toString('hex');
+      await prisma.authToken.create({
+        data: { userId, purpose: 'delete_account', tokenHash: createHash('sha256').update(raw).digest('hex'), expiresAt },
+      });
+      return raw;
+    }
+
+    it('queues one email for any account, also without a password, and says nothing for unknown emails', async () => {
+      expect(await deletion('', { email: ownerEmail.toUpperCase() })).toMatchObject({ status: 202 });
+      expect(await prisma.authToken.count({ where: { userId: owner, purpose: 'delete_account' } })).toBe(1);
+      expect(await prisma.authMailJob.count({ where: { userId: owner, purpose: 'delete_account' } })).toBe(1);
+      const unknown = await deletion('', { email: `${randomUUID()}@example.test` });
+      expect(unknown.status).toBe(202);
+      expect(unknown.body).toEqual((await deletion('', { email: ownerEmail })).body);
+      expect(await prisma.authToken.count({ where: { userId: owner, purpose: 'delete_account' } })).toBe(1);
+    });
+
+    it('shows the masked email, then deletes once and keeps the audit', async () => {
+      await ledger();
+      const raw = await liveToken(owner);
+      const checked = await deletion('/check', { token: raw });
+      expect(checked).toEqual({ status: 200, body: { email: `${ownerEmail.slice(0, 2)}•••@example.test` } });
+      expect(await deletion('/confirm', { token: raw })).toEqual({ status: 204, body: undefined });
+      expect(await prisma.user.findUnique({ where: { id: owner } })).toBeNull();
+      expect(await prisma.financialAccount.count({ where: { userId: owner } })).toBe(0);
+      expect(await prisma.authSession.count({ where: { userId: owner } })).toBe(0);
+      expect(await prisma.auditEvent.count({ where: { targetId: owner, action: 'user.account_delete' } })).toBe(1);
+      expect(await prisma.user.findUnique({ where: { id: other } })).not.toBeNull();
+      const again = await deletion('/confirm', { token: raw });
+      expect(again).toMatchObject({ status: 400, body: { error: { code: 'INVALID_TOKEN' } } });
+      for (const secret of [raw, ownerEmail, note]) expect(logs).not.toContain(secret);
+    });
+
+    it('rejects expired, wrong-purpose and malformed tokens without deleting', async () => {
+      const expired = await liveToken(owner, new Date(Date.now() - 1_000));
+      expect((await deletion('/check', { token: expired })).status).toBe(400);
+      expect((await deletion('/confirm', { token: expired })).status).toBe(400);
+      const reset = randomBytes(32).toString('hex');
+      await prisma.authToken.create({
+        data: { userId: other, purpose: 'reset_password', tokenHash: createHash('sha256').update(reset).digest('hex'), expiresAt: new Date(Date.now() + 60_000) },
+      });
+      expect((await deletion('/confirm', { token: reset })).status).toBe(400);
+      expect((await deletion('/confirm', { token: 'not-a-token' })).status).toBe(400);
+      expect(await prisma.user.count({ where: { id: { in: [owner, other] } } })).toBe(2);
     });
   });
 });

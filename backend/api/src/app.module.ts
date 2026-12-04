@@ -4,6 +4,9 @@ import { ReportModule } from './modules/reports/report.module';
 import { CategoryModule } from './modules/categories/category.module';
 import { TagModule } from './modules/tags/tag.module';
 import { FeedbackModule } from './modules/feedback/feedback.module';
+import { AdminFeedbackModule } from './modules/admin-feedback/admin-feedback.module';
+import { AdminOverviewModule } from './modules/admin-overview/admin-overview.module';
+import { FaqModule } from './modules/faq/faq.module';
 import { CategorySuggestionModule } from './modules/category-suggestions/category-suggestion.module';
 import { InsightModule } from './modules/insights/insight.module';
 import { SpendForecastModule } from './modules/spend-forecast/spend-forecast.module';
@@ -17,7 +20,6 @@ import { LoanModule } from './modules/loans/loan.module';
 import { InvestmentModule } from './modules/investments/investment.module';
 import { PersonalDebtModule } from './modules/personal-debts/personal-debt.module';
 import { CalendarModule } from './modules/calendar/calendar.module';
-import { ForecastModule } from './modules/forecast/forecast.module';
 import { NotificationModule } from './modules/notifications/notification.module';
 import { FinancialAccountModule } from './modules/financial-accounts/financial-account.module';
 import { FxRateModule } from './modules/fx-rates/fx-rate.module';
@@ -30,6 +32,8 @@ import { httpRequestSerializer } from './core/logging/http-request.serializer';
 import { pinoRedactOptions } from './core/logging/pino-redact';
 import { PrismaModule } from './infrastructure/prisma/prisma.module';
 import { AdminUserLookupModule } from './modules/admin-user-lookup/admin-user-lookup.module';
+import { AdminAuditModule } from './modules/admin-audit/admin-audit.module';
+import { StaffSessionModule } from './modules/staff-auth/staff-session.module';
 import { AppConfigModule } from './modules/app-config/app-config.module';
 import { HealthModule } from './modules/health/health.module';
 
@@ -49,6 +53,7 @@ import { HealthModule } from './modules/health/health.module';
     PrismaModule,
     HealthModule,
     AuthModule,
+    StaffSessionModule,
     ProfileModule,
     CategorySuggestionModule,
     InsightModule,
@@ -65,15 +70,18 @@ import { HealthModule } from './modules/health/health.module';
     PersonalDebtModule,
     InvestmentModule,
     CalendarModule,
-    ForecastModule,
     NotificationModule,
     SyncModule,
     AccountModule,
     CategoryModule,
     TagModule,
     FeedbackModule,
+    AdminFeedbackModule,
+    AdminOverviewModule,
+    FaqModule,
     ReportModule,
     AdminUserLookupModule,
+    AdminAuditModule,
     AppConfigModule,
   ],
 })

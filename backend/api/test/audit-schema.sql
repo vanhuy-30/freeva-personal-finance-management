@@ -73,5 +73,12 @@ BEGIN
   END IF;
 END;
 $$;
+-- WA-P7-E01: rows are append-only; only the transaction-local purge switch lets DELETE through.
+SELECT pg_temp.expect_error('UPDATE "AuditEvent" SET "outcome" = ''failure'' WHERE "id" = ''00000000-0000-4000-8000-000000000011''', '42501');
+SELECT pg_temp.expect_error('DELETE FROM "AuditEvent" WHERE "id" = ''00000000-0000-4000-8000-000000000011''', '42501');
+SELECT pg_temp.expect_error('TRUNCATE "AuditEvent"', '42501');
+SELECT set_config('freeva.audit_purge', 'on', true);
+SELECT pg_temp.expect_error('UPDATE "AuditEvent" SET "outcome" = ''failure'' WHERE "id" = ''00000000-0000-4000-8000-000000000011''', '42501');
+DELETE FROM "AuditEvent" WHERE "id" = '00000000-0000-4000-8000-000000000013';
 ROLLBACK;
 \echo Audit schema checks passed (fixtures rolled back).

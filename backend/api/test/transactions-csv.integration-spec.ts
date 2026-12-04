@@ -11,6 +11,7 @@ import { FinancialAccountModule } from '../src/modules/financial-accounts/financ
 import { AuthMailWorker } from '../src/modules/auth/infrastructure/auth-mail.worker';
 import { httpRequestSerializer } from '../src/core/logging/http-request.serializer';
 import { pinoRedactOptions } from '../src/core/logging/pino-redact';
+import { purgeAuditEvents } from './support/audit-purge';
 
 const databaseUrl = process.env.AUTH_TEST_DATABASE_URL;
 if (!databaseUrl || new URL(databaseUrl).pathname !== '/auth_test') {
@@ -67,7 +68,7 @@ describe('BE-P3-010 transactions CSV export HTTP + PostgreSQL', () => {
       await prisma.category.deleteMany({ where: { userId: { in: fixtureUsers } } });
       await prisma.financialAccount.deleteMany({ where: { userId: { in: fixtureUsers } } });
       await prisma.authSession.deleteMany({ where: { userId: { in: fixtureUsers } } });
-      await prisma.auditEvent.deleteMany({ where: { actorId: { in: fixtureUsers } } });
+      await purgeAuditEvents(prisma, { actorId: { in: fixtureUsers } });
       await prisma.user.deleteMany({ where: { id: { in: fixtureUsers } } });
     }
     await app?.close();
@@ -106,6 +107,22 @@ describe('BE-P3-010 transactions CSV export HTTP + PostgreSQL', () => {
     expect(all).toContain(`'=cmd|""x""`);
     expect(all).toContain('"Cà phê ""Phố"""');
     expect(await prisma.auditEvent.count({ where: { actorId: owner, action: 'user.transactions_export' } })).toBe(2);
+  });
+
+  it('orders a day by clock time, rows without a time last, oldest first', async () => {
+    const a = await wallet(owner, 'Ví');
+    await spend(owner, token, a.id, 3000n, '2026-10-05', { occurredTime: '20:00' });
+    await spend(owner, token, a.id, 1000n, '2026-10-05');
+    await spend(owner, token, a.id, 2000n, '2026-10-05', { occurredTime: '08:30' });
+    await spend(owner, token, a.id, 4000n, '2026-10-04');
+    const text = await (await get('/v1/transactions/export.csv')).text();
+    const rows = text.trimEnd().split('\r\n').slice(1).map(line => line.split(',').slice(0, 4).join(','));
+    expect(rows).toEqual([
+      '2026-10-04,,expense,-4000',
+      '2026-10-05,08:30,expense,-2000',
+      '2026-10-05,20:00,expense,-3000',
+      '2026-10-05,,expense,-1000',
+    ]);
   });
 
   it('never includes another user\'s rows and rejects bad filters', async () => {

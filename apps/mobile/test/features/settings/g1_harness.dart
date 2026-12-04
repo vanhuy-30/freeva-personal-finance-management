@@ -20,7 +20,11 @@ import 'package:mobile/features/settings/domain/settings_use_cases.dart';
 import 'package:mobile/features/settings/presentation/viewmodels/settings_view_model.dart';
 
 import '../auth/fakes.dart';
+import '../profile/avatar_fakes.dart';
 import '../profile/fakes.dart';
+
+import 'package:mobile/features/profile/presentation/viewmodels/avatar_view_model.dart';
+
 import 'fakes.dart';
 
 /// Everything the Cá nhân screens read: a signed-in, PIN-protected device
@@ -35,12 +39,16 @@ class G1 {
   late final DefaultProfileViewModel profile;
   late final MemoryProfiles profiles;
   final preferences = MemoryPreferences();
+  final avatarRepository = FakeAvatarRepository();
+  final avatarPicker = FakeAvatarPicker();
+  late final AvatarViewModel avatar;
 
   static Future<G1> create({
     String? displayName = 'Minh',
     String email = 'minh@gmail.com',
     int? budgetDraft,
     List<String> goals = const [],
+    bool? emailVerified,
   }) async {
     tzdata.initializeTimeZones();
     await getIt.reset();
@@ -85,6 +93,7 @@ class G1 {
         version: 1,
         displayName: displayName,
         goals: goals,
+        emailVerified: emailVerified,
       );
     g.profile = DefaultProfileViewModel(
       ProfileUseCases(g.profiles, testServerConfigModel()),
@@ -99,17 +108,38 @@ class G1 {
       ),
     );
     await g.profile.load();
+    g.avatar = avatarViewModel(
+      g.auth,
+      repository: g.avatarRepository,
+      picker: g.avatarPicker,
+    );
     g.api.sessionItems = [
       {
         'id': 'current',
         'createdAt': DateTime(2026, 10, 2).toIso8601String(),
         'expiresAt': DateTime(2026, 11, 1).toIso8601String(),
         'current': true,
+        'lastUsedAt': DateTime(2026, 10, 2).toIso8601String(),
+        'deviceName': 'iPhone 15 Pro',
+        'platform': 'ios',
+        'osVersion': '18.1',
       },
       {
         'id': 'phone',
         'createdAt': DateTime(2026, 10, 18).toIso8601String(),
         'expiresAt': DateTime(2026, 11, 17).toIso8601String(),
+        'current': false,
+        'lastUsedAt': DateTime.now()
+            .subtract(const Duration(hours: 3))
+            .toIso8601String(),
+        'deviceName': 'Samsung SM-S921B',
+        'platform': 'android',
+        'osVersion': '14',
+      },
+      {
+        'id': 'old',
+        'createdAt': DateTime(2026, 10, 13).toIso8601String(),
+        'expiresAt': DateTime(2026, 10, 20).toIso8601String(),
         'current': false,
       },
     ];
@@ -117,7 +147,8 @@ class G1 {
       ..registerSingleton<AuthViewModel>(g.auth)
       ..registerSingleton<AuthUseCases>(cases)
       ..registerSingleton<SettingsViewModel>(g.settings)
-      ..registerSingleton<ProfileViewModel>(g.profile);
+      ..registerSingleton<ProfileViewModel>(g.profile)
+      ..registerSingleton<AvatarViewModel>(g.avatar);
     return g;
   }
 

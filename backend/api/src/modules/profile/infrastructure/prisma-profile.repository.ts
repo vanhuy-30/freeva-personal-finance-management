@@ -1,7 +1,10 @@
 import { NEW_USER_CURRENCY_CODE } from '../../../core/money/currency';
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../infrastructure/prisma/prisma.service';
-import type { OnboardingAnswers, Profile, ProfileRepository, ProfileUpdate } from '../domain/profile.repository';
+import { bandFromColumns, type DeclaredIncomeBand } from '../domain/declared-income';
+import {
+  declaredIncomeView, type OnboardingAnswers, type Profile, type ProfileRepository, type ProfileUpdate,
+} from '../domain/profile.repository';
 
 const select = {
   displayName: true,
@@ -11,17 +14,34 @@ const select = {
   fiscalMonthStartDay: true,
   version: true,
   onboardingGoals: true,
-  monthlyIncomeMinor: true,
+  declaredIncomeMinMinor: true,
+  declaredIncomeMaxMinor: true,
   displayCurrencyCode: true,
   autoSuggestEnabled: true,
+  emailVerifiedAt: true,
+  avatar: { select: { updatedAt: true } },
 };
 
-type Row = Omit<Profile, 'goals' | 'monthlyIncomeMinor'> & { onboardingGoals: string[]; monthlyIncomeMinor: bigint | null };
+type Row = Omit<Profile, 'goals' | 'declaredIncome' | 'avatarUpdatedAt' | 'emailVerifiedAt'> & {
+  emailVerifiedAt: Date | null;
+  onboardingGoals: string[]; declaredIncomeMinMinor: bigint | null; declaredIncomeMaxMinor: bigint | null;
+  avatar: { updatedAt: Date } | null;
+};
 
 function toProfile(row: Row | null): Profile | null {
   if (!row) return null;
-  const { onboardingGoals, monthlyIncomeMinor, ...rest } = row;
-  return { ...rest, goals: onboardingGoals, monthlyIncomeMinor: monthlyIncomeMinor?.toString() ?? null };
+  const { onboardingGoals, declaredIncomeMinMinor, declaredIncomeMaxMinor, avatar, emailVerifiedAt, ...rest } = row;
+  return {
+    ...rest,
+    goals: onboardingGoals,
+    avatarUpdatedAt: avatar?.updatedAt.toISOString() ?? null,
+    emailVerifiedAt: emailVerifiedAt?.toISOString() ?? null,
+    declaredIncome: declaredIncomeView(bandFromColumns(declaredIncomeMinMinor, declaredIncomeMaxMinor)),
+  };
+}
+
+function bandColumns(band: DeclaredIncomeBand | null) {
+  return { declaredIncomeMinMinor: band?.minMinor ?? null, declaredIncomeMaxMinor: band?.maxMinor ?? null };
 }
 
 @Injectable()
@@ -45,17 +65,14 @@ export class PrismaProfileRepository implements ProfileRepository {
       where: { id: userId },
       data: {
         ...(answers.goals ? { onboardingGoals: answers.goals } : {}),
-        ...(answers.monthlyIncomeMinor ? { monthlyIncomeMinor: BigInt(answers.monthlyIncomeMinor) } : {}),
+        ...(answers.declaredIncome ? bandColumns(answers.declaredIncome) : {}),
       },
     });
     return changed.count === 1;
   }
 
-  async saveMonthlyIncome(userId: string, minor: string | null): Promise<boolean> {
-    const changed = await this.prisma.user.updateMany({
-      where: { id: userId },
-      data: { monthlyIncomeMinor: minor === null ? null : BigInt(minor) },
-    });
+  async saveDeclaredIncome(userId: string, band: DeclaredIncomeBand | null): Promise<boolean> {
+    const changed = await this.prisma.user.updateMany({ where: { id: userId }, data: bandColumns(band) });
     return changed.count === 1;
   }
 
@@ -67,6 +84,26 @@ export class PrismaProfileRepository implements ProfileRepository {
   async saveAutoSuggest(userId: string, enabled: boolean): Promise<boolean> {
     const changed = await this.prisma.user.updateMany({ where: { id: userId }, data: { autoSuggestEnabled: enabled } });
     return changed.count === 1;
+  }
+
+  async saveAvatar(userId: string, image: Buffer): Promise<boolean> {
+    if (!(await this.prisma.user.findUnique({ where: { id: userId }, select: { id: true } }))) return false;
+    const bytes = new Uint8Array(image);
+    await this.prisma.userAvatar.upsert({
+      where: { userId },
+      create: { userId, image: bytes },
+      update: { image: bytes },
+    });
+    return true;
+  }
+
+  async readAvatar(userId: string) {
+    const row = await this.prisma.userAvatar.findUnique({ where: { userId } });
+    return row ? { image: Buffer.from(row.image), updatedAt: row.updatedAt } : null;
+  }
+
+  async deleteAvatar(userId: string): Promise<void> {
+    await this.prisma.userAvatar.deleteMany({ where: { userId } });
   }
 
   async update(userId: string, profile: ProfileUpdate): Promise<Profile | null> {

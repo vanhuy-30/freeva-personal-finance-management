@@ -55,6 +55,20 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @freeva/design-tokens check
 
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @freeva/web lint
+      - run: pnpm --filter @freeva/web test
+      - run: pnpm --filter @freeva/web build
+
   web-admin:
     runs-on: ubuntu-latest
     steps:

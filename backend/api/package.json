@@ -13,7 +13,8 @@
     "prisma:migrate:deploy": "prisma migrate deploy",
     "test:integration": "jest --config jest.integration.config.cjs",
     "mail:verify": "node scripts/verify-mail.cjs",
-    "sentry:smoke": "node scripts/sentry-smoke.cjs"
+    "sentry:smoke": "node scripts/sentry-smoke.cjs",
+    "staff:account": "node scripts/staff-account.cjs"
   },
   "dependencies": {
     "@nestjs/common": "^11.1.6",

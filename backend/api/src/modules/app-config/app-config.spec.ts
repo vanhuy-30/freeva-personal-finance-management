@@ -16,6 +16,8 @@ import {
 import { CONFIG_DEFINITIONS, crossCheckConfig, FLAG_DEFINITIONS } from './domain/app-config-registry';
 import type { AppConfigRepository, AppConfigSnapshot } from './domain/app-config.repository';
 import { FeatureGuard, RequireFeature } from './feature.guard';
+import { GOAL_KINDS } from '../goals/domain/goal';
+import { ONBOARDING_GOALS } from '../profile/profile.dto';
 
 function invalid(run: () => unknown): void {
   try {
@@ -110,6 +112,19 @@ describe('BE-P5-E08 registry', () => {
     expect(CONFIG_DEFINITIONS['profile.displayNameMaxLength'].default).toBe(60);
     expect(CONFIG_DEFINITIONS['import.maxRows'].default).toBe(2000);
   });
+
+  it('BE-P6-002 income bands are strictly ascending and onboarding allows every goal', () => {
+    const bands = CONFIG_DEFINITIONS['onboarding.incomeBandsVnd'];
+    expect(bands.default).toEqual(['5000000', '10000000', '20000000', '40000000']);
+    invalid(() => parseConfigValue(bands, ['10000000', '5000000']));
+    invalid(() => parseConfigValue(bands, ['5000000', '5000000']));
+    invalid(() => parseConfigValue(bands, []));
+    invalid(() => parseConfigValue(bands, ['0']));
+    expect(CONFIG_DEFINITIONS['onboarding.maxGoals'].max).toBe(ONBOARDING_GOALS.length);
+    expect(CONFIG_DEFINITIONS['onboarding.maxGoals'].default).toBe(ONBOARDING_GOALS.length);
+    expect(CONFIG_DEFINITIONS['onboarding.goalKinds'].default).toEqual(GOAL_KINDS);
+    expect(Object.keys(CONFIG_DEFINITIONS)).not.toContain('onboarding.incomeSuggestionsVnd');
+  });
 });
 
 describe('BE-P5-E08 flag evaluation', () => {
@@ -158,7 +173,7 @@ describe('BE-P5-E08 service', () => {
     expect(config.version).toBe(1);
     expect(Object.values(config.flags).every((on) => on === false)).toBe(true);
     expect(Object.keys(config.flags)).toEqual(Object.keys(FLAG_DEFINITIONS));
-    expect(config.config['forecast.monthOptions']).toEqual([3, 6, 12]);
+    expect(config.config['budget.alertThresholdOptions']).toEqual([70, 80, 90, 100]);
   });
 
   it('uses stored values and falls back to the default when a stored value no longer fits', async () => {
@@ -176,6 +191,19 @@ describe('BE-P5-E08 service', () => {
     expect(config.flags.insights).toBe(true);
     expect(config.config['report.topRows']).toBe(5);
     expect(config.config['home.recentTransactions']).toBe(3);
+  });
+
+  it('no longer knows the balance forecast keys, and ignores a value stored for one', async () => {
+    const at = new Date();
+    for (const key of ['forecast.monthOptions', 'forecast.defaultMonths', 'limit.forecastMaxMonths']) {
+      expect(Object.keys(CONFIG_DEFINITIONS)).not.toContain(key);
+    }
+    repository.snapshot.mockResolvedValue(snapshot({
+      values: [{ key: 'forecast.monthOptions', value: [1, 3], version: 2, updatedAt: at, updatedBy: staff }],
+    }));
+    const config = await service.forUser(user);
+    expect(config.config).not.toHaveProperty('forecast.monthOptions');
+    await expect(service.updateValue(staff, 'forecast.defaultMonths', { value: 3, version: 0 })).rejects.toMatchObject({ code: 'CONFIG_KEY_UNKNOWN' });
   });
 
   it('rejects unknown keys and bad values before writing', async () => {
@@ -242,6 +270,13 @@ describe('BE-P5-001 reader', () => {
     expect(await reader.value('import.maxRows')).toBe(500);
     expect(await reader.value('limit.passwordMaxLength')).toBe(128);
     expect(await reader.value('budget.defaultAlertThresholds')).toEqual([80, 100]);
+  });
+
+  it('skips a stored value whose key was removed (BE-P6-002)', async () => {
+    const reader = new AppConfigReader(stored([{ key: 'onboarding.incomeSuggestionsVnd', value: ['10000000'] }]));
+    const published = await reader.published();
+    expect(published.config).not.toHaveProperty('onboarding.incomeSuggestionsVnd');
+    expect(published.config['onboarding.incomeBandsVnd']).toEqual(['5000000', '10000000', '20000000', '40000000']);
   });
 
   it('publishes values with the version and no flags', async () => {

@@ -13,7 +13,7 @@ class SEn extends S {
   String get appTitle => 'Freeva';
 
   @override
-  String get splashTagline => 'Your money. Your freedom.';
+  String get splashTagline => 'Your financial freedom journey';
 
   @override
   String get brandWordmark => 'FREEVA';
@@ -37,7 +37,8 @@ class SEn extends S {
   String get authInvalidCredentials => 'Email or password is incorrect.';
 
   @override
-  String get authInvalidToken => 'Code is invalid, already used, or expired.';
+  String get authInvalidToken =>
+      'This link is invalid, already used, or expired.';
 
   @override
   String authRateLimited(int seconds) {
@@ -63,6 +64,10 @@ class SEn extends S {
   @override
   String get authExpired =>
       'Session expired, was revoked, or PIN attempts exceeded. Please sign in again.';
+
+  @override
+  String get authAccountLocked =>
+      'This account is locked for now. Contact Freeva support to unlock it.';
 
   @override
   String get authBiometricReason => 'Authenticate to unlock Freeva';
@@ -194,9 +199,6 @@ class SEn extends S {
 
   @override
   String get profileBack => 'Back to home';
-
-  @override
-  String get profileSearch => 'Search time zones';
 
   @override
   String get walletTitle => 'My wallets';
@@ -405,7 +407,7 @@ class SEn extends S {
   String get categoryError => 'Couldn\'t save the category. Try again.';
 
   @override
-  String get reportTitle => 'Reports';
+  String get reportTitle => 'Financial report';
 
   @override
   String get reportOverview => 'Overview';
@@ -430,9 +432,6 @@ class SEn extends S {
 
   @override
   String get monthReviewTitle => 'Month review';
-
-  @override
-  String get monthReviewOpen => 'Open month review';
 
   @override
   String get monthReviewSavings => 'Savings';
@@ -562,14 +561,14 @@ class SEn extends S {
 
   @override
   String get tosBody =>
-      'Freeva lets you record wallets and transactions you enter. You keep your financial data. The service operator is not decided yet. You can export your data and delete your account from Profile. This summary does not replace a lawyer-reviewed agreement.';
+      'Freeva lets you record wallets and transactions you enter. You keep your financial data. The service operator is not decided yet. You can export your data and delete your account from Profile. This summary does not replace the full terms.';
 
   @override
   String get privacyTitle => 'Privacy policy';
 
   @override
   String get privacyBody =>
-      'The account stores email, language, time zone, default currency, and the financial month start day. Amounts you enter are not written to logs. Feedback you compose stays on this device until a contact channel exists. Analytics events do not include email, balances, or account numbers. This summary does not replace a lawyer-reviewed policy.';
+      'The account stores email, language, time zone, default currency, and the financial month start day. Amounts you enter are not written to logs. Feedback you compose stays on this device until a contact channel exists. Analytics events do not include email, balances, or account numbers. This summary does not replace the full policy.';
 
   @override
   String get balanceHiddenMask => '••••';
@@ -704,7 +703,7 @@ class SEn extends S {
   String get homeQuickWallets => 'My wallets';
 
   @override
-  String get homeQuickCategories => 'Categories';
+  String get homeQuickInvestments => 'Investments';
 
   @override
   String get homeSpendOther => 'Other';
@@ -785,7 +784,7 @@ class SEn extends S {
   String get homeUncategorized => 'Uncategorized';
 
   @override
-  String get notificationsEmpty => 'No notifications yet';
+  String get notificationsEmpty => 'You have no notifications to show';
 
   @override
   String get notificationsEmptyBody => 'Reminders and alerts will show here.';
@@ -896,7 +895,7 @@ class SEn extends S {
   String get txEmptyAction => 'Add expense';
 
   @override
-  String get txSearchHint => 'Search transactions';
+  String get txSearchHint => 'Search transactions or features';
 
   @override
   String get txSearchCancel => 'Cancel';
@@ -911,6 +910,12 @@ class SEn extends S {
 
   @override
   String get txSearchPrompt => 'Search by store, note or amount.';
+
+  @override
+  String get searchFeaturesTitle => 'Features';
+
+  @override
+  String get searchQuickTitle => 'Quick open';
 
   @override
   String get txDetailCategory => 'Category';
@@ -1028,6 +1033,41 @@ class SEn extends S {
   String get txFrequent => 'Frequent';
 
   @override
+  String get txNewCategory => 'New category';
+
+  @override
+  String get txNewCategoryCta => 'New category';
+
+  @override
+  String txNewCategoryCtaNamed(String name) {
+    return 'Create “$name”';
+  }
+
+  @override
+  String get txNewCategoryName => 'Category name';
+
+  @override
+  String get txNewCategoryNameHint => 'Enter a name';
+
+  @override
+  String get txNewCategoryExists =>
+      'You already have a category with this name';
+
+  @override
+  String get txNewCategoryFailed => 'Couldn\'t create it. Try again.';
+
+  @override
+  String get txNewCategoryNoteExpense =>
+      'Added to your expense categories. Change its icon and colour in Categories.';
+
+  @override
+  String get txNewCategoryNoteIncome =>
+      'Added to your income categories. Change its icon and colour in Categories.';
+
+  @override
+  String get txNewCategoryCreate => 'Create and pick';
+
+  @override
   String get txFindOrCreateTag => 'Find or create a tag';
 
   @override
@@ -1091,6 +1131,9 @@ class SEn extends S {
   String get txYesterday => 'Yesterday';
 
   @override
+  String get txTomorrow => 'Tomorrow';
+
+  @override
   String txSavedToast(String kind) {
     return 'Saved $kind';
   }
@@ -1114,6 +1157,9 @@ class SEn extends S {
 
   @override
   String get txPickDestination => 'Choose the wallet that receives it.';
+
+  @override
+  String get txCategoryMissing => 'Pick a category for this expense.';
 
   @override
   String get txRateInvalid => 'This rate doesn\'t work for this amount.';
@@ -1289,10 +1335,6 @@ class SEn extends S {
 
   @override
   String get walletCurrentBalance => 'Current balance';
-
-  @override
-  String get walletBalanceHint =>
-      'A rough number is fine. You can change it later.';
 
   @override
   String get creditCurrentDebt => 'Current balance owed';
@@ -1733,30 +1775,6 @@ class SEn extends S {
   String get reportAverageDay => 'Average spend/day';
 
   @override
-  String get reportRemaining => 'Left';
-
-  @override
-  String reportVsMonth(String month) {
-    return 'vs M$month';
-  }
-
-  @override
-  String get reportVsWeek => 'vs last week';
-
-  @override
-  String reportVsYear(String year) {
-    return 'vs $year';
-  }
-
-  @override
-  String get reportVsPeriod => 'vs previous period';
-
-  @override
-  String reportChange(String percent, String versus) {
-    return '$percent% $versus';
-  }
-
-  @override
   String get reportBudgetSet => 'Set a monthly budget';
 
   @override
@@ -1764,6 +1782,222 @@ class SEn extends S {
 
   @override
   String get reportTrendTitle => 'Spending trend';
+
+  @override
+  String get reportTotalIncome => 'Total income';
+
+  @override
+  String get reportTotalExpense => 'Total spending';
+
+  @override
+  String get reportSavings => 'Saved (income − spending)';
+
+  @override
+  String get reportSavingsRate => 'Savings rate';
+
+  @override
+  String get reportWalletTotal => 'Wallet balance';
+
+  @override
+  String get reportCompareWeek => 'vs last week';
+
+  @override
+  String get reportCompareMonth => 'vs last month';
+
+  @override
+  String get reportCompareYear => 'vs last year';
+
+  @override
+  String reportChangePoints(String points) {
+    return '$points pts';
+  }
+
+  @override
+  String get reportBudgetTitle => 'Monthly budget';
+
+  @override
+  String reportBudgetOf(String amount) {
+    return 'of $amount';
+  }
+
+  @override
+  String get reportInsightsTitle => 'Insights';
+
+  @override
+  String get reportInsightsMonth => 'This month';
+
+  @override
+  String get reportInsightsAll => 'See all in Insights';
+
+  @override
+  String get reportFlowTitleWeek => 'Cash flow this week';
+
+  @override
+  String get reportFlowTitleMonth => 'Cash flow this month';
+
+  @override
+  String get reportFlowTitleYear => 'Cash flow this year';
+
+  @override
+  String get reportFlowTitleRange => 'Cash flow in the period';
+
+  @override
+  String get reportFlowSubDay => 'Income − spending, running total';
+
+  @override
+  String get reportFlowSubWeek => 'Income − spending, running total by week';
+
+  @override
+  String get reportFlowSubMonth => 'Income − spending, running total by month';
+
+  @override
+  String get reportFlowZero => 'Zero';
+
+  @override
+  String reportFlowToday(String date) {
+    return '$date · today';
+  }
+
+  @override
+  String reportFlowBiggestIncome(String date) {
+    return 'Biggest income · $date';
+  }
+
+  @override
+  String reportFlowBiggestExpense(String date) {
+    return 'Biggest spend · $date';
+  }
+
+  @override
+  String get reportFlowBiggestIncomeNone => 'Biggest income';
+
+  @override
+  String get reportFlowBiggestExpenseNone => 'Biggest spend';
+
+  @override
+  String get reportFlowNone => '—';
+
+  @override
+  String get reportFlowEmpty => 'No income or spending in this period';
+
+  @override
+  String get reportFlowEmptyBody =>
+      'The cash flow chart appears once you record a transaction.';
+
+  @override
+  String reportFlowSemantics(String last, String high, String low) {
+    return 'Running net cash flow: now $last, highest $high, lowest $low';
+  }
+
+  @override
+  String get reportTrendOngoing => 'In progress';
+
+  @override
+  String reportTrendPartialMonth(String month, int elapsed, int total) {
+    return '* Month $month: $elapsed of $total days so far';
+  }
+
+  @override
+  String reportTrendPartialWeek(int elapsed, int total) {
+    return '* This week: $elapsed of $total days so far';
+  }
+
+  @override
+  String reportTrendPartialYear(String year, int elapsed, int total) {
+    return '* $year: $elapsed of $total days so far';
+  }
+
+  @override
+  String get reportBreakdownTitle => 'Breakdown';
+
+  @override
+  String get reportBreakdownSubExpense => 'Spending by category';
+
+  @override
+  String get reportBreakdownSubIncome => 'Income by category';
+
+  @override
+  String get reportBreakdownSubWallets => 'Flow by wallet';
+
+  @override
+  String get reportBreakdownAllExpense => 'See the whole spending breakdown';
+
+  @override
+  String get reportBreakdownAllIncome => 'See the whole income breakdown';
+
+  @override
+  String get reportBreakdownPageExpense => 'Spending breakdown';
+
+  @override
+  String get reportBreakdownPageIncome => 'Income breakdown';
+
+  @override
+  String reportBreakdownCount(int count) {
+    return '$count categories';
+  }
+
+  @override
+  String get reportBreakdownNote =>
+      'Subcategories are counted in their parent. Tap a row to see its transactions.';
+
+  @override
+  String get reportInWeek => 'This week';
+
+  @override
+  String reportInMonth(String month) {
+    return 'In month $month';
+  }
+
+  @override
+  String reportInYear(String year) {
+    return 'In $year';
+  }
+
+  @override
+  String get reportInRange => 'In the chosen range';
+
+  @override
+  String get reportDetail => 'Details';
+
+  @override
+  String get reportDebtTitle => 'Debt and loans';
+
+  @override
+  String get reportDebtChange => 'Debt changed by';
+
+  @override
+  String get reportDebtFalling => 'Falling';
+
+  @override
+  String get reportDebtRising => 'Rising';
+
+  @override
+  String get reportDebtPaid => 'Paid';
+
+  @override
+  String get reportDebtBorrowed => 'Borrowed or spent on cards';
+
+  @override
+  String reportDebtDue(String amount, String date) {
+    return 'Next loan payment: $amount on $date';
+  }
+
+  @override
+  String reportDebtDueNoAmount(String date) {
+    return 'A loan payment is due $date';
+  }
+
+  @override
+  String get reportInvestTitle => 'Investments';
+
+  @override
+  String get reportInvestPnl => 'Gain/loss';
+
+  @override
+  String get reportInvestAdded => 'Invested';
+
+  @override
+  String get reportInvestWithdrawn => 'Withdrawn or sold';
 
   @override
   String reportTrendAverageWeeks(int count) {
@@ -1910,12 +2144,25 @@ class SEn extends S {
   }
 
   @override
-  String get reportLargest => 'Largest transactions';
+  String get reportTransactions => 'Transactions';
 
   @override
-  String reportSeeAll(int count) {
-    return 'See all $count';
-  }
+  String get reportLoadMore => 'Show more';
+
+  @override
+  String get reportSortNewest => 'Newest';
+
+  @override
+  String get reportSortOldest => 'Oldest';
+
+  @override
+  String get reportSortLargest => 'Largest';
+
+  @override
+  String get reportSortSmallest => 'Smallest';
+
+  @override
+  String get reportSortLabel => 'Sort transactions';
 
   @override
   String get reportLargestError => 'Couldn\'t load transactions';
@@ -1925,9 +2172,6 @@ class SEn extends S {
 
   @override
   String get meGroupApp => 'App';
-
-  @override
-  String get meGroupHelp => 'Help';
 
   @override
   String get meWallets => 'My wallets';
@@ -2189,13 +2433,7 @@ class SEn extends S {
   String get meLanguage => 'Language';
 
   @override
-  String get meTimezone => 'Time zone';
-
-  @override
   String get meNotifications => 'Notifications';
-
-  @override
-  String get meHideBalances => 'Hide balances';
 
   @override
   String get meSecurity => 'Security';
@@ -2279,41 +2517,63 @@ class SEn extends S {
   String get meSecChangePassword => 'Change password';
 
   @override
-  String get meSessionsHint => 'Don\'t recognise one? Revoke it now.';
-
-  @override
   String get meSessionThis => 'This device';
-
-  @override
-  String get meSessionOther => 'Another device';
 
   @override
   String get meSessionInUse => 'In use';
 
   @override
-  String meSessionDates(String from, String to) {
-    return 'From $from · expires $to';
+  String get meSessionUnknown => 'Unknown device';
+
+  @override
+  String meSessionSince(String date) {
+    return 'Signed in $date';
   }
 
   @override
-  String get meRevoke => 'Revoke';
+  String get meSessionActiveNow => 'Just now';
 
   @override
-  String meRevokeSemantics(String date) {
-    return 'Revoke the session from $date';
+  String meSessionActiveHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hours',
+      one: '1 hour',
+    );
+    return '$_temp0 ago';
   }
 
   @override
-  String get meRevokeTitle => 'Revoke this session?';
+  String meSessionActiveDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0 ago';
+  }
 
   @override
-  String get meRevokeBody => 'That device will be signed out.';
+  String get meRevoke => 'Sign out';
 
   @override
-  String get meRevokeOthers => 'Sign out all other devices';
+  String meRevokeSemantics(String device) {
+    return 'Sign out $device';
+  }
 
   @override
-  String get meRevokeOthersTitle => 'Sign out all other devices?';
+  String get meRevokeTitle => 'Sign out this device?';
+
+  @override
+  String get meRevokeBody => 'That device will need to sign in again.';
+
+  @override
+  String get meRevokeOthers => 'Sign out of all devices';
+
+  @override
+  String get meRevokeOthersTitle => 'Sign out of all devices?';
 
   @override
   String get meRevokeOthersBody => 'This device stays signed in.';
@@ -2542,9 +2802,6 @@ class SEn extends S {
   String get notifyTimeTitle => 'Pick a reminder time';
 
   @override
-  String get notifyTimeHint => 'No reminder on days you already logged.';
-
-  @override
   String notifyTimePick(String time) {
     return 'Pick $time';
   }
@@ -2723,7 +2980,7 @@ class SEn extends S {
   String get authVerifyWhyTitle => 'A confirmed email helps you';
 
   @override
-  String get authVerifyWhyReset => 'Get your password back if you forget it';
+  String get authVerifyWhyReset => 'Reset your password';
 
   @override
   String get authVerifyWhyAlert => 'Get alerts about unusual sign-ins';
@@ -2741,8 +2998,7 @@ class SEn extends S {
   String get authVerificationSent => 'Confirmation link sent again.';
 
   @override
-  String get authVerifyLater =>
-      'You can use the app without confirming. Confirm later in Profile.';
+  String get authVerifyLater => 'You can confirm later in Profile.';
 
   @override
   String get authSendResetLink => 'Send reset link';
@@ -2827,9 +3083,6 @@ class SEn extends S {
   String get authPinConfirmSub => 'Enter the 6 digits again to be sure.';
 
   @override
-  String get authPinConfirmHint => 'If they don’t match you start again.';
-
-  @override
   String get authPinMismatch => 'The PINs didn’t match. Let’s start again.';
 
   @override
@@ -2839,8 +3092,7 @@ class SEn extends S {
   String get authBiometricTitleFace => 'Set up Face ID';
 
   @override
-  String get authBiometricSubFace =>
-      'Unlock Freeva with your face, faster than a PIN.';
+  String get authBiometricSubFace => 'Unlock Freeva faster with Face ID';
 
   @override
   String get authBiometricTitle => 'Unlock faster';
@@ -2913,8 +3165,7 @@ class SEn extends S {
   String get signUpTitle => 'Create your Freeva account';
 
   @override
-  String get signUpSub =>
-      'Your data is safe and moves with you to a new phone.';
+  String get signUpSub => 'Start managing your money wisely with Freeva.';
 
   @override
   String get authContinueEmail => 'Continue with email';
@@ -2934,101 +3185,90 @@ class SEn extends S {
   }
 
   @override
-  String get onbGoalsTitle => 'What can Freeva help you with?';
+  String get onbGoalsTitle => 'What would you like Freeva to help with?';
 
   @override
-  String onbGoalsSub(int count) {
-    return 'Pick up to $count.';
+  String get onbGoalsIntro =>
+      'Everyone manages money their own way. Tell us what matters most to you.';
+
+  @override
+  String get onbGoalsMulti => 'You can pick more than one';
+
+  @override
+  String get onbGoalTrack => 'Manage income and spending';
+
+  @override
+  String get onbGoalSave => 'Save money';
+
+  @override
+  String get onbGoalBudget => 'Stay on budget';
+
+  @override
+  String get onbGoalDebt => 'Manage debts';
+
+  @override
+  String get onbGoalAssets => 'Track assets';
+
+  @override
+  String get onbGoalHabits => 'Build better money habits';
+
+  @override
+  String get onbIncomeTitle => 'What is your monthly income?';
+
+  @override
+  String get onbIncomeSub =>
+      'This helps Freeva suggest a budget and plans that fit you better.';
+
+  @override
+  String get onbIncomePrivacy =>
+      'Your answer stays private and is only used to personalise your experience.';
+
+  @override
+  String incomeBandUnder(String amount) {
+    return 'Under $amount million';
   }
 
   @override
-  String get onbGoalTrack => 'Track spending';
-
-  @override
-  String get onbGoalTrackSub => 'Know where the money goes each month';
-
-  @override
-  String get onbGoalSave => 'Save';
-
-  @override
-  String get onbGoalSaveSub => 'Put money aside for something';
-
-  @override
-  String get onbGoalBudget => 'Manage a budget';
-
-  @override
-  String get onbGoalBudgetSub => 'Set a spending limit and stick to it';
-
-  @override
-  String get onbIncomeTitle => 'About how much do you earn a month?';
-
-  @override
-  String get onbIncomeSub => 'So the suggested budget fits.';
-
-  @override
-  String get onbIncomeHint =>
-      'A rough number is fine. You can change it in Me.';
-
-  @override
-  String get onbIncomeAmount => 'Monthly income';
-
-  @override
-  String onbIncomeChip(String amount) {
-    return '$amount million';
+  String incomeBandBetween(String from, String to) {
+    return '$from – $to million';
   }
 
   @override
-  String get onbSavingTitle => 'What are you saving for?';
+  String incomeBandOver(String amount) {
+    return 'Over $amount million';
+  }
+
+  @override
+  String get incomeBandNone => 'Prefer not to say';
+
+  @override
+  String get onbSavingTitle => 'Which money goal are you working towards?';
+
+  @override
+  String get onbSavingSub =>
+      'Small goals today make a big difference later. Pick what you want to reach.';
 
   @override
   String get onbSavingTarget => 'Amount';
 
   @override
-  String get onbSavingDate => 'By';
+  String get onbSavingDate => 'Deadline';
 
   @override
-  String get onbSavingNeed => 'Save each month';
+  String get onbSavingName => 'Goal name';
 
   @override
-  String onbSavingShare(String percent) {
-    return '$percent% of income';
-  }
+  String get onbDoneTitle => 'Your money journey starts here!';
 
   @override
-  String get onbSuggestTitle => 'Each month, spend about';
+  String get onbDoneSub =>
+      'Freeva is ready to walk with you as you manage money wisely and reach your money goals.';
 
   @override
-  String get onbSuggestIncome => 'Income';
+  String get onbDoneStart => 'Explore Freeva';
 
   @override
-  String onbSuggestSaveFor(String goal) {
-    return 'Saving for $goal';
-  }
-
-  @override
-  String onbSuggestSaveDefault(int percent) {
-    return 'Save $percent% of income';
-  }
-
-  @override
-  String get onbSuggestSpend => 'Spending';
-
-  @override
-  String onbSuggestNoGoal(int percent) {
-    return 'No goal yet, so $percent% goes to savings for now.';
-  }
-
-  @override
-  String get onbSuggestHint => 'You can change it any time in Monthly budget.';
-
-  @override
-  String get onbSuggestUse => 'Use this amount';
-
-  @override
-  String get dailyLogAskTitle => 'Remind you to log spending each evening?';
-
-  @override
-  String get dailyLogAskBody => 'No reminder on days you already logged.';
+  String get dailyLogAskTitle => 'Remind you to log spending each evening';
 
   @override
   String get dailyLogAskTime => 'Reminder time';
@@ -3037,38 +3277,36 @@ class SEn extends S {
   String get dailyLogAskOn => 'Turn on';
 
   @override
+  String budgetAskTitle(String month) {
+    return 'Set your $month budget';
+  }
+
+  @override
+  String get budgetAskLimit => 'Spending limit';
+
+  @override
+  String get budgetAskHint => 'Suggested from the income you chose.';
+
+  @override
+  String get budgetAskSet => 'Set budget';
+
+  @override
   String get meIncome => 'Monthly income';
 
   @override
   String get meIncomeNone => 'Not set';
 
   @override
-  String get meIncomeClear => 'Remove income';
-
-  @override
-  String get meIncomeSave => 'Save';
-
-  @override
   String get meIncomeFailed => 'Could not save. Try again later.';
-
-  @override
-  String get setupWalletsTitle => 'Where is your money?';
-
-  @override
-  String get setupWalletsSub =>
-      'Add wallets and balances. A rough number is enough.';
-
-  @override
-  String get setupAdd => 'Add';
-
-  @override
-  String get setupSkip => 'Skip';
 
   @override
   String get checklistTitle => 'Let’s get started';
 
   @override
-  String get checklistWallet => 'Create a wallet';
+  String get checklistWallet => 'Add your first wallet';
+
+  @override
+  String get checklistAddWallet => 'Add wallet';
 
   @override
   String get checklistExpense => 'Record your first expense';
@@ -3134,6 +3372,9 @@ class SEn extends S {
 
   @override
   String get syncRetry => 'Try again';
+
+  @override
+  String get syncEditAction => 'Edit';
 
   @override
   String syncSending(int count) {
@@ -3209,6 +3450,13 @@ class SEn extends S {
 
   @override
   String get syncUpdateBody => 'To keep syncing. Your changes are kept.';
+
+  @override
+  String get syncUpdateAction => 'Update';
+
+  @override
+  String get syncUpdateOpenError =>
+      'Could not open the app store. Open it yourself and update Freeva.';
 
   @override
   String get syncDiscardTitle => 'Discard this change?';
@@ -3354,24 +3602,29 @@ class SEn extends S {
   }
 
   @override
-  String meGoalsCount(Object count) {
-    return '$count goals';
-  }
-
-  @override
   String get meProfileEmailVerified => 'Email · verified';
 
   @override
   String get meProfileEmailUnverified => 'Email · not verified';
 
   @override
+  String get meEmailSendLink => 'Verify email';
+
+  @override
+  String get meEmailChipUnverified => 'Not verified';
+
+  @override
+  String get meEmailSent => 'Link sent. Check your email, then come back here.';
+
+  @override
+  String get meEmailSendError =>
+      'Could not send. Check your connection and try again.';
+
+  @override
   String get meDeleteAccount => 'Delete account';
 
   @override
   String get meExportData => 'Export data';
-
-  @override
-  String get meExportHint => 'Save or send a copy of your data';
 
   @override
   String get meExportError => 'Couldn\'t export. Try again.';
@@ -3381,10 +3634,19 @@ class SEn extends S {
 
   @override
   String get meDeleteBody =>
-      'All your data is deleted right away and can\'t be restored. You can export it first.';
+      'All your data is deleted right away and cannot be restored.';
 
   @override
   String get meDeleteConfirm => 'Delete permanently';
+
+  @override
+  String get meDeleteExportFirst => 'Export your data first';
+
+  @override
+  String get meDeletePasswordAsk => 'Enter your password to delete the account';
+
+  @override
+  String get authAccountDeleted => 'Account deleted.';
 
   @override
   String get meDeleteError => 'Couldn\'t delete. Your data is untouched.';
@@ -3394,6 +3656,28 @@ class SEn extends S {
 
   @override
   String get meChangeAvatar => 'Change photo';
+
+  @override
+  String get meAvatarCamera => 'Take a photo';
+
+  @override
+  String get meAvatarPick => 'Choose from library';
+
+  @override
+  String get meAvatarRemove => 'Remove photo';
+
+  @override
+  String get meAvatarSaved => 'Profile photo updated';
+
+  @override
+  String get meAvatarRemoved => 'Profile photo removed';
+
+  @override
+  String get meAvatarUnreadable =>
+      'That picture can\'t be read. Try another one.';
+
+  @override
+  String get meAvatarError => 'Couldn\'t update your photo. Try again later.';
 
   @override
   String get meSecurityValueFaceId => 'PIN · Face ID';
@@ -3621,6 +3905,15 @@ class SEn extends S {
 
   @override
   String get goalKindRetirement => 'Retirement';
+
+  @override
+  String get goalKindChildren => 'Children';
+
+  @override
+  String get goalKindBusiness => 'Business';
+
+  @override
+  String get goalKindHealth => 'Health';
 
   @override
   String get goalKindCustom => 'Other';
@@ -4103,17 +4396,6 @@ class SEn extends S {
   String get meDebts => 'Loans and debts';
 
   @override
-  String meDebtsCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count items',
-      one: '1 item',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get transactionDebt => 'Lending';
 
   @override
@@ -4136,7 +4418,7 @@ class SEn extends S {
   String get debtsAdd => 'Record a debt';
 
   @override
-  String get debtsEmptyTitle => 'Nobody owes anybody';
+  String get debtsEmptyTitle => 'No loans yet';
 
   @override
   String get debtsEmptyBody =>
@@ -4226,9 +4508,6 @@ class SEn extends S {
 
   @override
   String get debtPickDate => 'Pick a date';
-
-  @override
-  String get debtClearDue => 'Clear due date';
 
   @override
   String get debtDueBeforeDate => 'The due date must be after the date.';
@@ -5100,13 +5379,16 @@ class SEn extends S {
   String get importUndoError => 'Couldn\'t undo';
 
   @override
-  String get meGroupManage => 'Manage money';
+  String get meGroupAssets => 'Assets';
+
+  @override
+  String get meGroupPlans => 'Plans';
+
+  @override
+  String get meGroupDataHelp => 'Data and help';
 
   @override
   String get meGroupSetup => 'Setup';
-
-  @override
-  String get meGroupData => 'Data';
 
   @override
   String get meBudgetShort => 'Budget';
@@ -5120,151 +5402,6 @@ class SEn extends S {
   @override
   String get meMoneyHint =>
       'Paid mid-month? Set your payday so budgets and reports use the right period.';
-
-  @override
-  String meWalletsCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count wallets',
-      one: '$count wallet',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String meRecurringCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count items',
-      one: '$count item',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String meCalendarMonth(int month) {
-    return 'Month $month';
-  }
-
-  @override
-  String get forecastTitle => 'Balance forecast';
-
-  @override
-  String forecastRange(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count months',
-      one: '1 month',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get forecastRangeSemantics => 'Forecast range';
-
-  @override
-  String forecastEndOfMonth(int month) {
-    return 'About this much left at the end of month $month';
-  }
-
-  @override
-  String forecastChange(String amount) {
-    return '$amount vs today';
-  }
-
-  @override
-  String get forecastToday => 'Today';
-
-  @override
-  String get forecastHowTitle => 'How it is worked out';
-
-  @override
-  String get forecastStartsFrom => 'Starting balance';
-
-  @override
-  String forecastStartsFromWallets(String amount, int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count wallets',
-      one: '1 wallet',
-    );
-    return '$amount · $_temp0';
-  }
-
-  @override
-  String forecastStartsFromYou(String amount) {
-    return '$amount · set by you';
-  }
-
-  @override
-  String get forecastEdit => 'Edit';
-
-  @override
-  String get forecastScope =>
-      'Only recurring items and bills. Daily spending is not included.';
-
-  @override
-  String forecastOtherCurrency(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count items in other currencies are left out.',
-      one: '1 item in another currency is left out.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get forecastRulesHeader => 'Included items';
-
-  @override
-  String forecastRuleToggle(String name) {
-    return 'Include $name';
-  }
-
-  @override
-  String forecastEstimated(String schedule) {
-    return '$schedule · estimate';
-  }
-
-  @override
-  String forecastOneOff(String date) {
-    return 'Once, $date';
-  }
-
-  @override
-  String get forecastNoRules =>
-      'No recurring items or bills yet, so the balance stays the same.';
-
-  @override
-  String forecastChartSemantics(String items) {
-    return 'Forecast balance at the end of each month: $items';
-  }
-
-  @override
-  String get forecastBalanceTitle => 'Starting balance';
-
-  @override
-  String get forecastBalanceHint =>
-      'The forecast adds your recurring items to this amount.';
-
-  @override
-  String get forecastBalanceApply => 'Use this amount';
-
-  @override
-  String get forecastBalanceReset => 'Use the total of my wallets';
-
-  @override
-  String get forecastBalanceInvalid => 'Enter a valid amount.';
-
-  @override
-  String forecastDayEstimated(int day) {
-    return 'Day $day · estimate';
-  }
 
   @override
   String get meNetWorth => 'Net worth';
@@ -5418,6 +5555,20 @@ class SEn extends S {
   String get investmentName => 'Asset name';
 
   @override
+  String investmentNameOf(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'gold': 'Gold type',
+      'stock': 'Ticker',
+      'fund': 'Fund name',
+      'savings_deposit': 'Deposit name',
+      'real_estate': 'Property name',
+      'crypto': 'Coin name',
+      'other': 'Asset name',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get investmentGoldByChi => 'Count by chỉ';
 
   @override
@@ -5467,6 +5618,16 @@ class SEn extends S {
   }
 
   @override
+  String walletCreditDebt(String amount) {
+    return 'Owed $amount';
+  }
+
+  @override
+  String walletCreditAvailable(String amount) {
+    return 'Available $amount';
+  }
+
+  @override
   String get investmentExisting => 'Already held';
 
   @override
@@ -5494,6 +5655,14 @@ class SEn extends S {
   String get investmentMaturity => 'Maturity date';
 
   @override
+  String get depositTerm => 'Term';
+
+  @override
+  String depositTermMonths(int months) {
+    return '$months mo';
+  }
+
+  @override
   String get investmentPickDate => 'Pick a date';
 
   @override
@@ -5503,6 +5672,28 @@ class SEn extends S {
 
   @override
   String get investmentTradesHeader => 'Buys';
+
+  @override
+  String investmentTradesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count buys',
+      one: '1 buy',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String investmentTradesMore(int count) {
+    return 'Show $count more';
+  }
+
+  @override
+  String get investmentTradesLess => 'Show less';
+
+  @override
+  String get investmentExistingTag => 'Held';
 
   @override
   String get investmentBuyMore => 'Buy more';
@@ -5624,13 +5815,32 @@ class SEn extends S {
   String get investmentSavePrice => 'Save price';
 
   @override
-  String get depositValueToday => 'Value today';
+  String get depositValueToday => 'Amount deposited';
 
   @override
   String get depositPrincipal => 'Principal';
 
   @override
-  String get depositInterest => 'Interest so far';
+  String get depositInterest => 'Expected interest';
+
+  @override
+  String depositDaysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days left',
+      one: '1 day left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String depositMaturesOn(String date) {
+    return 'Matures $date';
+  }
+
+  @override
+  String get depositMaturedTag => 'Matured';
 
   @override
   String get depositRateLabel => 'Interest rate';
@@ -5694,6 +5904,40 @@ class SEn extends S {
 
   @override
   String get depositMaturityRow => 'Matures';
+
+  @override
+  String get depositNoteRow => 'Note';
+
+  @override
+  String get depositNoteNone => 'None';
+
+  @override
+  String get depositPayout => 'Paid at maturity';
+
+  @override
+  String get depositMaturedPaidTitle => 'Deposit matured';
+
+  @override
+  String depositMaturedPaidBody(String name, String amount, String wallet) {
+    return '$name: $amount was added to $wallet.';
+  }
+
+  @override
+  String get depositMaturedChoiceTitle => 'Deposit matured';
+
+  @override
+  String depositMaturedChoiceBody(String name, String amount) {
+    return '$name has matured and pays $amount (principal and interest). Move it to a wallet or deposit it again?';
+  }
+
+  @override
+  String get depositMaturedToWallet => 'Move to wallet';
+
+  @override
+  String get depositMaturedRenew => 'Deposit again';
+
+  @override
+  String get depositMaturedLater => 'Later';
 
   @override
   String tradeTitle(String date) {
@@ -6104,6 +6348,51 @@ class SEn extends S {
   }
 
   @override
+  String spendBalanceHeadline(String month) {
+    return 'You may have about this left at the end of $month';
+  }
+
+  @override
+  String spendBalanceRange(String low, String high) {
+    return 'About $low to $high';
+  }
+
+  @override
+  String spendBalanceRunsOut(String date) {
+    return 'At this pace you will run out of money on $date';
+  }
+
+  @override
+  String get spendBalanceNow => 'Wallet balance now';
+
+  @override
+  String get spendBalanceIncome => 'Recurring income to come';
+
+  @override
+  String get spendBalanceBills => 'Recurring bills to come';
+
+  @override
+  String get spendBalanceDaily => 'Day-to-day spending (estimate)';
+
+  @override
+  String get spendBalanceNoDaily =>
+      'Day-to-day spending not included yet; a few more days of data are needed.';
+
+  @override
+  String get spendBalanceNote =>
+      'A prediction. Credit-card payments, installments and loans are not included.';
+
+  @override
+  String spendBalanceCard(String amount) {
+    return 'About $amount left at month end';
+  }
+
+  @override
+  String spendBalanceCardOut(String date) {
+    return 'Runs out on $date';
+  }
+
+  @override
   String get goalForecastPace => 'At your recent pace';
 
   @override
@@ -6171,4 +6460,144 @@ class SEn extends S {
 
   @override
   String get goalDue => 'Due date';
+
+  @override
+  String get homeNetWorth => 'Net worth';
+
+  @override
+  String homeNetWorthChange(String percent) {
+    return '$percent this month';
+  }
+
+  @override
+  String get homeAssets => 'Assets';
+
+  @override
+  String get homeDebts => 'Debts';
+
+  @override
+  String homeAssetsInvestShare(int percent) {
+    return '$percent% invested';
+  }
+
+  @override
+  String homeAssetsWallets(int count) {
+    return 'In $count wallets';
+  }
+
+  @override
+  String homeDebtsShare(int percent) {
+    return '$percent% of assets';
+  }
+
+  @override
+  String get homeDebtsNone => 'No debts';
+
+  @override
+  String homeMonthLeft(String month) {
+    return 'Left in $month';
+  }
+
+  @override
+  String homeMonthOver(String month) {
+    return 'Over in $month';
+  }
+
+  @override
+  String homeMonthPerDay(String amount) {
+    return 'About $amount a day';
+  }
+
+  @override
+  String get homeMonthUsed => 'used';
+
+  @override
+  String get homeMonthSetBudget => 'Set a budget';
+
+  @override
+  String get homeUpcomingTitle => 'To pay soon';
+
+  @override
+  String homeUpcomingCount(int count, String date) {
+    return '$count until $date';
+  }
+
+  @override
+  String homeUpcomingDays(String name, int days) {
+    return '$name in $days days';
+  }
+
+  @override
+  String homeUpcomingToday(String name) {
+    return '$name today';
+  }
+
+  @override
+  String homeUpcomingOverdue(String name) {
+    return '$name overdue';
+  }
+
+  @override
+  String get homeUpcomingRecurring => 'Recurring';
+
+  @override
+  String get homeCardUsed => 'used';
+
+  @override
+  String homeCardDue(String name, String date) {
+    return '$name · due $date';
+  }
+
+  @override
+  String get homeGoalsTile => 'Goals';
+
+  @override
+  String get homeInvestTile => 'Investments';
+
+  @override
+  String homeInvestGain(String amount) {
+    return 'Gain $amount';
+  }
+
+  @override
+  String homeInvestVsCost(String amount) {
+    return '$amount';
+  }
+
+  @override
+  String homeInvestLoss(String amount) {
+    return 'Loss $amount';
+  }
+
+  @override
+  String get authLinkInvalid =>
+      'This link is not valid. Open the link in your email again.';
+
+  @override
+  String get authLinkSignOutTitle => 'Reset your password?';
+
+  @override
+  String get authLinkSignOutBody =>
+      'You will be signed out of this device to set a new password. Your data stays in your account.';
+
+  @override
+  String get authLinkSignOutUnsynced =>
+      'You will be signed out of this device to set a new password. Changes not yet synced on this device will be lost.';
+
+  @override
+  String get authLinkSignOutConfirm => 'Reset';
+
+  @override
+  String get authLinkSignOutFailed =>
+      'Could not sign out. Try opening the link in your email again.';
+
+  @override
+  String get authRequestNewLink => 'Request a new link';
+
+  @override
+  String get authLinkExpiredTitle => 'Link expired';
+
+  @override
+  String get authLinkExpiredBody =>
+      'A password reset link works once and for 30 minutes. Request a new one.';
 }

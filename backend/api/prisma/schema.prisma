@@ -115,6 +115,15 @@ model Currency {
   cardInstallmentPlans  CardInstallmentPlan[]
 }
 
+/// Profile photo: one small JPEG (at most 64 KiB) per user, apart from "User" so user reads never load it.
+model UserAvatar {
+  userId    String   @id @db.Uuid
+  image     Bytes
+  updatedAt DateTime @default(now()) @updatedAt @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
 model User {
   id                       String    @id @default(uuid()) @db.Uuid
   email                    String    @unique
@@ -124,7 +133,9 @@ model User {
   termsAcceptedAt          DateTime? @db.Timestamptz
   termsVersion             String?   @db.VarChar(20)
   onboardingGoals          String[]  @default([])
-  monthlyIncomeMinor       BigInt?
+  /// BE-P6-002: declared income band (minor units, default currency). Max null = open top band.
+  declaredIncomeMinMinor   BigInt?
+  declaredIncomeMaxMinor   BigInt?
   displayCurrencyCode      String?   @db.Char(3)
   locale                   String    @default("vi")
   timezone                 String    @default("Asia/Ho_Chi_Minh")
@@ -138,11 +149,14 @@ model User {
   categoryIconsRefreshedAt DateTime? @db.Timestamptz
   /// PRD-P5-E01: user switch for category suggestions, insights and spending forecast. Off = those APIs return nothing.
   autoSuggestEnabled       Boolean   @default(true)
+  /// WA-P7-E01: set by staff. A locked account has no sessions and cannot sign in; data is kept.
+  lockedAt                 DateTime? @db.Timestamptz
 
   oauthIdentities OAuthIdentity[]
   authTokens      AuthToken[]
   sessions        AuthSession[]
   authMailJobs    AuthMailJob[]
+  avatar          UserAvatar?
 
   defaultCurrency        Currency                    @relation("UserDefaultCurrency", fields: [defaultCurrencyCode], references: [code])
   financialAccounts      FinancialAccount[]
@@ -259,18 +273,21 @@ model Category {
 
 /// Support feedback from the Góp ý screen (DS-P2-003). Text only; deleted with the account.
 model Feedback {
-  id         String   @id @default(uuid()) @db.Uuid
-  userId     String   @db.Uuid
-  kind       String   @db.VarChar(10)
-  topic      String   @db.VarChar(20)
-  message    String   @db.VarChar(2000)
+  id         String    @id @default(uuid()) @db.Uuid
+  userId     String    @db.Uuid
+  kind       String    @db.VarChar(10)
+  topic      String    @db.VarChar(20)
+  message    String    @db.VarChar(2000)
   allowReply Boolean
-  appVersion String   @db.VarChar(30)
-  createdAt  DateTime @default(now()) @db.Timestamptz
+  appVersion String    @db.VarChar(30)
+  createdAt  DateTime  @default(now()) @db.Timestamptz
+  /// WA-P7-E01: when staff marked it handled on web admin; null = not handled yet.
+  handledAt  DateTime? @db.Timestamptz
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, createdAt])
+  @@index([createdAt])
 }
 
 /// PRD-P5-E01: a merchant the user filed under a category after a suggestion (BE-P5-E03 writes it).
@@ -629,6 +646,7 @@ model UserFxRate {
 enum AuthTokenPurpose {
   verify_email
   reset_password
+  delete_account
 }
 
 model AuthToken {
@@ -644,15 +662,23 @@ model AuthToken {
 }
 
 model AuthSession {
-  id        String     @id @default(uuid()) @db.Uuid
-  userId    String     @db.Uuid
-  tokenHash String     @unique @db.Char(64)
-  createdAt DateTime   @default(now()) @db.Timestamptz
-  expiresAt DateTime   @db.Timestamptz
-  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
-  pushToken PushToken?
+  id         String     @id @default(uuid()) @db.Uuid
+  userId     String     @db.Uuid
+  tokenHash  String     @unique @db.Char(64)
+  createdAt  DateTime   @default(now()) @db.Timestamptz
+  expiresAt  DateTime   @db.Timestamptz
+  // BE-P6-001: one session per device. Null for sessions made before it, or
+  // by a client that does not say which device it is.
+  deviceId   String?    @db.Uuid
+  deviceName String?    @db.VarChar(80)
+  platform   String?    @db.VarChar(16)
+  osVersion  String?    @db.VarChar(32)
+  lastUsedAt DateTime   @default(now()) @db.Timestamptz
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pushToken  PushToken?
 
   @@index([userId, createdAt])
+  @@index([userId, deviceId])
   @@index([expiresAt])
 }
 
@@ -711,6 +737,9 @@ enum GoalKind {
   education
   wedding
   retirement
+  children
+  business
+  health
   custom
 }
 
@@ -1073,4 +1102,49 @@ model AppConfigMeta {
   id        Int      @id @default(1)
   version   Int      @default(1)
   updatedAt DateTime @updatedAt @db.Timestamptz
+}
+
+/// WA-P7-E01: one FAQ list for the app, the web support page and the web home page.
+/// Staff edit it on web admin; only published items are served. English falls back to Vietnamese.
+model FaqItem {
+  id            String   @id @default(uuid()) @db.Uuid
+  questionVi    String   @db.VarChar(200)
+  answerVi      String   @db.VarChar(2000)
+  questionEn    String?  @db.VarChar(200)
+  answerEn      String?  @db.VarChar(2000)
+  showInApp     Boolean  @default(false)
+  showOnSupport Boolean  @default(false)
+  showOnHome    Boolean  @default(false)
+  published     Boolean  @default(false)
+  sortOrder     Int
+  createdAt     DateTime @default(now()) @db.Timestamptz
+  updatedAt     DateTime @default(now()) @updatedAt @db.Timestamptz
+
+  @@index([sortOrder])
+}
+
+/// BE-P7-E03: the one person who signs in to web admin. Not an app user: own table, own sessions.
+/// Exactly one row, set by `pnpm --filter @freeva/api staff:account` (scripts/staff-account.cjs).
+/// Email is stored trimmed and lower-cased; only the argon2id hash of the password is kept.
+model StaffAccount {
+  id           String         @id @default(uuid()) @db.Uuid
+  email        String         @unique @db.VarChar(254)
+  passwordHash String
+  createdAt    DateTime       @default(now()) @db.Timestamptz
+  updatedAt    DateTime       @default(now()) @updatedAt @db.Timestamptz
+  sessions     StaffSession[]
+}
+
+/// BE-P7-E03: one web admin sign-in. Only the SHA-256 of the token is kept; it ends at expiresAt
+/// (8 hours, no sliding) or when deleted (sign out, password reset).
+model StaffSession {
+  id        String       @id @default(uuid()) @db.Uuid
+  staffId   String       @db.Uuid
+  tokenHash String       @unique @db.Char(64)
+  createdAt DateTime     @default(now()) @db.Timestamptz
+  expiresAt DateTime     @db.Timestamptz
+  staff     StaffAccount @relation(fields: [staffId], references: [id], onDelete: Cascade)
+
+  @@index([staffId, createdAt])
+  @@index([expiresAt])
 }

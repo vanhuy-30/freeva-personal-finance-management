@@ -3,6 +3,7 @@ import 'package:mobile/core/di/injection.dart';
 import '../../support/server_config_fixture.dart';
 
 import 'package:mobile/features/wallets/presentation/pages/wallet_editor_page.dart';
+import 'package:mobile/features/wallets/presentation/pages/wallet_page.dart';
 import 'package:mobile/features/auth/domain/auth_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -132,7 +133,11 @@ void main() {
     await model.archive(model.wallets[1]);
     await tester.pumpWidget(app(list()));
     expect(find.text('Tổng số dư · 2 ví'), findsOneWidget);
-    expect(find.text('18.446.744.073.709.551.614'), findsNWidgets(2));
+    // Each row: the exact balance and its currency.
+    expect(
+      find.textContaining('18.446.744.073.709.551.614 ₫', findRichText: true),
+      findsNWidgets(2),
+    );
     expect(find.text('36.893.488.147.419.103.228 ₫'), findsOneWidget);
     expect(find.text('Sắp xếp'), findsOneWidget);
     expect(find.text('b'), findsNothing);
@@ -143,7 +148,7 @@ void main() {
   ) async {
     await tester.pumpWidget(app(list(hidden: true)));
     expect(find.textContaining('18.446'), findsNothing);
-    expect(find.text('••••••'), findsNWidgets(3));
+    expect(find.textContaining('••••••', findRichText: true), findsNWidgets(4));
     expect(find.text('a'), findsOneWidget);
   });
   testWidgets('empty list offers to add a wallet; no sort for one wallet', (
@@ -190,6 +195,37 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     expect(model.hidden, isEmpty);
     expect(find.text('Đã khôi phục c'), findsOneWidget);
+  });
+  testWidgets('MOB-P6-001: with balances hidden the list has an eye that '
+      'shows them again', (tester) async {
+    final settings = DefaultSettingsViewModel(
+      DefaultSettingsUseCases(SettingsRepositoryImpl(MemoryPreferences())),
+      DefaultAuthUseCases(
+        AuthRepositoryImpl(
+          FakeApi(),
+          MemoryVault(),
+          FakeBiometrics(),
+          testServerConfigModel(),
+        ),
+        testServerConfigModel(),
+      ),
+      RecordingAnalytics(),
+    );
+    await settings.load();
+    await settings.setBalancesHidden(true);
+    getIt.registerSingleton<SettingsViewModel>(settings);
+    addTearDown(settings.dispose);
+    getIt.registerSingleton<WalletViewModel>(model);
+    await tester.pumpWidget(app(const WalletPage()));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('••••', findRichText: true), findsWidgets);
+    await tester.tap(find.bySemanticsLabel('Hiện số dư'));
+    await tester.pumpAndSettle();
+    expect(settings.balancesHidden, isFalse);
+    expect(find.textContaining('••••', findRichText: true), findsNothing);
+    await tester.tap(find.bySemanticsLabel('Ẩn số dư'));
+    await tester.pumpAndSettle();
+    expect(settings.balancesHidden, isTrue);
   });
   testWidgets('hidden balances leave the editor visible', (tester) async {
     final settings = DefaultSettingsViewModel(

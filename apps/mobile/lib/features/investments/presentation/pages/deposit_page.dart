@@ -14,11 +14,12 @@ import '../../../../core/widgets/freeva_dialog.dart';
 import '../../../../core/widgets/freeva_toast.dart';
 import '../../../../core/widgets/freeva_top_bar.dart';
 import '../../../../core/widgets/money_display.dart';
+import '../../../../core/widgets/total_card.dart';
 import '../../../../core/widgets/skeleton.dart';
 import '../../../auth/presentation/widgets/auth_message.dart';
 import '../../../net_worth/presentation/widgets/net_worth_labels.dart';
 import '../../../reports/presentation/widgets/report_labels.dart';
-import '../../../settings/presentation/widgets/balances_hidden_builder.dart';
+import '../widgets/shown_balances.dart';
 import '../../domain/investment.dart';
 import '../viewmodels/investment_view_model.dart';
 import '../widgets/deposit_sheets.dart';
@@ -85,7 +86,7 @@ class _DepositPageState extends State<DepositPage> {
   Widget build(BuildContext context) {
     final s = S.of(context);
     final margin = context.screenMargin;
-    return BalancesHiddenBuilder(
+    return ShownBalances(
       builder: (context, hidden) => ListenableBuilder(
         listenable: model,
         builder: (context, _) {
@@ -135,8 +136,10 @@ class _DepositPageState extends State<DepositPage> {
       ];
     }
     final digits = model.digitsOf(deposit.currencyCode);
-    final interest = deposit.currentValueMinor - deposit.costBasisMinor;
-    final bps = deposit.unrealizedBps;
+    // Net worth holds the principal only; the interest is paid at maturity.
+    final interest =
+        deposit.interestAtMaturity ?? deposit.interestOn(model.today);
+    final bps = deposit.interestRateBps;
     final days = deposit.maturityDate == null
         ? null
         : daysUntil(deposit.maturityDate!, model.today);
@@ -182,65 +185,59 @@ class _DepositPageState extends State<DepositPage> {
         hidden ? '••••••' : formatMoneyText(v, digits, locale);
     return [
       DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: const Alignment(-0.6, -1),
-            end: const Alignment(0.6, 1),
-            colors: [c.tintBlue, c.bgSurface],
-          ),
-          border: Border.all(color: c.borderDivider),
-          borderRadius: BorderRadius.circular(24),
-        ),
+        decoration: totalCardDecoration(c),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                s.depositValueToday,
-                style: FreevaTypography.bodyS.copyWith(
-                  fontWeight: FontWeight.w500,
-                  color: c.textSecondary,
-                ),
-              ),
-              const SizedBox(height: 12),
               Row(
                 children: [
+                  TotalCardIcon(
+                    icon: LucideIcons.landmark,
+                    background: c.tintBlue,
+                    foreground: c.tintBlueFg,
+                  ),
+                  const SizedBox(width: 10),
                   Expanded(
-                    child: Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: MoneyDisplay(
-                        minor: deposit.currentValueMinor,
-                        currency: deposit.currencyCode,
-                        minorDigits: digits,
-                        style: FreevaTypography.moneyDisplayCompact.copyWith(
-                          letterSpacing: -1,
-                        ),
-                        hidden: hidden,
+                    child: Text(
+                      s.depositValueToday,
+                      style: FreevaTypography.bodyS.copyWith(
+                        fontWeight: FontWeight.w500,
+                        color: c.textSecondary,
                       ),
                     ),
                   ),
-                  if (bps != null && !hidden) InvestmentChangePill(bps: bps),
+                  if (bps != null) DepositRatePill(bps: bps),
                 ],
               ),
               const SizedBox(height: 12),
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  color: c.bgSurface.withValues(alpha: 0.8),
-                  border: Border.all(color: c.borderDivider),
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 10,
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: MoneyDisplay(
+                  minor: deposit.costBasisMinor,
+                  currency: deposit.currencyCode,
+                  minorDigits: digits,
+                  style: FreevaTypography.moneyDisplayCompact.copyWith(
+                    letterSpacing: -1,
                   ),
+                  hidden: hidden,
+                ),
+              ),
+              const SizedBox(height: 12),
+              DecoratedBox(
+                decoration: totalCardStatsDecoration(c),
+                child: Padding(
+                  padding: totalCardStatsPadding,
                   child: Row(
                     children: [
                       Expanded(
                         child: _Stat(
-                          label: s.depositPrincipal,
-                          value: money(deposit.costBasisMinor),
+                          label: s.depositInterest,
+                          value: hidden
+                              ? '••••••'
+                              : investmentSigned(interest, digits, locale),
+                          color: c.moneyIncome,
                         ),
                       ),
                       Container(
@@ -251,13 +248,8 @@ class _DepositPageState extends State<DepositPage> {
                       ),
                       Expanded(
                         child: _Stat(
-                          label: s.depositInterest,
-                          value: hidden
-                              ? '••••••'
-                              : investmentSigned(interest, digits, locale),
-                          color: interest.isNegative
-                              ? c.moneyExpense
-                              : c.moneyIncome,
+                          label: s.depositPayout,
+                          value: money(deposit.costBasisMinor + interest),
                         ),
                       ),
                     ],
@@ -300,6 +292,13 @@ class _DepositPageState extends State<DepositPage> {
                     : (wallet?.draft.name ?? '—'),
               ),
             ],
+            Divider(height: 1, color: c.borderDivider),
+            row(
+              s.depositNoteRow,
+              deposit.note?.trim().isNotEmpty ?? false
+                  ? deposit.note!.trim()
+                  : s.depositNoteNone,
+            ),
           ],
         ),
       ),
