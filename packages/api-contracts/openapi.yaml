@@ -6512,6 +6512,227 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorEnvelope'
+  /api/v1/faq:
+    get:
+      operationId: listPublishedFaq
+      tags: [Faq]
+      summary: Published FAQ for one place (WA-P7-E01)
+      description: >-
+        No session needed. Published items for the app (Câu hỏi thường gặp), the web Hỏi đáp page or the
+        web home page, in admin order. With locale=en a missing English question or answer falls back to
+        Vietnamese.
+      security: []
+      parameters:
+        - name: placement
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [app, web_support, web_home]
+        - name: locale
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [vi, en]
+            default: vi
+      responses:
+        '200':
+          description: Published items
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: public, max-age=60
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicFaqList'
+        '400':
+          description: Bad placement or locale
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /api/admin/faq:
+    get:
+      operationId: listAdminFaq
+      tags: [Admin]
+      summary: Every FAQ item, drafts included (WA-P7-E01)
+      description: Cache-Control no-store.
+      security:
+        - StaffBearer: []
+      responses:
+        '200':
+          description: All items in order
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminFaqList'
+        '401':
+          description: Missing or invalid staff credential
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+    post:
+      operationId: createFaqItem
+      tags: [Admin]
+      summary: Add a FAQ item at the end (WA-P7-E01)
+      description: Writes audit staff.faq_create in the same transaction. Cache-Control no-store.
+      security:
+        - StaffBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SaveFaqItemRequest'
+      responses:
+        '201':
+          description: The new item
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminFaqItem'
+        '400':
+          description: Invalid body
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '401':
+          description: Missing or invalid staff credential
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /api/admin/faq/order:
+    put:
+      operationId: reorderFaq
+      tags: [Admin]
+      summary: New order for the whole FAQ list (WA-P7-E01)
+      description: >-
+        ids must list every item exactly once (else 400 FAQ_ORDER_MISMATCH). Writes audit staff.faq_reorder.
+        Cache-Control no-store.
+      security:
+        - StaffBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [ids]
+              properties:
+                ids:
+                  type: array
+                  maxItems: 500
+                  uniqueItems: true
+                  items:
+                    type: string
+                    format: uuid
+      responses:
+        '200':
+          description: All items in the new order
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminFaqList'
+        '400':
+          description: Invalid body or FAQ_ORDER_MISMATCH
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '401':
+          description: Missing or invalid staff credential
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /api/admin/faq/{id}:
+    put:
+      operationId: updateFaqItem
+      tags: [Admin]
+      summary: Edit, publish or unpublish a FAQ item (WA-P7-E01)
+      description: Writes audit staff.faq_update in the same transaction. Cache-Control no-store.
+      security:
+        - StaffBearer: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SaveFaqItemRequest'
+      responses:
+        '200':
+          description: The item after the change
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminFaqItem'
+        '400':
+          description: Invalid body or id
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '401':
+          description: Missing or invalid staff credential
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: No such item (FAQ_NOT_FOUND)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+    delete:
+      operationId: deleteFaqItem
+      tags: [Admin]
+      summary: Delete a FAQ item (WA-P7-E01)
+      description: Writes audit staff.faq_delete in the same transaction.
+      security:
+        - StaffBearer: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Deleted
+        '400':
+          description: id is not a UUID
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '401':
+          description: Missing or invalid staff credential
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: No such item (FAQ_NOT_FOUND)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
   /api/admin/audit-events:
     get:
       operationId: listAuditEvents
@@ -12077,6 +12298,97 @@ components:
               type: [string, 'null']
               format: email
               description: Only when allowReply; null otherwise.
+    PublicFaqList:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [id, question, answer]
+            properties:
+              id:
+                type: string
+                format: uuid
+              question:
+                type: string
+                maxLength: 200
+              answer:
+                type: string
+                maxLength: 2000
+    SaveFaqItemRequest:
+      type: object
+      additionalProperties: false
+      required: [questionVi, answerVi, showInApp, showOnSupport, showOnHome, published]
+      properties:
+        questionVi:
+          type: string
+          minLength: 1
+          maxLength: 200
+        answerVi:
+          type: string
+          minLength: 1
+          maxLength: 2000
+        questionEn:
+          type: [string, 'null']
+          maxLength: 200
+          description: Trimmed; empty means none (Vietnamese is shown).
+        answerEn:
+          type: [string, 'null']
+          maxLength: 2000
+          description: Trimmed; empty means none (Vietnamese is shown).
+        showInApp:
+          type: boolean
+        showOnSupport:
+          type: boolean
+          description: Web Hỏi đáp page.
+        showOnHome:
+          type: boolean
+          description: Web home page.
+        published:
+          type: boolean
+          description: False keeps it as a draft, shown nowhere.
+    AdminFaqItem:
+      type: object
+      additionalProperties: false
+      required: [id, questionVi, answerVi, questionEn, answerEn, showInApp, showOnSupport, showOnHome, published, sortOrder, updatedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        questionVi:
+          type: string
+        answerVi:
+          type: string
+        questionEn:
+          type: [string, 'null']
+        answerEn:
+          type: [string, 'null']
+        showInApp:
+          type: boolean
+        showOnSupport:
+          type: boolean
+        showOnHome:
+          type: boolean
+        published:
+          type: boolean
+        sortOrder:
+          type: integer
+        updatedAt:
+          type: string
+          format: date-time
+    AdminFaqList:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminFaqItem'
     AdminFeedbackPage:
       type: object
       additionalProperties: false

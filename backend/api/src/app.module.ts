@@ -6,6 +6,7 @@ import { TagModule } from './modules/tags/tag.module';
 import { FeedbackModule } from './modules/feedback/feedback.module';
 import { AdminFeedbackModule } from './modules/admin-feedback/admin-feedback.module';
 import { AdminOverviewModule } from './modules/admin-overview/admin-overview.module';
+import { FaqModule } from './modules/faq/faq.module';
 import { CategorySuggestionModule } from './modules/category-suggestions/category-suggestion.module';
 import { InsightModule } from './modules/insights/insight.module';
 import { SpendForecastModule } from './modules/spend-forecast/spend-forecast.module';
@@ -77,6 +78,7 @@ import { HealthModule } from './modules/health/health.module';
     FeedbackModule,
     AdminFeedbackModule,
     AdminOverviewModule,
+    FaqModule,
     ReportModule,
     AdminUserLookupModule,
     AdminAuditModule,

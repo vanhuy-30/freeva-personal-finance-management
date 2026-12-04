@@ -198,9 +198,13 @@ import 'package:mobile/features/server_config/presentation/server_config_module.
     as _i641;
 import 'package:mobile/features/server_config/presentation/viewmodels/server_config_view_model.dart'
     as _i315;
+import 'package:mobile/features/settings/data/faq_repository_impl.dart'
+    as _i979;
+import 'package:mobile/features/settings/data/faq_vault.dart' as _i835;
 import 'package:mobile/features/settings/data/preference_vault.dart' as _i1060;
 import 'package:mobile/features/settings/data/settings_repository_impl.dart'
     as _i1018;
+import 'package:mobile/features/settings/domain/faq.dart' as _i5;
 import 'package:mobile/features/settings/domain/settings_repository.dart'
     as _i1056;
 import 'package:mobile/features/settings/domain/settings_use_cases.dart'
@@ -272,6 +276,7 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i855.AppLimitsStore>(() => _i855.AppLimitsStore());
     gh.lazySingleton<_i761.ImportFilePicker>(
         () => _i539.PlatformImportFilePicker());
+    gh.lazySingleton<_i835.FaqVault>(() => _i835.SecureFaqVault());
     gh.lazySingleton<_i1060.PreferenceVault>(
         () => _i1060.SecurePreferenceVault());
     gh.lazySingleton<_i938.SyncQueueVault>(() => _i938.SecureSyncQueueVault());
@@ -316,6 +321,10 @@ extension GetItInjectableX on _i174.GetIt {
         () => authDataModule.authorizedApi(gh<_i173.AuthRepository>()));
     gh.lazySingleton<_i519.SettingsUseCases>(
         () => _i519.DefaultSettingsUseCases(gh<_i1056.SettingsRepository>()));
+    gh.lazySingleton<_i5.FaqRepository>(() => _i979.FaqRepositoryImpl(
+          gh<_i88.AuthApi>(),
+          gh<_i835.FaqVault>(),
+        ));
     gh.lazySingleton<_i63.LoanRepository>(
         () => _i288.LoanRepositoryImpl(gh<_i443.AuthorizedApi>()));
     gh.lazySingleton<_i561.CategoryRepository>(

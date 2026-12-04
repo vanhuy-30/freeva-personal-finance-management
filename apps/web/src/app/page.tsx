@@ -8,8 +8,10 @@ import { Quick } from "@/components/home/quick";
 import { Showcase } from "@/components/home/showcase";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { loadFaq } from "@/lib/faq-source";
 
-export default function Home() {
+export default async function Home() {
+  const faq = await loadFaq("web_home");
   return (
     <>
       <SiteHeader />
@@ -20,7 +22,7 @@ export default function Home() {
         <Showcase />
         <Bento />
         <Privacy />
-        <Faq />
+        <Faq items={faq} />
         <Cta />
       </main>
       <SiteFooter />

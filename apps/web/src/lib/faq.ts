@@ -1,3 +1,9 @@
+/**
+ * WA-P7-E01: staff edit the FAQ on web admin (Nội dung); pages read it from `GET /api/v1/faq`.
+ * The lists below are what the database was seeded with and stay as the fallback when the API
+ * cannot be reached (also at build time).
+ */
+
 /** Short FAQ on the home page (board W1 · 1). "Freeva có mất phí không?" returns once pricing is decided. */
 export const HOME_FAQ: [string, string][] = [
   ["Có cần liên kết tài khoản ngân hàng không?", "Không. Bạn tự ghi các khoản thu chi, Freeva không đọc dữ liệu ngân hàng của bạn."],
@@ -16,3 +22,19 @@ export const SUPPORT_FAQ: [string, string][] = [
   ["Quên mật khẩu?", "Ở màn Đăng nhập, chạm Quên mật khẩu và nhập email. Mở link trong email trên điện thoại đã cài Freeva để đặt mật khẩu mới."],
   ["Nhập dữ liệu từ app khác?", "Vào Cá nhân, Nhập từ app khác, chọn tệp CSV. Freeva cho xem trước và hoàn tác được cả lô."],
 ];
+
+export type FaqPlacement = "web_support" | "web_home";
+export type FaqPair = [string, string];
+
+/** Items from `GET /api/v1/faq`, or null when the body is not what the API sends. */
+export function parseFaq(body: unknown): FaqPair[] | null {
+  const items = (body as { items?: unknown } | null)?.items;
+  if (!Array.isArray(items)) return null;
+  const pairs: FaqPair[] = [];
+  for (const item of items) {
+    const { question, answer } = (item ?? {}) as { question?: unknown; answer?: unknown };
+    if (typeof question !== "string" || typeof answer !== "string") return null;
+    pairs.push([question, answer]);
+  }
+  return pairs;
+}

@@ -9,11 +9,17 @@ import '../../../../core/theme/tokens.g.dart';
 import '../../../../core/widgets/freeva_card.dart';
 import '../../../../core/widgets/freeva_top_bar.dart';
 import '../../../../core/widgets/pill_search_field.dart';
+import '../../domain/faq.dart';
 
 /// Câu hỏi thường gặp: search, one answer open at a time, and a way to send
-/// feedback when the answer is not there.
+/// feedback when the answer is not there. Questions come from the server
+/// (edited in admin Nội dung, WA-P7-E01): the last saved copy first, then the
+/// fresh list; the built-in six until a list has ever arrived.
 class FaqPage extends StatefulWidget {
-  const FaqPage({super.key});
+  const FaqPage({super.key, this.repository});
+
+  /// Null shows only the built-in questions.
+  final FaqRepository? repository;
 
   @override
   State<FaqPage> createState() => _FaqPageState();
@@ -22,20 +28,53 @@ class FaqPage extends StatefulWidget {
 class _FaqPageState extends State<FaqPage> {
   String query = '';
   int? open = 0;
+  String? locale;
+  List<FaqEntry>? server;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final next = S.of(context).localeName;
+    if (next == locale) return;
+    locale = next;
+    server = null;
+    _load(next);
+  }
+
+  Future<void> _load(String forLocale) async {
+    final repository = widget.repository;
+    if (repository == null) return;
+    final cached = await repository.readCached(forLocale);
+    _show(forLocale, cached);
+    _show(forLocale, await repository.fetch(forLocale));
+  }
+
+  void _show(String forLocale, List<FaqEntry>? items) {
+    // An empty list would leave nothing to read: keep what is on screen.
+    if (!mounted || forLocale != locale || items == null || items.isEmpty) {
+      return;
+    }
+    setState(() {
+      server = items;
+      if (open != null && open! >= items.length) open = null;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     final s = S.of(context);
     final c = context.colors;
     final margin = context.screenMargin;
-    final items = [
-      (s.faqRecordQ, s.faqRecordA),
-      (s.faqTransferQ, s.faqTransferA),
-      (s.faqDeletedQ, s.faqDeletedA),
-      (s.faqMonthQ, s.faqMonthA),
-      (s.faqLockAppQ, s.faqLockAppA),
-      (s.faqSafeQ, s.faqSafeA),
-    ];
+    final items =
+        server?.map((item) => (item.question, item.answer)).toList() ??
+        [
+          (s.faqRecordQ, s.faqRecordA),
+          (s.faqTransferQ, s.faqTransferA),
+          (s.faqDeletedQ, s.faqDeletedA),
+          (s.faqMonthQ, s.faqMonthA),
+          (s.faqLockAppQ, s.faqLockAppA),
+          (s.faqSafeQ, s.faqSafeA),
+        ];
     final needle = query.trim().toLowerCase();
     final shown = [
       for (final (i, item) in items.indexed)

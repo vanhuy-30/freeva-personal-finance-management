@@ -33,6 +33,7 @@ import '../../features/sync/presentation/pages/sync_compare_page.dart';
 import '../../features/sync/presentation/pages/sync_edit_page.dart';
 import '../../features/sync/presentation/pages/sync_page.dart';
 import '../../features/sync/presentation/widgets/sync_duplicate_host.dart';
+import '../../features/settings/domain/faq.dart';
 import '../../features/settings/presentation/pages/faq_page.dart';
 import '../../features/feedback/presentation/pages/feedback_page.dart';
 import '../../features/settings/presentation/pages/legal_page.dart';
@@ -532,7 +533,8 @@ GoRouter _createAppRouter(Listenable refresh, AppLogger logger) {
       ),
       GoRoute(
         path: '/help/faq',
-        builder: (context, state) => const AuthGate(child: FaqPage()),
+        builder: (context, state) =>
+            AuthGate(child: FaqPage(repository: getIt<FaqRepository>())),
       ),
       GoRoute(
         path: '/help/feedback',
