@@ -375,4 +375,52 @@ void main() {
       },
     );
   });
+
+  // MOB-P6-004: the questions in dark, and the two densest ones at 320 pt with
+  // 1.3× text.
+  Future<void> a3Goals(WidgetTester t) async {
+    await toQuestions(t);
+    await t.tap(find.text('Quản lý thu nhập và chi tiêu'));
+    await t.tap(find.text('Tiết kiệm tiền'));
+    await t.pump();
+  }
+
+  Future<void> a3Income(WidgetTester t) async {
+    await toIncome(t);
+    await t.tap(find.text('10 – 20 triệu'));
+    await t.pump();
+  }
+
+  Future<void> a3Saving(WidgetTester t, String kind) async {
+    await toSaving(t, kind: kind);
+    FocusManager.instance.primaryFocus?.unfocus();
+    await t.pump();
+  }
+
+  void a3(
+    String name,
+    Future<void> Function(WidgetTester t) go, {
+    bool dark = false,
+    bool compact = false,
+  }) {
+    testWidgets('a3 $name', skip: !Platform.isMacOS, (t) async {
+      await shot(
+        t,
+        'a3_$name',
+        (m) => SetupPage(model: m, today: today),
+        dark: dark,
+        scale: compact ? 1.3 : 1,
+        size: compact ? const Size(320, 1100) : const Size(390, 844),
+        prepare: (m) => m.stage = AuthStage.setup,
+        then: () => go(t),
+      );
+    });
+  }
+
+  a3('goals_dark', a3Goals, dark: true);
+  a3('income_dark', a3Income, dark: true);
+  a3('saving_dark', (t) => a3Saving(t, 'Mua nhà'), dark: true);
+  a3('saving_other_dark', (t) => a3Saving(t, 'Khác'), dark: true);
+  a3('goals_compact', a3Goals, compact: true);
+  a3('saving_other_compact', (t) => a3Saving(t, 'Khác'), compact: true);
 }

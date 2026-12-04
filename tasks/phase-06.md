@@ -102,7 +102,7 @@
 - DoD: viết lại [terms-of-service.md](../docs/legal/terms-of-service.md) và [privacy-policy.md](../docs/legal/privacy-policy.md) cho người dùng đọc (không tên task, API hay bảng), khớp tính năng và dữ liệu app đang có sau Phase 5–6. Chỗ chưa chốt (pháp nhân, email liên hệ, nhà cung cấp hosting production, thời hạn lưu) để trong ngoặc vuông. Vẫn là bản nháp, cần luật sư rà trước khi đưa vào app và store.
 
 ### MOB-P6-003 — Sửa theo phản hồi test tay (đợt sau Phase 6)
-- Status: doing
+- Status: done — 2026-12-04 (đợt 1, PR #149; đợt mới ghi thêm bên dưới khi có phản hồi)
 - Module: UI
 - Gate: v1
 - DoD: mỗi đợt ghi các thay đổi bên dưới; board và pattern sửa theo khi đổi câu chữ hoặc giao diện.
@@ -110,7 +110,7 @@
   - Xác nhận email: "Lấy lại mật khẩu khi quên" thành "Lấy lại mật khẩu"; "Không lỡ thông báo quan trọng về tài khoản" thành "Không bỏ lỡ thông báo quan trọng về tài khoản"; câu cuối chỉ còn "Bạn có thể xác nhận sau ở màn hình Cá nhân."
 
 ### BE-P6-002 / MOB-P6-004 — Onboarding làm lại: thu nhập theo khoảng, Hoàn tất, ví / PIN / ngân sách vào trong app
-- Status: doing
+- Status: done — 2026-12-04 (BE `099e850`, mobile `8b3e6e4`, PR #149)
 - Module: 01, 02, 07, 09
 - Gate: v1
 - Depends: MOB-P3-012
@@ -119,6 +119,7 @@
   - BE: thu nhập khai báo lưu theo khoảng (`declaredIncomeMinMinor` / `declaredIncomeMaxMinor`, migration chuyển số cũ thành [x, x]), `declaredIncome` trên hồ sơ có `midpointMinor`, `PUT /profile/declared-income` thay `/profile/monthly-income`. Sáu mục tiêu sử dụng (`track`, `budget`, `save`, `debt`, `assets`, `habits`), `onboarding.maxGoals` tối đa 6. Loại mục tiêu thêm `children`, `business`, `health`. Cấu hình `onboarding.incomeBandsVnd` thay `onboarding.incomeSuggestionsVnd`. Export, OpenAPI, test unit + integration.
   - App: ba câu theo board mới, "Khác" có tên mục tiêu, màn Hoàn tất. Bỏ bước ví, PIN, Face ID và gợi ý ngân sách khỏi onboarding. Tổng quan: checklist "Thêm ví đầu tiên", sheet "Đặt ngân sách tháng" một lần. Cá nhân chọn khoảng thu nhập. Câu A1.2, A2.5, A2.6 theo canvas.
   - Golden sáng/tối, đối chiếu board, test luồng và 320 pt.
+- Verification 2026-12-04: backend 670 unit + 285 integration pass; `flutter analyze` sạch, 1247 test pass. Golden sáng/tối cho cả năm màn ba câu + Hoàn tất (`test/features/auth/goldens/a1_a3_*`, thêm bản tối và hai bản 320 pt × 1.3 ngày này); đối chiếu board ObGoals3, ObIncome, ObSavingOther, ObDone: khớp, Hoàn tất lệch ~10 px so với board ngoài thanh trạng thái. Chưa chạy trên thiết bị thật với backend thật.
 - Note: nếu production đã lưu `onboarding.maxGoals` = 1 hoặc 2 trên web admin thì onboarding vẫn giới hạn ở số đó tới khi staff sửa lại.
 - Note: 2026-11-19 board I.3 Mục tiêu mới thêm ba chip Con cái, Kinh doanh, Sức khỏe theo app.
 
