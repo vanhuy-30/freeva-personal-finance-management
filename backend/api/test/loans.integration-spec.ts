@@ -11,6 +11,7 @@ import { FinancialAccountModule } from '../src/modules/financial-accounts/financ
 import { LoanModule } from '../src/modules/loans/loan.module';
 import { ReportModule } from '../src/modules/reports/report.module';
 import { TransactionModule } from '../src/modules/transactions/transaction.module';
+import { purgeAuditEvents } from './support/audit-purge';
 
 const databaseUrl = process.env.AUTH_TEST_DATABASE_URL;
 if (!databaseUrl || new URL(databaseUrl).pathname !== '/auth_test') {
@@ -71,7 +72,7 @@ describe('BE-P3-E02 loans HTTP + PostgreSQL', () => {
       await prisma.transaction.deleteMany({ where });
       await prisma.category.deleteMany({ where });
       await prisma.financialAccount.deleteMany({ where });
-      await prisma.auditEvent.deleteMany({ where: { actorId: { in: fixtureUsers } } });
+      await purgeAuditEvents(prisma, { actorId: { in: fixtureUsers } });
       await prisma.user.deleteMany({ where: { id: { in: fixtureUsers } } });
     }
     await app?.close();

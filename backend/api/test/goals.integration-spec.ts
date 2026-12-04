@@ -8,6 +8,7 @@ import { AuthMailWorker } from '../src/modules/auth/infrastructure/auth-mail.wor
 import { FinancialAccountModule } from '../src/modules/financial-accounts/financial-account.module';
 import { GoalModule } from '../src/modules/goals/goal.module';
 import { TransactionModule } from '../src/modules/transactions/transaction.module';
+import { purgeAuditEvents } from './support/audit-purge';
 
 const databaseUrl = process.env.AUTH_TEST_DATABASE_URL;
 if (!databaseUrl || new URL(databaseUrl).pathname !== '/auth_test') {
@@ -67,7 +68,7 @@ describe('BE-P3-E01 goals HTTP + PostgreSQL', () => {
       await prisma.transactionTag.deleteMany({ where: { transaction: where } });
       await prisma.transaction.deleteMany({ where });
       await prisma.financialAccount.deleteMany({ where });
-      await prisma.auditEvent.deleteMany({ where: { actorId: { in: fixtureUsers } } });
+      await purgeAuditEvents(prisma, { actorId: { in: fixtureUsers } });
       await prisma.user.deleteMany({ where: { id: { in: fixtureUsers } } });
     }
     await app?.close();

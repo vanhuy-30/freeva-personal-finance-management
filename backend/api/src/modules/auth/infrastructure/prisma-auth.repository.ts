@@ -73,6 +73,7 @@ export class PrismaAuthRepository implements AuthRepository {
         email: true,
         passwordHash: true,
         emailVerifiedAt: true,
+        lockedAt: true,
       },
     });
   }
@@ -85,6 +86,7 @@ export class PrismaAuthRepository implements AuthRepository {
         email: true,
         passwordHash: true,
         emailVerifiedAt: true,
+        lockedAt: true,
       },
     });
   }
@@ -245,7 +247,12 @@ export class PrismaAuthRepository implements AuthRepository {
     return this.prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT "id" FROM "User" WHERE "id" = ${userId}::uuid FOR UPDATE`;
       const user = await tx.user.findUnique({ where: { id: userId } });
-      if (!user?.passwordHash || user.passwordHash !== passwordHash)
+      // A lock that landed after the password check still wins (WA-P7-E01).
+      if (
+        !user?.passwordHash ||
+        user.passwordHash !== passwordHash ||
+        user.lockedAt
+      )
         return null;
       // One session per device: signing in again on the same phone (or after
       // a reinstall that kept the device id) replaces the old session.

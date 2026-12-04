@@ -63,4 +63,5 @@ String authFailureText(S s, AuthFailure failure) => switch (failure.code) {
     getIt<AppLimitsSource>().requireLimits.pinMaxAttempts,
   ),
   AuthError.expired => s.authExpired,
+  AuthError.accountLocked => s.authAccountLocked,
 };

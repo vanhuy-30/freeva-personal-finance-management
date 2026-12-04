@@ -23,6 +23,7 @@
   "authWrongPin": "Incorrect PIN. After {count} failed attempts, sign in again.",
   "@authWrongPin": {"placeholders": {"count": {"type": "int"}}},
   "authExpired": "Session expired, was revoked, or PIN attempts exceeded. Please sign in again.",
+  "authAccountLocked": "This account is locked for now. Contact Freeva support to unlock it.",
   "authBiometricReason": "Authenticate to unlock Freeva",
   "authUseBiometric": "Use biometrics",
   "authSessions": "Manage sessions",

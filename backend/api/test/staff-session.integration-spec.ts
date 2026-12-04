@@ -7,6 +7,7 @@ import { PrismaModule } from '../src/infrastructure/prisma/prisma.module';
 import { PrismaService } from '../src/infrastructure/prisma/prisma.service';
 import { AuthMailWorker } from '../src/modules/auth/infrastructure/auth-mail.worker';
 import { StaffSessionModule } from '../src/modules/staff-auth/staff-session.module';
+import { purgeAuditEvents } from './support/audit-purge';
 
 const databaseUrl = process.env.AUTH_TEST_DATABASE_URL;
 if (!databaseUrl || new URL(databaseUrl).pathname !== '/auth_test') {
@@ -43,7 +44,7 @@ describe('WA-P2-105 staff sign-in audit HTTP + PostgreSQL', () => {
 
   const clean = async () => {
     await prisma.authRateLimit.deleteMany();
-    await prisma.auditEvent.deleteMany({ where: { action: 'staff.sign_in' } });
+    await purgeAuditEvents(prisma, { action: 'staff.sign_in' });
   };
   beforeEach(clean);
   afterAll(async () => {

@@ -16,6 +16,7 @@
   "authUnavailable": "Chưa thể thực hiện. Kiểm tra cấu hình dịch vụ hoặc sử dụng PIN nếu sinh trắc học không khả dụng.",
   "authWrongPin": "PIN không đúng. Sau {count} lần sai, cần đăng nhập lại.",
   "authExpired": "Phiên hết hạn, bị thu hồi hoặc PIN sai quá giới hạn. Vui lòng đăng nhập lại.",
+  "authAccountLocked": "Tài khoản này đang tạm khoá. Liên hệ hỗ trợ Freeva để mở lại nhé.",
   "authBiometricReason": "Xác thực để mở khóa Freeva",
   "authUseBiometric": "Dùng sinh trắc học",
   "authSessions": "Quản lý phiên đăng nhập",

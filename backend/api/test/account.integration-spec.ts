@@ -11,6 +11,7 @@ import { PrismaService } from '../src/infrastructure/prisma/prisma.service';
 import { AccountModule } from '../src/modules/account/account.module';
 import { AuthCrypto } from '../src/modules/auth/infrastructure/auth-crypto';
 import { AuthMailWorker } from '../src/modules/auth/infrastructure/auth-mail.worker';
+import { purgeAuditEvents } from './support/audit-purge';
 
 const databaseUrl = process.env.AUTH_TEST_DATABASE_URL;
 if (!databaseUrl || new URL(databaseUrl).pathname !== '/auth_test') {
@@ -93,7 +94,7 @@ describe('BE-P1-010 HTTP + PostgreSQL', () => {
     await prisma.tag.deleteMany({ where: { userId: { in: userIds } } });
     await prisma.financialAccount.deleteMany({ where: { userId: { in: userIds } } });
     await prisma.fxQuote.deleteMany({ where: { userId: { in: userIds } } });
-    await prisma.auditEvent.deleteMany({ where: { OR: [{ actorId: { in: userIds } }, { targetId: { in: userIds } }] } });
+    await purgeAuditEvents(prisma, { OR: [{ actorId: { in: userIds } }, { targetId: { in: userIds } }] });
     await prisma.user.deleteMany({ where: { id: { in: userIds } } });
     await prisma.schemaMeta.upsert({ where: { id: 1 }, create: { id: 1, version: 1 }, update: { version: 1 } });
   }

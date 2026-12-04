@@ -11,6 +11,7 @@ import { FinancialAccountModule } from '../src/modules/financial-accounts/financ
 import { AuthMailWorker } from '../src/modules/auth/infrastructure/auth-mail.worker';
 import { httpRequestSerializer } from '../src/core/logging/http-request.serializer';
 import { pinoRedactOptions } from '../src/core/logging/pino-redact';
+import { purgeAuditEvents } from './support/audit-purge';
 
 const databaseUrl = process.env.AUTH_TEST_DATABASE_URL;
 if (!databaseUrl || new URL(databaseUrl).pathname !== '/auth_test') {
@@ -67,7 +68,7 @@ describe('BE-P3-010 transactions CSV export HTTP + PostgreSQL', () => {
       await prisma.category.deleteMany({ where: { userId: { in: fixtureUsers } } });
       await prisma.financialAccount.deleteMany({ where: { userId: { in: fixtureUsers } } });
       await prisma.authSession.deleteMany({ where: { userId: { in: fixtureUsers } } });
-      await prisma.auditEvent.deleteMany({ where: { actorId: { in: fixtureUsers } } });
+      await purgeAuditEvents(prisma, { actorId: { in: fixtureUsers } });
       await prisma.user.deleteMany({ where: { id: { in: fixtureUsers } } });
     }
     await app?.close();

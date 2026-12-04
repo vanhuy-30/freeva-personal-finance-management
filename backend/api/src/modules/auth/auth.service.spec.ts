@@ -114,3 +114,40 @@ describe('SEC-P6-002 confirm identity before account delete/export', () => {
     });
   });
 });
+
+describe('WA-P7-E01 locked account', () => {
+  const findUser = jest.fn();
+  const createSession = jest.fn();
+  const verifyPassword = jest.fn();
+  const service = new AuthService(
+    { findUser, createSession } as unknown as AuthRepository,
+    { verifyPassword, token: () => 'a'.repeat(64), digest: () => 'h' } as unknown as AuthCrypto,
+    appConfigReaderFor(),
+  );
+  const user = { id: 'u', email: 'u@example.test', passwordHash: 'hash', emailVerifiedAt: null };
+
+  beforeEach(() => {
+    findUser.mockReset();
+    createSession.mockReset();
+    verifyPassword.mockReset();
+  });
+
+  it('says the account is locked only after the right password', async () => {
+    findUser.mockResolvedValue({ ...user, lockedAt: new Date() });
+    verifyPassword.mockResolvedValue(true);
+    await expect(service.login(user.email, 'right-password')).rejects.toMatchObject({
+      status: 403,
+      response: { error: { code: 'ACCOUNT_LOCKED' } },
+    });
+    expect(createSession).not.toHaveBeenCalled();
+  });
+
+  it('keeps the usual answer for a wrong password on a locked account', async () => {
+    findUser.mockResolvedValue({ ...user, lockedAt: new Date() });
+    verifyPassword.mockResolvedValue(false);
+    await expect(service.login(user.email, 'wrong-password')).rejects.toMatchObject({
+      status: 401,
+      response: { error: { code: 'INVALID_CREDENTIALS' } },
+    });
+  });
+});

@@ -2,6 +2,10 @@
 
 Nhật ký repo/process — không phải App Store release notes.
 
+## 2026-12-04
+
+- `WA-P7-E01` (PR 1/4): bảng `AuditEvent` chỉ ghi thêm (trigger chặn sửa, xoá, truncate; test xoá qua `purgeAuditEvents`). Admin đọc Nhật ký (`GET /api/admin/audit-events`, lọc, phân trang, xuất CSV). Màn Người dùng: trạng thái xác nhận email và khoá, đăng xuất mọi thiết bị (`DELETE /api/admin/users/{id}/sessions`), khoá/mở khoá (`PUT|DELETE …/lock`), 10 lần tra cứu gần nhất (`GET /api/admin/user-lookups`, không lưu giá trị đã tìm). Tài khoản bị khoá: đăng nhập đúng mật khẩu nhận 403 `ACCOUNT_LOCKED`, app báo "Tài khoản này đang tạm khoá…". Migration `20261204090000_admin_ops` (cột `User.lockedAt` + trigger). [Chi tiết](../architecture/security.md#admin).
+
 ## 2026-12-03
 
 - `WA-P2-101`, `WA-P2-102`: trang công khai `apps/web` (trang chủ, Hỏi đáp, Xoá tài khoản, Điều khoản, Chính sách bảo mật), domain `freeva.io.vn`.

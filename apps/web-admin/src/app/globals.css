@@ -155,6 +155,64 @@ textarea:focus {
   cursor: not-allowed;
 }
 
+/* WA-P7-E01: a native select dressed as a pill button (Nhật ký filters). */
+.ad-select {
+  position: relative;
+  padding: 0;
+  gap: 0;
+}
+.ad-select select {
+  appearance: none;
+  height: 100%;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  padding: 0 40px 0 18px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.ad-select.with-icon select {
+  padding-left: 42px;
+}
+.ad-select > .ad-select-icon,
+.ad-select > .ad-select-chevron {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  display: flex;
+}
+.ad-select > .ad-select-icon {
+  left: 18px;
+}
+.ad-select > .ad-select-chevron {
+  right: 16px;
+  color: var(--color-text-disabled);
+}
+.ad-select:focus-within {
+  border-color: var(--color-border-focus);
+  box-shadow: var(--ad-focus-glow);
+}
+.ad-select select:focus {
+  outline: none;
+  box-shadow: none;
+  border: none !important;
+}
+
+/* Label / value rows (AdUsers result). Stacked on phones so values keep their width. */
+.ad-kv {
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 16px;
+}
+@media (max-width: 600px) {
+  .ad-kv {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+}
+
 /* Inputs: radius 16 */
 .ad-field {
   height: 44px;

@@ -4,6 +4,8 @@ export interface AuthUser {
   email: string;
   passwordHash: string | null;
   emailVerifiedAt: Date | null;
+  /** WA-P7-E01: set while staff keep the account locked. */
+  lockedAt: Date | null;
 }
 export interface EmailChallenge {
   tokenHash: string;
