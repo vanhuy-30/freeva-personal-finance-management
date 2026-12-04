@@ -1114,7 +1114,7 @@ abstract class S {
   /// No description provided for @tosBody.
   ///
   /// In en, this message translates to:
-  /// **'Freeva lets you record wallets and transactions you enter. You keep your financial data. The service operator is not decided yet. You can export your data and delete your account from Profile. This summary does not replace a lawyer-reviewed agreement.'**
+  /// **'Freeva lets you record wallets and transactions you enter. You keep your financial data. The service operator is not decided yet. You can export your data and delete your account from Profile. This summary does not replace the full terms.'**
   String get tosBody;
 
   /// No description provided for @privacyTitle.
@@ -1126,7 +1126,7 @@ abstract class S {
   /// No description provided for @privacyBody.
   ///
   /// In en, this message translates to:
-  /// **'The account stores email, language, time zone, default currency, and the financial month start day. Amounts you enter are not written to logs. Feedback you compose stays on this device until a contact channel exists. Analytics events do not include email, balances, or account numbers. This summary does not replace a lawyer-reviewed policy.'**
+  /// **'The account stores email, language, time zone, default currency, and the financial month start day. Amounts you enter are not written to logs. Feedback you compose stays on this device until a contact channel exists. Analytics events do not include email, balances, or account numbers. This summary does not replace the full policy.'**
   String get privacyBody;
 
   /// No description provided for @balanceHiddenMask.

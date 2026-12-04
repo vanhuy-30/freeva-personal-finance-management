@@ -95,11 +95,11 @@
   - OpenAPI, migration Prisma, test BE (unit + integration) và mobile.
 
 ### PRD-P6-001 — Bản nháp Điều khoản sử dụng và Chính sách bảo mật theo app hiện tại
-- Status: done — 2026-11-19 (bản nháp; luật sư chưa rà)
+- Status: done — 2026-11-19 (bản nháp)
 - Module: 21
 - Gate: v1
 - Depends: PRD-P0-002
-- DoD: viết lại [terms-of-service.md](../docs/legal/terms-of-service.md) và [privacy-policy.md](../docs/legal/privacy-policy.md) cho người dùng đọc (không tên task, API hay bảng), khớp tính năng và dữ liệu app đang có sau Phase 5–6. Chỗ chưa chốt (pháp nhân, email liên hệ, nhà cung cấp hosting production, thời hạn lưu) để trong ngoặc vuông. Vẫn là bản nháp, cần luật sư rà trước khi đưa vào app và store.
+- DoD: viết lại [terms-of-service.md](../docs/legal/terms-of-service.md) và [privacy-policy.md](../docs/legal/privacy-policy.md) cho người dùng đọc (không tên task, API hay bảng), khớp tính năng và dữ liệu app đang có sau Phase 5–6. Chỗ chưa chốt (pháp nhân, email liên hệ, nhà cung cấp hosting production, thời hạn lưu) để trong ngoặc vuông. Vẫn là bản nháp.
 
 ### MOB-P6-003 — Sửa theo phản hồi test tay (đợt sau Phase 6)
 - Status: done — 2026-12-04 (đợt 1, PR #149; đợt mới ghi thêm bên dưới khi có phản hồi)

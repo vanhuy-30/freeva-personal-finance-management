@@ -2,10 +2,10 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { parseLegalMeta, type LegalMeta } from "../../../lib/faq_admin";
 
-// WA-P7-E01: legal texts stay in docs/legal (owner, 2026-12-04): edited in the repo with review,
+// WA-P7-E01: legal texts stay in docs/legal (owner, 2026-12-04): edited in the repo,
 // shown here read-only. next.config.ts traces these files into the /content function.
 
-/** Same switch as `site.legalFinal` in apps/web: flip both when the lawyer signs off. */
+/** Same switch as `site.legalFinal` in apps/web: flip both when the texts are no longer drafts. */
 export const LEGAL_FINAL = false;
 
 export const LEGAL_DOCS = [

@@ -1,6 +1,6 @@
 # Privacy và tuân thủ (Việt Nam)
 
-Thị trường đầu: VN. Áp dụng tinh thần PDPD (Nghị định 13/2023 và luật liên quan). Đây không phải tư vấn pháp lý — cần review luật sư trước khi store.
+Thị trường đầu: VN. Áp dụng tinh thần PDPD (Nghị định 13/2023 và luật liên quan). Đây không phải tư vấn pháp lý.
 
 ## Data map (bản đầu)
 
@@ -26,4 +26,4 @@ Local P0: không có bên thứ ba production (compose self-host). Staging: Rend
 - [Điều khoản dịch vụ (nháp)](../legal/terms-of-service.md) — `PRD-P0-002`
 - [Chính sách bảo mật (nháp)](../legal/privacy-policy.md) — `PRD-P0-002`
 
-Cần luật sư trước store / in-app. API xuất JSON và xóa tài khoản ngay: `BE-P1-010` ([account-privacy.md](account-privacy.md)). Mốc “+ 30 ngày” trong bảng trên vẫn là đề xuất, không phải thời hạn ứng dụng đang áp dụng.
+API xuất JSON và xóa tài khoản ngay: `BE-P1-010` ([account-privacy.md](account-privacy.md)). Mốc “+ 30 ngày” trong bảng trên vẫn là đề xuất, không phải thời hạn ứng dụng đang áp dụng.

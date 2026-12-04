@@ -1,7 +1,7 @@
 # Freeva staging — Render Blueprint
 # Docs: docs/infrastructure/staging.md
 #
-# Staging only. Production hoster chốt khi chuẩn bị Store (region VN — DECISIONS-OPEN #5).
+# Staging only. Production hoster chốt khi chuẩn bị Store (không ràng buộc region — DECISIONS-OPEN #5).
 # Render Singapore = gần VN nhất hiện có trên platform; không thay region production VN.
 
 databases:

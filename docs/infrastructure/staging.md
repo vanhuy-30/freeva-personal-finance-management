@@ -9,9 +9,9 @@ Môi trường trước phát hành: **API + Postgres trên Render**, **web-admi
 | Web admin (`@freeva/web-admin`) | [Vercel](https://vercel.com) | Root Directory `apps/web-admin` + [vercel.json](../../apps/web-admin/vercel.json) |
 | Mobile | Không deploy store staging trong task này | Trỏ `API_BASE` thủ công khi cần |
 
-**Không** dùng staging làm production. **Vendor hosting production** (đúng region VN) chốt khi chuẩn bị release Store — [DECISIONS-OPEN](../project-state/DECISIONS-OPEN.md) #4 / #5.
+**Không** dùng staging làm production. **Vendor hosting production** (không ràng buộc region) chốt khi chuẩn bị release Store — [DECISIONS-OPEN](../project-state/DECISIONS-OPEN.md) #4 / #5.
 
-Render hiện không có region Việt Nam; Blueprint dùng `singapore` (gần VN). Chấp nhận cho **staging** (không user thật). Production primary vẫn **Việt Nam**.
+Render hiện không có region Việt Nam; Blueprint dùng `singapore` (gần VN). Từ 2026-12-04 production không còn bắt buộc đặt ở Việt Nam (DECISIONS-OPEN #5).
 
 Redis: chưa runtime-dependent ở P0 — không provision trên staging.
 

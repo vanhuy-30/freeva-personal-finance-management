@@ -13,6 +13,6 @@ E05 chỉ tạo hộp thư trong app. Cần push lúc app tắt cho iOS và Andr
 - Tắt an toàn khi thiếu khóa: backend không cấu hình thì bỏ qua, mobile thiếu file Firebase thì không đăng ký.
 
 ## Hệ quả
-- Thêm nhà xử lý dữ liệu (Google) cho device token: privacy policy và `DECISIONS-OPEN` #11 cập nhật; luật sư chốt câu chữ consent.
+- Thêm nhà xử lý dữ liệu (Google) cho device token: privacy policy và `DECISIONS-OPEN` #11 cập nhật.
 - Gửi tối đa một lần mỗi hàng hộp thư (`pushedAt`); lỗi tạm thời được thử lại trong 24 giờ.
 - Chưa kiểm chứng gửi thật trên máy thật cho tới khi owner có project Firebase và APNs key.

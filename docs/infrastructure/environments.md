@@ -5,7 +5,7 @@
 | local | Dev máy | Compose Postgres/Redis, fake mail |
 | test | CI | SQLite hoặc Postgres service container |
 | staging | Trước phát hành | API+Postgres **Render**, admin **Vercel** — [staging.md](staging.md). Data isolated/seed; không user thật |
-| production | User thật | Region **Việt Nam** (DECISIONS-OPEN #5). Vendor hoster **chốt khi chuẩn bị Store** |
+| production | User thật | Không ràng buộc region (DECISIONS-OPEN #5, 2026-12-04). Vendor hoster **chốt khi chuẩn bị Store** |
 
 Local ports: API `4000`, admin `3001`, Postgres `5434` (container 5432), Redis `6379`, Mailhog UI `8025`.
 

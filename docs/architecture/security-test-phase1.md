@@ -39,7 +39,7 @@ CI không thêm bước `pnpm audit` vì high còn lại sẽ làm job đỏ.
 - Biometric không gắn hardware key và không phát hiện đổi tập enrollment. Smoke Face ID/vân tay, Keychain/Keystore và recents cần thiết bị thật.
 - Bảng audit chưa append-only. Failed login chưa ghi audit từng lần.
 - Cert pinning để sau (`SEC-P1` trong [secrets.md](../infrastructure/secrets.md)).
-- ToS/privacy và PDPD vẫn cần luật sư. File export trên thiết bị vẫn phụ thuộc khóa app.
+- File export trên thiết bị vẫn phụ thuộc khóa app.
 - `deepmerge-ts` 7 còn high cho đến khi có bản Prisma không kéo major này.
 
 ## Đợt rà soát SEC-P6-002

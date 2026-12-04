@@ -44,13 +44,13 @@ export default async function ContentPage() {
                 <td style={{ fontWeight: 600 }}>{doc.title}</td>
                 <td className="num">{doc.version ?? "—"}</td>
                 <td className="num">{doc.effective ?? "—"}</td>
-                <td>{LEGAL_FINAL ? <Chip tone="success">Đang hiệu lực</Chip> : <Chip tone="warning">Chờ luật sư</Chip>}</td>
+                <td>{LEGAL_FINAL ? <Chip tone="success">Đang hiệu lực</Chip> : <Chip tone="warning">Bản nháp</Chip>}</td>
               </tr>
             ))}
           </tbody>
         </table>
         <p style={{ margin: 0, padding: "12px 16px 8px 16px", fontSize: 13, lineHeight: "19px", color: "var(--color-text-secondary)" }}>
-          Văn bản pháp lý được sửa và rà cùng luật sư trước khi đăng, không sửa ở đây.
+          Văn bản pháp lý được sửa trong repo (docs/legal), không sửa ở đây.
         </p>
       </section>
     </>

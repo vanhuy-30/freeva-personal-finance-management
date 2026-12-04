@@ -260,11 +260,11 @@ Chúng tôi không bán dữ liệu cá nhân, không cung cấp dữ liệu tà
 
 ### 6.1. Nơi lưu trữ chính
 
-Dữ liệu chính của Freeva được lưu trữ trên máy chủ đặt tại Việt Nam.
+Dữ liệu chính của Freeva được lưu trữ trên máy chủ của nhà cung cấp hạ tầng nêu dưới đây.
 
 **Nhà cung cấp hạ tầng:** [Tên nhà cung cấp hosting production].
 
-**Khu vực lưu trữ:** Việt Nam.
+**Khu vực lưu trữ:** [Điền khi chốt hosting; có thể ở ngoài Việt Nam].
 
 ### 6.2. Xử lý dữ liệu tại nước ngoài
 

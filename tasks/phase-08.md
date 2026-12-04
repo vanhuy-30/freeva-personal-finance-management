@@ -11,7 +11,7 @@ Mọi tính năng cần AI (mô hình chạy trên máy hoặc dịch vụ bên 
 - Module: 18, 21
 - Gate: post-v1
 - Depends: —
-- DoD: ADR chốt AI chạy trên máy hay dùng dịch vụ bên ngoài, nhà cung cấp cụ thể, dữ liệu nào được gửi đi, nơi xử lý so với quyết định lưu dữ liệu ở Việt Nam (DECISIONS-OPEN #5), chi phí và giới hạn gọi. Luật sư xem việc gửi dữ liệu tài chính ra ngoài trước khi bật ở production. Privacy policy §10 ghi tên nhà cung cấp.
+- DoD: ADR chốt AI chạy trên máy hay dùng dịch vụ bên ngoài, nhà cung cấp cụ thể, dữ liệu nào được gửi đi, nơi xử lý và điều kiện chuyển dữ liệu xuyên biên giới (DECISIONS-OPEN #5 đã bỏ ràng buộc Việt Nam), chi phí và giới hạn gọi. Privacy policy §10 ghi tên nhà cung cấp.
 
 ### PRD-P8-E02 / MOB-P8-E02 — Đồng ý dùng AI và xóa dữ liệu AI
 - Status: todo
