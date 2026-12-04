@@ -122,6 +122,29 @@ void main() {
     },
   );
 
+  test(
+    'WA-P7-E01: 403 ACCOUNT_LOCKED on sign-in is a locked account',
+    () async {
+      final api = HttpAuthApi.withClient(
+        MockClient(
+          (_) async =>
+              http.Response('{"error":{"code":"ACCOUNT_LOCKED"}}', 403),
+        ),
+        'https://api.example.com',
+      );
+      await expectLater(
+        api.request('POST', 'auth/login'),
+        throwsA(
+          isA<AuthFailure>().having(
+            (e) => e.code,
+            'code',
+            AuthError.accountLocked,
+          ),
+        ),
+      );
+    },
+  );
+
   test('SEC-P6-002: requestText sends the JSON body', () async {
     late http.Request sent;
     final api = HttpAuthApi.withClient(

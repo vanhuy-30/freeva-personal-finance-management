@@ -11,6 +11,7 @@ import { AuthMailWorker } from '../src/modules/auth/infrastructure/auth-mail.wor
 import { ProfileModule } from '../src/modules/profile/profile.module';
 import { TransactionImportModule } from '../src/modules/transaction-import/transaction-import.module';
 import { TransactionModule } from '../src/modules/transactions/transaction.module';
+import { purgeAuditEvents } from './support/audit-purge';
 
 const databaseUrl = process.env.AUTH_TEST_DATABASE_URL;
 if (!databaseUrl || new URL(databaseUrl).pathname !== '/auth_test') {
@@ -50,7 +51,7 @@ describe('BE-P5-E08 app config HTTP + PostgreSQL', () => {
     await prisma.featureFlag.deleteMany();
     await prisma.appConfigValue.deleteMany();
     await prisma.appConfigChange.deleteMany({ where: { actorId: staffActorId } });
-    await prisma.auditEvent.deleteMany({ where: { actorId: staffActorId } });
+    await purgeAuditEvents(prisma, { actorId: staffActorId });
   }
 
   beforeEach(cleanConfig);
@@ -64,7 +65,7 @@ describe('BE-P5-E08 app config HTTP + PostgreSQL', () => {
       await prisma.tag.deleteMany({ where: { userId: { in: fixtureUsers } } });
       await prisma.category.deleteMany({ where: { userId: { in: fixtureUsers } } });
       await prisma.financialAccount.deleteMany({ where: { userId: { in: fixtureUsers } } });
-      await prisma.auditEvent.deleteMany({ where: { actorId: { in: fixtureUsers } } });
+      await purgeAuditEvents(prisma, { actorId: { in: fixtureUsers } });
       await prisma.authSession.deleteMany({ where: { userId: { in: fixtureUsers } } });
       await prisma.user.deleteMany({ where: { id: { in: fixtureUsers } } });
     }

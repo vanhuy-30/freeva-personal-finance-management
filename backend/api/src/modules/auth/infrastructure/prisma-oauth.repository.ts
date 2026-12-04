@@ -87,7 +87,9 @@ export class PrismaOAuthRepository implements OAuthRepository {
             });
           }
           // Same row lock as password reset and revoke: serialize session creation.
-          await tx.$queryRaw`SELECT "id" FROM "User" WHERE "id" = ${userId}::uuid FOR UPDATE`;
+          const [row] = await tx.$queryRaw<{ lockedAt: Date | null }[]>`
+            SELECT "lockedAt" FROM "User" WHERE "id" = ${userId}::uuid FOR UPDATE`;
+          if (row?.lockedAt) return 'locked' as const;
           const session = await tx.authSession.create({
             data: { userId, tokenHash, expiresAt },
             select: {

@@ -1,19 +1,28 @@
 "use client";
 
-import { useActionState, useState, type CSSProperties, type ReactNode } from "react";
-import { formatDateTime } from "../../../lib/format";
+import { useActionState, useState, useTransition, type CSSProperties, type ReactNode } from "react";
+import { formatDateTime, relativeDay } from "../../../lib/format";
 import { IconLogOut, IconSearch, IconShield } from "../../icons";
-import { CardTitle, GapNote } from "../../ui";
-import { lookupUserAccount, type UserAccountSummary, type UserLookupState } from "./user_lookup_actions";
+import { CardTitle, Chip, GapNote } from "../../ui";
+import {
+  lookupUserAccount,
+  setAccountLocked,
+  signOutEverywhere,
+  type UserAccountSummary,
+  type UserActionResult,
+  type UserLookupState,
+} from "./user_lookup_actions";
 
-// WA-P2-105 · board AdUsers.dc.html. Only what the lookup API returns is shown; lock, remote
-// sign-out and the lookup history follow the board's yellow notes instead of inventing data.
+// WA-P2-105 · board AdUsers.dc.html. WA-P7-E01: email and lock state, sign out everywhere,
+// lock / unlock (each asks first) and "Tra cứu gần đây của bạn" from the audit log.
+
+export type RecentLookup = { occurredAt: string; by: "email" | "user_id" | null; found: boolean };
 
 const initialState: UserLookupState = { status: "idle" };
 
 const LOCALES: Record<string, string> = { vi: "Tiếng Việt", en: "English" };
 
-export function UserLookupForm() {
+export function UserLookupForm({ recent }: { recent: RecentLookup[] | null }) {
   const [state, formAction, pending] = useActionState(lookupUserAccount, initialState);
   const [lookupType, setLookupType] = useState<"email" | "userId">("email");
   const [lookupValue, setLookupValue] = useState("");
@@ -67,12 +76,10 @@ export function UserLookupForm() {
         ) : null}
       </section>
 
-      {state.status === "success" ? <Result user={state.user} /> : null}
+      {/* Keyed by lookup time: a new lookup starts from what the API just returned. */}
+      {state.status === "success" ? <Result key={state.at} initial={state.user} /> : null}
 
-      <section className="ad-card">
-        <CardTitle>Tra cứu gần đây của bạn</CardTitle>
-        <GapNote>Chưa có API đọc lại lịch sử tra cứu. Các lần tra cứu vẫn được ghi vào nhật ký.</GapNote>
-      </section>
+      <RecentLookups items={recent} />
     </>
   );
 }
@@ -100,10 +107,11 @@ function Segment({ checked, onSelect, children }: { checked: boolean; onSelect: 
   );
 }
 
-function Result({ user }: { user: UserAccountSummary }) {
+function Result({ initial }: { initial: UserAccountSummary }) {
+  const [user, setUser] = useState(initial);
   return (
     <div className="flex flex-wrap items-start" style={{ gap: 16 }}>
-      <section className="ad-card" style={{ flex: "2 1 0" }}>
+      <section className="ad-card" style={{ flex: "2 1 0", minWidth: "min(100%, 420px)" }}>
         <div className="flex items-center" style={{ gap: 14, marginBottom: 8 }}>
           <span
             className="flex items-center justify-center"
@@ -122,8 +130,11 @@ function Result({ user }: { user: UserAccountSummary }) {
             {user.email.charAt(0).toUpperCase()}
           </span>
           <span className="flex min-w-0 flex-col" style={{ gap: 2 }}>
-            <span className="break-all" style={{ fontSize: 18, fontWeight: 600 }}>
-              {user.email}
+            <span className="flex flex-wrap items-center" style={{ gap: 10 }}>
+              <span className="break-all" style={{ fontSize: 18, fontWeight: 600 }}>
+                {user.email}
+              </span>
+              {user.lockedAt ? <Chip tone="danger">Đang khoá</Chip> : null}
             </span>
             <span style={{ fontSize: 13, color: "var(--color-text-disabled)" }}>
               Hồ sơ tối thiểu, không có dữ liệu tài chính
@@ -137,6 +148,7 @@ function Result({ user }: { user: UserAccountSummary }) {
         </Row>
         <Row label="Email">
           <span className="break-all">{user.email}</span>
+          {user.emailVerifiedAt ? <Chip tone="success">Đã xác nhận</Chip> : <Chip tone="warning">Chưa xác nhận</Chip>}
         </Row>
         <Row label="Ngôn ngữ">{LOCALES[user.locale] ?? user.locale}</Row>
         <Row label="Múi giờ">{user.timezone}</Row>
@@ -146,23 +158,7 @@ function Result({ user }: { user: UserAccountSummary }) {
           <span className="num">{formatDateTime(user.createdAt)}</span>
         </Row>
       </section>
-      <section className="ad-card" style={{ flex: "1 1 0" }}>
-        <CardTitle>Thao tác</CardTitle>
-        <div className="flex flex-col" style={{ gap: 12 }}>
-          <button type="button" className="ad-btn" disabled style={{ justifyContent: "flex-start", opacity: 0.55 }}>
-            <IconLogOut size={16} />
-            Đăng xuất mọi thiết bị
-          </button>
-          <button type="button" className="ad-btn danger" disabled style={{ justifyContent: "flex-start", opacity: 0.55 }}>
-            <IconShield />
-            Khoá tài khoản
-          </button>
-          <GapNote>
-            Khoá tài khoản và đăng xuất từ xa chưa có (WA-P7-E01). Hỗ trợ xoá tài khoản thì hướng dẫn người dùng tự xoá
-            trong app hoặc ở trang web xoá tài khoản.
-          </GapNote>
-        </div>
-      </section>
+      <Actions user={user} onChange={setUser} />
     </div>
   );
 }
@@ -170,10 +166,8 @@ function Result({ user }: { user: UserAccountSummary }) {
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div
-      className="grid"
+      className="ad-kv grid"
       style={{
-        gridTemplateColumns: "200px minmax(0,1fr)",
-        gap: 16,
         padding: "14px 0",
         borderTop: "1px solid var(--color-border-divider)",
         fontSize: 14,
@@ -184,5 +178,175 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
         {children}
       </span>
     </div>
+  );
+}
+
+type Pending = "signOut" | "lock" | null;
+
+function Actions({ user, onChange }: { user: UserAccountSummary; onChange: (user: UserAccountSummary) => void }) {
+  const [confirming, setConfirming] = useState<Pending>(null);
+  const [message, setMessage] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
+  const [busy, startTransition] = useTransition();
+
+  const run = (action: () => Promise<UserActionResult>, done: string) => {
+    setMessage(null);
+    startTransition(async () => {
+      const result = await action();
+      setConfirming(null);
+      if (result.status === "error") return setMessage({ tone: "error", text: result.message });
+      if (result.user) onChange(result.user);
+      setMessage({ tone: "ok", text: done });
+    });
+  };
+
+  return (
+    <section className="ad-card" style={{ flex: "1 1 0", minWidth: "min(100%, 260px)" }}>
+      <CardTitle>Thao tác</CardTitle>
+      <div className="flex flex-col" style={{ gap: 12 }}>
+        {confirming === "signOut" ? (
+          <Confirm
+            text="Đăng xuất mọi thiết bị của tài khoản này? Người dùng cần đăng nhập lại."
+            confirmLabel="Đăng xuất"
+            busy={busy}
+            onConfirm={() => run(() => signOutEverywhere(user.id), "Đã đăng xuất mọi thiết bị.")}
+            onCancel={() => setConfirming(null)}
+          />
+        ) : (
+          <button
+            type="button"
+            className="ad-btn"
+            disabled={busy || confirming !== null}
+            onClick={() => { setMessage(null); setConfirming("signOut"); }}
+            style={{ justifyContent: "flex-start" }}
+          >
+            <IconLogOut size={16} />
+            Đăng xuất mọi thiết bị
+          </button>
+        )}
+
+        {user.lockedAt ? (
+          <>
+            <button
+              type="button"
+              className="ad-btn"
+              disabled={busy || confirming !== null}
+              onClick={() => run(() => setAccountLocked(user.id, false), "Đã mở khoá. Người dùng đăng nhập lại được rồi.")}
+              style={{ justifyContent: "flex-start" }}
+            >
+              <IconShield />
+              Mở khoá tài khoản
+            </button>
+            <span style={{ fontSize: 13, color: "var(--color-text-disabled)" }}>Khoá lúc {formatDateTime(user.lockedAt)}</span>
+          </>
+        ) : confirming === "lock" ? (
+          <Confirm
+            text="Khoá tài khoản này? Mọi thiết bị bị đăng xuất và không đăng nhập lại được cho tới khi mở khoá. Dữ liệu vẫn giữ nguyên."
+            confirmLabel="Khoá"
+            danger
+            busy={busy}
+            onConfirm={() => run(() => setAccountLocked(user.id, true), "Đã khoá tài khoản.")}
+            onCancel={() => setConfirming(null)}
+          />
+        ) : (
+          <button
+            type="button"
+            className="ad-btn danger"
+            disabled={busy || confirming !== null}
+            onClick={() => { setMessage(null); setConfirming("lock"); }}
+            style={{ justifyContent: "flex-start" }}
+          >
+            <IconShield />
+            Khoá tài khoản
+          </button>
+        )}
+
+        {message ? (
+          <p
+            role={message.tone === "error" ? "alert" : "status"}
+            style={{ margin: 0, fontSize: 13, color: message.tone === "error" ? "var(--color-status-danger)" : "var(--color-status-success)" }}
+          >
+            {message.text}
+          </p>
+        ) : null}
+        <p style={{ margin: 0, fontSize: 13, lineHeight: "19px", color: "var(--color-text-secondary)" }}>
+          Hỗ trợ xoá tài khoản thì hướng dẫn người dùng tự xoá trong app hoặc ở trang web xoá tài khoản.
+        </p>
+      </div>
+    </section>
+  );
+}
+
+function Confirm({ text, confirmLabel, danger = false, busy, onConfirm, onCancel }: {
+  text: string;
+  confirmLabel: string;
+  danger?: boolean;
+  busy: boolean;
+  onConfirm: () => void;
+  onCancel: () => void;
+}) {
+  return (
+    <div
+      role="group"
+      aria-label={confirmLabel}
+      className="flex flex-col"
+      style={{ gap: 12, padding: 14, borderRadius: 16, background: "var(--color-bg-subtle)" }}
+    >
+      <span style={{ fontSize: 14, lineHeight: "20px" }}>{text}</span>
+      <span className="flex flex-wrap" style={{ gap: 8 }}>
+        <button type="button" className={danger ? "ad-btn danger" : "ad-btn pri"} disabled={busy} onClick={onConfirm} autoFocus>
+          {busy ? "Đang làm…" : confirmLabel}
+        </button>
+        <button type="button" className="ad-btn" disabled={busy} onClick={onCancel}>
+          Huỷ
+        </button>
+      </span>
+    </div>
+  );
+}
+
+const BY_LABELS = { email: "Email", user_id: "Mã người dùng" } as const;
+
+function RecentLookups({ items }: { items: RecentLookup[] | null }) {
+  return (
+    <section className="ad-card" style={{ padding: "20px 8px 8px 8px", overflowX: "auto" }}>
+      <div style={{ padding: "0 16px" }}>
+        <CardTitle>Tra cứu gần đây của bạn</CardTitle>
+      </div>
+      {items === null ? (
+        <div style={{ padding: "0 16px 16px 16px" }}>
+          <GapNote>Chưa tải được lịch sử tra cứu. Thử tải lại trang sau nhé.</GapNote>
+        </div>
+      ) : (
+        <table className="ad-table">
+          <thead>
+            <tr>
+              <th>Thời gian</th>
+              <th>Tra cứu theo</th>
+              <th>Kết quả</th>
+            </tr>
+          </thead>
+          <tbody>
+            {items.length === 0 ? (
+              <tr>
+                <td colSpan={3} style={{ color: "var(--color-text-secondary)", borderBottom: "none" }}>
+                  Chưa có lần tra cứu nào.
+                </td>
+              </tr>
+            ) : null}
+            {items.map((item, index) => (
+              <tr key={`${item.occurredAt}-${index}`}>
+                <td className="num" style={index === items.length - 1 ? { borderBottom: "none" } : undefined}>
+                  {relativeDay(item.occurredAt)} {formatDateTime(item.occurredAt).slice(-5)}
+                </td>
+                <td style={index === items.length - 1 ? { borderBottom: "none" } : undefined}>{item.by ? BY_LABELS[item.by] : "—"}</td>
+                <td style={index === items.length - 1 ? { borderBottom: "none" } : undefined}>
+                  {item.found ? <Chip tone="success">Tìm thấy</Chip> : <Chip tone="neutral">Không có</Chip>}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </section>
   );
 }

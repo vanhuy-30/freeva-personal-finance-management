@@ -5167,6 +5167,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: WA-P7-E01. The provider account belongs to a user staff locked (ACCOUNT_LOCKED).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
         '429':
           description: Too many attempts; 30 requests per IP per operation in 15 minutes
           headers:
@@ -6119,7 +6125,7 @@ paths:
       operationId: lookupUserAccountForStaff
       tags: [Admin]
       summary: Look up one user account by exact ID or email
-      description: Staff-only lookup. Every completed lookup attempt is audited before PII is returned.
+      description: Staff-only lookup. Every completed lookup attempt is audited before PII is returned; the audit row records whether email or ID was searched (targetType user_email / user_id), never the value. Cache-Control no-store.
       security:
         - StaffBearer: []
       requestBody:
@@ -6155,6 +6161,206 @@ paths:
                 $ref: '#/components/schemas/ErrorEnvelope'
         '503':
           description: Staff auth or audit storage is unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+    get:
+      operationId: listRecentStaffLookups
+      tags: [Admin]
+      summary: The signed-in staff member's last 10 lookups (WA-P7-E01)
+      description: Read from the audit log. When, by what (email or user ID) and whether it matched; never the searched value. Cache-Control no-store.
+      security:
+        - StaffBearer: []
+      responses:
+        '200':
+          description: Newest first
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffRecentLookups'
+        '401':
+          description: Missing or invalid staff credential
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /api/admin/users/{userId}/sessions:
+    delete:
+      operationId: signOutUserEverywhere
+      tags: [Admin]
+      summary: End every session of one user (WA-P7-E01)
+      description: Deletes all sessions and writes audit staff.user_sign_out_all in the same transaction. The account stays usable; the person signs in again.
+      security:
+        - StaffBearer: []
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Signed out everywhere
+        '400':
+          description: userId is not a UUID
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '401':
+          description: Missing or invalid staff credential
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: No such user (USER_NOT_FOUND)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /api/admin/users/{userId}/lock:
+    put:
+      operationId: lockUserAccount
+      tags: [Admin]
+      summary: Lock one account (WA-P7-E01)
+      description: Sets lockedAt (kept if already locked), deletes every session and writes audit staff.user_lock, in one transaction under the user row lock shared with sign-in. A locked account cannot sign in (ACCOUNT_LOCKED after a correct password); its data is kept. Cache-Control no-store.
+      security:
+        - StaffBearer: []
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The account after locking
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffUserLookupResponse'
+        '400':
+          description: userId is not a UUID
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '401':
+          description: Missing or invalid staff credential
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: No such user (USER_NOT_FOUND)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+    delete:
+      operationId: unlockUserAccount
+      tags: [Admin]
+      summary: Unlock one account (WA-P7-E01)
+      description: Clears lockedAt and writes audit staff.user_unlock in one transaction. Cache-Control no-store.
+      security:
+        - StaffBearer: []
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The account after unlocking
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffUserLookupResponse'
+        '400':
+          description: userId is not a UUID
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '401':
+          description: Missing or invalid staff credential
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: No such user (USER_NOT_FOUND)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /api/admin/audit-events:
+    get:
+      operationId: listAuditEvents
+      tags: [Admin]
+      summary: Read the audit log (WA-P7-E01)
+      description: Newest first. Rows carry ids and event keys only, never user content. The table is append-only in the database (UPDATE, DELETE and TRUNCATE are refused by a trigger). Cache-Control no-store.
+      security:
+        - StaffBearer: []
+      parameters:
+        - name: actorType
+          in: query
+          schema:
+            type: string
+            enum: [staff, user, system]
+        - name: action
+          in: query
+          description: Exact event key, e.g. staff.user_lock.
+          schema:
+            type: string
+            pattern: '^[a-z_]+(\.[a-z_]+)*$'
+        - name: q
+          in: query
+          description: A full UUID matches actor or target; other text matches part of the event key (case-insensitive).
+          schema:
+            type: string
+            maxLength: 100
+        - name: days
+          in: query
+          schema:
+            type: integer
+            enum: [1, 7, 30, 90]
+            default: 7
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100000
+            default: 1
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 500
+            default: 50
+      responses:
+        '200':
+          description: One page of events and the total that match
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminAuditEventPage'
+        '400':
+          description: Invalid filter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '401':
+          description: Missing or invalid staff credential
           content:
             application/json:
               schema:
@@ -6284,6 +6490,12 @@ paths:
                 $ref: '#/components/schemas/ErrorEnvelope'
         '401':
           description: Missing/expired/revoked session, or incorrect credentials.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: WA-P7-E01. Correct password, but staff locked the account (ACCOUNT_LOCKED). A wrong password on a locked account still gets 401.
           content:
             application/json:
               schema:
@@ -11538,6 +11750,82 @@ components:
         createdAt:
           type: string
           format: date-time
+        emailVerifiedAt:
+          type: [string, 'null']
+          format: date-time
+          description: WA-P7-E01. Null until the person confirms their email.
+        lockedAt:
+          type: [string, 'null']
+          format: date-time
+          description: WA-P7-E01. Set while staff keep the account locked.
+    StaffRecentLookups:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          maxItems: 10
+          items:
+            type: object
+            additionalProperties: false
+            required: [occurredAt, by, found]
+            properties:
+              occurredAt:
+                type: string
+                format: date-time
+              by:
+                type: [string, 'null']
+                enum: [email, user_id, null]
+                description: What was searched (never the value). Null for lookups recorded before WA-P7-E01.
+              found:
+                type: boolean
+    AdminAuditEventPage:
+      type: object
+      additionalProperties: false
+      required: [total, page, pageSize, items]
+      properties:
+        total:
+          type: integer
+          minimum: 0
+        page:
+          type: integer
+          minimum: 1
+        pageSize:
+          type: integer
+          minimum: 1
+          maximum: 500
+        items:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [id, occurredAt, actorType, actorId, action, targetType, targetId, outcome]
+            properties:
+              id:
+                type: string
+                format: uuid
+              occurredAt:
+                type: string
+                format: date-time
+              actorType:
+                type: string
+                enum: [staff, user, system]
+              actorId:
+                type: [string, 'null']
+                format: uuid
+              action:
+                type: string
+                example: staff.user_lookup
+              targetType:
+                type: string
+                example: user
+              targetId:
+                type: [string, 'null']
+                format: uuid
+              outcome:
+                type: string
+                enum: [success, failure, denied]
     FxRate:
       type: object
       additionalProperties: false

@@ -45,12 +45,12 @@ Khung: sidebar trái, nội dung bên phải. Đăng nhập bằng staff access 
 |---|---|---|
 | 1 | Đăng nhập | Nền phải wash, lưới mờ |
 | 2 | Tổng quan | Số đếm và biểu đồ (`WA-P7-E01`); tỷ lệ không lỗi lấy từ Sentry |
-| 3 | Người dùng | Khoá tài khoản, đăng xuất từ xa (`WA-P7-E01`). Xoá tài khoản: hướng dẫn tự xoá trong app hoặc trang web xoá tài khoản |
+| 3 | Người dùng | Không (khoá, đăng xuất mọi thiết bị, tra cứu gần đây có từ `WA-P7-E01`). Xoá tài khoản: hướng dẫn tự xoá trong app hoặc trang web xoá tài khoản |
 | 4, 4b | Cờ và cấu hình, sửa giá trị (popup) | Có API |
 | 5 | Góp ý | Danh sách, chi tiết, trạng thái (hiện chỉ có `POST /feedback`) |
 | 6 | Gợi ý danh mục | Có API |
 | 7 | Nội dung | Lưu FAQ và văn bản pháp lý có phiên bản (`WA-P7-E01`) |
-| 8 | Nhật ký | API đọc nhật ký; bảng nhật ký chưa chống sửa/xoá |
+| 8 | Nhật ký | Không (API đọc và chống sửa/xoá có từ `WA-P7-E01`) |
 
 ## W3 · Web app
 

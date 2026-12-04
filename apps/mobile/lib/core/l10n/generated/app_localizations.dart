@@ -193,6 +193,12 @@ abstract class S {
   /// **'Session expired, was revoked, or PIN attempts exceeded. Please sign in again.'**
   String get authExpired;
 
+  /// No description provided for @authAccountLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'This account is locked for now. Contact Freeva support to unlock it.'**
+  String get authAccountLocked;
+
   /// No description provided for @authBiometricReason.
   ///
   /// In en, this message translates to:

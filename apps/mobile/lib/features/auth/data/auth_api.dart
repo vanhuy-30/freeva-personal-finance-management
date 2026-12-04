@@ -123,6 +123,9 @@ class HttpAuthApi implements AuthApi {
             AuthError.expired,
           // Signed in but refused: the current password was wrong.
           403 when token != null => AuthError.credentials,
+          // WA-P7-E01: right password, but staff locked the account.
+          403 when _errorCode(response.body) == 'ACCOUNT_LOCKED' =>
+            AuthError.accountLocked,
           429 => AuthError.rateLimited,
           400 =>
             _errorCode(response.body) == 'CATEGORY_KIND_MISMATCH'

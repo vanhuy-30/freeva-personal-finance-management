@@ -37,6 +37,15 @@ export const unauthorized = () =>
     },
   });
 
+/** WA-P7-E01: staff locked the account. Only said after a correct password. */
+export const accountLocked = () =>
+  new ForbiddenException({
+    error: {
+      code: 'ACCOUNT_LOCKED',
+      message: 'This account is locked',
+    },
+  });
+
 @Injectable()
 export class AuthService {
   constructor(
@@ -140,6 +149,7 @@ export class AuthService {
       password,
     );
     if (!valid || !user?.passwordHash) throw unauthorized();
+    if (user.lockedAt) throw accountLocked();
     const accessToken = this.crypto.token();
     const session = await this.repository.createSession(
       user.id,

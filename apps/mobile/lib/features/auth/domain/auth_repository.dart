@@ -47,6 +47,9 @@ enum AuthError {
   unavailable,
   wrongPin,
   expired,
+
+  /// WA-P7-E01: staff locked the account; sign-in is refused until they unlock it.
+  accountLocked,
 }
 
 class AuthFailure {

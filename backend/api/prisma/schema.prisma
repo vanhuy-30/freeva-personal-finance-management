@@ -149,6 +149,8 @@ model User {
   categoryIconsRefreshedAt DateTime? @db.Timestamptz
   /// PRD-P5-E01: user switch for category suggestions, insights and spending forecast. Off = those APIs return nothing.
   autoSuggestEnabled       Boolean   @default(true)
+  /// WA-P7-E01: set by staff. A locked account has no sessions and cannot sign in; data is kept.
+  lockedAt                 DateTime? @db.Timestamptz
 
   oauthIdentities OAuthIdentity[]
   authTokens      AuthToken[]

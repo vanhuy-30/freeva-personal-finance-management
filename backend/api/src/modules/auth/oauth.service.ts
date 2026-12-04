@@ -7,7 +7,7 @@ import {
   type OAuthVerifier,
 } from './domain/oauth';
 import { AuthCrypto } from './infrastructure/auth-crypto';
-import { unauthorized } from './auth.service';
+import { accountLocked, unauthorized } from './auth.service';
 
 @Injectable()
 export class OAuthService {
@@ -43,6 +43,7 @@ export class OAuthService {
       this.crypto.digest(accessToken),
       new Date(Date.now() + 7 * 24 * 60 * 60_000),
     );
+    if (session === 'locked') throw accountLocked();
     if (!session) throw unauthorized();
     return {
       accessToken,

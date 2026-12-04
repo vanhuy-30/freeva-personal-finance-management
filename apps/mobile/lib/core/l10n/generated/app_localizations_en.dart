@@ -66,6 +66,10 @@ class SEn extends S {
       'Session expired, was revoked, or PIN attempts exceeded. Please sign in again.';
 
   @override
+  String get authAccountLocked =>
+      'This account is locked for now. Contact Freeva support to unlock it.';
+
+  @override
   String get authBiometricReason => 'Authenticate to unlock Freeva';
 
   @override

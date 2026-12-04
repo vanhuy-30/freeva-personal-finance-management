@@ -14,6 +14,7 @@ import { API_LINK_PAGES } from '../src/modules/auth/auth-link';
 import { AuthMailWorker } from '../src/modules/auth/infrastructure/auth-mail.worker';
 import { PrismaProfileRepository } from '../src/modules/profile/infrastructure/prisma-profile.repository';
 import { PrismaAuthRepository } from '../src/modules/auth/infrastructure/prisma-auth.repository';
+import { purgeAuditEvents } from './support/audit-purge';
 
 const oauthVerify = jest.fn();
 const sendMail = jest
@@ -118,7 +119,7 @@ describe('BE-P1-001 / BE-P1-002 HTTP + PostgreSQL', () => {
   beforeEach(async () => {
     oauthVerify.mockReset();
     await prisma.oAuthChallenge.deleteMany();
-    await prisma.auditEvent.deleteMany();
+    await purgeAuditEvents(prisma);
     await prisma.authRateLimit.deleteMany();
     await prisma.authMailJob.deleteMany();
     await prisma.authToken.deleteMany();

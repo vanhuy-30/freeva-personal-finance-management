@@ -66,6 +66,10 @@ class SVi extends S {
       'Phiên hết hạn, bị thu hồi hoặc PIN sai quá giới hạn. Vui lòng đăng nhập lại.';
 
   @override
+  String get authAccountLocked =>
+      'Tài khoản này đang tạm khoá. Liên hệ hỗ trợ Freeva để mở lại nhé.';
+
+  @override
   String get authBiometricReason => 'Xác thực để mở khóa Freeva';
 
   @override
