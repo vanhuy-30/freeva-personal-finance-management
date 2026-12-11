@@ -19,7 +19,7 @@ export function Toc({ items }: { items: TocItem[] }) {
     return () => observer.disconnect();
   }, [items]);
   return (
-    <nav className="toc" aria-label="Mục lục" style={{ position: "sticky", top: 24, display: "flex", flexDirection: "column", gap: 2, maxHeight: "calc(100vh - 48px)", overflowY: "auto", scrollbarWidth: "thin" }}>
+    <nav className="toc" aria-label="Mục lục" style={{ position: "sticky", top: "calc(var(--web-header-h) + 24px)", display: "flex", flexDirection: "column", gap: 2, maxHeight: "calc(100vh - var(--web-header-h) - 48px)", overflowY: "auto", scrollbarWidth: "thin" }}>
       <span style={{ fontSize: 14, lineHeight: "20px", fontWeight: 600, color: "var(--web-ink)", padding: "0 12px 10px 12px" }}>Mục lục</span>
       {items.map((i) => (
         <a key={i.id} href={`#${i.id}`} className={i.id === active ? "on" : undefined} aria-current={i.id === active ? "location" : undefined}>

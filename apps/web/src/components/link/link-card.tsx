@@ -19,7 +19,7 @@ export function LinkShell({ children }: { children: ReactNode }) {
   return (
     <>
       <SiteHeader minimal />
-      <main className="link-main">
+      <main id="main" className="link-main">
         <div aria-hidden="true" className="link-glow" />
         {children}
         <span style={{ position: "relative", fontSize: 14, color: "var(--web-caption)" }}>
