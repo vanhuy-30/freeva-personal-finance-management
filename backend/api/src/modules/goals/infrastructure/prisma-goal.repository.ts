@@ -111,12 +111,15 @@ export class PrismaGoalRepository implements GoalRepository {
   async previewContext(userId: string): Promise<{ today: string; income: DeclaredIncome }> {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
-      select: { timezone: true, defaultCurrencyCode: true, declaredIncomeMinMinor: true, declaredIncomeMaxMinor: true },
+      select: {
+        timezone: true, defaultCurrencyCode: true, declaredIncomeMinMinor: true, declaredIncomeMaxMinor: true, declaredIncomeCurrencyCode: true,
+      },
     });
     if (!user) throw new GoalError('VALIDATION_ERROR');
+    // BE-P6-003: the band is in its own currency; the share is only given for a goal in that currency.
     return {
       today: todayInTimeZone(user.timezone, new Date()),
-      income: { currencyCode: user.defaultCurrencyCode.trim(), midpointMinor: declaredMidpoint(user) },
+      income: { currencyCode: (user.declaredIncomeCurrencyCode ?? user.defaultCurrencyCode).trim(), midpointMinor: declaredMidpoint(user) },
     };
   }
 

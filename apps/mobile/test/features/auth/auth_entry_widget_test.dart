@@ -148,12 +148,13 @@ void main() {
         await tester.tap(done);
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull, reason: '$locale goals');
-        // Goals (skip) → income (10–20 million, continue) → saving ("Khác",
-        // then skip) → Hoàn tất.
+        // Goals (skip) → currency (continue) → income (10–20 million,
+        // continue) → saving ("Khác", then skip) → Hoàn tất.
         final vi = locale == 'vi';
         final skips = vi
-            ? ['Để sau', '10 – 20 triệu', 'Tiếp tục', 'Khác', 'Để sau']
-            : ['Later', '10 – 20 million', 'Continue', 'Other', 'Later'];
+            ? ['Để sau', 'Tiếp tục', '10 – 20 triệu', 'Tiếp tục', 'Khác']
+            : ['Later', 'Continue', '10 – 20 million', 'Continue', 'Other'];
+        skips.add(vi ? 'Để sau' : 'Later');
         for (final (i, label) in skips.indexed) {
           final skip = find.text(label);
           await tester.ensureVisible(skip);

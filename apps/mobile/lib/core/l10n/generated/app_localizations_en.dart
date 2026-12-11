@@ -3213,6 +3213,13 @@ class SEn extends S {
   String get onbGoalHabits => 'Build better money habits';
 
   @override
+  String get onbCurrencyTitle => 'Set your default currency';
+
+  @override
+  String get onbCurrencySub =>
+      'Balances, budgets and goals show in this currency. You can change it later in Me.';
+
+  @override
   String get onbIncomeTitle => 'What is your monthly income?';
 
   @override
@@ -3236,6 +3243,21 @@ class SEn extends S {
   @override
   String incomeBandOver(String amount) {
     return 'Over $amount million';
+  }
+
+  @override
+  String incomeBandUnderAmount(String amount) {
+    return 'Under $amount';
+  }
+
+  @override
+  String incomeBandOverAmount(String amount) {
+    return 'Over $amount';
+  }
+
+  @override
+  String incomeBandRange(String from, String to, String symbol) {
+    return '$from – $to $symbol';
   }
 
   @override

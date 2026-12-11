@@ -3164,6 +3164,13 @@ class SVi extends S {
   String get onbGoalHabits => 'Cải thiện thói quen tài chính';
 
   @override
+  String get onbCurrencyTitle => 'Thiết lập loại tiền tệ mặc định cho bạn';
+
+  @override
+  String get onbCurrencySub =>
+      'Số dư, ngân sách và mục tiêu sẽ hiện theo tiền tệ này. Bạn có thể đổi lại trong Cá nhân.';
+
+  @override
   String get onbIncomeTitle => 'Thu nhập hàng tháng của bạn là bao nhiêu?';
 
   @override
@@ -3187,6 +3194,21 @@ class SVi extends S {
   @override
   String incomeBandOver(String amount) {
     return 'Trên $amount triệu';
+  }
+
+  @override
+  String incomeBandUnderAmount(String amount) {
+    return 'Dưới $amount';
+  }
+
+  @override
+  String incomeBandOverAmount(String amount) {
+    return 'Trên $amount';
+  }
+
+  @override
+  String incomeBandRange(String from, String to, String symbol) {
+    return '$from – $to $symbol';
   }
 
   @override

@@ -8,6 +8,7 @@ import '../../../goals/presentation/widgets/goal_look.dart';
 import '../../../server_config/domain/app_limits.dart';
 import '../../../onboarding/domain/pending_goal_use_cases.dart';
 import '../../../onboarding/presentation/viewmodels/onboarding_view_model.dart';
+import '../../../onboarding/presentation/widgets/currency_step.dart';
 import '../../../onboarding/presentation/widgets/done_step.dart';
 import '../../../onboarding/presentation/widgets/goals_step.dart';
 import '../../../onboarding/presentation/widgets/income_step.dart';
@@ -17,7 +18,7 @@ import '../../../settings/presentation/viewmodels/settings_view_model.dart';
 import '../viewmodels/auth_view_model.dart';
 import '../widgets/verify_email_step.dart';
 
-enum SetupStep { verify, goals, income, saving, done }
+enum SetupStep { verify, goals, currency, income, saving, done }
 
 /// First run after sign-up: confirm email, three questions (goals, income
 /// band, saving goal), then Hoàn tất. Every step can be skipped or left;
@@ -64,9 +65,16 @@ class _SetupPageState extends State<SetupPage> {
 
   void _go(SetupStep step) => setState(() => _step = step);
 
+  /// The income question is left out for a currency without bands.
+  void _afterCurrency() =>
+      _go(_answers.hasIncomeQuestion ? SetupStep.income : SetupStep.saving);
+
   /// The questions are over (answered or skipped): record it and show
   /// Hoàn tất.
   void _toDone() {
+    // A currency send that failed goes out once more (it is queued after the
+    // other answers).
+    unawaited(_answers.saveCurrency());
     unawaited(getIt<SettingsViewModel>().completeOnboarding());
     _go(SetupStep.done);
   }
@@ -77,8 +85,10 @@ class _SetupPageState extends State<SetupPage> {
     // The question screens have no back button on the boards; the system
     // back goes to the previous question instead of leaving setup.
     final previous = switch (_step) {
-      SetupStep.income => SetupStep.goals,
-      SetupStep.saving => SetupStep.income,
+      SetupStep.currency => SetupStep.goals,
+      SetupStep.income => SetupStep.currency,
+      SetupStep.saving =>
+        _answers.hasIncomeQuestion ? SetupStep.income : SetupStep.currency,
       _ => null,
     };
     return PopScope(
@@ -100,9 +110,20 @@ class _SetupPageState extends State<SetupPage> {
         model: _answers,
         onNext: () {
           unawaited(_answers.saveGoals());
-          _go(SetupStep.income);
+          _go(SetupStep.currency);
         },
-        onSkip: () => _go(SetupStep.income),
+        onSkip: () => _go(SetupStep.currency),
+      ),
+      SetupStep.currency => CurrencyStep(
+        model: _answers,
+        onNext: () {
+          unawaited(_answers.saveCurrency());
+          _afterCurrency();
+        },
+        onSkip: () {
+          _answers.skipCurrency();
+          _afterCurrency();
+        },
       ),
       SetupStep.income => IncomeStep(
         model: _answers,

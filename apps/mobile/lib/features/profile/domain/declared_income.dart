@@ -1,13 +1,22 @@
-/// Monthly income the user stated as a band (first-run question 2, Cá nhân),
-/// in minor units of the profile currency. Kept apart from actual income,
+/// Monthly income the user stated as a band (first-run income question, Cá
+/// nhân), in minor units of [currencyCode] (MOB-P6-005; null from an older
+/// server, which meant the profile currency). Kept apart from actual income,
 /// which comes from recorded transactions. [maxMinor] is null for the open
 /// top band ("Trên 40 triệu"); an account from before bands has min == max.
 class DeclaredIncome {
-  DeclaredIncome({required this.minMinor, this.maxMinor, BigInt? midpointMinor})
-    : midpointMinor = midpointMinor ?? midpointOf(minMinor, maxMinor);
+  DeclaredIncome({
+    required this.minMinor,
+    this.maxMinor,
+    BigInt? midpointMinor,
+    this.currencyCode,
+  }) : midpointMinor = midpointMinor ?? midpointOf(minMinor, maxMinor);
 
   final BigInt minMinor;
   final BigInt? maxMinor;
+
+  /// Set by the server; a band the app sends is stored in the currency sent
+  /// with it or in the profile currency.
+  final String? currencyCode;
 
   /// What suggestions use (server rule, mirrored in [midpointOf]).
   final BigInt midpointMinor;
@@ -42,6 +51,9 @@ class DeclaredIncome {
       minMinor: min,
       maxMinor: max,
       midpointMinor: _minor(json['midpointMinor']),
+      currencyCode: json['currencyCode'] is String
+          ? json['currencyCode'] as String
+          : null,
     );
   }
 
@@ -53,7 +65,7 @@ class DeclaredIncome {
   }
 }
 
-/// Bands between the configured bounds (server `onboarding.incomeBandsVnd`):
+/// Bands between the configured bounds (server `onboarding.incomeBands…`):
 /// [5M, 10M] → under 5M, 5–10M, over 10M. Bounds that are not strictly
 /// increasing and positive are dropped.
 List<DeclaredIncome> incomeBandsFrom(List<BigInt> bounds) {

@@ -8,11 +8,11 @@ import '../../domain/declared_income.dart';
 import 'income_band_label.dart';
 
 /// Income bands as one radio list (board ObIncome), ending with "Không muốn
-/// chia sẻ". Used on question 2 and in the Cá nhân income sheet.
+/// chia sẻ". Used on the income question and in the Cá nhân income sheet.
 class IncomeBandList extends StatelessWidget {
   const IncomeBandList({
     required this.bands,
-    required this.digits,
+    required this.currency,
     required this.selected,
     required this.notShared,
     required this.onBand,
@@ -21,7 +21,9 @@ class IncomeBandList extends StatelessWidget {
   });
 
   final List<DeclaredIncome> bands;
-  final int digits;
+
+  /// Currency of [bands]; labels follow it.
+  final String currency;
   final DeclaredIncome? selected;
   final bool notShared;
   final ValueChanged<DeclaredIncome> onBand;
@@ -34,12 +36,12 @@ class IncomeBandList extends StatelessWidget {
     final locale = Localizations.localeOf(context).toString();
     final rows = <Widget>[
       for (final band in bands)
-        _BandRow(
-          label: incomeBandLabel(s, band, digits, locale),
+        RadioRow(
+          label: incomeBandLabel(s, band, currency, locale),
           selected: band.sameBand(selected),
           onTap: () => onBand(band),
         ),
-      _BandRow(
+      RadioRow(
         label: s.incomeBandNone,
         selected: notShared,
         muted: true,
@@ -69,19 +71,25 @@ class IncomeBandList extends StatelessWidget {
   }
 }
 
-/// 52 high, 8/16 padding, 15/500 label (600 when picked on a blue wash),
-/// 22 radio at the end.
-class _BandRow extends StatelessWidget {
-  const _BandRow({
+/// One row of a radio list (boards ObIncome, ObCurrency): 52 high, 8/16
+/// padding, 15/500 label (600 when picked on a blue wash), 22 radio at the
+/// end. [leading] sits before the label, [detail] after it (12 gaps).
+class RadioRow extends StatelessWidget {
+  const RadioRow({
     required this.label,
     required this.selected,
     required this.onTap,
     this.muted = false,
+    this.leading,
+    this.detail,
+    super.key,
   });
 
   final String label;
   final bool selected;
   final VoidCallback onTap;
+  final Widget? leading;
+  final Widget? detail;
 
   /// "Không muốn chia sẻ" reads in the secondary colour.
   final bool muted;
@@ -107,6 +115,10 @@ class _BandRow extends StatelessWidget {
               ),
               child: Row(
                 children: [
+                  if (leading != null) ...[
+                    leading!,
+                    const SizedBox(width: FreevaSpace.s3),
+                  ],
                   Expanded(
                     child: Text(
                       label,
@@ -120,6 +132,10 @@ class _BandRow extends StatelessWidget {
                       ),
                     ),
                   ),
+                  if (detail != null) ...[
+                    const SizedBox(width: FreevaSpace.s3),
+                    detail!,
+                  ],
                   const SizedBox(width: FreevaSpace.s3),
                   ExcludeSemantics(
                     child: AnimatedContainer(

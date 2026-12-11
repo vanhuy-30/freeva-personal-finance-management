@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/core/widgets/freeva_switch.dart';
 import 'package:mobile/core/di/injection.dart';
 import 'package:mobile/features/auth/domain/auth_repository.dart';
+import 'package:mobile/features/profile/domain/declared_income.dart';
 import 'package:mobile/features/profile/presentation/pages/profile_page.dart';
 import 'package:mobile/features/settings/domain/app_preferences.dart';
 import 'package:mobile/features/settings/presentation/pages/change_password_page.dart';
@@ -90,6 +91,92 @@ void main() {
       await tester.pumpAndSettle();
       expect(g.profile.saved?.fiscalDay, 15);
       expect(g.profiles.saves, 2);
+    });
+
+    testWidgets('MOB-P6-005 the currency sheet lists names, codes and '
+        'symbols in the server order', (tester) async {
+      tall(tester);
+      await tester.pumpWidget(g.app(const MoneySettingsPage()));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Tiền tệ mặc định'));
+      await tester.pumpAndSettle();
+      expect(find.text('Đồng Việt Nam'), findsOneWidget);
+      expect(find.text(r'$'), findsOneWidget);
+      await tester.tap(find.text('Đô la Mỹ'));
+      await tester.pumpAndSettle();
+      expect(g.profile.saved?.currency, 'USD');
+    });
+
+    testWidgets('MOB-P6-005 income shows in the currency it was declared in; '
+        'the sheet offers the account currency bands', (tester) async {
+      tall(tester);
+      g.profiles.value = g.profiles.value.withDeclaredIncome(
+        DeclaredIncome(
+          minMinor: BigInt.from(100000),
+          maxMinor: BigInt.from(250000),
+          currencyCode: 'USD',
+        ),
+      );
+      await g.profile.load();
+      await tester.pumpWidget(g.app(const MoneySettingsPage()));
+      await tester.pumpAndSettle();
+      expect(find.text(r'1.000 – 2.500 $'), findsOneWidget);
+      await tester.tap(find.text('Thu nhập hàng tháng'));
+      await tester.pumpAndSettle();
+      expect(find.text('10 – 20 triệu'), findsOneWidget);
+      // The USD band is not one of these, so none is marked.
+      for (final label in [
+        'Dưới 5 triệu',
+        '5 – 10 triệu',
+        '10 – 20 triệu',
+        '20 – 40 triệu',
+        'Trên 40 triệu',
+      ]) {
+        expect(
+          tester.getSemantics(find.text(label)),
+          isSemantics(isChecked: false),
+          reason: label,
+        );
+      }
+    });
+
+    testWidgets('MOB-P6-005 no income sheet for a currency without bands', (
+      tester,
+    ) async {
+      tall(tester);
+      g.profiles.value = g.profiles.value.copyWith(currency: 'GBP');
+      await g.profile.load();
+      await tester.pumpWidget(g.app(const MoneySettingsPage()));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Thu nhập hàng tháng'));
+      await tester.pumpAndSettle();
+      expect(find.text('Không muốn chia sẻ'), findsNothing);
+    });
+
+    testWidgets('MOB-P6-005 a band kept from before can still be cleared in a '
+        'currency without bands', (tester) async {
+      tall(tester);
+      g.profiles.value = g.profiles.value
+          .withDeclaredIncome(
+            DeclaredIncome(
+              minMinor: BigInt.from(10000000),
+              maxMinor: BigInt.from(20000000),
+              currencyCode: 'VND',
+            ),
+          )
+          .copyWith(currency: 'GBP');
+      await g.profile.load();
+      await tester.pumpWidget(g.app(const MoneySettingsPage()));
+      await tester.pumpAndSettle();
+      expect(find.text('10 – 20 triệu'), findsOneWidget);
+      await tester.tap(find.text('Thu nhập hàng tháng'));
+      await tester.pumpAndSettle();
+      // Only "Không muốn chia sẻ": no bands to pick in GBP.
+      expect(find.text('Dưới 5 triệu'), findsNothing);
+      await tester.tap(find.text('Không muốn chia sẻ'));
+      await tester.pumpAndSettle();
+      expect(g.profiles.incomes, [null]);
+      expect(find.text('Chưa đặt'), findsOneWidget);
     });
 
     testWidgets('a failed save puts the old value back and says so', (

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:mobile/core/theme/lucide_icons.g.dart';
 
+import '../../../../core/money/currency_catalog.dart';
+import '../../../../core/money/money_text.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/money/money_input_formatter.dart';
 import '../../../../core/theme/theme_context.dart';
@@ -39,6 +41,25 @@ class _SavingStepState extends State<SavingStep> {
 
   OnboardingViewModel get model => widget.model;
 
+  var _seeded = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // The step is built anew each time it is entered: show the amount the
+    // model still holds (cleared when the currency changed).
+    if (_seeded) return;
+    _seeded = true;
+    final target = model.targetMinor;
+    if (target > BigInt.zero) {
+      _target.text = formatMoneyText(
+        target,
+        model.digits,
+        Localizations.localeOf(context).toString(),
+      );
+    }
+  }
+
   @override
   void dispose() {
     _target.dispose();
@@ -66,7 +87,7 @@ class _SavingStepState extends State<SavingStep> {
       builder: (context, _) {
         final date = model.savingDate;
         return OnboardingFrame(
-          step: 3,
+          step: 4,
           title: s.onbSavingTitle,
           skipLabel: s.authLaterLink,
           onSkip: widget.onSkip,
@@ -108,6 +129,7 @@ class _SavingStepState extends State<SavingStep> {
               first: FreevaTextField(
                 label: s.onbSavingTarget,
                 controller: _target,
+                suffix: CurrencyCatalog.current.symbol(model.currency),
                 tabular: true,
                 keyboardType: TextInputType.numberWithOptions(
                   decimal: model.digits > 0,

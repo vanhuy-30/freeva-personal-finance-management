@@ -102,7 +102,7 @@ void main() {
     },
   );
   testWidgets(
-    'first-run setup: email, three questions, Hoàn tất, then the app',
+    'first-run setup: email, four questions, Hoàn tất, then the app',
     (tester) async {
       tester.view.physicalSize = const Size(390, 1200);
       tester.view.devicePixelRatio = 1;
@@ -115,20 +115,35 @@ void main() {
       await tester.tap(find.text('Xong'));
       await tester.pumpAndSettle();
       expect(find.text('Bạn muốn Freeva giúp gì cho mình?'), findsOneWidget);
-      expect(find.text('1/3'), findsOneWidget);
+      expect(find.text('1/4'), findsOneWidget);
       await tester.tap(find.text('Để sau'));
+      await tester.pumpAndSettle();
+      // MOB-P6-005: the currency comes before the income question.
+      expect(
+        find.text('Thiết lập loại tiền tệ mặc định cho bạn'),
+        findsOneWidget,
+      );
+      expect(find.text('2/4'), findsOneWidget);
+      await tester.tap(find.text('Đô la Mỹ'));
+      await tester.tap(find.text('Tiếp tục'));
       await tester.pumpAndSettle();
       expect(
         find.text('Thu nhập hàng tháng của bạn là bao nhiêu?'),
         findsOneWidget,
       );
+      expect(find.text(r'1.000 – 2.500 $'), findsOneWidget);
       // System back returns to the previous question.
       final dynamic widgetsApp = tester.state(find.byType(WidgetsApp));
       await widgetsApp.didPopRoute();
       await tester.pumpAndSettle();
-      expect(find.text('Bạn muốn Freeva giúp gì cho mình?'), findsOneWidget);
-      await tester.tap(find.text('Để sau'));
+      expect(
+        find.text('Thiết lập loại tiền tệ mặc định cho bạn'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Đồng Việt Nam'));
+      await tester.tap(find.text('Tiếp tục'));
       await tester.pumpAndSettle();
+      expect(find.text('10 – 20 triệu'), findsOneWidget);
       await tester.tap(find.text('Không muốn chia sẻ'));
       await tester.tap(find.text('Tiếp tục'));
       await tester.pumpAndSettle();
@@ -150,6 +165,47 @@ void main() {
       expect(find.text('protected content'), findsOneWidget);
     },
   );
+  testWidgets('MOB-P6-005 the typed amount is still shown after going back '
+      'a question, and cleared with another currency', (tester) async {
+    tester.view.physicalSize = const Size(390, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    model.stage = AuthStage.setup;
+    await tester.pumpWidget(app());
+    Future<void> tap(String text) async {
+      await tester.tap(find.text(text));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> back() async {
+      final dynamic widgetsApp = tester.state(find.byType(WidgetsApp));
+      await widgetsApp.didPopRoute();
+      await tester.pumpAndSettle();
+    }
+
+    String amount() =>
+        tester.widget<TextField>(find.byType(TextField).last).controller!.text;
+
+    await tap('Xong');
+    await tap('Để sau');
+    await tap('Tiếp tục');
+    await tap('10 – 20 triệu');
+    await tap('Tiếp tục');
+    await tester.enterText(find.byType(TextField).last, '60000000');
+    await tester.pumpAndSettle();
+    expect(amount(), '60.000.000');
+    await back();
+    await tap('Tiếp tục');
+    expect(amount(), '60.000.000');
+    await back();
+    await back();
+    await tap('Đô la Mỹ');
+    await tap('Tiếp tục');
+    await tap('Không muốn chia sẻ');
+    await tap('Tiếp tục');
+    expect(amount(), isEmpty);
+  });
   testWidgets('without a PIN, backgrounding never locks the app', (
     tester,
   ) async {

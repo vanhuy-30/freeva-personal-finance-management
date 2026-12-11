@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Web v2 · Hướng B · Trang trắng, khối màu</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFFFFF}
+*{box-sizing:border-box}
+a{color:#3F67D1}
+a:hover{color:#3352AA}
+.num{font-variant-numeric:tabular-nums}
+.wrap{max-width:1240px;margin:0 auto;padding:0 40px}
+.navlinks a{color:#4A5272;text-decoration:none;font-size:15px;font-weight:500}
+.navlinks a:hover{color:#1F2544}
+.btn-main{display:inline-flex;align-items:center;height:54px;padding:0 28px;border-radius:16px;background:#1F2544;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;transition:transform .2s ease,background .2s ease}
+.btn-main:hover{color:#FFFFFF;background:#3F67D1;transform:translateY(-2px)}
+.btn-line{display:inline-flex;align-items:center;gap:8px;height:54px;padding:0 6px;color:#1F2544;text-decoration:none;font-weight:600;font-size:16px}
+.btn-line:hover{color:#3F67D1}
+.sheen{position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.22) 45%,rgba(255,255,255,0) 60%);background-size:250% 100%;animation:sheen 7s ease-in-out infinite}
+@keyframes sheen{0%{background-position:120% 0}100%{background-position:-120% 0}}
+.pop{position:absolute;background:#FFFFFF;border-radius:20px;padding:16px 18px;box-shadow:0 24px 60px rgba(31,37,68,.16);animation:float 6s ease-in-out infinite}
+.pop.p2{animation-delay:-3s}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.row{display:flex;gap:18px;padding:22px 24px;border-radius:20px;transition:background .25s ease}
+.row:hover{background:#F6F8FE}
+.row.on{background:#F1F5FE}
+@media (prefers-reduced-motion: reduce){.sheen,.pop{animation:none}}
+@media (max-width:900px){.hero{grid-template-columns:minmax(0,1fr) !important}.story{grid-template-columns:minmax(0,1fr) !important}.navlinks{display:none !important}.pop{display:none}}
+</style>
+</helmet>
+<div style="font-family: 'Be Vietnam Pro', system-ui, sans-serif; color: #1F2544; background: #FFFFFF; overflow: hidden">
+
+<header style="border-bottom: 1px solid #EDF0F7; background: rgba(255,255,255,.9); backdrop-filter: blur(12px)">
+<div class="wrap" style="display: flex; align-items: center; justify-content: space-between; gap: 24px; height: 76px">
+<a href="#" aria-label="Freeva, về trang chủ" style="display: flex; align-items: center"><img src="/_blob/31cbcbace390d5caa98d6ef3336bc4fb" alt="Freeva" style="height: 28px; width: auto; display: block"></a>
+<nav class="navlinks" aria-label="Điều hướng chính" style="display: flex; align-items: center; gap: 36px">
+<a href="#tinh-nang">Tính năng</a>
+<a href="#">Công cụ</a>
+<a href="#">Hỏi đáp</a>
+</nav>
+<a href="#tai-app" style="display: inline-flex; align-items: center; height: 44px; padding: 0 20px; border-radius: 12px; background: #EEF2FD; color: #3F67D1; text-decoration: none; font-size: 15px; font-weight: 600">Tải app</a>
+</div>
+</header>
+
+<section class="wrap hero" style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 56px; align-items: center; padding-top: 72px; padding-bottom: 96px">
+<div style="display: flex; flex-direction: column; gap: 26px">
+<span style="display: inline-flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; color: #3F67D1"><span style="width: 8px; height: 8px; border-radius: 99px; background: #5AB9EA; box-shadow: 0 0 0 5px rgba(90,185,234,.2)"></span>Sắp ra mắt trên iPhone và Android</span>
+<h1 style="margin: 0; font-size: 72px; line-height: 1.04; font-weight: 700; letter-spacing: -2.4px">Biết mình đã tiêu gì, còn bao nhiêu.</h1>
+<p style="margin: 0; max-width: 480px; font-size: 20px; line-height: 1.55; color: #4A5272">Ghi một khoản chi mất vài giây. Không cần liên kết ngân hàng.</p>
+<div style="display: flex; align-items: center; gap: 20px; flex-wrap: wrap; padding-top: 6px">
+<a class="btn-main" href="#tai-app">Tải app</a>
+<a class="btn-line" href="#tinh-nang">Xem tính năng <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
+</div>
+</div>
+
+<div style="position: relative; height: 640px">
+<div style="position: absolute; inset: 0; border-radius: 40px; overflow: hidden; background: linear-gradient(140deg, #5680E9 0%, #5AB9EA 58%, #84CEEB 100%)">
+<div aria-hidden="true" style="position: absolute; width: 520px; height: 520px; left: -160px; bottom: -220px; border-radius: 50%; background: #8860D0; opacity: .55; filter: blur(80px)"></div>
+<div aria-hidden="true" style="position: absolute; width: 360px; height: 360px; right: -80px; top: -120px; border-radius: 50%; background: #C1C8E4; opacity: .5; filter: blur(70px)"></div>
+<div class="sheen" aria-hidden="true"></div>
+</div>
+
+<div style="position: absolute; left: 50%; top: 48px; transform: translateX(-50%); width: 290px; height: 600px; border-radius: 46px; background: #1F2544; padding: 10px; box-shadow: 0 40px 80px rgba(31,37,68,.3)">
+<div style="width: 100%; height: 100%; border-radius: 36px; background: #FFFFFF; overflow: hidden; display: flex; flex-direction: column; gap: 14px; padding: 44px 18px 18px 18px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 19px; font-weight: 700">Tổng quan</span><span style="font-size: 12px; color: #6B7290">Tháng 12</span></div>
+<div style="border-radius: 22px; padding: 16px; background: linear-gradient(135deg, #EAF1FE 0%, #EEF7FD 50%, #F2EDFB 100%); display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 12px; color: #4A5272; font-weight: 500">Tháng này còn tiêu được</span>
+<span class="num" style="font-size: 26px; font-weight: 700; letter-spacing: -.6px">4.131.000 ₫</span>
+<div style="height: 8px; border-radius: 99px; background: rgba(86,128,233,.15); overflow: hidden"><div style="width: 59%; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #5680E9, #5AB9EA)"></div></div>
+<span class="num" style="font-size: 11px; color: #6B7290">Đã tiêu 5.869.000 / 10.000.000 ₫</span>
+</div>
+<div style="display: flex; align-items: flex-end; gap: 8px; height: 70px; padding: 0 4px">
+<div style="flex: 1; height: 40%; border-radius: 6px; background: #DCE5FB"></div>
+<div style="flex: 1; height: 70%; border-radius: 6px; background: #DCE5FB"></div>
+<div style="flex: 1; height: 55%; border-radius: 6px; background: #DCE5FB"></div>
+<div style="flex: 1; height: 90%; border-radius: 6px; background: #5680E9"></div>
+<div style="flex: 1; height: 35%; border-radius: 6px; background: #DCE5FB"></div>
+<div style="flex: 1; height: 60%; border-radius: 6px; background: #DCE5FB"></div>
+<div style="flex: 1; height: 25%; border-radius: 6px; background: #DCE5FB"></div>
+</div>
+<span style="font-size: 13px; font-weight: 600">Hôm nay</span>
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 10px"><span style="width: 34px; height: 34px; border-radius: 11px; background: #FFF3DD; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9A6A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"></path><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17"></path></svg></span><span style="flex: 1; font-size: 13px; font-weight: 500">Cà phê</span><span class="num" style="font-size: 13px; font-weight: 600">−29.000</span></div>
+<div style="display: flex; align-items: center; gap: 10px"><span style="width: 34px; height: 34px; border-radius: 11px; background: #F2EDFB; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7048B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 3c-2 0-3 2-3 5s1 4 3 4v9"></path></svg></span><span style="flex: 1; font-size: 13px; font-weight: 500">Ăn trưa</span><span class="num" style="font-size: 13px; font-weight: 600">−55.000</span></div>
+<div style="display: flex; align-items: center; gap: 10px"><span style="width: 34px; height: 34px; border-radius: 11px; background: #E6F4FC; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2A7FAE" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 16h14l-1.5-6a2 2 0 0 0-2-1.5h-7a2 2 0 0 0-2 1.5z"></path><circle cx="8" cy="17.5" r="1.5"></circle><circle cx="16" cy="17.5" r="1.5"></circle></svg></span><span style="flex: 1; font-size: 13px; font-weight: 500">Đi lại</span><span class="num" style="font-size: 13px; font-weight: 600">−38.000</span></div>
+</div>
+</div>
+</div>
+
+<div class="pop" style="left: -84px; top: 150px; width: 236px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; font-size: 14px"><span style="font-weight: 600">Ăn uống</span><span class="num" style="color: #7048B8; font-weight: 600">80%</span></div>
+<div style="height: 8px; border-radius: 99px; background: #EDE6F8; overflow: hidden"><div style="width: 80%; height: 100%; border-radius: 99px; background: #8860D0"></div></div>
+<span class="num" style="font-size: 12px; color: #4A5272">Còn 800.000 ₫ cho 9 ngày</span>
+</div>
+
+<div class="pop p2" style="right: -24px; bottom: 90px; width: 230px; display: flex; align-items: center; gap: 14px">
+<svg aria-hidden="true" width="50" height="50" viewBox="0 0 52 52"><circle cx="26" cy="26" r="21" fill="none" stroke="#E2E8FA" stroke-width="7"></circle><circle cx="26" cy="26" r="21" fill="none" stroke="#5680E9" stroke-width="7" stroke-linecap="round" stroke-dasharray="82 132" transform="rotate(-90 26 26)"></circle></svg>
+<span style="display: flex; flex-direction: column; gap: 3px"><span style="font-size: 14px; font-weight: 600">Đi Đà Lạt</span><span class="num" style="font-size: 12px; color: #4A5272">6,2 / 10 triệu · 62%</span></span>
+</div>
+</div>
+</section>
+
+<section id="tinh-nang" style="background: linear-gradient(180deg, #FFFFFF 0%, #F5F8FE 18%, #F5F8FE 82%, #FFFFFF 100%); padding: 96px 0 120px 0">
+<div class="wrap story" style="display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 64px; align-items: start">
+<div style="display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; flex-direction: column; gap: 12px; padding-left: 24px">
+<h2 style="margin: 0; font-size: 46px; line-height: 1.1; font-weight: 700; letter-spacing: -1.4px">Freeva có gì</h2>
+<p style="margin: 0; font-size: 18px; color: #4A5272">Những phần bạn sẽ mở mỗi ngày.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<div class="row on"><span class="num" style="font-size: 14px; font-weight: 700; color: #3F67D1; padding-top: 4px">01</span><span style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 22px; font-weight: 700">Ghi chi tiêu</span><span style="font-size: 16px; line-height: 1.5; color: #4A5272">Gõ số, chọn danh mục là xong. Danh mục hay dùng luôn nằm ở đầu.</span></span></div>
+<div class="row"><span class="num" style="font-size: 14px; font-weight: 700; color: #8A91AD; padding-top: 4px">02</span><span style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 22px; font-weight: 700; color: #4A5272">Ngân sách</span></span></div>
+<div class="row"><span class="num" style="font-size: 14px; font-weight: 700; color: #8A91AD; padding-top: 4px">03</span><span style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 22px; font-weight: 700; color: #4A5272">Báo cáo</span></span></div>
+<div class="row"><span class="num" style="font-size: 14px; font-weight: 700; color: #8A91AD; padding-top: 4px">04</span><span style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 22px; font-weight: 700; color: #4A5272">Mục tiêu</span></span></div>
+<div class="row"><span class="num" style="font-size: 14px; font-weight: 700; color: #8A91AD; padding-top: 4px">05</span><span style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 22px; font-weight: 700; color: #4A5272">Nhiều ví</span></span></div>
+</div>
+</div>
+
+<div style="position: relative; height: 560px; border-radius: 36px; background: linear-gradient(160deg, #EAF1FE 0%, #E9F6FD 55%, #F0EBFB 100%); display: flex; align-items: center; justify-content: center; overflow: hidden">
+<div aria-hidden="true" style="position: absolute; width: 380px; height: 380px; right: -100px; top: -120px; border-radius: 50%; background: #84CEEB; opacity: .45; filter: blur(70px)"></div>
+<div style="position: relative; width: 340px; background: #FFFFFF; border-radius: 28px; padding: 20px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 30px 70px rgba(31,37,68,.14)">
+<div style="display: flex; justify-content: space-between; align-items: center"><span style="font-size: 15px; font-weight: 700">Khoản chi mới</span><span style="font-size: 13px; color: #6B7290">Hôm nay</span></div>
+<span class="num" style="font-size: 40px; font-weight: 700; letter-spacing: -1.4px">29.000 ₫</span>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<span style="height: 36px; padding: 0 14px; border-radius: 99px; background: #1F2544; color: #FFFFFF; display: inline-flex; align-items: center; font-size: 13px; font-weight: 600">Cà phê</span>
+<span style="height: 36px; padding: 0 14px; border-radius: 99px; background: #F3F6FD; display: inline-flex; align-items: center; font-size: 13px; font-weight: 500">Ăn uống</span>
+<span style="height: 36px; padding: 0 14px; border-radius: 99px; background: #F3F6FD; display: inline-flex; align-items: center; font-size: 13px; font-weight: 500">Đi lại</span>
+<span style="height: 36px; padding: 0 14px; border-radius: 99px; background: #F3F6FD; display: inline-flex; align-items: center; font-size: 13px; font-weight: 500">Mua sắm</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+<span class="num" style="height: 42px; border-radius: 12px; background: #F3F6FD; display: flex; align-items: center; justify-content: center; font-weight: 600">7</span>
+<span class="num" style="height: 42px; border-radius: 12px; background: #F3F6FD; display: flex; align-items: center; justify-content: center; font-weight: 600">8</span>
+<span class="num" style="height: 42px; border-radius: 12px; background: #F3F6FD; display: flex; align-items: center; justify-content: center; font-weight: 600">9</span>
+<span class="num" style="height: 42px; border-radius: 12px; background: #F3F6FD; display: flex; align-items: center; justify-content: center; font-weight: 600">000</span>
+<span class="num" style="height: 42px; border-radius: 12px; background: #F3F6FD; display: flex; align-items: center; justify-content: center; font-weight: 600">0</span>
+<span style="height: 42px; border-radius: 12px; background: #3F67D1; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 14px">Lưu</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1720}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

@@ -11,7 +11,7 @@ export interface AccountExport {
     fiscalMonthStartDay: number;
     onboardingGoals: string[];
     /** BE-P6-002: declared income band (minor units, default currency); `maxMinor` null is the open top band. */
-    declaredIncome: { minMinor: string; maxMinor: string | null } | null;
+    declaredIncome: { minMinor: string; maxMinor: string | null; currencyCode: string | null } | null;
     displayCurrencyCode: string | null;
     emailVerifiedAt: string | null;
     categoriesInitializedAt: string | null;
@@ -382,6 +382,7 @@ export interface ExportSource {
     onboardingGoals: string[];
     declaredIncomeMinMinor: bigint | null;
     declaredIncomeMaxMinor: bigint | null;
+    declaredIncomeCurrencyCode: string | null;
     displayCurrencyCode: string | null;
     emailVerifiedAt: Date | null;
     categoriesInitializedAt: Date | null;
@@ -673,6 +674,7 @@ export function toAccountExport(source: ExportSource): AccountExport {
       declaredIncome: user.declaredIncomeMinMinor === null ? null : {
         minMinor: user.declaredIncomeMinMinor.toString(),
         maxMinor: user.declaredIncomeMaxMinor?.toString() ?? null,
+        currencyCode: user.declaredIncomeCurrencyCode?.trim() ?? null,
       },
       displayCurrencyCode: user.displayCurrencyCode ? code(user.displayCurrencyCode) : null,
       emailVerifiedAt: user.emailVerifiedAt ? iso(user.emailVerifiedAt) : null,

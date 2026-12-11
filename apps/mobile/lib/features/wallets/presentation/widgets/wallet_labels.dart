@@ -19,7 +19,13 @@ String walletError(S s, AuthFailure error) => switch (error.code) {
 /// "VND · Đồng Việt Nam" for the currency field; the code alone when the app
 /// has no name for it.
 String currencyLabel(S s, String code) {
-  final name = switch (code) {
+  final name = currencyName(s, code);
+  return name == null ? code : s.currencyCodeName(code, name);
+}
+
+/// "Đồng Việt Nam" for VND; null for a code without a name.
+String? currencyName(S s, String code) {
+  return switch (code) {
     'VND' => s.currencyNameVnd,
     'USD' => s.currencyNameUsd,
     'EUR' => s.currencyNameEur,
@@ -32,5 +38,4 @@ String currencyLabel(S s, String code) {
     'GBP' => s.currencyNameGbp,
     _ => null,
   };
-  return name == null ? code : s.currencyCodeName(code, name);
 }

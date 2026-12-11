@@ -3,19 +3,21 @@ import 'package:mobile/core/theme/lucide_icons.g.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
+import '../../../../core/money/currency_catalog.dart';
 import '../../../../core/router/nav_back.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/theme/tokens.g.dart';
+import '../../../../core/widgets/freeva_sheet.dart';
 import '../../../../core/widgets/settings_group.dart';
 import '../../../../core/widgets/settings_row.dart';
 import '../../../../core/widgets/freeva_top_bar.dart';
 import '../../../profile/presentation/viewmodels/profile_view_model.dart';
 import '../widgets/choice_sheet.dart';
+import '../../../profile/presentation/widgets/currency_list.dart';
 import '../../../profile/presentation/widgets/income_band_label.dart';
 import '../widgets/income_sheet.dart';
 import '../widgets/profile_actions.dart';
 import '../../../server_config/domain/app_limits.dart';
-import '../../../../core/money/currency_catalog.dart';
 
 /// Thu nhập và kỳ tính (board `MeMoney`): monthly income, default currency
 /// and the day each month starts. Every pick saves at once.
@@ -42,11 +44,19 @@ class _MoneySettingsPageState extends State<MoneySettingsPage> {
     final saved = profile.saved;
     final options = profile.options;
     if (saved == null || options == null) return;
-    final picked = await showChoiceSheet<String>(
-      context,
+    // MOB-P6-005: the same list as the onboarding currency question.
+    final items = [
+      for (final item in CurrencyCatalog.current.items)
+        if (options.currencies.contains(item.code)) item,
+    ];
+    final picked = await showFreevaSheet<String>(
+      context: context,
       title: s.meCurrency,
-      selected: saved.currency,
-      options: [for (final code in options.currencies) Choice(code, code)],
+      builder: (context) => CurrencyList(
+        items: items,
+        selected: saved.currency,
+        onPick: (code) => Navigator.of(context).pop(code),
+      ),
     );
     if (picked == null || picked == saved.currency || !mounted) return;
     await applyProfile(context, profile, (p) => p.copyWith(currency: picked));
@@ -106,10 +116,20 @@ class _MoneySettingsPageState extends State<MoneySettingsPage> {
                       : incomeBandLabel(
                           s,
                           saved!.declaredIncome!,
-                          CurrencyCatalog.current.digits(saved.currency),
+                          // MOB-P6-005: the band keeps the currency it was
+                          // declared in.
+                          saved.declaredIncomeCurrency!,
                           s.localeName,
                         ),
-                  onTap: saved == null
+                  // No bands for the account currency and nothing to clear:
+                  // the sheet would be empty. With a band kept from before,
+                  // the sheet offers "Không muốn chia sẻ" alone.
+                  onTap:
+                      saved == null ||
+                          (saved.declaredIncome == null &&
+                              getIt<AppLimitsSource>().requireLimits
+                                  .incomeBoundsFor(saved.currency)
+                                  .isEmpty)
                       ? null
                       : () => showIncomeSheet(context, profile),
                 ),

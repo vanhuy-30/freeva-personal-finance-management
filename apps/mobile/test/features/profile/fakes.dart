@@ -23,6 +23,7 @@ class MemoryProfiles implements ProfileRepository {
   int saves = 0;
   int loads = 0;
   final List<OnboardingAnswers> onboarding = [];
+  Future<void>? onboardingHold;
   @override
   Future<Either<AuthFailure, Profile>> load() async {
     loads++;
@@ -60,6 +61,9 @@ class MemoryProfiles implements ProfileRepository {
   Future<Either<AuthFailure, Unit>> saveOnboarding(
     OnboardingAnswers answers,
   ) async {
+    // Tests hold a save in flight with [onboardingHold].
+    final hold = onboardingHold;
+    if (hold != null) await hold;
     if (failure != null) return left(failure!);
     onboarding.add(answers);
     return right(unit);

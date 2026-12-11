@@ -1,4 +1,7 @@
 import 'package:flutter/foundation.dart';
+import 'package:dartz/dartz.dart';
+
+import '../../../auth/domain/auth_repository.dart';
 
 import '../../../profile/domain/declared_income.dart';
 import '../../../profile/domain/profile_use_cases.dart';
@@ -30,9 +33,9 @@ class OnboardingViewModel extends ChangeNotifier {
   /// Server `onboarding.maxGoals` (all six by default).
   int get maxGoals => _limits.requireLimits.onboardingMaxGoals;
 
-  /// Income bands of question 2, from server `onboarding.incomeBandsVnd`.
+  /// Income bands in [currency], from server `onboarding.incomeBands…`.
   List<DeclaredIncome> get incomeBands =>
-      incomeBandsFrom(_limits.requireLimits.onboardingIncomeBandsVnd);
+      incomeBandsFrom(_limits.requireLimits.incomeBoundsFor(currency));
 
   /// Goal kinds offered on question 3 in display order (server
   /// `onboarding.goalKinds`); `custom` = "Khác".
@@ -41,10 +44,32 @@ class OnboardingViewModel extends ChangeNotifier {
   /// Longest goal name the server takes ("Khác").
   int get goalNameMaxLength => _limits.requireLimits.goalNameMaxLength;
 
-  /// Profile currency; the first run happens in it. Until the profile loads,
-  /// the currency new accounts start in (server).
+  /// Account currency the first run happens in (MOB-P6-005: picked on the
+  /// currency question). Until the profile loads, the currency new accounts
+  /// start in (server).
   String currency = CurrencyCatalog.current.defaultCode;
   int get digits => CurrencyCatalog.current.digits(currency);
+
+  /// The account currency as far as this run knows: loaded, or the last one
+  /// sent. [saveCurrency] sends only a change; a failed send clears it so the
+  /// next call sends again.
+  String? _sentCurrency = CurrencyCatalog.current.defaultCode;
+
+  /// Saves are not awaited by the screens; they go out one after another so
+  /// a later pick never lands before an earlier one.
+  Future<void> _queue = Future.value();
+
+  Future<Either<AuthFailure, Unit>> _send(OnboardingAnswers answers) {
+    final done = _queue.then((_) => _profile.saveOnboarding(answers));
+    _queue = done.then((_) {}, onError: (_) {});
+    return done;
+  }
+
+  /// Currencies offered, in the server's order.
+  List<CurrencyInfo> get currencies => CurrencyCatalog.current.items;
+
+  /// The income question is asked only when [currency] has bands.
+  bool get hasIncomeQuestion => incomeBands.isNotEmpty;
 
   final List<OnboardingGoal> goals = [];
 
@@ -66,7 +91,10 @@ class OnboardingViewModel extends ChangeNotifier {
   /// Loads the profile currency; keeps the default when it cannot.
   Future<void> load() async {
     final loaded = await _profile.load();
-    loaded.fold((_) {}, (profile) => currency = profile.currency);
+    loaded.fold(
+      (_) {},
+      (profile) => currency = _sentCurrency = profile.currency,
+    );
     notifyListeners();
   }
 
@@ -91,10 +119,34 @@ class OnboardingViewModel extends ChangeNotifier {
       for (final goal in OnboardingGoal.values)
         if (goals.contains(goal)) goal,
     ];
-    await _profile.saveOnboarding(OnboardingAnswers(goals: ordered));
+    await _send(OnboardingAnswers(goals: ordered));
   }
 
-  // Question 2 ---------------------------------------------------------------
+  // Currency question --------------------------------------------------------
+
+  /// A band and an amount picked in another currency do not carry over.
+  void pickCurrency(String code) {
+    if (code == currency) return;
+    currency = code;
+    income = null;
+    incomeNotShared = false;
+    _targetMinor = BigInt.zero;
+    notifyListeners();
+  }
+
+  /// "Để sau" keeps the currency the account already has.
+  void skipCurrency() => pickCurrency(_sentCurrency ?? currency);
+
+  /// Also called when setup ends, so a failed send is tried once more.
+  Future<void> saveCurrency() async {
+    final code = currency;
+    if (code == _sentCurrency) return;
+    _sentCurrency = code;
+    final saved = await _send(OnboardingAnswers(currencyCode: code));
+    if (saved.isLeft() && _sentCurrency == code) _sentCurrency = null;
+  }
+
+  // Income question ----------------------------------------------------------
 
   void pickIncome(DeclaredIncome band) {
     income = band;
@@ -113,17 +165,23 @@ class OnboardingViewModel extends ChangeNotifier {
   Future<void> saveIncome() async {
     final band = income;
     if (band == null) return;
-    await _profile.saveOnboarding(OnboardingAnswers(declaredIncome: band));
+    // The currency goes too: saves are not awaited, so the band must not
+    // depend on the currency save landing first.
+    final code = currency;
+    final saved = await _send(
+      OnboardingAnswers(currencyCode: code, declaredIncome: band),
+    );
+    if (saved.isRight()) _sentCurrency = code;
   }
 
-  /// "Để sau" on question 2 drops the pick.
+  /// "Để sau" on the income question drops the pick.
   void clearIncome() {
     income = null;
     incomeNotShared = false;
     notifyListeners();
   }
 
-  // Question 3 ---------------------------------------------------------------
+  // Saving goal question -----------------------------------------------------
 
   BigInt get targetMinor => _targetMinor;
 
@@ -184,7 +242,7 @@ class OnboardingViewModel extends ChangeNotifier {
     );
   }
 
-  /// Skipping question 3 forgets the goal.
+  /// Skipping the saving goal question forgets the goal.
   void clearSaving() {
     savingKind = null;
     customName = '';

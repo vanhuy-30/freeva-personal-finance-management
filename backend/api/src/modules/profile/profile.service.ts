@@ -53,9 +53,14 @@ export class ProfileService {
 
   async saveOnboarding(
     userId: string,
-    input: { goals?: string[]; declaredIncome?: { minMinor: string; maxMinor: string | null } },
+    input: { currencyCode?: string; goals?: string[]; declaredIncome?: { minMinor: string; maxMinor: string | null } },
   ) {
+    // BE-P6-003: only a currency the server lists.
+    if (input.currencyCode !== undefined && !(await this.repository.currencies()).some(c => c.code === input.currencyCode)) {
+      throw error(400, 'VALIDATION_ERROR');
+    }
     const answers = {
+      ...(input.currencyCode ? { currencyCode: input.currencyCode } : {}),
       ...(input.goals ? { goals: input.goals } : {}),
       ...(input.declaredIncome ? { declaredIncome: toBand(input.declaredIncome) } : {}),
     };

@@ -10,8 +10,8 @@ import '../../../profile/presentation/viewmodels/profile_view_model.dart';
 import '../../../profile/presentation/widgets/income_band_list.dart';
 import '../../../server_config/domain/app_limits.dart';
 
-/// Edits the declared income band (Cá nhân), the same list as first-run
-/// question 2: a tap saves the band, "Không muốn chia sẻ" clears it. Saved
+/// Edits the declared income band (Cá nhân) in the account currency, the
+/// same list as the first-run income question: a tap saves the band, "Không muốn chia sẻ" clears it. Saved
 /// through `PUT /profile/declared-income`.
 Future<void> showIncomeSheet(BuildContext context, ProfileViewModel profile) {
   final s = S.of(context);
@@ -52,13 +52,17 @@ class _IncomeBodyState extends State<_IncomeBody> {
 
   @override
   Widget build(BuildContext context) {
-    final saved = widget.profile.saved?.declaredIncome;
+    // A band declared in another currency is not one of these.
+    final profile = widget.profile.saved;
+    final saved = profile?.declaredIncomeCurrency == _currency
+        ? profile?.declaredIncome
+        : null;
     final bands = incomeBandsFrom(
-      getIt<AppLimitsSource>().requireLimits.onboardingIncomeBandsVnd,
+      getIt<AppLimitsSource>().requireLimits.incomeBoundsFor(_currency),
     );
     return IncomeBandList(
       bands: bands,
-      digits: CurrencyCatalog.current.digits(_currency),
+      currency: _currency,
       selected: saved,
       notShared: false,
       onBand: _save,

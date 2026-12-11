@@ -4,6 +4,7 @@ Nhật ký repo/process — không phải App Store release notes.
 
 ## 2026-12-11
 
+- `MOB-P6-005` / `BE-P6-003` (chưa merge): onboarding hỏi tiền tệ của tài khoản trước câu thu nhập (4 câu, board `ObCurrency`). Server seed 8 tiền tệ theo thứ tự hiển thị, mỗi tiền một khóa mốc khoảng thu nhập `onboarding.incomeBands…`, thu nhập khai báo lưu kèm tiền tệ (`declaredIncome.currencyCode`, migration `20261211090000_onboarding_currency`). Khoảng thu nhập, ô Số tiền, Cá nhân và gợi ý ngân sách theo tiền tệ; không quy đổi. Canvas: cập nhật W1 theo web hiện tại, bỏ trang 15 (website v2 lưu ở `docs/brand/canvas-history/website-v2/`).
 - `WA-P2-106`: trang công khai `freeva.io.vn` làm lại theo hướng C (#173). Trang chủ mới: cụm ô màu, dải khoản thu chi chạy ngang (có nút tạm dừng), Freeva có gì, Riêng tư, Hỏi đáp, Tải app ("Sắp ra mắt"). Header sticky với logo lockup và menu ☰ dạng popover, footer mới, font Be Vietnam Pro, bảng màu gốc qua token primitive (`design-tokens` xuất thêm biến palette). Trang phụ đổi theo, không đổi logic. Chuyển động chỉ chạy khi người dùng không bật giảm chuyển động. Tài liệu: [copy-guidelines](../brand/copy-guidelines.md), [website-v2-design](../product/website-v2-design.md).
 - CI/Vercel: bỏ project web staging trên Vercel, còn web-admin và web. `vercel.json` của hai app có `ignoreCommand`: chỉ build khi đổi thư mục app, `packages/` hoặc file gốc của workspace. [ci-cd.md](../infrastructure/ci-cd.md) liệt kê đủ 5 job.
 

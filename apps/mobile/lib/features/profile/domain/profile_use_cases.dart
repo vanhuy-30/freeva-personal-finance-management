@@ -1,3 +1,5 @@
+import '../../../core/money/currency_catalog.dart';
+
 import 'package:dartz/dartz.dart';
 import 'package:injectable/injectable.dart';
 
@@ -25,6 +27,10 @@ class ProfileUseCases {
       return Future.value(left(const AuthFailure(AuthError.invalidInput)));
     }
     if (!_validIncome(answers.declaredIncome)) {
+      return Future.value(left(const AuthFailure(AuthError.invalidInput)));
+    }
+    final currency = answers.currencyCode;
+    if (currency != null && CurrencyCatalog.current.find(currency) == null) {
       return Future.value(left(const AuthFailure(AuthError.invalidInput)));
     }
     if (answers.isEmpty) return Future.value(right(unit));

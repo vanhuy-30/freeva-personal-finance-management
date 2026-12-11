@@ -1,3 +1,4 @@
+import { Prisma } from '@prisma/client';
 import { OAUTH_VERIFIER } from '../src/modules/auth/domain/oauth';
 import { ProfileModule } from '../src/modules/profile/profile.module';
 import { randomBytes } from 'node:crypto';
@@ -243,13 +244,13 @@ describe('BE-P1-001 / BE-P1-002 HTTP + PostgreSQL', () => {
     expect(saved.onboardingGoals).toEqual(['save', 'budget']);
     expect([saved.declaredIncomeMinMinor, saved.declaredIncomeMaxMinor]).toEqual([10_000_000n, 20_000_000n]);
     expect((await repository.find(user.id))?.declaredIncome)
-      .toEqual({ minMinor: '10000000', maxMinor: '20000000', midpointMinor: '15000000' });
+      .toEqual({ minMinor: '10000000', maxMinor: '20000000', midpointMinor: '15000000', currencyCode: 'VND' });
     expect(await repository.saveDeclaredIncome(user.id, { minMinor: 40_000_000n, maxMinor: null })).toBe(true);
     expect((await repository.find(user.id))?.declaredIncome)
-      .toEqual({ minMinor: '40000000', maxMinor: null, midpointMinor: '50000000' });
+      .toEqual({ minMinor: '40000000', maxMinor: null, midpointMinor: '50000000', currencyCode: 'VND' });
     expect(await repository.saveDeclaredIncome(user.id, null)).toBe(true);
     const cleared = await prisma.user.findUniqueOrThrow({ where: { id: user.id } });
-    expect([cleared.declaredIncomeMinMinor, cleared.declaredIncomeMaxMinor]).toEqual([null, null]);
+    expect([cleared.declaredIncomeMinMinor, cleared.declaredIncomeMaxMinor, cleared.declaredIncomeCurrencyCode]).toEqual([null, null, null]);
     // BE-P6-002: the DB check rejects a band the API would refuse.
     for (const data of [{ declaredIncomeMinMinor: 0n, declaredIncomeMaxMinor: null }, { declaredIncomeMinMinor: 20n, declaredIncomeMaxMinor: 10n },
       { declaredIncomeMinMinor: -1n, declaredIncomeMaxMinor: 10n }, { declaredIncomeMinMinor: null, declaredIncomeMaxMinor: 10n }]) {
@@ -404,6 +405,100 @@ describe('BE-P1-001 / BE-P1-002 HTTP + PostgreSQL', () => {
     await request('auth/logout', undefined, owner.accessToken);
     expect((await request('profile', undefined, owner.accessToken, 'GET')).status).toBe(401);
     expect((await request('profile', { ...changes, version: current.body.version + 1 }, owner.accessToken, 'PUT')).status).toBe(401);
+  });
+
+  it('BE-P6-003 seeds eight currencies in display order', async () => {
+    const user = await verified('currency-options@example.test');
+    const res = await request('profile/options', undefined, user.accessToken, 'GET');
+    expect(res.status).toBe(200);
+    expect(res.body.currencies.map((c: { code: string }) => c.code))
+      .toEqual(['VND', 'USD', 'EUR', 'JPY', 'KRW', 'CNY', 'SGD', 'THB']);
+    expect(res.body.currencies.find((c: { code: string }) => c.code === 'CNY'))
+      .toMatchObject({ minorDigits: 2, symbol: 'CN¥', isDefault: false });
+    expect(res.body.currencies.find((c: { code: string }) => c.code === 'VND'))
+      .toMatchObject({ minorDigits: 0, symbol: '₫', isDefault: true });
+  });
+
+  it('BE-P6-003 onboarding sets the account currency and the income currency', async () => {
+    const user = await verified('onboarding-currency@example.test');
+    const before = (await request('profile', undefined, user.accessToken, 'GET')).body;
+    expect((await request('profile/onboarding', { currencyCode: 'USD' }, user.accessToken, 'PATCH')).status).toBe(204);
+    let profile = (await request('profile', undefined, user.accessToken, 'GET')).body;
+    expect(profile).toMatchObject({ defaultCurrencyCode: 'USD', version: before.version + 1, declaredIncome: null });
+    // The same currency again (the income save always sends it) changes nothing, so no version bump.
+    expect((await request('profile/onboarding', { currencyCode: 'USD' }, user.accessToken, 'PATCH')).status).toBe(204);
+    expect((await request('profile', undefined, user.accessToken, 'GET')).body.version).toBe(before.version + 1);
+    expect((await request('profile/onboarding', { currencyCode: 'EUR', declaredIncome: { minMinor: '100000', maxMinor: '250000' } },
+      user.accessToken, 'PATCH')).status).toBe(204);
+    profile = (await request('profile', undefined, user.accessToken, 'GET')).body;
+    expect(profile.defaultCurrencyCode).toBe('EUR');
+    expect(profile.declaredIncome).toEqual({ minMinor: '100000', maxMinor: '250000', midpointMinor: '175000', currencyCode: 'EUR' });
+    // Without a code the band is in the stored account currency.
+    expect((await request('profile/onboarding', { declaredIncome: { minMinor: '0', maxMinor: '100000' } }, user.accessToken, 'PATCH')).status).toBe(204);
+    expect((await request('profile', undefined, user.accessToken, 'GET')).body.declaredIncome.currencyCode).toBe('EUR');
+    for (const currencyCode of ['XXX', 'usd', 'US']) {
+      expect((await request('profile/onboarding', { currencyCode }, user.accessToken, 'PATCH')).status).toBe(400);
+    }
+    expect((await request('profile', undefined, user.accessToken, 'GET')).body.defaultCurrencyCode).toBe('EUR');
+  });
+
+  it('BE-P6-003 Cá nhân income is stored in the current account currency', async () => {
+    const user = await verified('income-sheet@example.test');
+    expect((await request('profile/onboarding', { currencyCode: 'JPY' }, user.accessToken, 'PATCH')).status).toBe(204);
+    expect((await request('profile/declared-income', { declaredIncome: { minMinor: '200000', maxMinor: '300000' } }, user.accessToken, 'PUT')).status).toBe(204);
+    expect((await request('profile', undefined, user.accessToken, 'GET')).body.declaredIncome).toMatchObject({ currencyCode: 'JPY' });
+    expect((await request('profile/declared-income', { declaredIncome: null }, user.accessToken, 'PUT')).status).toBe(204);
+    const row = await prisma.user.findUniqueOrThrow({ where: { email: 'income-sheet@example.test' } });
+    expect([row.declaredIncomeMinMinor, row.declaredIncomeCurrencyCode]).toEqual([null, null]);
+  });
+
+  // A change holding the user row while a save is under way: the save must see the row as it is once that commits.
+  async function whileRowHeld(email: string, change: (tx: Prisma.TransactionClient, id: string) => Promise<unknown>,
+    save: (id: string) => Promise<boolean>) {
+    const { id } = await prisma.user.findUniqueOrThrow({ where: { email } });
+    let pending!: Promise<boolean>;
+    await prisma.$transaction(async (tx) => {
+      await change(tx, id);
+      pending = save(id);
+      await new Promise((resolve) => setTimeout(resolve, 300));
+    });
+    return { id, saved: await pending };
+  }
+
+  it('BE-P6-003 a band saved while the currency changes is stored in the new currency', async () => {
+    await auth.register('income-race@example.test', password);
+    const repository = new PrismaProfileRepository(prisma);
+    const toUsd = (tx: Prisma.TransactionClient, id: string) => tx.user.update({ where: { id }, data: { defaultCurrencyCode: 'USD' } });
+    const band = { minMinor: 100_000n, maxMinor: 250_000n };
+    let held = await whileRowHeld('income-race@example.test', toUsd, (id) => repository.saveDeclaredIncome(id, band));
+    expect(held.saved).toBe(true);
+    expect((await prisma.user.findUniqueOrThrow({ where: { id: held.id } })).declaredIncomeCurrencyCode).toBe('USD');
+    const toJpy = (tx: Prisma.TransactionClient, id: string) => tx.user.update({ where: { id }, data: { defaultCurrencyCode: 'JPY' } });
+    held = await whileRowHeld('income-race@example.test', toJpy, (id) => repository.saveOnboarding(id, { declaredIncome: band }));
+    expect((await prisma.user.findUniqueOrThrow({ where: { id: held.id } })).declaredIncomeCurrencyCode).toBe('JPY');
+  });
+
+  it('BE-P6-003 a save for an account deleted meanwhile reports it gone, not an error', async () => {
+    const repository = new PrismaProfileRepository(prisma);
+    const remove = (tx: Prisma.TransactionClient, id: string) => tx.user.delete({ where: { id } });
+    const band = { minMinor: 100_000n, maxMinor: 250_000n };
+    await auth.register('gone-1@example.test', password);
+    expect((await whileRowHeld('gone-1@example.test', remove, (id) => repository.saveDeclaredIncome(id, band))).saved).toBe(false);
+    await auth.register('gone-2@example.test', password);
+    expect((await whileRowHeld('gone-2@example.test', remove,
+      (id) => repository.saveOnboarding(id, { currencyCode: 'USD', declaredIncome: band }))).saved).toBe(false);
+  });
+
+  it('BE-P6-003 declared income and its currency are both set or both null', async () => {
+    await auth.register('income-currency@example.test', password);
+    const { id } = await prisma.user.findUniqueOrThrow({ where: { email: 'income-currency@example.test' } });
+    for (const data of [
+      { declaredIncomeMinMinor: 10n, declaredIncomeMaxMinor: 20n, declaredIncomeCurrencyCode: null },
+      { declaredIncomeMinMinor: null, declaredIncomeMaxMinor: null, declaredIncomeCurrencyCode: 'VND' },
+    ]) {
+      await expect(prisma.user.update({ where: { id }, data })).rejects.toThrow();
+    }
+    await prisma.user.update({ where: { id }, data: { declaredIncomeMinMinor: 10n, declaredIncomeMaxMinor: 20n, declaredIncomeCurrencyCode: 'USD' } });
   });
 
   it('normalizes email, hashes passwords/tokens, verifies once, lists and logs out', async () => {

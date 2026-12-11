@@ -95,9 +95,12 @@ model Currency {
   name        String
   /// Display symbol (BE-P5-001), e.g. ₫ for VND; null shows the code.
   symbol      String? @db.VarChar(8)
+  /// BE-P6-003: position in currency lists (onboarding, Cá nhân); ties sort by code.
+  sortOrder   Int     @default(100)
 
   users                 User[]                @relation("UserDefaultCurrency")
   displayUsers          User[]                @relation("UserDisplayCurrency")
+  declaredIncomeUsers   User[]                @relation("UserDeclaredIncomeCurrency")
   fxRatesFrom           UserFxRate[]          @relation("UserFxRateFrom")
   fxRatesTo             UserFxRate[]          @relation("UserFxRateTo")
   financialAccounts     FinancialAccount[]
@@ -125,32 +128,34 @@ model UserAvatar {
 }
 
 model User {
-  id                       String    @id @default(uuid()) @db.Uuid
-  email                    String    @unique
-  displayName              String?   @db.VarChar(60)
-  passwordHash             String?
-  emailVerifiedAt          DateTime? @db.Timestamptz
-  termsAcceptedAt          DateTime? @db.Timestamptz
-  termsVersion             String?   @db.VarChar(20)
-  onboardingGoals          String[]  @default([])
-  /// BE-P6-002: declared income band (minor units, default currency). Max null = open top band.
-  declaredIncomeMinMinor   BigInt?
-  declaredIncomeMaxMinor   BigInt?
-  displayCurrencyCode      String?   @db.Char(3)
-  locale                   String    @default("vi")
-  timezone                 String    @default("Asia/Ho_Chi_Minh")
-  defaultCurrencyCode      String    @db.Char(3)
-  fiscalMonthStartDay      Int       @default(1)
-  version                  Int       @default(1)
-  createdAt                DateTime  @default(now()) @db.Timestamptz
-  updatedAt                DateTime  @updatedAt @db.Timestamptz
-  categoriesInitializedAt  DateTime? @db.Timestamptz
-  categoriesSupplementedAt DateTime? @db.Timestamptz
-  categoryIconsRefreshedAt DateTime? @db.Timestamptz
+  id                         String    @id @default(uuid()) @db.Uuid
+  email                      String    @unique
+  displayName                String?   @db.VarChar(60)
+  passwordHash               String?
+  emailVerifiedAt            DateTime? @db.Timestamptz
+  termsAcceptedAt            DateTime? @db.Timestamptz
+  termsVersion               String?   @db.VarChar(20)
+  onboardingGoals            String[]  @default([])
+  /// BE-P6-002: declared income band (minor units of declaredIncomeCurrencyCode). Max null = open top band.
+  declaredIncomeMinMinor     BigInt?
+  declaredIncomeMaxMinor     BigInt?
+  /// BE-P6-003: currency of the declared band; set exactly when the band is.
+  declaredIncomeCurrencyCode String?   @db.Char(3)
+  displayCurrencyCode        String?   @db.Char(3)
+  locale                     String    @default("vi")
+  timezone                   String    @default("Asia/Ho_Chi_Minh")
+  defaultCurrencyCode        String    @db.Char(3)
+  fiscalMonthStartDay        Int       @default(1)
+  version                    Int       @default(1)
+  createdAt                  DateTime  @default(now()) @db.Timestamptz
+  updatedAt                  DateTime  @updatedAt @db.Timestamptz
+  categoriesInitializedAt    DateTime? @db.Timestamptz
+  categoriesSupplementedAt   DateTime? @db.Timestamptz
+  categoryIconsRefreshedAt   DateTime? @db.Timestamptz
   /// PRD-P5-E01: user switch for category suggestions, insights and spending forecast. Off = those APIs return nothing.
-  autoSuggestEnabled       Boolean   @default(true)
+  autoSuggestEnabled         Boolean   @default(true)
   /// WA-P7-E01: set by staff. A locked account has no sessions and cannot sign in; data is kept.
-  lockedAt                 DateTime? @db.Timestamptz
+  lockedAt                   DateTime? @db.Timestamptz
 
   oauthIdentities OAuthIdentity[]
   authTokens      AuthToken[]
@@ -168,6 +173,7 @@ model User {
   fxQuotes               FxQuote[]
   fxRates                UserFxRate[]
   displayCurrency        Currency?                   @relation("UserDisplayCurrency", fields: [displayCurrencyCode], references: [code])
+  declaredIncomeCurrency Currency?                   @relation("UserDeclaredIncomeCurrency", fields: [declaredIncomeCurrencyCode], references: [code])
   recurringRules         RecurringRule[]
   budget                 Budget?
   budgetMonths           BudgetMonth[]

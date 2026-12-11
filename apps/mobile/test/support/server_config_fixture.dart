@@ -45,6 +45,13 @@ Map<String, Object> testConfigValues([
   'profile.displayNameMaxLength': 60,
   'onboarding.maxGoals': 6,
   'onboarding.incomeBandsVnd': ['5000000', '10000000', '20000000', '40000000'],
+  'onboarding.incomeBandsUsd': ['100000', '250000', '500000', '1000000'],
+  'onboarding.incomeBandsEur': ['100000', '250000', '500000', '1000000'],
+  'onboarding.incomeBandsJpy': ['200000', '300000', '500000', '800000'],
+  'onboarding.incomeBandsKrw': ['2000000', '3000000', '5000000', '8000000'],
+  'onboarding.incomeBandsCny': ['500000', '1000000', '2000000', '4000000'],
+  'onboarding.incomeBandsSgd': ['300000', '500000', '800000', '1200000'],
+  'onboarding.incomeBandsThb': ['1500000', '3000000', '5000000', '10000000'],
   'onboarding.savingsSharePercent': 20,
   'onboarding.goalKinds': [
     'emergency',
@@ -79,10 +86,16 @@ Map<String, Object> testConfigValues([
   ...overrides,
 };
 
-/// Currencies as `GET /profile/options` lists them (VND seed + one with decimals).
+/// Currencies as `GET /profile/options` lists them (BE-P6-003 seed, in order).
 const testCurrencies = [
   CurrencyInfo(code: 'VND', minorDigits: 0, symbol: '₫', isDefault: true),
-  CurrencyInfo(code: 'USD', minorDigits: 2),
+  CurrencyInfo(code: 'USD', minorDigits: 2, symbol: r'$'),
+  CurrencyInfo(code: 'EUR', minorDigits: 2, symbol: '€'),
+  CurrencyInfo(code: 'JPY', minorDigits: 0, symbol: '¥'),
+  CurrencyInfo(code: 'KRW', minorDigits: 0, symbol: '₩'),
+  CurrencyInfo(code: 'CNY', minorDigits: 2, symbol: 'CN¥'),
+  CurrencyInfo(code: 'SGD', minorDigits: 2, symbol: r'S$'),
+  CurrencyInfo(code: 'THB', minorDigits: 2, symbol: '฿'),
 ];
 
 ServerConfig testServerConfig([Map<String, Object> overrides = const {}]) =>

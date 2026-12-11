@@ -37,7 +37,7 @@ class AppLimits {
     required this.emailMaxLength,
     required this.displayNameMaxLength,
     required this.onboardingMaxGoals,
-    required this.onboardingIncomeBandsVnd,
+    required this.onboardingIncomeBands,
     required this.onboardingSavingsSharePercent,
     required this.onboardingGoalKinds,
     required this.importMaxRows,
@@ -95,8 +95,14 @@ class AppLimits {
   final int displayNameMaxLength;
   final int onboardingMaxGoals;
 
-  /// Bounds between the income bands of question 2 (VND), increasing.
-  final List<BigInt> onboardingIncomeBandsVnd;
+  /// MOB-P6-005: bounds between the income bands of the income question,
+  /// increasing, per currency code (`onboarding.incomeBandsUsd` → `USD`).
+  final Map<String, List<BigInt>> onboardingIncomeBands;
+
+  /// Bounds for [currency]; empty when the server has none for it, and then
+  /// nothing asks for income in that currency.
+  List<BigInt> incomeBoundsFor(String currency) =>
+      onboardingIncomeBands[currency] ?? const [];
   final int onboardingSavingsSharePercent;
   final List<String> onboardingGoalKinds;
   final int importMaxRows;
@@ -123,7 +129,6 @@ class AppLimits {
       List<int> ns(String key) => List.unmodifiable(config.integers(key)!);
       String t(String key) => config.text(key)!;
       List<String> ts(String key) => List.unmodifiable(config.texts(key)!);
-      List<BigInt> money(String key) => config.moneyMinor(key)!;
       return AppLimits(
         budgetThresholdOptions: ns('budget.alertThresholdOptions'),
         budgetDefaultThresholds: ns('budget.defaultAlertThresholds'),
@@ -155,7 +160,13 @@ class AppLimits {
         emailMaxLength: n('limit.emailMaxLength'),
         displayNameMaxLength: n('profile.displayNameMaxLength'),
         onboardingMaxGoals: n('onboarding.maxGoals'),
-        onboardingIncomeBandsVnd: money('onboarding.incomeBandsVnd'),
+        onboardingIncomeBands: Map.unmodifiable({
+          for (final key in config.values.keys)
+            if (key.startsWith(_incomeBandsPrefix) &&
+                config.moneyMinor(key) != null)
+              key.substring(_incomeBandsPrefix.length).toUpperCase(): config
+                  .moneyMinor(key)!,
+        }),
         onboardingSavingsSharePercent: n('onboarding.savingsSharePercent'),
         onboardingGoalKinds: ts('onboarding.goalKinds'),
         importMaxRows: n('import.maxRows'),
@@ -205,3 +216,10 @@ class AppLimitsStore implements AppLimitsSource {
   @override
   AppLimits get requireLimits => _limits!;
 }
+
+const _incomeBandsPrefix = 'onboarding.incomeBands';
+
+/// Config key holding the income band bounds of [currencyCode] (BE-P6-003).
+String incomeBandsKey(String currencyCode) =>
+    '$_incomeBandsPrefix${currencyCode[0]}'
+    '${currencyCode.substring(1).toLowerCase()}';
