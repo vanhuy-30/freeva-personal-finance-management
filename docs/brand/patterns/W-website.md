@@ -1,6 +1,6 @@
 # Nhóm W — Website
 
-Trạng thái: **chốt thiết kế** W1 2026-12-01, W2 2026-12-01, W3 2026-12-02; cả ba đổi sang token dự án 2026-12-02. Chưa code.
+Trạng thái: **chốt thiết kế** W1 2026-12-01, W2 2026-12-01, W3 2026-12-02; cả ba đổi sang token dự án 2026-12-02. W1 làm lại theo **W1 v2** (2026-12-10, mục dưới), thay phần trang chủ và nguyên tắc màu, font của trang công khai.
 Canvas: trang **14 · Website** (id `web`), file `Web*.dc.html` (W1), `Ad*.dc.html` (W2), `App*.dc.html` (W3). Spec chung: [design-system.md](../design-system.md), màu: [palette.md](../palette.md).
 
 | Khối | Tên miền | Ứng dụng | Nội dung |
@@ -11,7 +11,7 @@ Canvas: trang **14 · Website** (id `web`), file `Web*.dc.html` (W1), `Ad*.dc.ht
 
 ## Nguyên tắc chung
 
-- **Theo token dự án** (`packages/design-tokens/tokens.json`), không có bộ màu riêng cho web (owner sửa 2026-12-02: "web khác xa bộ color scheme của dự án"): ink `#22283A`, chữ phụ `#5C6378`, chú thích `#6B7288`, viền `#E4E7F0`, nền phụ `#F4F6FB`, nút và link `#3F67D1`, thu `#23795A`, cảnh báo `#7A5A00` / `#FBF4E0`. Inter 400–600.
+- *(Trang công khai `apps/web`: thay bằng mục **W1 v2** bên dưới; quy tắc này còn áp cho W2, W3.)* **Theo token dự án** (`packages/design-tokens/tokens.json`), không có bộ màu riêng cho web (owner sửa 2026-12-02: "web khác xa bộ color scheme của dự án"): ink `#22283A`, chữ phụ `#5C6378`, chú thích `#6B7288`, viền `#E4E7F0`, nền phụ `#F4F6FB`, nút và link `#3F67D1`, thu `#23795A`, cảnh báo `#7A5A00` / `#FBF4E0`. Inter 400–600.
 - Nút, chip và mục điều hướng là viên thuốc; ô nhập bo 16, thẻ bo 24. Mục đang chọn (sidebar, chip lọc) nền ink chữ trắng.
 - Biểu đồ theo thứ tự xanh → tím → xanh trời → `#C1C8E4` ("Khác"). Icon danh mục dùng tint token.
 - Thẻ số dư dùng lớp màu mờ (wash), mỗi màn một chỗ. Thẻ tổng ngân sách là thẻ trắng phẳng.
@@ -19,6 +19,17 @@ Canvas: trang **14 · Website** (id `web`), file `Web*.dc.html` (W1), `Ad*.dc.ht
 - Số tiền chi giữ màu ink, không dùng đỏ.
 - Chữ thân thiện ("nhé", "nhẹ đầu"), không cứng. Chưa lên cửa hàng thì ghi "Sắp ra mắt".
 - Màn rộng 1440. Riêng trang chủ có thêm bản điện thoại 390.
+
+## W1 v2 · Trang công khai theo hướng C (2026-12-10)
+
+Thay nguyên tắc chung và màn 1, 1b của W1 cho trang công khai (`apps/web`). W2, W3 giữ như cũ. Spec: [website-v2-design.md](../../product/website-v2-design.md), câu chữ: [copy-guidelines.md](../copy-guidelines.md), canvas: trang **15 · Website v2**, board `WebV2C.dc.html`. Task `WA-P2-106`.
+
+- Màu theo bảng gốc `#5680E9` `#84CEEB` `#5AB9EA` `#C1C8E4` `#8860D0`, lấy qua token primitive (`--blue-600`, `--cyan-300`, `--violet-600`…) mà `tokens.css` xuất ra; web không có hex riêng.
+- Font Be Vietnam Pro 400–700 (app vẫn Inter).
+- Ô màu cạnh rõ, bo 28; nút và chip viên thuốc. Không dùng nền loang màu, mờ (blur).
+- Logo lockup ở đầu và chân trang.
+- Trang chủ: header dính (Tính năng · Riêng tư · Hỏi đáp · Tải app), hero chữ trái và cụm năm ô màu phải, dải khoản thu chi chạy ngang, "Freeva có gì" năm thẻ đánh số, khối Riêng tư nền ink, Hỏi đáp, ô Tải app xanh, chân trang. Dưới 980 px một cột, menu ☰.
+- Trang phụ giữ bố cục, đổi header, footer, font, màu; đầu trang Hỏi đáp và trang link email dùng nền xanh nhạt phẳng có lưới chấm.
 
 ## W1 · Trang công khai
 

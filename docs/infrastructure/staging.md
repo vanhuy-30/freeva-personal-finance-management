@@ -7,6 +7,7 @@ Môi trường trước phát hành: **API + Postgres trên Render**, **web-admi
 | Nest API (`@freeva/api`) | [Render](https://render.com) Web Service | Blueprint [render.yaml](../../render.yaml) |
 | Postgres | Render PostgreSQL | Cùng Blueprint; chỉ data staging / seed |
 | Web admin (`@freeva/web-admin`) | [Vercel](https://vercel.com) | Root Directory `apps/web-admin` + [vercel.json](../../apps/web-admin/vercel.json) |
+| Web công khai (`@freeva/web`) | Vercel | Root Directory `apps/web` + [vercel.json](../../apps/web/vercel.json); domain `freeva.io.vn`. Không có bản web staging riêng (đã dừng 2026-12-11) |
 | Mobile | Không deploy store staging trong task này | Trỏ `API_BASE` thủ công khi cần |
 
 **Không** dùng staging làm production. **Vendor hosting production** (không ràng buộc region) chốt khi chuẩn bị release Store — [DECISIONS-OPEN](../project-state/DECISIONS-OPEN.md) #4 / #5.
@@ -78,7 +79,9 @@ Template local: [backend/api/.env.example](../../backend/api/.env.example), [app
 
 ## CD
 
-Chưa bắt buộc GitHub Actions deploy. Render/Vercel gắn git `main` (hoặc branch `staging`) là đủ Phase 0. CI vẫn là [ci-cd.md](ci-cd.md).
+Chưa bắt buộc GitHub Actions deploy. Render/Vercel gắn git `main` là đủ. CI vẫn là [ci-cd.md](ci-cd.md).
+
+Vercel còn hai project: **web-admin** và **web** (trang chính). Mỗi project có `ignoreCommand` trong `vercel.json`: chỉ build khi commit đổi thư mục app đó, `packages/` hoặc file lockfile/workspace ở gốc; còn lại Vercel bỏ qua (“Canceled by Ignored Build Step”). Lệnh này thay cho Ignored Build Step đặt trên dashboard.
 
 ## Phase 1 auth configuration
 

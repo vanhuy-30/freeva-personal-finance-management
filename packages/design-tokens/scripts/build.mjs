@@ -15,6 +15,10 @@ const light = [
   '  /* Semantic colours. */',
   ...semanticLeaves().map(([path, value]) => decl(`color-${path.map(kebab).join('-')}`, resolveValue(value, 'light'))),
   '',
+  '  /* Primitive palette (public website). */',
+  ...['blue', 'cyan', 'violet', 'lavender', 'ink', 'green'].flatMap((family) =>
+    Object.entries(tokens.primitive.color[family]).map(([step, hex]) => decl(`${family}-${step}`, hex))),
+  '',
   '  /* Scales. */',
   `  --font-family: '${tokens.typography.fontFamily}', system-ui, sans-serif;`,
   ...Object.entries(tokens.space).map(([k, v]) => `  --space-${k}: ${v}px;`),

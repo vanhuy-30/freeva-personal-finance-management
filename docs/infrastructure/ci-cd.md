@@ -2,11 +2,15 @@
 
 GitHub Actions [ci.yml](../../.github/workflows/ci.yml):
 
-- `web-admin`: lint + build
-- `api`: test + build
-- `mobile`: `flutter pub get` + generate DI (`build_runner`) + `flutter gen-l10n` + analyze + test
+- `api`: lint + test + migrate + test integration + build (Postgres service)
+- `design-tokens`: check file sinh ra khớp nguồn
+- `web`: lint + test + build
+- `web-admin`: lint + test + build
+- `mobile`: `flutter pub get` + format + generate DI (`build_runner`) + `flutter gen-l10n` + analyze + test
 
-Workflow chạy trên pull request và push `main`, với ba job độc lập trên `ubuntu-latest`. API/admin dùng Node 22 và pnpm theo `packageManager` ở root, cài bằng `--frozen-lockfile`; mobile dùng Flutter `3.47.0`, đồng bộ với `.fvmrc` ở local.
+Workflow chạy trên pull request và push `main`, với năm job độc lập trên `ubuntu-latest`.
+
+Ngoài GitHub Actions, PR còn có check của Vercel: một cho **web-admin**, một cho **web**. Project web staging trên Vercel đã dừng (2026-12-11), không còn check đó. Vercel chỉ build khi app tương ứng đổi, xem [staging.md](staging.md#cd). API/admin dùng Node 22 và pnpm theo `packageManager` ở root, cài bằng `--frozen-lockfile`; mobile dùng Flutter `3.47.0`, đồng bộ với `.fvmrc` ở local.
 
 ## Kiểm chứng `INF-P0-002` — 2026-09-16
 

@@ -258,3 +258,10 @@ Phase 1 giữ đóng. Các ticket dưới đây không đổi số 28/28.
 - Depends: WA-P0-002
 - DoD: khung sidebar, đăng nhập lưu token staff trong cookie httpOnly, Người dùng, Cờ và cấu hình + popup sửa, Gợi ý danh mục theo board `Ad*`; mục chưa có API hiện "Sắp có", không số giả. Màn thiếu API làm ở `WA-P7-E01`.
 - Note: 2026-12-03, #163. Thêm menu trượt dưới 900px, `POST /api/admin/sessions` ghi audit `staff.sign_in`, tên ngắn cho khoá cấu hình ở web admin. Không làm danh tính riêng từng staff (chỉ một admin).
+
+### WA-P2-106 — Trang công khai v2 theo hướng C
+- Status: doing
+- Module: website
+- Gate: v1
+- Depends: WA-P2-101, WA-P2-102
+- DoD: trang chủ theo [website-v2-design.md](../docs/product/website-v2-design.md) (cụm ô màu, dải khoản thu chi, Freeva có gì, Riêng tư, Hỏi đáp, Tải app), header và footer mới dùng lockup, Be Vietnam Pro, màu bảng gốc qua token primitive; các trang phụ đổi theo, không đổi logic. Câu chữ theo [copy-guidelines.md](../docs/brand/copy-guidelines.md). Máy tính tự do tài chính để đợt sau.

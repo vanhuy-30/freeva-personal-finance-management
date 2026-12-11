@@ -45,6 +45,7 @@ export function SupportContent({ faq }: { faq: FaqPair[] }) {
 
   return (
     <>
+      <main id="main">
       <PageHero center>
         <h1 className="h1" style={{ margin: 0, fontSize: 56, lineHeight: "64px", fontWeight: 600, letterSpacing: -2 }}>Chúng tôi giúp được gì?</h1>
         <label style={{ width: "100%", maxWidth: 560, position: "relative", display: "block" }}>
@@ -61,14 +62,14 @@ export function SupportContent({ faq }: { faq: FaqPair[] }) {
           />
         </label>
       </PageHero>
-      <main className="wrap stack" style={{ paddingTop: 64, paddingBottom: 120, width: "100%", display: "flex", gap: 64, alignItems: "flex-start" }}>
+      <div className="wrap stack" style={{ paddingTop: 64, paddingBottom: 120, width: "100%", display: "flex", gap: 64, alignItems: "flex-start" }}>
         <div style={{ flexGrow: 1, minWidth: 0 }}>
           <h2 style={{ margin: "0 0 8px 0", fontSize: 22, lineHeight: "28px", fontWeight: 600 }}>Câu hỏi thường gặp</h2>
           {items.map(([q, a], n) => (
             <details key={q} open={n === 0} style={{ borderTop: "1px solid var(--web-line)" }}>
               <summary style={{ minHeight: 64, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, fontSize: 16, fontWeight: 600 }}>
                 {q}
-                <span className="chev" style={{ color: "var(--web-caption)", display: "flex", transition: "transform 150ms" }}>
+                <span className="chev" style={{ color: "var(--web-caption)", display: "flex" }}>
                   <Icon name="chev" size={20} />
                 </span>
               </summary>
@@ -82,12 +83,13 @@ export function SupportContent({ faq }: { faq: FaqPair[] }) {
           ) : null}
           <div style={{ borderTop: "1px solid var(--web-line)" }} />
         </div>
-        <aside style={{ width: 340, maxWidth: "100%", flexShrink: 0, background: "var(--web-white)", border: "1px solid var(--web-line)", borderRadius: 24, padding: "8px 24px 12px 24px" }}>
+        <aside style={{ width: 340, maxWidth: "100%", flexShrink: 0, background: "var(--web-white)", border: "1px solid var(--web-line)", borderRadius: "var(--web-radius-tile)", padding: "8px 24px 12px 24px" }}>
           <h2 style={{ margin: "16px 0 12px 0", fontSize: 17, lineHeight: "24px", fontWeight: 600 }}>Chưa thấy câu trả lời?</h2>
           <HelpRow icon="message" tone="blue" title="Góp ý trong ứng dụng" text="Cá nhân → Góp ý. Kèm ảnh chụp màn hình nếu cần." />
           {site.supportEmail ? <HelpRow icon="mail" tone="violet" title="Gửi email" text={site.supportEmail} href={`mailto:${site.supportEmail}`} /> : null}
           <HelpRow icon="trash" tone="red" title="Xoá tài khoản" text="Cách xoá trong app hoặc trên web." href={routes.deleteAccount} />
         </aside>
+      </div>
       </main>
     </>
   );
