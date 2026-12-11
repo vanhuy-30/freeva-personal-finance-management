@@ -1,7 +1,7 @@
 # Website v2 · Trang công khai theo hướng C
 
 Task: `WA-P2-106`. Branch: `refactor/web-home-redesign`. Ngày: 2026-12-10.
-Canvas: trang **15 · Website v2**, board `WebV2C.dc.html` (hero và "Freeva có gì"). Câu chữ: [copy-guidelines.md](../brand/copy-guidelines.md).
+Canvas: trang **14 · Website**, khối W1 (dựng lại từ trang thật 11/12). Bản hướng C ban đầu (hero và "Freeva có gì"): board cũ `WebV2C.dc.html` (đã gỡ khỏi canvas 11/12, bản lưu ở `docs/brand/canvas-history/website-v2/`). Câu chữ: [copy-guidelines.md](../brand/copy-guidelines.md).
 
 ## Vì sao làm
 
@@ -124,7 +124,7 @@ Ba ý riêng tư giữ nguyên nội dung đã duyệt ở W1 (đều là tính 
 - **Màu chữ đậm**: dùng ink token `#22283A` thay cho `#1F2544` của bản thử (gần như nhau, giữ một bộ màu).
 - **Cấu trúc code**: mỗi phần một component trong `src/components/home/` (thay các file cũ `hero`, `marquee`, `quick`, `showcase`, `bento`, `privacy`, `faq`, `cta`); hai component client nhỏ `reveal.tsx` (thêm class khi vào màn hình) và `count-up.tsx`. CSS của trang chủ trong `globals.css` theo tiền tố lớp hiện có, hoặc file CSS riêng import ở `page.tsx`.
 - **Dọn dẹp**: xoá `src/app/spike/` và các component trang chủ không còn dùng (`app-mock.tsx` nếu không còn chỗ nào dùng). Giữ `public/brand/freeva-logo-lockup.png`.
-- **Canvas**: board `WebV2C` giữ ở mức hero + tính năng; không vẽ thêm phần còn lại trừ khi chủ dự án yêu cầu. Trang 14 cũ giữ làm lịch sử.
+- **Canvas**: board `WebV2C` giữ ở mức hero + tính năng; không vẽ thêm phần còn lại trừ khi chủ dự án yêu cầu. (11/12: khối W1 trang 14 đã dựng lại từ trang thật; trang 15 đã gỡ.)
 - **Tài liệu**: thêm mục "W1 v2" vào [W-website.md](../brand/patterns/W-website.md) (nguyên tắc mới cho web công khai thay dòng "theo token dự án, Inter"), thêm task `WA-P2-106` vào `tasks/phase-02.md`.
 
 ## Kiểm tra trước khi xong

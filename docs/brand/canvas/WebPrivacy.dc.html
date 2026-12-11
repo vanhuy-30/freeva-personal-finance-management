@@ -9,74 +9,938 @@
 <x-dc>
 <helmet>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
 <style>
+:root{--font-site:'Be Vietnam Pro',system-ui,sans-serif}
+.be_vietnam_pro_148c7774-module__lSLQyq__className {
+  font-family: Be Vietnam Pro, Be Vietnam Pro Fallback;
+  font-style: normal;
+}
+.be_vietnam_pro_148c7774-module__lSLQyq__variable {
+  --font-site: "Be Vietnam Pro", "Be Vietnam Pro Fallback";
+}
+:root {
+  --color-brand-primary: #5680e9;
+  --color-brand-secondary: #5ab9ea;
+  --color-brand-highlight: #84ceeb;
+  --color-brand-muted: #c1c8e4;
+  --color-brand-accent: #8860d0;
+  --color-neutral-text: #22283a;
+  --color-neutral-text-muted: #5c6378;
+  --color-neutral-surface: #fff;
+  --color-neutral-canvas: #fcfdff;
+  --color-neutral-on-primary: #fff;
+  --color-semantic-success: #2f9e76;
+  --color-semantic-danger: #d64545;
+  --color-semantic-warning: #d4a017;
+  --gradient-cta: linear-gradient(90deg, #5680e9, #5ab9ea);
+  --color-bg-canvas: #fcfdff;
+  --color-bg-surface: #fff;
+  --color-bg-subtle: #f4f6fb;
+  --color-bg-track: #eaedf4;
+  --color-bg-skeleton: #e9ecf4;
+  --color-bg-wash: #eceffa;
+  --color-bg-disabled: #e4e7f0;
+  --color-bg-scrim: #22283a73;
+  --color-bg-avatar: #e6ebfb;
+  --color-bg-raised: #fff;
+  --color-bg-switch-off: #d5daea;
+  --color-border-default: #e4e7f0;
+  --color-border-divider: #eef0f5;
+  --color-border-selected: #22283a;
+  --color-border-focus: #3f67d1;
+  --color-border-strong: #c9cedd;
+  --color-border-danger: #f29b9b;
+  --color-text-primary: #22283a;
+  --color-text-secondary: #5c6378;
+  --color-text-on-wash: #3d4460;
+  --color-text-on-action: #fff;
+  --color-text-on-ink: #fff;
+  --color-text-link: #3f67d1;
+  --color-text-disabled: #6b7288;
+  --color-text-muted: #9aa1b8;
+  --color-text-on-ink-positive: #7fd8b4;
+  --color-text-on-ink-link: #99b2f2;
+  --color-action-primary: #3f67d1;
+  --color-action-primary-pressed: #3352aa;
+  --color-action-ink: #22283a;
+  --color-action-danger: #b83434;
+  --color-focus-ring: #5680e9;
+  --color-money-income: #23795a;
+  --color-money-expense: #22283a;
+  --color-money-transfer: #5c6378;
+  --color-status-success: #23795a;
+  --color-status-success-bg: #e9f5f0;
+  --color-status-danger: #b83434;
+  --color-status-danger-bg: #fbecec;
+  --color-status-warning: #7a5a00;
+  --color-status-warning-bg: #fbf4e0;
+  --color-status-info: #1f6187;
+  --color-status-info-bg: #edf7fd;
+  --color-data-1: #5680e9;
+  --color-data-2: #8860d0;
+  --color-data-3: #5ab9ea;
+  --color-data-4: #c1c8e4;
+  --color-data-saving: #2f9e76;
+  --color-data-muted: #dde6fb;
+  --color-tint-blue: #eef2fd;
+  --color-tint-blue-fg: #3f67d1;
+  --color-tint-blue-strong-fg: #283f82;
+  --color-tint-violet: #f4f0fb;
+  --color-tint-violet-fg: #7048b8;
+  --color-tint-cyan: #edf7fd;
+  --color-tint-cyan-fg: #2a7fae;
+  --color-tint-green: #e9f5f0;
+  --color-tint-green-fg: #23795a;
+  --blue-50: #eef2fd;
+  --blue-75: #e6ebfb;
+  --blue-100: #dde6fb;
+  --blue-200: #bccdf7;
+  --blue-300: #99b2f2;
+  --blue-400: #79e;
+  --blue-500: #5680e9;
+  --blue-600: #3f67d1;
+  --blue-700: #3352aa;
+  --blue-800: #283f82;
+  --blue-900: #1e2f5e;
+  --cyan-50: #edf7fd;
+  --cyan-100: #d8effa;
+  --cyan-200: #b4e0f5;
+  --cyan-300: #84ceeb;
+  --cyan-400: #73c4ed;
+  --cyan-500: #5ab9ea;
+  --cyan-600: #3a9ad0;
+  --cyan-700: #2a7fae;
+  --cyan-800: #1f6187;
+  --cyan-900: #164662;
+  --violet-50: #f4f0fb;
+  --violet-100: #e7def6;
+  --violet-200: #cfbdec;
+  --violet-300: #b59be2;
+  --violet-400: #9e7ed9;
+  --violet-500: #8860d0;
+  --violet-600: #7048b8;
+  --violet-700: #5b3a96;
+  --violet-800: #452c72;
+  --violet-900: #31204f;
+  --lavender-100: #eceffa;
+  --lavender-300: #c1c8e4;
+  --ink-25: #fcfdff;
+  --ink-50: #f4f6fb;
+  --ink-75: #eaedf4;
+  --ink-100: #eef0f5;
+  --ink-150: #e9ecf4;
+  --ink-200: #e4e7f0;
+  --ink-250: #d5daea;
+  --ink-300: #c9cedd;
+  --ink-400: #9aa1b8;
+  --ink-450: #6b7288;
+  --ink-500: #5c6378;
+  --ink-600: #3d4460;
+  --ink-900: #22283a;
+  --green-50: #e9f5f0;
+  --green-300: #7fd8b4;
+  --green-500: #2f9e76;
+  --green-700: #23795a;
+  --green-900: #1d3a33;
+  --font-family: "Inter", system-ui, sans-serif;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-1h: 6px;
+  --space-2h: 10px;
+  --space-3h: 14px;
+  --space-4h: 18px;
+  --space-5h: 22px;
+  --radius-xxs: 6px;
+  --radius-xs: 10px;
+  --radius-sm: 12px;
+  --radius-smd: 14px;
+  --radius-md: 16px;
+  --radius-mlg: 18px;
+  --radius-lg: 20px;
+  --radius-lgx: 22px;
+  --radius-xl: 24px;
+  --radius-sheet: 28px;
+  --radius-full: 999px;
+  --elevation-1: 0px 1px 2px #22283a0a, 0px 8px 24px #22283a0d;
+  --elevation-2: 0px 1px 2px #22283a0d, 0px 12px 32px #22283a1f;
+  --duration-press: .1s;
+  --duration-fast: .15s;
+  --duration-base: .25s;
+  --duration-slow: .4s;
+  --duration-toast: 4s;
+  --duration-toast-with-action: 6s;
+  --easing-standard: cubic-bezier(.2, 0, 0, 1);
+}
+[data-theme="dark"] {
+  --color-neutral-text: #f4f6fb;
+  --color-neutral-text-muted: #a9b0c7;
+  --color-neutral-surface: #1b1f33;
+  --color-neutral-canvas: #12141f;
+  --color-neutral-on-primary: #fff;
+  --color-bg-canvas: #12141f;
+  --color-bg-surface: #1b1f33;
+  --color-bg-subtle: #232842;
+  --color-bg-track: #232842;
+  --color-bg-skeleton: #2c3252;
+  --color-bg-wash: #232842;
+  --color-bg-disabled: #2c3252;
+  --color-bg-scrim: #0009;
+  --color-bg-avatar: #232842;
+  --color-bg-raised: #2c3252;
+  --color-bg-switch-off: #2c3252;
+  --color-border-default: #2c3252;
+  --color-border-divider: #2c3252;
+  --color-border-selected: #f4f6fb;
+  --color-border-focus: #99b2f2;
+  --color-border-strong: #6b7288;
+  --color-border-danger: #f29b9b;
+  --color-text-primary: #f4f6fb;
+  --color-text-secondary: #a9b0c7;
+  --color-text-on-wash: #c9cedd;
+  --color-text-on-action: #fff;
+  --color-text-on-ink: #22283a;
+  --color-text-link: #99b2f2;
+  --color-text-disabled: #9aa1b8;
+  --color-text-muted: #6b7288;
+  --color-text-on-ink-positive: #23795a;
+  --color-text-on-ink-link: #3f67d1;
+  --color-action-primary: #3f67d1;
+  --color-action-primary-pressed: #3352aa;
+  --color-action-ink: #f4f6fb;
+  --color-action-danger: #b83434;
+  --color-focus-ring: #79e;
+  --color-money-income: #7fd8b4;
+  --color-money-expense: #f4f6fb;
+  --color-money-transfer: #a9b0c7;
+  --color-status-success: #7fd8b4;
+  --color-status-success-bg: #1d3a33;
+  --color-status-danger: #f29b9b;
+  --color-status-danger-bg: #3a2230;
+  --color-status-warning: #e9c46a;
+  --color-status-warning-bg: #3a3222;
+  --color-status-info: #8dcff0;
+  --color-status-info-bg: #1e3346;
+  --color-data-1: #79e;
+  --color-data-2: #9e7ed9;
+  --color-data-3: #73c4ed;
+  --color-data-4: #a9b0c7;
+  --color-data-saving: #7fd8b4;
+  --color-data-muted: #2c3252;
+  --color-tint-blue: #232842;
+  --color-tint-blue-fg: #99b2f2;
+  --color-tint-blue-strong-fg: #bccdf7;
+  --color-tint-violet: #232842;
+  --color-tint-violet-fg: #b59be2;
+  --color-tint-cyan: #232842;
+  --color-tint-cyan-fg: #84ceeb;
+  --color-tint-green: #1d3a33;
+  --color-tint-green-fg: #7fd8b4;
+}
+:root {
+  --web-ink: var(--ink-900);
+  --web-muted: var(--ink-500);
+  --web-caption: var(--ink-450);
+  --web-line: var(--ink-200);
+  --web-primary: var(--blue-600);
+  --web-primary-pressed: var(--blue-700);
+  --web-tile-blue: var(--blue-600);
+  --web-tile-sky: var(--cyan-300);
+  --web-tile-violet: var(--violet-600);
+  --web-tint-blue: var(--blue-50);
+  --web-tint-sky: var(--cyan-50);
+  --web-tint-violet: var(--violet-50);
+  --web-dot: var(--ink-250);
+  --web-income: var(--green-700);
+  --web-radius-tile: 28px;
+  --web-header-h: 76px;
+  --web-divider: var(--color-border-divider);
+  --web-white: var(--color-bg-surface);
+  --web-on-ink-muted: var(--color-brand-muted);
+  --web-wash: radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--color-brand-highlight) 50%, transparent) 0%, transparent 55%),
+    radial-gradient(90% 80% at 0% 100%, color-mix(in srgb, var(--color-brand-accent) 22%, transparent) 0%, transparent 60%),
+    var(--color-bg-wash);
+  --web-shadow-phone: 0 50px 100px color-mix(in srgb, var(--color-text-primary) 30%, transparent);
+  --web-shadow-glass: 0 24px 60px color-mix(in srgb, var(--color-action-primary-pressed) 16%, transparent);
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  background: var(--web-white);
+  color: var(--web-ink);
+  font-family: var(--font-site), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  margin: 0;
+}
+a, button, input {
+  font-family: inherit;
+}
+a {
+  color: var(--color-text-link);
+}
+a:hover {
+  color: var(--color-action-primary-pressed);
+}
+.num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1, "cv11" 1;
+}
+.wrap {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 40px;
+}
+.nav a {
+  color: var(--web-muted);
+  text-decoration: none;
+}
+.nav a:hover {
+  color: var(--web-ink);
+}
+.foot a {
+  color: var(--web-muted);
+  text-decoration: none;
+}
+.foot a:hover {
+  color: var(--web-ink);
+  text-decoration: underline;
+}
+a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 3px;
+  border-radius: 12px;
+}
+details summary {
+  cursor: pointer;
+  list-style: none;
+}
+details summary::-webkit-details-marker {
+  display: none;
+}
+details[open] .chev {
+  transform: rotate(180deg);
+}
+.skip-link {
+  z-index: 100;
+  background: var(--web-ink);
+  color: var(--web-white);
+  border-radius: 12px;
+  padding: 12px 18px;
+  font-weight: 600;
+  text-decoration: none;
+  position: fixed;
+  top: -100px;
+  left: 16px;
+}
+.skip-link:focus-visible {
+  top: 12px;
+}
+#main {
+  scroll-margin-top: var(--web-header-h);
+}
+.glass {
+  color: var(--web-ink);
+  text-align: left;
+  background: color-mix(in srgb, var(--web-white) 92%, transparent);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  border: 1px solid color-mix(in srgb, var(--web-white) 90%, transparent);
+  box-shadow: var(--web-shadow-glass);
+}
+.only-sm {
+  display: none !important;
+}
+.doc {
+  grid-template-columns: 240px minmax(0, 1fr);
+  align-items: start;
+  gap: 64px;
+  display: grid;
+}
+.doc h2 {
+  letter-spacing: -.5px;
+  scroll-margin-top: calc(var(--web-header-h) + 16px);
+  margin: 44px 0 12px;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 30px;
+}
+.doc h3 {
+  margin: 24px 0 8px;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 26px;
+}
+.doc p, .doc li, .doc td, .doc th {
+  color: var(--color-text-on-wash);
+  font-size: 16px;
+  line-height: 27px;
+}
+.doc p {
+  margin: 0 0 14px;
+}
+.doc ul, .doc ol {
+  margin: 0 0 14px;
+  padding-left: 22px;
+}
+.doc table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 0 0 18px;
+}
+.doc th, .doc td {
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--web-line);
+  padding: 10px 12px;
+  font-size: 15px;
+  line-height: 23px;
+}
+.doc th {
+  color: var(--web-ink);
+  background: var(--color-bg-subtle);
+  font-weight: 600;
+}
+.toc a {
+  color: var(--web-muted);
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 14px;
+  line-height: 20px;
+  text-decoration: none;
+  display: block;
+}
+.toc a:hover {
+  background: var(--color-bg-subtle);
+  color: var(--web-ink);
+}
+.toc a.on {
+  background: var(--color-tint-blue);
+  color: var(--color-action-primary-pressed);
+  font-weight: 600;
+}
+@media (max-width: 61.25em) {
+  .hide-md {
+    display: none !important;
+  }
+  .only-md {
+    display: flex !important;
+  }
+}
+@media not (max-width: 61.25em) {
+  .only-md {
+    display: none !important;
+  }
+}
+@media (max-width: 47.5em) {
+  .wrap {
+    padding: 0 16px;
+  }
+  .hide-sm {
+    display: none !important;
+  }
+  .only-sm {
+    display: flex !important;
+  }
+  .stack {
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
+  .h1 {
+    letter-spacing: -1.4px !important;
+    font-size: 40px !important;
+    line-height: 46px !important;
+  }
+  .doc {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .toc {
+    display: none !important;
+  }
+}
+.page-hero {
+  border-radius: var(--web-radius-tile);
+  background-color: var(--web-tint-blue);
+  background-image: radial-gradient(var(--blue-100) 1.2px, transparent 1.2px);
+  color: var(--web-ink);
+  background-size: 22px 22px;
+  margin: 0 16px;
+}
+@media (max-width: 47.5em) {
+  .page-hero {
+    margin: 0 8px;
+  }
+}
+.del-grid {
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  align-items: start;
+  gap: 16px;
+  display: grid;
+}
+.del-list {
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+}
+@media (max-width: 47.5em) {
+  .del-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.link-main {
+  background: var(--web-white);
+  flex-direction: column;
+  flex-grow: 1;
+  align-items: center;
+  gap: 24px;
+  padding: 112px 16px 140px;
+  display: flex;
+  position: relative;
+  overflow: hidden;
+}
+.link-glow {
+  background-image: radial-gradient(var(--web-dot) 1.2px, transparent 1.2px);
+  background-size: 22px 22px;
+  width: 900px;
+  height: 620px;
+  position: absolute;
+  top: -220px;
+  left: 50%;
+  transform: translateX(-50%);
+  -webkit-mask-image: radial-gradient(closest-side, #000, #0000);
+  mask-image: radial-gradient(closest-side, #000, #0000);
+}
+.link-card {
+  background: var(--web-white);
+  border: 1px solid var(--web-line);
+  border-radius: var(--web-radius-tile);
+  text-align: center;
+  width: 100%;
+  max-width: 460px;
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--color-text-primary) 4%, transparent),
+    0 24px 60px color-mix(in srgb, var(--color-action-primary-pressed) 10%, transparent);
+  flex-direction: column;
+  align-items: center;
+  padding: 48px 36px 36px;
+  display: flex;
+  position: relative;
+}
+.link-btn {
+  cursor: pointer;
+  border: 0;
+  border-radius: 999px;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  min-height: 52px;
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+  display: flex;
+}
+.link-btn:disabled {
+  opacity: .6;
+  cursor: default;
+}
+.link-btn-primary {
+  background: var(--color-action-primary);
+  color: var(--web-white);
+}
+.link-btn-danger {
+  background: var(--color-action-danger);
+  color: var(--web-white);
+}
+.link-btn-ink {
+  background: var(--color-action-ink);
+  color: var(--web-white);
+}
+.link-btn-outline {
+  background: var(--web-white);
+  color: var(--web-ink);
+  border: 1px solid var(--web-line);
+}
+@media (max-width: 47.5em) {
+  .link-main {
+    padding: 64px 16px 96px;
+  }
+  .link-card {
+    padding: 40px 24px 28px;
+  }
+}
+.site-head {
+  z-index: 20;
+  background: color-mix(in srgb, var(--web-white) 90%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--web-line);
+  position: sticky;
+  top: 0;
+}
+.site-header {
+  height: var(--web-header-h);
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  display: flex;
+}
+.site-header .nav {
+  align-items: center;
+  gap: 32px;
+  font-size: 15px;
+  font-weight: 500;
+  display: flex;
+}
+.site-header .nav a[aria-current="page"] {
+  color: var(--web-ink);
+  font-weight: 600;
+}
+.site-header .nav a.nav-cta {
+  background: var(--web-ink);
+  height: 44px;
+  color: var(--web-white);
+  border-radius: 999px;
+  align-items: center;
+  padding: 0 22px;
+  font-weight: 600;
+  transition: background .16s;
+  display: flex;
+}
+.site-header .nav a.nav-cta:hover {
+  background: var(--web-primary);
+}
+.nav-menu-btn {
+  border: 1px solid var(--web-line);
+  background: var(--web-white);
+  width: 44px;
+  height: 44px;
+  color: var(--web-ink);
+  cursor: pointer;
+  border-radius: 999px;
+  justify-content: center;
+  align-items: center;
+  display: flex;
+}
+.nav-pop {
+  inset: auto;
+  top: calc(var(--web-header-h) - 6px);
+  width: min(220px, 100dvw - 32px);
+  max-height: calc(100dvh - var(--web-header-h) - 16px);
+  background: var(--web-white);
+  border: 1px solid var(--web-line);
+  box-shadow: var(--elevation-2);
+  border-radius: 20px;
+  margin: 0;
+  padding: 8px;
+  list-style: none;
+  position: fixed;
+  right: 16px;
+  overflow: auto;
+}
+.nav-pop:is(:popover-open, .is-open) {
+  flex-direction: column;
+  display: flex;
+}
+@supports not selector(:popover-open) {
+  .nav-pop:not(.is-open) {
+    display: none;
+  }
+}
+.nav-pop a {
+  color: var(--web-ink);
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+  display: block;
+}
+.nav-pop a:hover {
+  background: var(--web-tint-blue);
+}
+.nav-pop a[aria-current="page"] {
+  text-underline-offset: 4px;
+  font-weight: 700;
+  text-decoration: underline;
+}
+.site-foot {
+  background: var(--web-white);
+  color: var(--web-muted);
+  border-top: 1px solid var(--web-line);
+  margin-top: auto;
+}
+.site-foot-in {
+  flex-direction: column;
+  gap: 40px;
+  padding-top: 56px;
+  padding-bottom: 36px;
+  display: flex;
+}
+.site-foot-top {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 32px;
+  display: flex;
+}
+.site-foot-brand {
+  flex-direction: column;
+  gap: 14px;
+  max-width: 320px;
+  display: flex;
+}
+.site-foot-brand p {
+  text-wrap: balance;
+  margin: 0;
+  font-size: 15px;
+  line-height: 23px;
+}
+.site-foot .foot {
+  flex-wrap: wrap;
+  gap: 14px 32px;
+  font-size: 15px;
+  display: flex;
+}
+.site-foot-copy {
+  border-top: 1px solid var(--web-line);
+  color: var(--web-caption);
+  padding-top: 20px;
+  font-size: 13px;
+}
+@media (max-width: 47.5em) {
+  :root {
+    --web-header-h: 64px;
+  }
+  .site-header {
+    height: 64px;
+  }
+  .site-foot-in {
+    gap: 28px;
+    padding-top: 40px;
+  }
+  .site-foot .foot {
+    grid-template-columns: 1fr 1fr;
+    display: grid;
+  }
+}
 body{margin:0}
-*{box-sizing:border-box}
-a,button,input{font-family:inherit}
-a{color:#3F67D1}
-a:hover{color:#3352AA}
-.num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1,"cv11" 1}
-.wrap{max-width:1200px;margin:0 auto;padding:0 40px}
-.nav a{color:#5C6378;text-decoration:none}
-.nav a:hover{color:#22283A}
-.nav a.cta{color:#FFFFFF}
-.foot a{color:#5C6378;text-decoration:none}
-.foot a:hover{color:#22283A;text-decoration:underline}
-a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #3F67D1;outline-offset:3px;border-radius:12px}
-details summary{list-style:none;cursor:pointer}
-details summary::-webkit-details-marker{display:none}
-details[open] .chev{transform:rotate(180deg)}
-input:focus{outline:none;border-color:#3F67D1 !important;box-shadow:0 0 0 4px rgba(86,128,233,.16)}
-.glass{color:#22283A;text-align:left;background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.9);box-shadow:0 24px 60px rgba(48,76,170,.16)}
-.doc{display:grid;grid-template-columns:240px minmax(0,1fr);gap:64px;align-items:start}
-.doc h2{margin:44px 0 12px 0;font-size:24px;line-height:30px;font-weight:600;letter-spacing:-0.5px}
-.doc h3{margin:24px 0 8px 0;font-size:18px;line-height:26px;font-weight:600}
-.doc p,.doc li{font-size:16px;line-height:27px;color:#3D4460}
-.doc p{margin:0 0 14px 0}
-.doc ul{margin:0 0 14px 0;padding-left:22px}
-.toc a{display:block;padding:8px 12px;border-radius:10px;font-size:14px;line-height:20px;color:#5C6378;text-decoration:none}
-.toc a:hover{background:#EEF2FD;color:#22283A}
-.toc a.on{background:#EEF2FD;color:#3352AA;font-weight:600}
-@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
-.f1{animation:float 6s ease-in-out infinite}.f2{animation:float 7s ease-in-out 1s infinite}.f3{animation:float 6.5s ease-in-out .5s infinite}
-@keyframes up{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
-.rise{animation:up 900ms cubic-bezier(0.2,0,0,1) 150ms both}
-@media (prefers-reduced-motion: reduce){.f1,.f2,.f3,.rise{animation:none}}
-.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
-.bento{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:20px}
-.c4{grid-column:span 4}.c2{grid-column:span 2}.c3{grid-column:span 3}
-.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:64px;align-items:center}
-@media (max-width:980px){
-.steps,.split{grid-template-columns:minmax(0,1fr)}
-.bento{grid-template-columns:minmax(0,1fr)}
-.bento>*{grid-column:auto !important}
-.hide-md{display:none !important}
-}
-@media (max-width:760px){
-.wrap{padding:0 16px}
-.hide-sm{display:none !important}
-.stack{flex-direction:column !important;align-items:stretch !important}
-.h1{font-size:42px !important;line-height:48px !important;letter-spacing:-1.4px !important}
-.h2{font-size:32px !important;line-height:38px !important;letter-spacing:-0.8px !important}
-.doc{grid-template-columns:minmax(0,1fr);gap:0}
-.toc{display:none !important}
-.sec{padding-top:72px !important;padding-bottom:72px !important}
-}
-@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-.marquee{display:flex;gap:14px;width:max-content;animation:marquee 40s linear infinite}
-.marquee-r{animation-direction:reverse;animation-duration:46s}
-@media (prefers-reduced-motion: reduce){.marquee{animation:none}}
-.grid-bg{background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);background-size:56px 56px;-webkit-mask-image:radial-gradient(70% 60% at 50% 30%,#000 0%,transparent 100%);mask-image:radial-gradient(70% 60% at 50% 30%,#000 0%,transparent 100%)}
-.glass-d{background:rgba(255,255,255,.12);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.28);box-shadow:0 24px 60px rgba(10,20,90,.25)}
-.show{display:grid;grid-template-columns:minmax(0,1fr) 340px minmax(0,1fr);gap:40px;align-items:center}
-@media (max-width:980px){.show{grid-template-columns:minmax(0,1fr)}}
-
 </style>
 </helmet>
-<div style="min-height: 100vh; box-sizing: border-box; background: #FFFFFF; color: #22283A; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column"><header style="position: relative; z-index: 3; background: #FFFFFF"><div class="wrap" style="height: 80px; display: flex; align-items: center; justify-content: space-between; gap: 24px"><a href="WebHome.dc.html" aria-label="Freeva, về trang chủ" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #22283A"><img src="/_blob/3ca49bd99e7967547dffd2fc5c042edd" alt="" style="width: 34px; height: 34px; display: block"><span style="font-size: 21px; font-weight: 600; letter-spacing: -0.5px">Freeva</span></a><nav class="nav" aria-label="Điều hướng chính" style="display: flex; align-items: center; gap: 32px; font-size: 15px; font-weight: 500"><a class="hide-sm" href="WebHome.dc.html#tinh-nang">Tính năng</a><a class="hide-sm" href="WebHome.dc.html#rieng-tu">Riêng tư</a><a class="hide-sm" href="WebSupport.dc.html">Hỏi đáp</a><a class="cta" href="WebHome.dc.html#tai-app" style="height: 44px; padding: 0 22px; border-radius: 999px; background: #22283A; display: flex; align-items: center; font-weight: 600">Tải Freeva</a></nav></div></header><section style="margin: 0 16px; border-radius: 40px; background: radial-gradient(38% 30% at 18% 22%, rgba(255,255,255,.95) 0%, rgba(255,255,255,0) 70%), radial-gradient(30% 22% at 84% 16%, rgba(255,255,255,.9) 0%, rgba(255,255,255,0) 70%), radial-gradient(60% 40% at 50% 100%, rgba(255,255,255,.85) 0%, rgba(255,255,255,0) 70%), linear-gradient(180deg, #DDE6FB 0%, #ECEFFA 45%, #EEF2FD 100%); color: #22283A"><div class="wrap" style="padding-top: 80px; padding-bottom: 72px; display: flex; flex-direction: column; gap: 12px"><h1 class="h1" style="margin: 0; font-size: 56px; line-height: 64px; font-weight: 600; letter-spacing: -2px">Chính sách bảo mật</h1><span style="font-size: 14px; line-height: 20px; color: #5C6378">Có hiệu lực từ 01/01/2027. Cập nhật lần cuối 19/11/2026.</span></div></section><main class="wrap" style="padding-top: 48px; padding-bottom: 96px; width: 100%"><div class="doc"><nav class="toc" aria-label="Mục lục" style="position: sticky; top: 24px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; line-height: 20px; font-weight: 600; color: #22283A; padding: 0 12px 10px 12px">Mục lục</span><a href="#m1" class="on">1. Đơn vị xử lý dữ liệu</a><a href="#m2">2. Dữ liệu chúng tôi thu thập</a><a href="#m3">3. Mục đích xử lý</a><a href="#m4">4. Gợi ý tự động</a><a href="#m5">5. Chia sẻ với bên thứ ba</a><a href="#m6">6. Nơi lưu trữ</a><a href="#m7">7. Thời gian lưu trữ</a><a href="#m8">8. Quyền của bạn</a><a href="#m9">9. Cách thực hiện quyền</a><a href="#m10">10. Nhà cung cấp dịch vụ</a><a href="#m11">11. Biện pháp bảo vệ</a><a href="#m12">12. Sự cố dữ liệu</a><a href="#m13">13. Người chưa thành niên</a><a href="#m14">14. Thay đổi Chính sách</a><a href="#m15">15. Liên hệ</a></nav><article style="max-width: 720px"><div style="border-radius: 24px; background: #EEF2FD; padding: 24px; margin-bottom: 32px; display: flex; flex-direction: column; gap: 16px"><h2 style="margin: 0; font-size: 19px; line-height: 26px; font-weight: 600; color: #22283A">Tóm tắt</h2><div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 20px"><div style="display: flex; flex-direction: column; gap: 8px"><span style="width: 40px; height: 40px; border-radius: 12px; background: #FFFFFF; color: #3F67D1; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg></span><span style="font-size: 15px; font-weight: 600">Không bán dữ liệu</span><span style="font-size: 14px; line-height: 20px; color: #5C6378">Không quảng cáo, không chia sẻ số liệu tài chính để tiếp thị.</span></div><div style="display: flex; flex-direction: column; gap: 8px"><span style="width: 40px; height: 40px; border-radius: 12px; background: #FFFFFF; color: #3F67D1; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="5"></circle><path d="M20 21a8 8 0 0 0-16 0"></path></svg></span><span style="font-size: 15px; font-weight: 600">Chỉ thu thứ cần dùng</span><span style="font-size: 14px; line-height: 20px; color: #5C6378">Email, cài đặt và số liệu bạn tự nhập để ứng dụng chạy.</span></div><div style="display: flex; flex-direction: column; gap: 8px"><span style="width: 40px; height: 40px; border-radius: 12px; background: #FFFFFF; color: #3F67D1; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></svg></span><span style="font-size: 15px; font-weight: 600">Bạn giữ quyền</span><span style="font-size: 14px; line-height: 20px; color: #5C6378">Xem, sửa, xuất toàn bộ hoặc xoá tài khoản bất cứ lúc nào.</span></div></div></div><p>Freeva hiểu rằng thông tin tài chính cá nhân là dữ liệu riêng tư và cần được bảo vệ cẩn thận.</p><p>Chính sách này giải thích cách chúng tôi thu thập, sử dụng, lưu trữ, chia sẻ và bảo vệ dữ liệu cá nhân của bạn khi bạn sử dụng ứng dụng Freeva.</p><h2 id="m1">1. Thông tin về đơn vị xử lý dữ liệu</h2><div style="border: 1px solid #E4E7F0; border-radius: 20px; padding: 4px 20px; margin-bottom: 14px; background: #FFFFFF"><div style="display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid #E4E7F0; font-size: 15px; line-height: 22px"><span style="color: #5C6378">Ứng dụng</span><span style="font-weight: 500; text-align: right">Freeva</span></div><div style="display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid #E4E7F0; font-size: 15px; line-height: 22px"><span style="color: #5C6378">Đơn vị vận hành</span><span style="font-weight: 500; text-align: right">[Họ và tên người vận hành]</span></div><div style="display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid #E4E7F0; font-size: 15px; line-height: 22px"><span style="color: #5C6378">Tư cách</span><span style="font-weight: 500; text-align: right">Cá nhân</span></div><div style="display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid #E4E7F0; font-size: 15px; line-height: 22px"><span style="color: #5C6378">Địa chỉ liên hệ</span><span style="font-weight: 500; text-align: right">[Địa chỉ liên hệ]</span></div><div style="display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid #E4E7F0; font-size: 15px; line-height: 22px"><span style="color: #5C6378">Email hỗ trợ</span><span style="font-weight: 500; text-align: right">[Email hỗ trợ]</span></div><div style="display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid #E4E7F0; font-size: 15px; line-height: 22px"><span style="color: #5C6378">Email quyền riêng tư</span><span style="font-weight: 500; text-align: right">[Email quyền riêng tư]</span></div><div style="display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid #E4E7F0; font-size: 15px; line-height: 22px"><span style="color: #5C6378">Email bảo mật</span><span style="font-weight: 500; text-align: right">[Email bảo mật]</span></div></div><h2 id="m2">2. Dữ liệu chúng tôi thu thập</h2><p>Chúng tôi chỉ thu thập những dữ liệu cần thiết cho các mục đích được mô tả trong Chính sách này.</p><h3>2.1. Dữ liệu do bạn cung cấp</h3><ul><li>Địa chỉ email.</li><li>Mật khẩu đăng nhập, lưu dưới dạng đã xử lý một chiều.</li><li>Tên hiển thị, nếu bạn cung cấp.</li></ul><p style="color: #6B7288">…</p></article></div></main><footer style="margin-top: auto; background: #FFFFFF; color: #5C6378; border-top: 1px solid #E4E7F0"><div class="wrap" style="padding-top: 64px; padding-bottom: 40px; display: flex; flex-direction: column; gap: 48px"><div class="stack" style="display: flex; justify-content: space-between; gap: 48px; align-items: flex-start"><div style="display: flex; flex-direction: column; gap: 14px; max-width: 300px"><a href="WebHome.dc.html" aria-label="Freeva, về trang chủ" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #22283A"><img src="/_blob/3ca49bd99e7967547dffd2fc5c042edd" alt="" style="width: 36px; height: 36px; display: block"><span style="font-size: 22px; font-weight: 600; letter-spacing: -0.5px">Freeva</span></a><span style="font-size: 15px; line-height: 23px">Sổ chi tiêu nhỏ gọn cho những ai muốn tiền rõ ràng hơn mỗi tháng.</span></div><nav class="foot" aria-label="Liên kết cuối trang" style="display: flex; flex-wrap: wrap; gap: 32px 64px; font-size: 15px"><div style="display: flex; flex-direction: column; gap: 12px; min-width: 150px"><span style="font-size: 14px; font-weight: 600; color: #22283A">Freeva</span><a href="WebHome.dc.html#tinh-nang">Tính năng</a><a href="WebHome.dc.html#rieng-tu">Riêng tư</a><a href="WebHome.dc.html#tai-app">Tải ứng dụng</a></div><div style="display: flex; flex-direction: column; gap: 12px; min-width: 150px"><span style="font-size: 14px; font-weight: 600; color: #22283A">Trợ giúp</span><a href="WebSupport.dc.html">Hỏi đáp</a><a href="WebDelete.dc.html">Xoá tài khoản</a><a href="#">[Email hỗ trợ]</a></div><div style="display: flex; flex-direction: column; gap: 12px; min-width: 150px"><span style="font-size: 14px; font-weight: 600; color: #22283A">Pháp lý</span><a href="WebTerms.dc.html">Điều khoản sử dụng</a><a href="WebPrivacy.dc.html">Chính sách bảo mật</a></div></nav></div><div style="border-top: 1px solid #E4E7F0; padding-top: 24px; font-size: 13px; color: #6B7288">© 2026 Freeva. Làm tại Việt Nam.</div></div></footer></div>
+<div hidden=""></div><a class="skip-link" href="#main">Đi tới nội dung chính</a><div style="min-height:100vh;display:flex;flex-direction:column"><header class="site-head"><div class="wrap site-header"><a aria-label="Freeva, về trang chủ" style="display:flex;align-items:center" href="WebHome.dc.html"><img alt="Freeva" width="84" height="28" style="color:transparent" src="/_blob/319e0a8c90a6998135418be4ce2c4742"></a><nav class="nav hide-md" aria-label="Điều hướng chính"><a href="WebHome.dc.html">Tính năng</a><a href="WebHome.dc.html">Riêng tư</a><a href="WebSupport.dc.html">Hỏi đáp</a><a class="nav-cta" href="WebHome.dc.html">Tải app</a></nav><nav class="only-md nav-menu" aria-label="Điều hướng chính"><button type="button" class="nav-menu-btn" aria-label="Mở menu" aria-controls="_R_2j5esnelb_" popovertarget="_R_2j5esnelb_"><svg width="20" height="20" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16"></path><path d="M4 6h16"></path><path d="M4 18h16"></path></svg></button><ul id="_R_2j5esnelb_" popover="auto" class="nav-pop"><li><a href="WebHome.dc.html">Tính năng</a></li><li><a href="WebHome.dc.html">Riêng tư</a></li><li><a href="WebSupport.dc.html">Hỏi đáp</a></li><li><a href="WebHome.dc.html">Tải app</a></li></ul></nav></div></header><main id="main"><section class="page-hero"><div class="wrap" style="padding-top:80px;padding-bottom:72px;display:flex;flex-direction:column;gap:12px"><h1 class="h1" style="margin:0;font-size:56px;line-height:64px;font-weight:600;letter-spacing:-2px">Chính sách bảo mật</h1><span style="font-size:14px;line-height:20px;color:var(--web-muted)">Có hiệu lực từ 01/01/2027. Cập nhật lần cuối 19/11/2026.</span></div></section><div class="wrap" style="padding-top:48px;padding-bottom:96px;width:100%"><div class="doc"><nav class="toc" aria-label="Mục lục" style="position:sticky;top:calc(var(--web-header-h) + 24px);display:flex;flex-direction:column;gap:2px;max-height:calc(100vh - var(--web-header-h) - 48px);overflow-y:auto;scrollbar-width:thin"><span style="font-size:14px;line-height:20px;font-weight:600;color:var(--web-ink);padding:0 12px 10px 12px">Mục lục</span><a href="#m1" class="on" aria-current="location">1. Thông tin về đơn vị xử lý dữ liệu</a><a href="#m2">2. Dữ liệu chúng tôi thu thập</a><a href="#m3">3. Mục đích xử lý dữ liệu</a><a href="#m4">4. Gợi ý tự động và phân tích dữ liệu</a><a href="#m5">5. Chia sẻ dữ liệu với bên thứ ba</a><a href="#m6">6. Nơi lưu trữ và chuyển dữ liệu ra nước ngoài</a><a href="#m7">7. Thời gian lưu trữ dữ liệu</a><a href="#m8">8. Quyền của bạn đối với dữ liệu cá nhân</a><a href="#m9">9. Cách thực hiện quyền riêng tư</a><a href="#m10">10. Các nhà cung cấp dịch vụ và bên thứ ba</a><a href="#m11">11. Biện pháp bảo vệ dữ liệu</a><a href="#m12">12. Sự cố và vi phạm dữ liệu cá nhân</a><a href="#m13">13. Bảo vệ dữ liệu của người chưa thành niên</a><a href="#m14">14. Thay đổi Chính sách bảo mật</a><a href="#m15">15. Liên hệ về quyền riêng tư</a></nav><article style="max-width:720px;min-width:0"><p>Freeva hiểu rằng thông tin tài chính cá nhân là dữ liệu riêng tư và cần được bảo vệ cẩn thận.</p>
+<p>Chính sách bảo mật này ("Chính sách") giải thích cách chúng tôi thu thập, sử dụng, lưu trữ, chia sẻ và bảo vệ dữ liệu cá nhân của bạn khi bạn sử dụng ứng dụng Freeva.</p>
+<p>Chúng tôi cam kết chỉ xử lý dữ liệu trong phạm vi cần thiết để cung cấp và duy trì Dịch vụ, không bán dữ liệu cá nhân và không sử dụng dữ liệu tài chính của bạn cho mục đích quảng cáo.</p>
+<p>Bằng việc sử dụng Freeva, bạn xác nhận đã được thông báo về các hoạt động xử lý dữ liệu được mô tả trong Chính sách này. Đối với những hoạt động yêu cầu sự đồng ý theo pháp luật, chúng tôi sẽ thu thập sự đồng ý riêng của bạn thông qua ứng dụng hoặc phương thức phù hợp.</p>
+<h2 id="m1">1. Thông tin về đơn vị xử lý dữ liệu</h2>
+<p><strong>Ứng dụng:</strong> Freeva</p>
+<p><strong>Chủ sở hữu và đơn vị vận hành:</strong> [Họ và tên đầy đủ của cá nhân vận hành Freeva]</p>
+<p><strong>Tư cách:</strong> Cá nhân</p>
+<p><strong>Địa chỉ liên hệ:</strong> [Địa chỉ liên hệ]</p>
+<p><strong>Email hỗ trợ:</strong> [Email hỗ trợ]</p>
+<p><strong>Email về quyền riêng tư:</strong> [Email tiếp nhận yêu cầu liên quan đến dữ liệu cá nhân]</p>
+<p><strong>Email bảo mật:</strong> [Email tiếp nhận báo cáo sự cố và lỗ hổng bảo mật]</p>
+<p>Cá nhân nêu trên là người quyết định mục đích và phương tiện xử lý dữ liệu cá nhân của Người dùng và trực tiếp thực hiện một số hoạt động xử lý dữ liệu trong phạm vi vận hành Freeva.</p>
+<p>Các nhà cung cấp hạ tầng và dịch vụ kỹ thuật có thể tham gia xử lý dữ liệu theo phạm vi công việc được giao và thỏa thuận xử lý dữ liệu tương ứng.</p>
+<p>Trong Chính sách này, "Chúng tôi" là cá nhân vận hành Freeva; "Bạn" hoặc "Người dùng" là người đăng ký hoặc sử dụng ứng dụng Freeva.</p>
+<h2 id="m2">2. Dữ liệu chúng tôi thu thập</h2>
+<p>Chúng tôi chỉ thu thập những dữ liệu cần thiết cho các mục đích được mô tả trong Chính sách này.</p>
+<h3>2.1. Dữ liệu do bạn cung cấp</h3>
+<p><strong>a. Thông tin tài khoản</strong></p>
+<ul><li>Địa chỉ email.</li><li>Mật khẩu đăng nhập.</li><li>Tên hiển thị, nếu bạn cung cấp.</li></ul>
+<p>Mật khẩu được lưu dưới dạng đã xử lý bằng phương pháp bảo vệ một chiều, không được lưu dưới dạng văn bản thông thường để người vận hành đọc trực tiếp.</p>
+<p><strong>b. Thông tin đăng nhập qua bên thứ ba</strong></p>
+<p>Khi tính năng đăng nhập Google hoặc Apple được triển khai, chúng tôi có thể nhận:</p>
+<ul><li>Mã định danh tài khoản do nhà cung cấp cấp.</li><li>Địa chỉ email được nhà cung cấp chia sẻ.</li><li>Địa chỉ email chuyển tiếp do Apple tạo nếu bạn chọn ẩn email.</li></ul>
+<p>Chúng tôi không nhận mật khẩu Google hoặc Apple của bạn.</p>
+<p>Các phương thức đăng nhập này chỉ được áp dụng khi được triển khai chính thức trong Freeva.</p>
+<p><strong>c. Thông tin cài đặt và tùy chọn</strong></p>
+<ul><li>Ngôn ngữ sử dụng.</li><li>Đơn vị tiền tệ.</li><li>Ngày bắt đầu tháng tài chính.</li><li>Múi giờ được xác định từ thiết bị.</li><li>Tùy chọn và trạng thái thông báo.</li></ul>
+<p><strong>d. Thông tin đăng ký ban đầu</strong></p>
+<p>Trong quá trình bắt đầu sử dụng Freeva, bạn có thể cung cấp:</p>
+<ul><li>Mục đích sử dụng ứng dụng.</li><li>Mức thu nhập hằng tháng.</li><li>Mục tiêu tiết kiệm hoặc mục tiêu tài chính.</li></ul>
+<p>Các thông tin này không bắt buộc và được sử dụng để hỗ trợ thiết lập ngân sách hoặc mục tiêu ban đầu.</p>
+<p><strong>e. Dữ liệu tài chính</strong></p>
+<p>Đây là nhóm dữ liệu chính được tạo ra trong quá trình sử dụng Freeva, bao gồm:</p>
+<ul><li>Thông tin ví, loại ví và số dư ban đầu.</li><li>Các khoản thu nhập, chi tiêu và chuyển tiền.</li><li>Số tiền, thời gian, danh mục và nhãn giao dịch.</li><li>Tên cửa hàng hoặc đơn vị giao dịch do bạn nhập.</li><li>Nội dung ghi chú của giao dịch.</li><li>Ngân sách và mục tiêu tiết kiệm.</li><li>Khoản vay, khoản nợ và lịch trả nợ.</li><li>Thông tin trả góp thẻ tín dụng.</li><li>Thông tin tài sản và danh mục đầu tư.</li><li>Các khoản thu chi định kỳ.</li><li>Dữ liệu được nhập từ tệp CSV hoặc nguồn dữ liệu bên ngoài do bạn cung cấp.</li></ul>
+<p>Dữ liệu tài chính có thể phản ánh tình hình tài chính, hoạt động và đời sống riêng tư của bạn. Chúng tôi áp dụng các biện pháp bảo vệ phù hợp với tính chất của dữ liệu này.</p>
+<p><strong>f. Nội dung góp ý và hỗ trợ</strong></p>
+<p>Khi gửi phản hồi, bạn có thể cung cấp:</p>
+<ul><li>Loại góp ý.</li><li>Chủ đề.</li><li>Nội dung phản hồi.</li><li>Lựa chọn có muốn nhận phản hồi qua email hay không.</li></ul>
+<p>Bạn không nên đưa mật khẩu, mã PIN, mã OTP hoặc thông tin xác thực bí mật vào nội dung góp ý.</p>
+<h3>2.2. Dữ liệu được tự động ghi nhận</h3>
+<p>Trong quá trình ứng dụng kết nối với máy chủ, chúng tôi có thể thu thập:</p>
+<p><strong>a. Thông tin thiết bị và phiên đăng nhập</strong></p>
+<ul><li>Mã thiết bị do ứng dụng tạo.</li><li>Tên mẫu thiết bị, ví dụ iPhone 15 Pro.</li><li>Hệ điều hành và phiên bản hệ điều hành.</li><li>Phiên bản ứng dụng Freeva.</li><li>Thời điểm đăng nhập.</li><li>Thời điểm hoạt động gần nhất.</li><li>Thông tin phiên đăng nhập.</li></ul>
+<p><strong>b. Địa chỉ IP</strong></p>
+<p>Địa chỉ IP được ghi nhận khi thiết bị kết nối với máy chủ, phục vụ việc bảo vệ tài khoản, phát hiện đăng nhập bất thường, chống dò mật khẩu và điều tra sự cố bảo mật.</p>
+<p><strong>c. Dữ liệu thông báo</strong></p>
+<p>Khi bạn bật thông báo, ứng dụng có thể ghi nhận mã nhận thông báo của thiết bị để gửi các thông báo mà bạn đã cho phép.</p>
+<p><strong>d. Báo cáo lỗi kỹ thuật</strong></p>
+<p>Khi ứng dụng hoặc máy chủ gặp sự cố, hệ thống có thể thu thập:</p>
+<ul><li>Loại thiết bị.</li><li>Hệ điều hành.</li><li>Phiên bản ứng dụng.</li><li>Thông tin kỹ thuật liên quan đến lỗi.</li></ul>
+<p>Báo cáo lỗi được cấu hình để không chứa email, số tiền giao dịch hoặc nội dung ghi chú tài chính của bạn.</p>
+<p><strong>e. Dữ liệu phục vụ gợi ý tự động</strong></p>
+<p>Khi tính năng Gợi ý tự động được bật, Freeva có thể ghi nhận mối liên hệ giữa tên cửa hàng và danh mục giao dịch mà bạn đã lựa chọn để đưa ra gợi ý trong những lần sử dụng tiếp theo.</p>
+<h3>2.3. Dữ liệu chỉ lưu trên thiết bị</h3>
+<p>Một số thông tin được lưu trữ trực tiếp trên thiết bị và không gửi đến máy chủ Freeva, bao gồm:</p>
+<ul><li>Mã PIN khóa ứng dụng.</li><li>Trạng thái và cấu hình khóa bằng sinh trắc học.</li><li>Tùy chọn Ẩn số dư.</li></ul>
+<p>Thông tin sinh trắc học như vân tay và khuôn mặt được hệ điều hành của thiết bị xử lý. Freeva không tiếp nhận hoặc lưu trữ dữ liệu sinh trắc học đó.</p>
+<h3>2.4. Những dữ liệu chúng tôi không thu thập</h3>
+<p>Freeva hiện không yêu cầu hoặc lưu trữ:</p>
+<ul><li>Số tài khoản ngân hàng của bạn.</li><li>Số thẻ ngân hàng hoặc thẻ tín dụng.</li><li>Mật khẩu Internet Banking hoặc Mobile Banking.</li><li>Mã PIN thẻ ngân hàng.</li><li>Mật khẩu tài khoản ngân hàng.</li><li>Hình ảnh giấy tờ tùy thân.</li></ul>
+<p>Freeva hiện không kết nối trực tiếp với ngân hàng, không tự động lấy lịch sử giao dịch từ ngân hàng và không thực hiện giao dịch thanh toán thay bạn.</p>
+<h2 id="m3">3. Mục đích xử lý dữ liệu</h2>
+<p>Chúng tôi xử lý dữ liệu cá nhân nhằm các mục đích sau:</p>
+<table><thead><tr><th>Mục đích</th><th>Dữ liệu liên quan</th></tr></thead><tbody><tr><td>Tạo và quản lý tài khoản</td><td>Email, mật khẩu, thông tin tài khoản</td></tr><tr><td>Cung cấp và đồng bộ dữ liệu</td><td>Dữ liệu tài chính, cài đặt</td></tr><tr><td>Tính toán số dư, ngân sách và báo cáo</td><td>Dữ liệu tài chính</td></tr><tr><td>Bảo vệ tài khoản và quản lý phiên đăng nhập</td><td>Thiết bị, phiên đăng nhập, IP</td></tr><tr><td>Xác nhận tài khoản và khôi phục mật khẩu</td><td>Email</td></tr><tr><td>Gửi thông báo đã được bật</td><td>Mã nhận thông báo, cài đặt thông báo</td></tr><tr><td>Cung cấp gợi ý và dự báo</td><td>Dữ liệu tài chính, dữ liệu học được</td></tr><tr><td>Tiếp nhận và trả lời góp ý</td><td>Nội dung góp ý, email</td></tr><tr><td>Phát hiện và khắc phục lỗi</td><td>Báo cáo lỗi kỹ thuật</td></tr><tr><td>Thực hiện nghĩa vụ pháp lý</td><td>Phần dữ liệu cần thiết theo yêu cầu hợp pháp</td></tr></tbody></table>
+<p>Việc xử lý dữ liệu được thực hiện trên cơ sở sự đồng ý của bạn khi pháp luật yêu cầu, việc thực hiện thỏa thuận với bạn trong phạm vi pháp luật cho phép, hoặc các căn cứ xử lý khác được pháp luật quy định.</p>
+<p>Đối với các mục đích cần sự đồng ý riêng, chúng tôi sẽ thông báo rõ loại dữ liệu, mục đích xử lý và chủ thể xử lý trước khi thực hiện.</p>
+<p>Chúng tôi không sử dụng dữ liệu cá nhân cho những mục đích không phù hợp với nội dung đã thông báo hoặc chưa có cơ sở pháp lý cần thiết.</p>
+<h2 id="m4">4. Gợi ý tự động và phân tích dữ liệu</h2>
+<h3>4.1. Cách hoạt động</h3>
+<p>Khi bạn bật Gợi ý tự động, Freeva có thể:</p>
+<ul><li>Ghi nhớ danh mục bạn thường lựa chọn cho từng cửa hàng.</li><li>Đưa ra gợi ý danh mục cho các giao dịch mới.</li><li>Phân tích cơ cấu thu nhập và chi tiêu.</li><li>Phát hiện những biến động đáng chú ý.</li><li>Tính toán dự báo chi tiêu dựa trên dữ liệu đã ghi nhận.</li></ul>
+<p>Các hoạt động tính toán này được thực hiện bằng các quy tắc và thuật toán trên máy chủ Freeva.</p>
+<h3>4.2. Không sử dụng dịch vụ AI bên ngoài</h3>
+<p>Ở phiên bản hiện tại:</p>
+<ul><li>Freeva không gửi dữ liệu tài chính của bạn đến OpenAI, Google Gemini hoặc dịch vụ AI bên ngoài.</li><li>Freeva không sử dụng dữ liệu tài chính của bạn để huấn luyện mô hình AI.</li><li>Freeva không chia sẻ dữ liệu tài chính với bên thứ ba để phân tích hoặc quảng cáo.</li></ul>
+<p>Nếu trong tương lai có tính năng AI sử dụng nhà cung cấp bên ngoài, chúng tôi sẽ cập nhật Chính sách này, thông báo rõ loại dữ liệu được gửi, nhà cung cấp tiếp nhận và mục đích xử lý, đồng thời lấy sự đồng ý riêng khi pháp luật yêu cầu.</p>
+<h3>4.3. Quản lý dữ liệu gợi ý</h3>
+<p>Bạn có thể:</p>
+<ul><li>Tắt Gợi ý tự động.</li><li>Xem danh sách cửa hàng đã được ghi nhớ.</li><li>Xóa thông tin ghi nhớ của từng cửa hàng.</li><li>Xóa toàn bộ dữ liệu đã học.</li></ul>
+<p>Việc xóa dữ liệu gợi ý không làm thay đổi các giao dịch tài chính đã ghi nhận.</p>
+<h2 id="m5">5. Chia sẻ dữ liệu với bên thứ ba</h2>
+<p>Chúng tôi không bán, cho thuê hoặc trao đổi dữ liệu cá nhân của bạn vì mục đích thương mại.</p>
+<p>Dữ liệu có thể được chia sẻ trong các trường hợp sau:</p>
+<h3>5.1. Nhà cung cấp dịch vụ kỹ thuật</h3>
+<p>Chúng tôi sử dụng các nhà cung cấp bên ngoài để hỗ trợ vận hành Freeva, bao gồm lưu trữ, gửi email, gửi thông báo và ghi nhận báo cáo lỗi.</p>
+<p>Các nhà cung cấp chỉ được tiếp cận phần dữ liệu cần thiết cho chức năng được giao và phải tuân thủ các nghĩa vụ bảo vệ dữ liệu tương ứng.</p>
+<p>Danh sách nhà cung cấp được nêu tại Mục 10.</p>
+<h3>5.2. Theo yêu cầu của cơ quan có thẩm quyền</h3>
+<p>Chúng tôi có thể cung cấp dữ liệu cá nhân khi có yêu cầu hợp pháp từ cơ quan nhà nước có thẩm quyền hoặc trong những trường hợp pháp luật cho phép hoặc yêu cầu.</p>
+<p>Việc cung cấp chỉ giới hạn trong phạm vi cần thiết theo yêu cầu hợp pháp đó.</p>
+<h3>5.3. Chuyển giao hoạt động hoặc quyền vận hành</h3>
+<p>Trong trường hợp Freeva được chuyển giao quyền sở hữu, quyền vận hành hoặc được tiếp nhận bởi một chủ thể khác, dữ liệu cá nhân có thể được chuyển giao trong phạm vi pháp luật cho phép.</p>
+<p>Chủ thể tiếp nhận phải tiếp tục bảo vệ dữ liệu và thực hiện các nghĩa vụ pháp lý liên quan.</p>
+<p>Chúng tôi sẽ thông báo cho Người dùng về những thay đổi có ảnh hưởng đến hoạt động xử lý dữ liệu theo quy định pháp luật.</p>
+<h3>5.4. Không chia sẻ cho mục đích quảng cáo</h3>
+<p>Chúng tôi không bán dữ liệu cá nhân, không cung cấp dữ liệu tài chính cho mạng quảng cáo và không chia sẻ dữ liệu tài chính với bên thứ ba để phục vụ mục đích tiếp thị độc lập.</p>
+<h2 id="m6">6. Nơi lưu trữ và chuyển dữ liệu ra nước ngoài</h2>
+<h3>6.1. Nơi lưu trữ chính</h3>
+<p>Dữ liệu chính của Freeva được lưu trữ trên máy chủ của nhà cung cấp hạ tầng nêu dưới đây.</p>
+<p><strong>Nhà cung cấp hạ tầng:</strong> [Tên nhà cung cấp hosting production].</p>
+<p><strong>Khu vực lưu trữ:</strong> [Điền khi chốt hosting; có thể ở ngoài Việt Nam].</p>
+<h3>6.2. Xử lý dữ liệu tại nước ngoài</h3>
+<p>Một số nhà cung cấp dịch vụ kỹ thuật của Freeva có thể vận hành hạ tầng hoặc xử lý dữ liệu tại nước ngoài.</p>
+<p>Tùy theo dịch vụ được sử dụng, các dữ liệu có thể được chuyển đến nhà cung cấp bao gồm:</p>
+<ul><li>Địa chỉ email để gửi thư xác nhận và khôi phục mật khẩu.</li><li>Mã nhận thông báo của thiết bị.</li><li>Thông tin kỹ thuật phục vụ xử lý lỗi.</li><li>Thông tin xác thực tài khoản do Google hoặc Apple cung cấp khi tính năng đăng nhập tương ứng được triển khai.</li></ul>
+<p>Freeva không chủ động gửi dữ liệu tài chính và nội dung giao dịch đến các nhà cung cấp email, thông báo hoặc báo lỗi nêu trên.</p>
+<p>Việc chuyển dữ liệu cá nhân ra nước ngoài, nếu phát sinh, sẽ được thực hiện theo các điều kiện, thủ tục và nghĩa vụ đánh giá tác động theo pháp luật Việt Nam.</p>
+<h3>6.3. Quốc gia xử lý dữ liệu</h3>
+<p>Quốc gia hoặc khu vực xử lý dữ liệu phụ thuộc vào hạ tầng thực tế và cấu hình dịch vụ của từng nhà cung cấp.</p>
+<p>Thông tin cụ thể được công bố tại Mục 10 khi được xác minh.</p>
+<h2 id="m7">7. Thời gian lưu trữ dữ liệu</h2>
+<p>Chúng tôi chỉ lưu trữ dữ liệu trong khoảng thời gian cần thiết cho mục đích xử lý hoặc theo thời hạn pháp luật yêu cầu.</p>
+<table><thead><tr><th>Loại dữ liệu</th><th>Thời gian lưu trữ</th></tr></thead><tbody><tr><td>Tài khoản và dữ liệu tài chính</td><td>Đến khi bạn yêu cầu xóa tài khoản, trừ trường hợp phải tiếp tục lưu theo pháp luật</td></tr><tr><td>Cài đặt tài khoản</td><td>Đến khi xóa tài khoản</td></tr><tr><td>Dữ liệu học được để gợi ý</td><td>Đến khi bạn xóa dữ liệu học hoặc xóa tài khoản</td></tr><tr><td>Phiên đăng nhập</td><td>Tự hết hạn sau 7 ngày hoặc khi bạn chủ động đăng xuất</td></tr><tr><td>Mã nhận thông báo</td><td>Đến khi bạn tắt thông báo, gỡ thiết bị hoặc xóa tài khoản</td></tr><tr><td>Nội dung góp ý</td><td>[Thời hạn lưu trữ] hoặc đến khi xóa tài khoản</td></tr><tr><td>Nhật ký kỹ thuật và địa chỉ IP</td><td>Tối đa [Số ngày]</td></tr><tr><td>Báo cáo lỗi</td><td>Theo thời hạn của nhà cung cấp, tối đa [Số ngày]</td></tr><tr><td>Bản sao lưu hệ thống</td><td>Tối đa [Số ngày] kể từ khi dữ liệu bị xóa khỏi hệ thống chính</td></tr></tbody></table>
+<h3>7.1. Bản sao lưu</h3>
+<p>Khi dữ liệu được xóa khỏi hệ thống chính, một số bản sao có thể tiếp tục tồn tại trong hệ thống sao lưu trong thời gian được quy định tại bảng trên.</p>
+<p>Các bản sao lưu chỉ được sử dụng để phục hồi hệ thống khi có sự cố, không được sử dụng cho mục đích khai thác dữ liệu thông thường.</p>
+<p>Khi hết thời hạn lưu trữ, dữ liệu trong bản sao lưu sẽ được xóa hoặc xử lý theo quy trình kỹ thuật phù hợp.</p>
+<h3>7.2. Dữ liệu phải lưu giữ theo pháp luật</h3>
+<p>Trong trường hợp pháp luật yêu cầu tiếp tục lưu trữ một số thông tin, chúng tôi chỉ giữ lại phần dữ liệu cần thiết trong thời gian bắt buộc và giới hạn mục đích sử dụng tương ứng.</p>
+<h2 id="m8">8. Quyền của bạn đối với dữ liệu cá nhân</h2>
+<p>Theo pháp luật Việt Nam về bảo vệ dữ liệu cá nhân, bạn có các quyền sau đây:</p>
+<h3>8.1. Quyền được biết</h3>
+<p>Bạn có quyền được thông báo về loại dữ liệu được thu thập, mục đích xử lý, chủ thể xử lý và các bên liên quan.</p>
+<h3>8.2. Quyền đồng ý và rút lại sự đồng ý</h3>
+<p>Bạn có quyền đồng ý hoặc không đồng ý với các hoạt động xử lý dữ liệu yêu cầu sự đồng ý.</p>
+<p>Bạn cũng có quyền yêu cầu rút lại sự đồng ý theo quy định pháp luật.</p>
+<p>Việc rút lại sự đồng ý không làm mất hiệu lực pháp lý của hoạt động xử lý đã được thực hiện hợp pháp trước thời điểm rút lại.</p>
+<h3>8.3. Quyền truy cập và chỉnh sửa</h3>
+<p>Bạn có thể xem và chỉnh sửa thông tin tài khoản, dữ liệu tài chính và các thông tin khác thông qua chức năng tương ứng trong Freeva.</p>
+<p>Đối với dữ liệu không thể tự chỉnh sửa, bạn có thể gửi yêu cầu cho chúng tôi.</p>
+<h3>8.4. Quyền yêu cầu cung cấp dữ liệu</h3>
+<p>Bạn có quyền yêu cầu cung cấp dữ liệu cá nhân của mình theo quy định pháp luật.</p>
+<p>Ngoài ra, Freeva hỗ trợ chức năng xuất dữ liệu để bạn tải xuống và lưu trữ.</p>
+<h3>8.5. Quyền yêu cầu xóa dữ liệu</h3>
+<p>Bạn có quyền yêu cầu xóa dữ liệu cá nhân trong các trường hợp và phạm vi pháp luật cho phép.</p>
+<p>Việc xóa có thể không áp dụng đối với dữ liệu thuộc trường hợp phải tiếp tục lưu giữ theo quy định pháp luật.</p>
+<h3>8.6. Quyền hạn chế và phản đối xử lý</h3>
+<p>Bạn có quyền yêu cầu hạn chế hoặc phản đối việc xử lý dữ liệu cá nhân theo các điều kiện được pháp luật quy định.</p>
+<h3>8.7. Quyền khiếu nại và yêu cầu bồi thường</h3>
+<p>Bạn có quyền khiếu nại, tố cáo, khởi kiện hoặc yêu cầu bồi thường thiệt hại nếu quyền và lợi ích hợp pháp liên quan đến dữ liệu cá nhân bị xâm phạm theo quy định pháp luật.</p>
+<h3>8.8. Quyền yêu cầu bảo vệ dữ liệu</h3>
+<p>Bạn có quyền yêu cầu chúng tôi và cơ quan có thẩm quyền thực hiện các biện pháp cần thiết để bảo vệ dữ liệu cá nhân của mình.</p>
+<h2 id="m9">9. Cách thực hiện quyền riêng tư</h2>
+<p>Bạn có thể thực hiện quyền của mình thông qua các phương thức sau:</p>
+<table><thead><tr><th>Yêu cầu</th><th>Cách thực hiện</th></tr></thead><tbody><tr><td>Xem và chỉnh sửa dữ liệu</td><td>Trong phần tương ứng của Freeva</td></tr><tr><td>Xuất dữ liệu</td><td>Phần Cá nhân trong ứng dụng</td></tr><tr><td>Xóa dữ liệu đã học</td><td>Phần Gợi ý tự động</td></tr><tr><td>Tắt thông báo</td><td>Cài đặt Freeva hoặc thiết bị</td></tr><tr><td>Xóa tài khoản</td><td>Phần Hồ sơ</td></tr><tr><td>Rút lại sự đồng ý</td><td>Cài đặt tính năng hoặc gửi email</td></tr><tr><td>Yêu cầu hạn chế xử lý</td><td>Gửi email đến địa chỉ quyền riêng tư</td></tr><tr><td>Yêu cầu truy cập, chỉnh sửa hoặc xóa dữ liệu</td><td>Gửi email đến địa chỉ quyền riêng tư</td></tr><tr><td>Khiếu nại về dữ liệu cá nhân</td><td>Gửi email đến địa chỉ quyền riêng tư hoặc cơ quan có thẩm quyền</td></tr></tbody></table>
+<p>Khi tiếp nhận yêu cầu, chúng tôi có thể cần xác minh danh tính hoặc quyền yêu cầu để tránh tiết lộ dữ liệu cho người không có thẩm quyền.</p>
+<p>Chúng tôi sẽ tiếp nhận và xử lý yêu cầu trong thời hạn pháp luật quy định.</p>
+<p>Nếu không thể thực hiện yêu cầu do có căn cứ pháp lý hoặc lý do chính đáng, chúng tôi sẽ thông báo cho bạn về kết quả và lý do tương ứng.</p>
+<p>Việc rút lại sự đồng ý hoặc hạn chế xử lý không làm mất đi các quyền khác của bạn, bao gồm quyền xuất dữ liệu và yêu cầu xóa tài khoản.</p>
+<h2 id="m10">10. Các nhà cung cấp dịch vụ và bên thứ ba</h2>
+<p>Freeva hiện sử dụng hoặc dự kiến sử dụng các nhà cung cấp sau để hỗ trợ hoạt động của ứng dụng:</p>
+<table><thead><tr><th>Nhà cung cấp</th><th>Mục đích</th><th>Dữ liệu được xử lý</th></tr></thead><tbody><tr><td>[Nhà cung cấp hosting production]</td><td>Lưu trữ và vận hành máy chủ, cơ sở dữ liệu</td><td>Dữ liệu được lưu trên máy chủ Freeva</td></tr><tr><td>Resend</td><td>Gửi email xác nhận và đặt lại mật khẩu</td><td>Email và nội dung email</td></tr><tr><td>Google Firebase Cloud Messaging</td><td>Gửi thông báo đến thiết bị</td><td>Mã nhận thông báo và nội dung thông báo</td></tr><tr><td>Apple Push Notification service</td><td>Gửi thông báo đến thiết bị Apple</td><td>Mã nhận thông báo và nội dung thông báo</td></tr><tr><td>Sentry</td><td>Ghi nhận và phân tích lỗi kỹ thuật</td><td>Thông tin thiết bị, phiên bản ứng dụng và dữ liệu lỗi</td></tr><tr><td>Google</td><td>Xác thực đăng nhập khi tính năng được triển khai</td><td>Thông tin tài khoản được Google cung cấp</td></tr><tr><td>Apple</td><td>Xác thực đăng nhập khi tính năng được triển khai</td><td>Thông tin tài khoản được Apple cung cấp</td></tr><tr><td>App Store</td><td>Phân phối ứng dụng</td><td>Dữ liệu được Apple xử lý theo chính sách riêng</td></tr><tr><td>Google Play</td><td>Phân phối ứng dụng</td><td>Dữ liệu được Google xử lý theo chính sách riêng</td></tr></tbody></table>
+<p>Đối với các nhà cung cấp dịch vụ bên ngoài, chính sách quyền riêng tư và điều kiện xử lý dữ liệu của họ cũng có thể được áp dụng cho các hoạt động xử lý do họ trực tiếp thực hiện.</p>
+<p>Danh sách trên sẽ được cập nhật khi có thay đổi về nhà cung cấp hoặc phạm vi xử lý dữ liệu.</p>
+<p>Freeva hiện không sử dụng dịch vụ quảng cáo hoặc công cụ phân tích hành vi người dùng của bên thứ ba.</p>
+<h2 id="m11">11. Biện pháp bảo vệ dữ liệu</h2>
+<p>Chúng tôi áp dụng các biện pháp kỹ thuật và tổ chức phù hợp để bảo vệ dữ liệu cá nhân, bao gồm:</p>
+<h3>11.1. Bảo vệ đường truyền</h3>
+<p>Các kết nối giữa ứng dụng và máy chủ được mã hóa bằng giao thức bảo mật phù hợp nhằm hạn chế việc nghe lén hoặc truy cập dữ liệu trái phép.</p>
+<h3>11.2. Bảo vệ thông tin đăng nhập</h3>
+<p>Mật khẩu được bảo vệ bằng phương pháp lưu trữ một chiều phù hợp.</p>
+<p>Thông tin xác thực trên thiết bị được lưu trong vùng lưu trữ bảo mật do hệ điều hành cung cấp.</p>
+<h3>11.3. Bảo vệ ứng dụng</h3>
+<p>Bạn có thể sử dụng mã PIN hoặc xác thực sinh trắc học để khóa ứng dụng trên thiết bị.</p>
+<p>Dữ liệu sinh trắc học được xử lý bởi hệ điều hành và không được gửi đến máy chủ Freeva.</p>
+<h3>11.4. Bảo vệ dữ liệu trên máy chủ</h3>
+<p>Chúng tôi áp dụng các biện pháp kiểm soát truy cập, phân quyền và bảo vệ hạ tầng nhằm hạn chế việc truy cập dữ liệu không được phép.</p>
+<p>Việc truy cập dữ liệu tài khoản để hỗ trợ kỹ thuật, nếu phát sinh, được giới hạn trong phạm vi cần thiết và ghi nhận trong nhật ký phù hợp.</p>
+<h3>11.5. Bảo vệ nhật ký kỹ thuật</h3>
+<p>Hệ thống được cấu hình để hạn chế ghi thông tin nhạy cảm như mật khẩu, số tiền giao dịch, email và nội dung ghi chú vào nhật ký kỹ thuật.</p>
+<h3>11.6. Quản lý thiết bị đăng nhập</h3>
+<p>Bạn có thể xem các thiết bị đang đăng nhập và đăng xuất từng thiết bị hoặc tất cả thiết bị thông qua chức năng bảo mật được Freeva hỗ trợ.</p>
+<h3>11.7. Giới hạn bảo mật</h3>
+<p>Mặc dù chúng tôi nỗ lực bảo vệ dữ liệu, không có hệ thống lưu trữ hoặc truyền tải dữ liệu điện tử nào có thể được bảo đảm an toàn tuyệt đối.</p>
+<p>Bạn cũng cần bảo vệ thiết bị, mật khẩu và thông tin xác thực của mình để giảm thiểu nguy cơ bị truy cập trái phép.</p>
+<h2 id="m12">12. Sự cố và vi phạm dữ liệu cá nhân</h2>
+<p>Trong trường hợp phát hiện sự cố có nguy cơ làm lộ, mất hoặc truy cập trái phép dữ liệu cá nhân, chúng tôi sẽ:</p>
+<ul><li>Xác minh phạm vi và mức độ ảnh hưởng của sự cố.</li><li>Thực hiện biện pháp cần thiết để ngăn chặn và giảm thiểu thiệt hại.</li><li>Phối hợp với nhà cung cấp dịch vụ liên quan để xử lý sự cố.</li><li>Thực hiện nghĩa vụ thông báo cho cơ quan có thẩm quyền trong thời hạn pháp luật quy định.</li><li>Thông báo cho Người dùng bị ảnh hưởng khi pháp luật yêu cầu hoặc khi cần thiết để bảo vệ quyền và lợi ích hợp pháp của họ.</li><li>Thực hiện các biện pháp khắc phục và phòng ngừa sự cố tương tự.</li></ul>
+<p>Việc thông báo và xử lý sự cố được thực hiện theo Luật Bảo vệ dữ liệu cá nhân và các văn bản hướng dẫn có liên quan.</p>
+<h2 id="m13">13. Bảo vệ dữ liệu của người chưa thành niên</h2>
+<p>Freeva được thiết kế dành cho người dùng từ đủ 18 tuổi trở lên.</p>
+<p>Chúng tôi không chủ động cung cấp dịch vụ hoặc yêu cầu thu thập dữ liệu cá nhân của người dưới 18 tuổi.</p>
+<p>Nếu phát hiện tài khoản thuộc về người chưa đủ 18 tuổi, chúng tôi có thể tạm ngừng quyền truy cập và thực hiện việc xóa dữ liệu theo quy định pháp luật, trừ trường hợp phải tiếp tục lưu giữ theo quy định.</p>
+<p>Nếu bạn là cha mẹ hoặc người đại diện hợp pháp và phát hiện người chưa thành niên đã cung cấp dữ liệu cá nhân cho Freeva, vui lòng liên hệ với chúng tôi để được hỗ trợ.</p>
+<h2 id="m14">14. Thay đổi Chính sách bảo mật</h2>
+<p>Chúng tôi có thể cập nhật Chính sách này để phù hợp với:</p>
+<ul><li>Thay đổi của ứng dụng và tính năng Freeva.</li><li>Thay đổi về nhà cung cấp dịch vụ.</li><li>Thay đổi về cách thu thập, sử dụng và lưu trữ dữ liệu.</li><li>Thay đổi của pháp luật Việt Nam.</li><li>Các yêu cầu bảo vệ dữ liệu và an toàn thông tin.</li></ul>
+<p>Khi có thay đổi quan trọng ảnh hưởng đến quyền riêng tư hoặc hoạt động xử lý dữ liệu cá nhân, chúng tôi sẽ thông báo cho bạn thông qua ứng dụng, email hoặc phương thức phù hợp trước khi áp dụng.</p>
+<p>Nếu thay đổi liên quan đến hoạt động xử lý dữ liệu cần có sự đồng ý theo pháp luật, chúng tôi sẽ yêu cầu sự đồng ý phù hợp trước khi thực hiện.</p>
+<p>Phiên bản mới nhất luôn được công bố tại ứng dụng Freeva hoặc website chính thức.</p>
+<h2 id="m15">15. Liên hệ về quyền riêng tư</h2>
+<p>Nếu bạn có câu hỏi, yêu cầu hoặc khiếu nại liên quan đến việc xử lý dữ liệu cá nhân, vui lòng liên hệ:</p>
+<p><strong>Ứng dụng:</strong> Freeva</p>
+<p><strong>Chủ thể vận hành:</strong> [Họ và tên đầy đủ]</p>
+<p><strong>Địa chỉ liên hệ:</strong> [Địa chỉ liên hệ]</p>
+<p><strong>Email quyền riêng tư:</strong> [Email quyền riêng tư]</p>
+<p><strong>Email hỗ trợ:</strong> [Email hỗ trợ]</p>
+<p><strong>Email bảo mật:</strong> [Email bảo mật]</p>
+<p>Khi gửi yêu cầu, vui lòng mô tả rõ vấn đề cần hỗ trợ và cung cấp thông tin cần thiết để xác minh tài khoản.</p>
+<p>Vì sự an toàn của bạn, chúng tôi không yêu cầu bạn gửi mật khẩu, mã PIN, mã OTP hoặc thông tin xác thực bí mật qua email.</p>
+<p>---</p>
+<p><strong>Freeva tôn trọng quyền riêng tư của bạn.</strong></p>
+<p>Chúng tôi cam kết xử lý dữ liệu cá nhân minh bạch, có trách nhiệm và chỉ trong phạm vi cần thiết để cung cấp một trải nghiệm quản lý tài chính cá nhân an toàn và hữu ích.</p></article></div></div></main><footer class="site-foot"><div class="wrap site-foot-in"><div class="site-foot-top"><div class="site-foot-brand"><a aria-label="Freeva, về trang chủ" style="display:flex;align-items:center" href="WebHome.dc.html"><img alt="Freeva" width="78" height="26" style="color:transparent" src="/_blob/319e0a8c90a6998135418be4ce2c4742"></a><p>Sổ chi tiêu gọn cho người muốn rõ tiền mỗi tháng.</p></div><nav class="foot" aria-label="Liên kết cuối trang"><a href="WebSupport.dc.html">Hỏi đáp</a><a href="WebTerms.dc.html">Điều khoản sử dụng</a><a href="WebPrivacy.dc.html">Chính sách bảo mật</a><a href="WebDelete.dc.html">Xoá tài khoản</a></nav></div><span class="site-foot-copy">© 2026 Freeva. Làm tại Việt Nam.</span></div></footer></div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2140}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":15623}}'>
 class Component extends DCLogic {
 renderVals() { return {}; }
 }

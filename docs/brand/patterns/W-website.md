@@ -22,7 +22,7 @@ Canvas: trang **14 · Website** (id `web`), file `Web*.dc.html` (W1), `Ad*.dc.ht
 
 ## W1 v2 · Trang công khai theo hướng C (2026-12-10)
 
-Thay nguyên tắc chung và màn 1, 1b của W1 cho trang công khai (`apps/web`). W2, W3 giữ như cũ. Spec: [website-v2-design.md](../../product/website-v2-design.md), câu chữ: [copy-guidelines.md](../copy-guidelines.md), canvas: trang **15 · Website v2**, board `WebV2C.dc.html`. Task `WA-P2-106`.
+Thay nguyên tắc chung và màn 1, 1b của W1 cho trang công khai (`apps/web`). W2, W3 giữ như cũ. Spec: [website-v2-design.md](../../product/website-v2-design.md), câu chữ: [copy-guidelines.md](../copy-guidelines.md), canvas: trang **14 · Website**, khối W1 (dựng lại từ trang thật 11/12); hướng chọn ban đầu: board cũ `WebV2C.dc.html` (đã gỡ khỏi canvas 11/12, bản lưu ở `docs/brand/canvas-history/website-v2/`). Task `WA-P2-106`.
 
 - Màu theo bảng gốc `#5680E9` `#84CEEB` `#5AB9EA` `#C1C8E4` `#8860D0`, lấy qua token primitive (`--blue-600`, `--cyan-300`, `--violet-600`…) mà `tokens.css` xuất ra; web không có hex riêng.
 - Font Be Vietnam Pro 400–700 (app vẫn Inter).

@@ -8,7 +8,7 @@
 
 **Tech Stack:** Next.js 16 App Router, React 19, TypeScript, plain CSS, `next/font/google` (Be Vietnam Pro), Node test runner (`node --experimental-strip-types --test`).
 
-**Spec:** [website-v2-design.md](website-v2-design.md). Copy rules: [copy-guidelines.md](../brand/copy-guidelines.md). Visual reference: `apps/web/src/app/spike/c/page.tsx` + `spike/spike.css` (`.sc-*` rules), canvas board `WebV2C.dc.html`.
+**Spec:** [website-v2-design.md](website-v2-design.md). Copy rules: [copy-guidelines.md](../brand/copy-guidelines.md). Visual reference: `apps/web/src/app/spike/c/page.tsx` + `spike/spike.css` (`.sc-*` rules), canvas board `WebV2C.dc.html` (now archived in `docs/brand/canvas-history/website-v2/`).
 
 ## Global Constraints
 
