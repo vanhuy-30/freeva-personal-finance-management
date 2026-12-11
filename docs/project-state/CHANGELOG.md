@@ -2,6 +2,11 @@
 
 Nhật ký repo/process — không phải App Store release notes.
 
+## 2026-12-11
+
+- `WA-P2-106`: trang công khai `freeva.io.vn` làm lại theo hướng C (#173). Trang chủ mới: cụm ô màu, dải khoản thu chi chạy ngang (có nút tạm dừng), Freeva có gì, Riêng tư, Hỏi đáp, Tải app ("Sắp ra mắt"). Header sticky với logo lockup và menu ☰ dạng popover, footer mới, font Be Vietnam Pro, bảng màu gốc qua token primitive (`design-tokens` xuất thêm biến palette). Trang phụ đổi theo, không đổi logic. Chuyển động chỉ chạy khi người dùng không bật giảm chuyển động. Tài liệu: [copy-guidelines](../brand/copy-guidelines.md), [website-v2-design](../product/website-v2-design.md).
+- CI/Vercel: bỏ project web staging trên Vercel, còn web-admin và web. `vercel.json` của hai app có `ignoreCommand`: chỉ build khi đổi thư mục app, `packages/` hoặc file gốc của workspace. [ci-cd.md](../infrastructure/ci-cd.md) liệt kê đủ 5 job.
+
 ## 2026-12-04
 
 - Owner bỏ yêu cầu luật sư rà trước store (app thử nghiệm): sửa DECISIONS-OPEN #2, STATUS, threat model, privacy-compliance, task phase-00/02/05/06/08, chữ trong app, web, web admin.

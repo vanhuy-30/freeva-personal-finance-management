@@ -1,11 +1,12 @@
 # STATUS
 
 - **Phase hiện tại:** 6 (sau v1; chờ điều kiện tiên quyết: đối tác ngân hàng hợp pháp, DPA) — Phase 0 **closed** 2026-09-21; Phase 1 **closed** 2026-10-21 (gate sổ cái); Phase 2 **closed** 2026-10-30; Phase 3 **closed** 2026-11-05; Phase 4 **closed** 2026-11-10; Phase 5 **closed** 2026-11-12. Backlog `Gate: v1` đã xong trên `develop`; chưa chạy thử trọn luồng trên thiết bị với backend thật. AI (gợi ý danh mục, insight) ra sau v1 từ 2026-11-02. Đối chiếu spec: [spec-alignment.md](../product/spec-alignment.md).
-- **Cập nhật:** 2026-11-12
+- **Cập nhật:** 2026-12-11
 - **Phạm vi Phase 5 (2026-11-11):** cờ và cấu hình ở server, sửa trên web admin; chuyển các số đang hardcode trong app (Phase 0–4) lên server; gợi ý danh mục, insight, dự báo chi tính bằng quy tắc (what-if bỏ 2026-11-11). Nhập sao kê ngân hàng bỏ. OCR và Ask Freeva sang Phase 8, chờ chốt hướng AI (DECISIONS-OPEN #12–14).
 - **Việc bổ sung Phase 2:** `BE-P2-010` khóa kind lúc ghi; `MOB-P2-011` xuất/xóa tài khoản trên app; `QA-P2-001` rà hàng đợi offline; `BE-P2-012` câu trả lời đầu gắn tài khoản; `BE-P2-013` quy đổi để hiển thị; `BE-P2-014` mật khẩu tối thiểu 8 + kiểm tra email trên app. Chi tiết: [tasks/phase-02.md](../../tasks/phase-02.md).
-- **CI:** `INF-P0-002` done; cả ba job xanh trên `main`, [run 33521325189](https://github.com/vanhuy-30/freeva-personal-finance-management/actions/runs/33521325189).
-- **Môi trường:** chỉ chạy local (Ghi chú cuối file). Chưa có server, domain, tài khoản App Store / Google Play.
+- **CI:** `INF-P0-002` done. GitHub Actions có 5 job (`api`, `design-tokens`, `web`, `web-admin`, `mobile`), xanh trên PR #173. Vercel deploy web-admin và web ([ci-cd.md](../infrastructure/ci-cd.md)).
+- **Môi trường:** staging API + Postgres trên Render, web admin và trang công khai trên Vercel ([staging.md](../infrastructure/staging.md)). Domain `freeva.io.vn` cho trang công khai. Đã có tài khoản App Store / Google Play; app chưa lên store. Host production chưa chốt (DECISIONS-OPEN #4).
+- **Trang công khai:** `apps/web` trên `freeva.io.vn` (`WA-P2-101`…`WA-P2-106`): trang chủ v2 theo hướng C, Hỏi đáp, Xoá tài khoản, Điều khoản, Chính sách bảo mật, `/verify-email`, `/reset-password`. Chưa làm: máy tính tự do tài chính (đợt sau).
 - **Crash monitoring:** `INF-P1-001` done — Sentry trên API, admin và mobile; tắt khi không có DSN; scrub PII. [ADR 011](../architecture/adr/011-sentry-crash-monitoring.md).
 - **Brand:** board + PNG trong `docs/brand/`; token/theme P0 done. Mobile `MOB-P1-010` done: launcher iOS/Android + symbol splash/home và l10n tagline. Admin `WA-P1-001` done: favicon từ app icon và lockup ở header.
 - **Transfer QA:** `QA-P0-002` done; fixture JSON versioned + contract test cho cùng currency và FX exact. `BE-P1-005` dùng evaluator production và thêm fixture; chỉ nhận FX exact, không làm tròn ngầm.
