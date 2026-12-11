@@ -83,6 +83,41 @@ export const CONFIG_DEFINITIONS = {
     minItems: 1, maxItems: 8,
     description: 'Các mốc chia khoảng thu nhập ở câu hỏi onboarding (VND).',
   },
+  'onboarding.incomeBandsUsd': {
+    type: 'money_minor_list', default: ['100000', '250000', '500000', '1000000'], currencyCode: 'USD',
+    minItems: 1, maxItems: 8,
+    description: 'Các mốc chia khoảng thu nhập ở câu hỏi onboarding (USD).',
+  },
+  'onboarding.incomeBandsEur': {
+    type: 'money_minor_list', default: ['100000', '250000', '500000', '1000000'], currencyCode: 'EUR',
+    minItems: 1, maxItems: 8,
+    description: 'Các mốc chia khoảng thu nhập ở câu hỏi onboarding (EUR).',
+  },
+  'onboarding.incomeBandsJpy': {
+    type: 'money_minor_list', default: ['200000', '300000', '500000', '800000'], currencyCode: 'JPY',
+    minItems: 1, maxItems: 8,
+    description: 'Các mốc chia khoảng thu nhập ở câu hỏi onboarding (JPY).',
+  },
+  'onboarding.incomeBandsKrw': {
+    type: 'money_minor_list', default: ['2000000', '3000000', '5000000', '8000000'], currencyCode: 'KRW',
+    minItems: 1, maxItems: 8,
+    description: 'Các mốc chia khoảng thu nhập ở câu hỏi onboarding (KRW).',
+  },
+  'onboarding.incomeBandsCny': {
+    type: 'money_minor_list', default: ['500000', '1000000', '2000000', '4000000'], currencyCode: 'CNY',
+    minItems: 1, maxItems: 8,
+    description: 'Các mốc chia khoảng thu nhập ở câu hỏi onboarding (CNY).',
+  },
+  'onboarding.incomeBandsSgd': {
+    type: 'money_minor_list', default: ['300000', '500000', '800000', '1200000'], currencyCode: 'SGD',
+    minItems: 1, maxItems: 8,
+    description: 'Các mốc chia khoảng thu nhập ở câu hỏi onboarding (SGD).',
+  },
+  'onboarding.incomeBandsThb': {
+    type: 'money_minor_list', default: ['1500000', '3000000', '5000000', '10000000'], currencyCode: 'THB',
+    minItems: 1, maxItems: 8,
+    description: 'Các mốc chia khoảng thu nhập ở câu hỏi onboarding (THB).',
+  },
   'onboarding.savingsSharePercent': {
     type: 'integer', default: 20, min: 0, max: 100,
     description: 'Phần trăm thu nhập dành để tiết kiệm trong gợi ý ngân sách lúc onboarding.',

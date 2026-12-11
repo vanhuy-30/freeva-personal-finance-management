@@ -103,6 +103,7 @@ describe('BE-P5-E08 app config HTTP + PostgreSQL', () => {
     expect(Object.values(result.body.flags).every((on) => on === false)).toBe(true);
     expect(result.body.config['budget.defaultAlertThresholds']).toEqual([80, 100]);
     expect(result.body.config['onboarding.incomeBandsVnd']).toEqual(['5000000', '10000000', '20000000', '40000000']);
+    expect(result.body.config['onboarding.incomeBandsKrw']).toEqual(['2000000', '3000000', '5000000', '8000000']);
     expect(result.body.config).not.toHaveProperty('onboarding.incomeSuggestionsVnd');
     expect(typeof result.body.version).toBe('number');
   });

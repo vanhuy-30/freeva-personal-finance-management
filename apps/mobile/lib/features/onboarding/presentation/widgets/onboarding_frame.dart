@@ -8,8 +8,8 @@ import '../../../../core/widgets/freeva_button_style.dart';
 import '../../../../core/widgets/press_scale.dart';
 import '../../../../core/widgets/freeva_icon_button.dart';
 
-/// Frame of the three question screens: back button, progress bar with
-/// "1/3", a left-aligned title, content, and "Để sau" with "Tiếp tục" at the
+/// Frame of the four question screens: back button, progress bar with
+/// "1/4", a left-aligned title, content, and "Để sau" with "Tiếp tục" at the
 /// foot. [pinned] sits between the content and the foot.
 class OnboardingFrame extends StatelessWidget {
   const OnboardingFrame({
@@ -26,7 +26,7 @@ class OnboardingFrame extends StatelessWidget {
     super.key,
   });
 
-  static const total = 3;
+  static const total = 4;
 
   final int step;
   final String title;

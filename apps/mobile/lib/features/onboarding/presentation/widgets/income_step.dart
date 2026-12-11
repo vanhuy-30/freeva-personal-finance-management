@@ -8,8 +8,8 @@ import '../../../profile/presentation/widgets/income_band_list.dart';
 import '../viewmodels/onboarding_view_model.dart';
 import 'onboarding_frame.dart';
 
-/// Question 2 (board ObIncome): monthly income as a band, or "Không muốn
-/// chia sẻ". A privacy line sits above the buttons.
+/// Question 3 (board ObIncome): monthly income as a band in the picked
+/// currency, or "Không muốn chia sẻ". A privacy line sits above the buttons.
 class IncomeStep extends StatelessWidget {
   const IncomeStep({
     required this.model,
@@ -29,7 +29,7 @@ class IncomeStep extends StatelessWidget {
     return ListenableBuilder(
       listenable: model,
       builder: (context, _) => OnboardingFrame(
-        step: 2,
+        step: 3,
         title: s.onbIncomeTitle,
         skipLabel: s.authLaterLink,
         onSkip: onSkip,
@@ -66,7 +66,7 @@ class IncomeStep extends StatelessWidget {
           const SizedBox(height: FreevaSpace.s6),
           IncomeBandList(
             bands: model.incomeBands,
-            digits: model.digits,
+            currency: model.currency,
             selected: model.income,
             notShared: model.incomeNotShared,
             onBand: model.pickIncome,

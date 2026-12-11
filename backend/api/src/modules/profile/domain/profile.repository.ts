@@ -1,14 +1,18 @@
 import { incomeBandMidpoint, type DeclaredIncomeBand } from './declared-income';
 
-/** `maxMinor` null is the open top band; `midpointMinor` is the point used for suggestions. */
-export type DeclaredIncomeView = { minMinor: string; maxMinor: string | null; midpointMinor: string };
+/**
+ * `maxMinor` null is the open top band; `midpointMinor` is the point used for suggestions. BE-P6-003: `currencyCode`
+ * is the currency the band was declared in, which can differ from the default currency after a change.
+ */
+export type DeclaredIncomeView = { minMinor: string; maxMinor: string | null; midpointMinor: string; currencyCode: string };
 
-export function declaredIncomeView(band: DeclaredIncomeBand | null): DeclaredIncomeView | null {
-  if (!band) return null;
+export function declaredIncomeView(band: DeclaredIncomeBand | null, currencyCode: string | null): DeclaredIncomeView | null {
+  if (!band || !currencyCode) return null;
   return {
     minMinor: band.minMinor.toString(),
     maxMinor: band.maxMinor?.toString() ?? null,
     midpointMinor: incomeBandMidpoint(band).toString(),
+    currencyCode: currencyCode.trim(),
   };
 }
 
@@ -23,8 +27,8 @@ export interface Profile {
   /** Onboarding goals (read only here; set via PATCH /profile/onboarding). */
   goals: string[];
   /**
-   * BE-P6-002: income band the user declared (not actual income from transactions), minor units of the default
-   * currency as strings; null until given. Not converted when the profile currency changes. Never logged.
+   * BE-P6-002: income band the user declared (not actual income from transactions), minor units of its own
+   * `currencyCode` as strings; null until given. Not converted when the profile currency changes. Never logged.
    */
   declaredIncome: DeclaredIncomeView | null;
   /** Currency the Overview converts into (BE-P2-013). Null means the default currency. Set via PUT /profile/display-currency. */
@@ -43,6 +47,8 @@ export interface Profile {
 export type ProfileUpdate = Omit<Profile, 'displayName' | 'goals' | 'declaredIncome' | 'displayCurrencyCode' | 'autoSuggestEnabled' | 'avatarUpdatedAt' | 'emailVerifiedAt'> & { displayName?: string | null };
 /** Only the fields present are stored; the rest keep their value. */
 export interface OnboardingAnswers {
+  /** BE-P6-003: new default currency; a band sent with it is in this currency. */
+  currencyCode?: string;
   goals?: string[];
   declaredIncome?: DeclaredIncomeBand;
 }

@@ -26,9 +26,19 @@ class Profile {
   /// [currency]. Not part of the PUT body; see `saveDisplayCurrency`.
   final String? displayCurrency;
 
-  /// Income band the user stated, in [currency]; null when not shared. Its
-  /// midpoint feeds the budget suggestion and a goal's share of income.
+  /// Income band the user stated, in [declaredIncomeCurrency]; null when not
+  /// shared. Its midpoint feeds the budget suggestion and a goal's share of
+  /// income, only in that currency ([incomeMidpointIn]).
   final DeclaredIncome? declaredIncome;
+
+  /// MOB-P6-005: currency of [declaredIncome]; an older server sends none,
+  /// which meant [currency].
+  String? get declaredIncomeCurrency =>
+      declaredIncome == null ? null : declaredIncome!.currencyCode ?? currency;
+
+  /// Midpoint of the declared band when it is in [code]; never converted.
+  BigInt? incomeMidpointIn(String code) =>
+      declaredIncomeCurrency == code ? declaredIncome!.midpointMinor : null;
 
   /// Gợi ý tự động (category suggestions, insights, forecast). Read-only here:
   /// saved with its own call, never part of the PUT body. Default on.

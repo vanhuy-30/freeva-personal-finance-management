@@ -5754,6 +5754,18 @@ abstract class S {
   /// **'Build better money habits'**
   String get onbGoalHabits;
 
+  /// No description provided for @onbCurrencyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set your default currency'**
+  String get onbCurrencyTitle;
+
+  /// No description provided for @onbCurrencySub.
+  ///
+  /// In en, this message translates to:
+  /// **'Balances, budgets and goals show in this currency. You can change it later in Me.'**
+  String get onbCurrencySub;
+
   /// No description provided for @onbIncomeTitle.
   ///
   /// In en, this message translates to:
@@ -5789,6 +5801,24 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Over {amount} million'**
   String incomeBandOver(String amount);
+
+  /// No description provided for @incomeBandUnderAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Under {amount}'**
+  String incomeBandUnderAmount(String amount);
+
+  /// No description provided for @incomeBandOverAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Over {amount}'**
+  String incomeBandOverAmount(String amount);
+
+  /// No description provided for @incomeBandRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} – {to} {symbol}'**
+  String incomeBandRange(String from, String to, String symbol);
 
   /// No description provided for @incomeBandNone.
   ///

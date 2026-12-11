@@ -124,12 +124,16 @@
 - Note: 2026-11-19 board I.3 Mục tiêu mới thêm ba chip Con cái, Kinh doanh, Sức khỏe theo app.
 
 ### MOB-P6-005 / BE-P6-003 — Chọn tiền tệ trước câu thu nhập và mục tiêu trong onboarding
-- Status: todo
+- Status: in review — 2026-12-11 (nhánh `feat/MOB-P6-005-onboarding-currency`)
 - Module: 01, 02
 - Gate: v1
 - Depends: BE-P6-002 / MOB-P6-004
 - DoD: trước câu 2 (Thu nhập) có bước chọn tiền tệ của tài khoản (mặc định theo server, đổi được). Khoảng thu nhập và ô "Số tiền" ở câu 3 dùng tiền tệ đã chọn; mốc khoảng cấu hình theo từng tiền tệ thay cho chỉ VND (`onboarding.incomeBandsVnd`). Thiết kế qua canvas trước khi code.
 - Note: owner chốt 2026-11-19 làm sau. Hiện tài khoản mới mặc định VND nên khoảng "triệu" đúng; tài khoản đổi sang tiền tệ khác vẫn thấy khoảng theo triệu đồng.
+- Thiết kế: owner duyệt 2026-12-11 (canvas bản 296–302: board mới `ObCurrency` "A3 · 2. Tiền tệ", tiến độ /4, ký hiệu ở ô Số tiền). Spec [2026-12-11-onboarding-currency-design.md](../docs/superpowers/specs/2026-12-11-onboarding-currency-design.md), plan [2026-12-11-onboarding-currency.md](../docs/superpowers/plans/2026-12-11-onboarding-currency.md).
+- Làm:
+  - Backend: seed 8 tiền tệ (VND, USD, EUR, JPY, KRW, CNY, SGD, THB) với `Currency.sortOrder`; cột `User.declaredIncomeCurrencyCode` (điền theo tiền mặc định cho thu nhập đã khai; check cùng có hoặc cùng trống). `PATCH /profile/onboarding` nhận `currencyCode` (đặt tiền mặc định, tăng `version`), khoảng thu nhập lưu theo tiền gửi kèm; `GET /profile` và export trả `declaredIncome.currencyCode`; xem trước mục tiêu chỉ tính "% thu nhập" khi cùng tiền. Migration `20261211090000_onboarding_currency`. Config `onboarding.incomeBands{Usd,Eur,Jpy,Krw,Cny,Sgd,Thb}` (+ nhãn web admin).
+  - App: câu 2 Tiền tệ (`CurrencyStep`, `CurrencyList`), tiến độ /4, nhãn khoảng theo tiền ("1.000 – 2.500 $"; VND vẫn "triệu"), ký hiệu ở ô Số tiền; đổi tiền xoá khoảng và số tiền đã chọn; tiền không có mốc thì bỏ câu thu nhập. Cá nhân: dòng thu nhập theo tiền lúc khai, sheet thu nhập theo tiền hiện tại, sheet tiền tệ dùng cùng danh sách. Gợi ý ngân sách và "% thu nhập" của mục tiêu chỉ khi cùng tiền.
 
 
 ### DS-P6-001 — Dọn design system: một thang cỡ chữ, icon, bo góc cho canvas và app; thẻ tổng phẳng

@@ -5354,7 +5354,7 @@ paths:
       tags: [Profile]
       security:
         - UserBearer: []
-      description: BE-P6-002. Income band the user declares (not actual income from transactions). Its midpoint is used to suggest budgets and savings share. `null` clears it. No version check. Never logged; included in the account export and deleted with the account. Replaces PUT /profile/monthly-income.
+      description: BE-P6-002. Income band the user declares (not actual income from transactions), stored in the default currency the account has when it is written (BE-P6-003). Its midpoint is used to suggest budgets and savings share. `null` clears it. No version check. Never logged; included in the account export and deleted with the account. Replaces PUT /profile/monthly-income.
       requestBody:
         required: true
         content:
@@ -5803,11 +5803,11 @@ paths:
   /api/v1/profile/onboarding:
     patch:
       operationId: saveOnboardingAnswers
-      summary: Save answers from the first-run questions (goals, declared income band)
+      summary: Save answers from the first-run questions (goals, account currency, declared income band)
       tags: [Profile]
       security:
         - UserBearer: []
-      description: Every field is optional; only the fields sent are stored, so a skipped step sends nothing. No version check (these answers are not a preference conflict).
+      description: Every field is optional; only the fields sent are stored, so a skipped step sends nothing. No version check (these answers are not a preference conflict). BE-P6-003 `currencyCode` sets defaultCurrencyCode and bumps the profile version when it differs; a band sent with it is stored in that currency, otherwise in the stored default.
       requestBody:
         required: true
         content:
@@ -5818,7 +5818,7 @@ paths:
         '204':
           description: Saved (Cache-Control no-store)
         '400':
-          description: Unknown value, more goals than config `onboarding.maxGoals`, an invalid income band (see DeclaredIncomeBand), or an extra field
+          description: Unknown value, a currencyCode not listed by GET /profile/options, more goals than config `onboarding.maxGoals`, an invalid income band (see DeclaredIncomeBand), or an extra field
           content:
             application/json:
               schema:
@@ -11730,7 +11730,7 @@ components:
           oneOf:
           - type: 'null'
           - $ref: '#/components/schemas/DeclaredIncome'
-          description: BE-P6-002. Income band the user declared, in minor units of the default currency at that time; not actual income from transactions. Null until given. Saved via PATCH /profile/onboarding or PUT /profile/declared-income. Changing defaultCurrencyCode does not convert it. Never logged. Not accepted on PUT /profile.
+          description: BE-P6-002. Income band the user declared, in minor units of its own currencyCode (BE-P6-003); not actual income from transactions. Null until given. Saved via PATCH /profile/onboarding or PUT /profile/declared-income. Changing defaultCurrencyCode does not convert it. Never logged. Not accepted on PUT /profile.
         displayCurrencyCode:
           type: [string, 'null']
           readOnly: true
@@ -11754,6 +11754,10 @@ components:
       type: object
       additionalProperties: false
       properties:
+        currencyCode:
+          type: string
+          pattern: ^[A-Z]{3}$
+          description: BE-P6-003. Account currency picked at onboarding; one of GET /profile/options currencies. Becomes defaultCurrencyCode.
         goals:
           type: array
           maxItems: 6
@@ -11780,8 +11784,8 @@ components:
     DeclaredIncome:
       type: object
       additionalProperties: false
-      required: [minMinor, maxMinor, midpointMinor]
-      description: DeclaredIncomeBand plus the point used for suggestions.
+      required: [minMinor, maxMinor, midpointMinor, currencyCode]
+      description: DeclaredIncomeBand plus the point used for suggestions and the band's currency.
       properties:
         minMinor:
           type: string
@@ -11793,6 +11797,10 @@ components:
           type: string
           pattern: ^(0|[1-9][0-9]{0,17})$
           description: (min + max) / 2 rounded down; for an open band min * 5 / 4 rounded down.
+        currencyCode:
+          type: string
+          pattern: ^[A-Z]{3}$
+          description: BE-P6-003. Currency the band was declared in; can differ from defaultCurrencyCode after a change. Never converted.
     Avatar:
       type: object
       required: [imageBase64, updatedAt]
@@ -14154,7 +14162,20 @@ components:
         declaredIncome:
           oneOf:
           - type: 'null'
-          - $ref: '#/components/schemas/DeclaredIncomeBand'
+          - type: object
+            additionalProperties: false
+            required: [minMinor, maxMinor, currencyCode]
+            description: DeclaredIncomeBand plus its currency (BE-P6-003).
+            properties:
+              minMinor:
+                type: string
+                pattern: ^(0|[1-9][0-9]{0,17})$
+              maxMinor:
+                type: [string, 'null']
+                pattern: ^[1-9][0-9]{0,17}$
+              currencyCode:
+                type: [string, 'null']
+                pattern: ^[A-Z]{3}$
         displayCurrencyCode:
           type: [string, 'null']
           pattern: ^[A-Z]{3}$

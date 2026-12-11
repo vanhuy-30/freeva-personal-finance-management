@@ -111,8 +111,7 @@ class DefaultHomeViewModel extends HomeViewModel {
   @override
   bool get saveGoal => _profile.saved?.goals.contains('save') ?? false;
   @override
-  BigInt? get incomeMidpointMinor =>
-      _profile.saved?.declaredIncome?.midpointMinor;
+  BigInt? get incomeMidpointMinor => _profile.saved?.incomeMidpointIn(currency);
   @override
   String get currency =>
       _profile.saved?.currency ?? CurrencyCatalog.current.defaultCode;

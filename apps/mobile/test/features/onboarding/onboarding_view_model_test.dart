@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/server_config_fixture.dart';
@@ -8,6 +10,7 @@ import 'package:mobile/features/onboarding/domain/pending_goal.dart';
 import 'package:mobile/features/onboarding/domain/pending_goal_use_cases.dart';
 import 'package:mobile/features/onboarding/presentation/viewmodels/onboarding_view_model.dart';
 import 'package:mobile/features/profile/domain/profile_use_cases.dart';
+import 'package:mobile/features/server_config/domain/server_config.dart';
 import 'package:mobile/features/settings/data/settings_repository_impl.dart';
 import 'package:mobile/features/settings/domain/settings_use_cases.dart';
 import 'package:mobile/features/wallets/domain/wallet.dart';
@@ -90,9 +93,116 @@ void main() {
         'goals': ['track'],
       },
       {
+        'currencyCode': 'VND',
         'declaredIncome': {'minMinor': '10000000', 'maxMinor': '20000000'},
       },
     ]);
+  });
+
+  test('MOB-P6-005 the currency list is the server list, VND first', () {
+    expect(model.currency, 'VND');
+    expect(model.currencies.map((c) => c.code), [
+      'VND', 'USD', 'EUR', 'JPY', 'KRW', 'CNY', 'SGD', 'THB', //
+    ]);
+    expect(model.hasIncomeQuestion, isTrue);
+  });
+
+  test('MOB-P6-005 another currency clears the band and the amount picked in '
+      'the old one; bands and the amount follow it', () async {
+    model.pickIncome(model.incomeBands[2]);
+    model.setTargetMinor(BigInt.from(60000000));
+    model.pickCurrency('VND');
+    expect(model.income, isNotNull, reason: 'same currency keeps the pick');
+    model.pickNotShared();
+    model.pickCurrency('USD');
+    expect(model.currency, 'USD');
+    expect(model.digits, 2);
+    expect(model.income, isNull);
+    expect(model.incomeNotShared, isFalse);
+    expect(model.targetMinor, BigInt.zero);
+    expect(model.incomeBands[1].minMinor, BigInt.from(100000));
+    expect(model.incomeBands[1].maxMinor, BigInt.from(250000));
+  });
+
+  test('MOB-P6-005 the currency is saved only when it changed, and the band '
+      'goes with its currency', () async {
+    await model.load();
+    await model.saveCurrency();
+    expect(profiles.onboarding, isEmpty, reason: 'kept the default');
+    model.pickCurrency('EUR');
+    await model.saveCurrency();
+    await model.saveCurrency();
+    model.pickIncome(model.incomeBands.first);
+    await model.saveIncome();
+    expect(profiles.onboarding.map((a) => a.toJson()), [
+      {'currencyCode': 'EUR'},
+      {
+        'currencyCode': 'EUR',
+        'declaredIncome': {'minMinor': '0', 'maxMinor': '100000'},
+      },
+    ]);
+  });
+
+  test('MOB-P6-005 "Để sau" keeps the account currency', () async {
+    await model.load();
+    model.pickCurrency('JPY');
+    model.skipCurrency();
+    expect(model.currency, 'VND');
+    await model.saveCurrency();
+    expect(profiles.onboarding, isEmpty);
+  });
+
+  test('MOB-P6-005 a pick made while a currency save is in flight is sent '
+      'after it, never lost', () async {
+    await model.load();
+    final hold = Completer<void>();
+    profiles.onboardingHold = hold.future;
+    model.pickCurrency('USD');
+    final first = model.saveCurrency();
+    // Back on the question: the person goes back to VND.
+    model.pickCurrency('VND');
+    final second = model.saveCurrency();
+    profiles.onboardingHold = null;
+    hold.complete();
+    await Future.wait([first, second]);
+    expect(profiles.onboarding.map((a) => a.currencyCode), ['USD', 'VND']);
+  });
+
+  test(
+    'MOB-P6-005 a failed currency save is sent again when setup ends',
+    () async {
+      await model.load();
+      profiles.failure = const AuthFailure(AuthError.network);
+      model.pickCurrency('USD');
+      await model.saveCurrency();
+      profiles.failure = null;
+      await model.saveCurrency();
+      expect(profiles.onboarding.map((a) => a.currencyCode), ['USD']);
+      await model.saveCurrency();
+      expect(profiles.onboarding, hasLength(1), reason: 'sent once it landed');
+    },
+  );
+
+  test('MOB-P6-005 a currency without bands has no income question', () {
+    final limits = testServerConfigModel()
+      ..debugSetConfig(
+        ServerConfig(
+          version: 2,
+          flags: const {},
+          values: testConfigValues()..remove('onboarding.incomeBandsThb'),
+          currencies: testCurrencies,
+        ),
+      );
+    final other = OnboardingViewModel(
+      ProfileUseCases(profiles, limits),
+      pending,
+      limits: limits,
+      today: DateTime(2026, 11, 5),
+    );
+    addTearDown(other.dispose);
+    other.pickCurrency('THB');
+    expect(other.hasIncomeQuestion, isFalse);
+    expect(other.incomeBands, isEmpty);
   });
 
   test('a failed save never throws', () async {

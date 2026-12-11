@@ -219,7 +219,7 @@ describe('BE-P3-E01 goals HTTP + PostgreSQL', () => {
 
   it('previews the monthly saving against the declared income midpoint without storing a goal', async () => {
     // BE-P6-002: band 20–30 million → midpoint 25 million.
-    await prisma.user.update({ where: { id: owner }, data: { declaredIncomeMinMinor: 20_000_000n, declaredIncomeMaxMinor: 30_000_000n } });
+    await prisma.user.update({ where: { id: owner }, data: { declaredIncomeMinMinor: 20_000_000n, declaredIncomeMaxMinor: 30_000_000n, declaredIncomeCurrencyCode: 'VND' } });
     const res = await request('POST', '/goals/preview', { currencyCode: 'VND', targetMinor: '60000000', targetDate: futureDay(10) });
     expect(res.status).toBe(200);
     expect(res.body.monthsLeft).toBeGreaterThanOrEqual(10);
@@ -227,6 +227,13 @@ describe('BE-P3-E01 goals HTTP + PostgreSQL', () => {
     expect(res.body.incomeShareBps).toBe(Number(BigInt(res.body.requiredPerMonthMinor) * 10000n / 25_000_000n));
     expect(await prisma.goal.count({ where: { userId: owner } })).toBe(0);
     expect((await request('POST', '/goals/preview', { currencyCode: 'VND', targetMinor: '0', targetDate: futureDay(1) })).status).toBe(400);
+  });
+
+  it('BE-P6-003 gives no income share when the declared income is in another currency', async () => {
+    await prisma.user.update({ where: { id: owner }, data: { declaredIncomeMinMinor: 100_000n, declaredIncomeMaxMinor: 250_000n, declaredIncomeCurrencyCode: 'USD' } });
+    const res = await request('POST', '/goals/preview', { currencyCode: 'VND', targetMinor: '60000000', targetDate: futureDay(10) });
+    expect(res.status).toBe(200);
+    expect(res.body.incomeShareBps ?? null).toBeNull();
   });
 
   it('does not expose another user goal', async () => {

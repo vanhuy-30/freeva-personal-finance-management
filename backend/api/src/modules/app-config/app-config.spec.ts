@@ -113,6 +113,23 @@ describe('BE-P5-E08 registry', () => {
     expect(CONFIG_DEFINITIONS['import.maxRows'].default).toBe(2000);
   });
 
+  it('BE-P6-003 has income bands for every onboarding currency', () => {
+    const expected: Record<string, string[]> = {
+      VND: ['5000000', '10000000', '20000000', '40000000'],
+      USD: ['100000', '250000', '500000', '1000000'],
+      EUR: ['100000', '250000', '500000', '1000000'],
+      JPY: ['200000', '300000', '500000', '800000'],
+      KRW: ['2000000', '3000000', '5000000', '8000000'],
+      CNY: ['500000', '1000000', '2000000', '4000000'],
+      SGD: ['300000', '500000', '800000', '1200000'],
+      THB: ['1500000', '3000000', '5000000', '10000000'],
+    };
+    for (const [code, bands] of Object.entries(expected)) {
+      const key = `onboarding.incomeBands${code[0]}${code.slice(1).toLowerCase()}` as keyof typeof CONFIG_DEFINITIONS;
+      expect(CONFIG_DEFINITIONS[key]).toMatchObject({ type: 'money_minor_list', currencyCode: code, default: bands, minItems: 1, maxItems: 8 });
+    }
+  });
+
   it('BE-P6-002 income bands are strictly ascending and onboarding allows every goal', () => {
     const bands = CONFIG_DEFINITIONS['onboarding.incomeBandsVnd'];
     expect(bands.default).toEqual(['5000000', '10000000', '20000000', '40000000']);

@@ -25,6 +25,25 @@ void main() {
       expect(limits.dailyLogDefaultTime, '21:00');
     });
 
+    test('MOB-P6-005 income bounds come per currency; a currency without a '
+        'key has none', () {
+      final limits = testLimits();
+      expect(limits.incomeBoundsFor('USD'), [
+        for (final v in [100000, 250000, 500000, 1000000]) BigInt.from(v),
+      ]);
+      expect(limits.incomeBoundsFor('VND').first, BigInt.from(5000000));
+      expect(limits.incomeBoundsFor('GBP'), isEmpty);
+      expect(incomeBandsKey('KRW'), 'onboarding.incomeBandsKrw');
+      final onlyVnd = testConfigValues()
+        ..removeWhere(
+          (k, _) =>
+              k.startsWith('onboarding.incomeBands') &&
+              k != 'onboarding.incomeBandsVnd',
+        );
+      final config = ServerConfig(version: 1, flags: const {}, values: onlyVnd);
+      expect(AppLimits.from(config)!.incomeBoundsFor('USD'), isEmpty);
+    });
+
     test('is null when a key is missing, so nothing is guessed', () {
       final values = testConfigValues()..remove('report.topRows');
       final config = ServerConfig(version: 1, flags: const {}, values: values);

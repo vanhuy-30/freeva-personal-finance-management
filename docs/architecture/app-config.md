@@ -40,11 +40,11 @@ Mốc ngân sách: server báo ở **mọi mốc user đã chọn** (bỏ sàn 8
 
 **Kiểm tra chéo khi lưu** (`crossCheckConfig`): số mốc mặc định ≤ số mốc tối đa; `installment.defaultTerm` ∈ `termOptions`; `recurring.defaultRemindBefore` ∈ `remindBeforeOptions`; mức dùng thẻ cao < nguy hiểm; `password.veryStrongLength` ≥ `password.minLength`. Sai → `400 CONFIG_VALUE_INVALID` kèm lý do.
 
-**Onboarding (`BE-P6-002`):** `onboarding.incomeBandsVnd` là các mốc chia khoảng thu nhập (mặc định 5/10/20/40 triệu → 5 khoảng, khoảng trên cùng mở); thay `onboarding.incomeSuggestionsVnd` (migration xoá giá trị đã lưu, reader vốn bỏ qua khóa không còn trong registry). `onboarding.maxGoals` mặc định 6 (tối đa 6). `onboarding.goalKinds` thêm `retirement`, `children`, `business`, `health`.
+**Onboarding (`BE-P6-002`):** `onboarding.incomeBandsVnd` là các mốc chia khoảng thu nhập (mặc định 5/10/20/40 triệu → 5 khoảng, khoảng trên cùng mở); thay `onboarding.incomeSuggestionsVnd` (migration xoá giá trị đã lưu, reader vốn bỏ qua khóa không còn trong registry). `onboarding.maxGoals` mặc định 6 (tối đa 6). `onboarding.goalKinds` thêm `retirement`, `children`, `business`, `health`. **`BE-P6-003`:** mỗi tiền tệ onboarding có một khóa mốc khoảng thu nhập, tên là `onboarding.incomeBands` + mã viết hoa chữ đầu (`…Vnd`, `…Usd`, `…Eur`, `…Jpy`, `…Krw`, `…Cny`, `…Sgd`, `…Thb`), kiểu `money_minor_list` theo đơn vị nhỏ nhất của tiền đó (USD 1.000 → `'100000'`). Tiền tệ không có khóa thì app bỏ qua câu thu nhập.
 
 **Không cần đăng nhập:** `GET /api/v1/app-config/public` trả `{ version, config }` (không cờ, không dữ liệu user) từ cache của reader, để màn trước khi đăng nhập (quy tắc mật khẩu…) cũng đọc số từ server (chốt 2026-11-11).
 
-**Tiền tệ:** `Currency.symbol` (VND `₫`), `GET /profile/options` trả `{ code, minorDigits, symbol, isDefault }`; `isDefault` là tiền tệ tài khoản mới (`NEW_USER_CURRENCY_CODE`, dùng chung cho đăng ký email và OAuth).
+**Tiền tệ:** `Currency.symbol` (VND `₫`), `GET /profile/options` trả `{ code, minorDigits, symbol, isDefault }` theo `Currency.sortOrder` rồi mã (`BE-P6-003` seed VND, USD, EUR, JPY, KRW, CNY, SGD, THB theo thứ tự đó); `isDefault` là tiền tệ tài khoản mới (`NEW_USER_CURRENCY_CODE`, dùng chung cho đăng ký email và OAuth).
 
 ## Kiểu giá trị
 

@@ -1,5 +1,6 @@
 import { NEW_USER_CURRENCY_CODE } from '../../../core/money/currency';
 import { Injectable } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../../infrastructure/prisma/prisma.service';
 import { bandFromColumns, type DeclaredIncomeBand } from '../domain/declared-income';
 import {
@@ -16,6 +17,7 @@ const select = {
   onboardingGoals: true,
   declaredIncomeMinMinor: true,
   declaredIncomeMaxMinor: true,
+  declaredIncomeCurrencyCode: true,
   displayCurrencyCode: true,
   autoSuggestEnabled: true,
   emailVerifiedAt: true,
@@ -25,23 +27,34 @@ const select = {
 type Row = Omit<Profile, 'goals' | 'declaredIncome' | 'avatarUpdatedAt' | 'emailVerifiedAt'> & {
   emailVerifiedAt: Date | null;
   onboardingGoals: string[]; declaredIncomeMinMinor: bigint | null; declaredIncomeMaxMinor: bigint | null;
+  declaredIncomeCurrencyCode: string | null;
   avatar: { updatedAt: Date } | null;
 };
 
 function toProfile(row: Row | null): Profile | null {
   if (!row) return null;
-  const { onboardingGoals, declaredIncomeMinMinor, declaredIncomeMaxMinor, avatar, emailVerifiedAt, ...rest } = row;
+  const { onboardingGoals, declaredIncomeMinMinor, declaredIncomeMaxMinor, declaredIncomeCurrencyCode, avatar, emailVerifiedAt, ...rest } = row;
   return {
     ...rest,
     goals: onboardingGoals,
     avatarUpdatedAt: avatar?.updatedAt.toISOString() ?? null,
     emailVerifiedAt: emailVerifiedAt?.toISOString() ?? null,
-    declaredIncome: declaredIncomeView(bandFromColumns(declaredIncomeMinMinor, declaredIncomeMaxMinor)),
+    declaredIncome: declaredIncomeView(bandFromColumns(declaredIncomeMinMinor, declaredIncomeMaxMinor), declaredIncomeCurrencyCode),
   };
 }
 
-function bandColumns(band: DeclaredIncomeBand | null) {
-  return { declaredIncomeMinMinor: band?.minMinor ?? null, declaredIncomeMaxMinor: band?.maxMinor ?? null };
+/**
+ * SET items for a band and its currency (DB check: both set or both null). Null [currencyCode] means the default
+ * currency the row has when the UPDATE writes it.
+ */
+function bandSet(band: DeclaredIncomeBand, currencyCode: string | null): Prisma.Sql[] {
+  return [
+    Prisma.sql`"declaredIncomeMinMinor" = ${band.minMinor}`,
+    Prisma.sql`"declaredIncomeMaxMinor" = ${band.maxMinor}`,
+    currencyCode
+      ? Prisma.sql`"declaredIncomeCurrencyCode" = ${currencyCode}`
+      : Prisma.sql`"declaredIncomeCurrencyCode" = "defaultCurrencyCode"`,
+  ];
 }
 
 @Injectable()
@@ -55,25 +68,43 @@ export class PrismaProfileRepository implements ProfileRepository {
   async currencies() {
     const rows = await this.prisma.currency.findMany({
       select: { code: true, minorDigits: true, symbol: true },
-      orderBy: { code: 'asc' },
+      orderBy: [{ sortOrder: 'asc' }, { code: 'asc' }],
     });
     return rows.map((row) => ({ ...row, isDefault: row.code === NEW_USER_CURRENCY_CODE }));
   }
 
+  /**
+   * BE-P6-003: a new currency becomes the default (and bumps the version, so a stale PUT /profile cannot put the old
+   * one back); the same currency again changes nothing. A band is stored in the currency sent with it, else in the
+   * stored default. One UPDATE, so it reads the row as it is when it writes (a currency change or a delete committing
+   * meanwhile is seen, never overwritten or turned into an error).
+   */
   async saveOnboarding(userId: string, answers: OnboardingAnswers): Promise<boolean> {
-    const changed = await this.prisma.user.updateMany({
-      where: { id: userId },
-      data: {
-        ...(answers.goals ? { onboardingGoals: answers.goals } : {}),
-        ...(answers.declaredIncome ? bandColumns(answers.declaredIncome) : {}),
-      },
-    });
-    return changed.count === 1;
+    const code = answers.currencyCode ?? null;
+    const set: Prisma.Sql[] = [];
+    if (code) {
+      set.push(Prisma.sql`"version" = CASE WHEN "defaultCurrencyCode" = ${code} THEN "version" ELSE "version" + 1 END`);
+      set.push(Prisma.sql`"defaultCurrencyCode" = ${code}`);
+    }
+    if (answers.goals) set.push(Prisma.sql`"onboardingGoals" = ${answers.goals}::text[]`);
+    if (answers.declaredIncome) set.push(...bandSet(answers.declaredIncome, code));
+    return (await this.updateRow(userId, set)) === 1;
   }
 
+  /** The band is in the current default currency (Cá nhân shows that currency's bands). */
   async saveDeclaredIncome(userId: string, band: DeclaredIncomeBand | null): Promise<boolean> {
-    const changed = await this.prisma.user.updateMany({ where: { id: userId }, data: bandColumns(band) });
-    return changed.count === 1;
+    return (await this.updateRow(userId, band ? bandSet(band, null) : [
+      Prisma.sql`"declaredIncomeMinMinor" = NULL`,
+      Prisma.sql`"declaredIncomeMaxMinor" = NULL`,
+      Prisma.sql`"declaredIncomeCurrencyCode" = NULL`,
+    ])) === 1;
+  }
+
+  /** Rows changed (0 when the account is gone). */
+  private updateRow(userId: string, set: Prisma.Sql[]): Promise<number> {
+    return this.prisma.$executeRaw`
+      UPDATE "User" SET ${Prisma.join([...set, Prisma.sql`"updatedAt" = now()`], ', ')}
+      WHERE "id" = ${userId}::uuid`;
   }
 
   async saveDisplayCurrency(userId: string, code: string | null): Promise<boolean> {

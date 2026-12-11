@@ -24,6 +24,12 @@ export class DeclaredIncomeDto {
 
 /** Answers from the first-run questions (BE-P3-012). Every field is optional: a skipped step sends nothing. */
 export class OnboardingAnswersDto {
+  /** BE-P6-003: account currency picked at onboarding; must be one the server lists. Sets the default currency. */
+  @IsOptional()
+  @IsString()
+  @Matches(/^[A-Z]{3}$/)
+  currencyCode?: string;
+
   @IsOptional()
   @IsArray()
   @ArrayMaxSize(ONBOARDING_GOALS.length)

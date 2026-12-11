@@ -20,7 +20,7 @@ describe('MOB-P1-002 profile HTTP contract', () => {
     saveOnboarding: jest.fn(async (id: string) => profiles.has(id)),
     saveDeclaredIncome: jest.fn(async (id: string, band: DeclaredIncomeBand | null) => {
       if (!profiles.has(id)) return false;
-      profiles.set(id, { ...profiles.get(id)!, declaredIncome: declaredIncomeView(band) }); return true;
+      profiles.set(id, { ...profiles.get(id)!, declaredIncome: declaredIncomeView(band, profiles.get(id)!.defaultCurrencyCode) }); return true;
     }),
     saveAutoSuggest: jest.fn(async (id: string, enabled: boolean) => {
       if (!profiles.has(id)) return false;
@@ -182,12 +182,12 @@ describe('MOB-P1-002 profile HTTP contract', () => {
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${'a'.repeat(64)}` }, body: JSON.stringify(body) });
     expect((await send({ declaredIncome: { minMinor: '1', maxMinor: null } }, null)).status).toBe(401);
     expect((await put({ declaredIncome: { minMinor: '10000000', maxMinor: '20000000' } })).status).toBe(204);
-    expect((await request()).body.declaredIncome).toEqual({ minMinor: '10000000', maxMinor: '20000000', midpointMinor: '15000000' });
+    expect((await request()).body.declaredIncome).toEqual({ minMinor: '10000000', maxMinor: '20000000', midpointMinor: '15000000', currencyCode: 'VND' });
     expect((await request('GET', undefined, 'b'.repeat(64))).body.declaredIncome).toBeNull();
     expect((await put({ declaredIncome: { minMinor: '40000000', maxMinor: null } })).status).toBe(204);
-    expect((await request()).body.declaredIncome).toEqual({ minMinor: '40000000', maxMinor: null, midpointMinor: '50000000' });
+    expect((await request()).body.declaredIncome).toEqual({ minMinor: '40000000', maxMinor: null, midpointMinor: '50000000', currencyCode: 'VND' });
     expect((await put({ declaredIncome: { minMinor: '0', maxMinor: '5000000' } })).status).toBe(204);
-    expect((await request()).body.declaredIncome).toEqual({ minMinor: '0', maxMinor: '5000000', midpointMinor: '2500000' });
+    expect((await request()).body.declaredIncome).toEqual({ minMinor: '0', maxMinor: '5000000', midpointMinor: '2500000', currencyCode: 'VND' });
     expect((await put({ declaredIncome: null })).status).toBe(204);
     expect((await request()).body.declaredIncome).toBeNull();
     for (const bad of [{ declaredIncome: { minMinor: '0', maxMinor: null } }, { declaredIncome: { minMinor: '10', maxMinor: '9' } },
@@ -212,7 +212,7 @@ describe('MOB-P1-002 profile HTTP contract', () => {
     }
   });
   it('BE-P2-012 returns saved answers on GET and keeps the budget number when the currency changes', async () => {
-    const band = { minMinor: '10000000', maxMinor: '20000000', midpointMinor: '15000000' };
+    const band = { minMinor: '10000000', maxMinor: '20000000', midpointMinor: '15000000', currencyCode: 'VND' };
     profiles.set('owner', { ...initial, goals: ['save'], declaredIncome: band });
     const { goals, declaredIncome, displayCurrencyCode, autoSuggestEnabled, avatarUpdatedAt, emailVerifiedAt, ...editable } = initial;
     const saved = await request('PUT', { ...editable, defaultCurrencyCode: 'USD' });

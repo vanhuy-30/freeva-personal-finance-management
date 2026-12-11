@@ -9,6 +9,7 @@ import 'package:mobile/features/auth/presentation/viewmodels/auth_view_model.dar
 import 'package:mobile/features/onboarding/domain/onboarding_answers.dart';
 import 'package:mobile/features/profile/data/profile_repository_impl.dart';
 import 'package:mobile/features/profile/domain/declared_income.dart';
+import 'package:mobile/features/profile/domain/profile.dart';
 import 'package:mobile/features/profile/domain/profile_use_cases.dart';
 import 'package:mobile/features/profile/presentation/viewmodels/profile_view_model.dart';
 
@@ -188,6 +189,8 @@ void main() {
     };
     final loaded = (await repo.load()).getOrElse(() => throw StateError('x'));
     expect(loaded.declaredIncome!.maxMinor, BigInt.from(5000000));
+    // An older server sends no currency.
+    expect(loaded.declaredIncome!.currencyCode, isNull);
     expect(loaded.declaredIncome!.midpointMinor, BigInt.from(2500000));
     api.response = {
       ...api.response,
@@ -195,6 +198,77 @@ void main() {
     };
     final bad = (await repo.load()).getOrElse(() => throw StateError('x'));
     expect(bad.declaredIncome, isNull);
+  });
+  test('MOB-P6-005 declared income keeps its currency; onboarding sends the '
+      'picked currency', () async {
+    final income = DeclaredIncome.fromJson({
+      'minMinor': '100000',
+      'maxMinor': '250000',
+      'midpointMinor': '175000',
+      'currencyCode': 'USD',
+    })!;
+    expect(income.currencyCode, 'USD');
+    // The currency is the server's to set, never sent back with the band.
+    expect(income.toJson(), {'minMinor': '100000', 'maxMinor': '250000'});
+    expect(const OnboardingAnswers(currencyCode: 'USD').isEmpty, false);
+    expect(const OnboardingAnswers(currencyCode: 'USD').toJson(), {
+      'currencyCode': 'USD',
+    });
+    final api = Transport();
+    final cases = ProfileUseCases(
+      ProfileRepositoryImpl(api),
+      testServerConfigModel(),
+    );
+    expect(
+      (await cases.saveOnboarding(
+        OnboardingAnswers(currencyCode: 'USD', declaredIncome: income),
+      )).isRight(),
+      true,
+    );
+    expect(api.body, {
+      'currencyCode': 'USD',
+      'declaredIncome': {'minMinor': '100000', 'maxMinor': '250000'},
+    });
+    api.method = null;
+    // Only a currency the server lists.
+    expect(
+      (await cases.saveOnboarding(const OnboardingAnswers(currencyCode: 'GBP')))
+          .isLeft(),
+      true,
+    );
+    expect(api.method, isNull);
+  });
+  test('MOB-P6-005 declared income counts only in its own currency', () {
+    const base = Profile(
+      locale: 'vi',
+      currency: 'VND',
+      timezone: 'UTC',
+      fiscalDay: 1,
+      version: 1,
+    );
+    DeclaredIncome band(String? code) => DeclaredIncome(
+      minMinor: BigInt.from(10000000),
+      maxMinor: BigInt.from(20000000),
+      currencyCode: code,
+    );
+    expect(base.incomeMidpointIn('VND'), isNull);
+    expect(
+      base.withDeclaredIncome(band('VND')).incomeMidpointIn('VND'),
+      BigInt.from(15000000),
+    );
+    // An older server sends no currency: the profile currency.
+    expect(
+      base.withDeclaredIncome(band(null)).incomeMidpointIn('VND'),
+      BigInt.from(15000000),
+    );
+    expect(
+      base.withDeclaredIncome(band('VND')).incomeMidpointIn('USD'),
+      isNull,
+    );
+    final moved = base.withDeclaredIncome(band('USD'));
+    expect(moved.incomeMidpointIn('VND'), isNull);
+    expect(moved.incomeMidpointIn('USD'), BigInt.from(15000000));
+    expect(moved.declaredIncomeCurrency, 'USD');
   });
   test('bands come from the configured bounds', () {
     final bands = incomeBandsFrom([

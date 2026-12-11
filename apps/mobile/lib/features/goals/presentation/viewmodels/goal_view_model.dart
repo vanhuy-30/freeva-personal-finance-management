@@ -73,10 +73,9 @@ class GoalViewModel extends ChangeNotifier {
   );
 
   /// Midpoint of the declared income band; null when not shared or when it
-  /// is in a different currency than [currency].
-  BigInt? incomeFor(String currency) => _profile.saved?.currency == currency
-      ? _profile.saved?.declaredIncome?.midpointMinor
-      : null;
+  /// was declared in a different currency than [currency].
+  BigInt? incomeFor(String currency) =>
+      _profile.saved?.incomeMidpointIn(currency);
 
   List<Wallet> get wallets => _wallets.active;
 
