@@ -260,8 +260,9 @@ Phase 1 giữ đóng. Các ticket dưới đây không đổi số 28/28.
 - Note: 2026-12-03, #163. Thêm menu trượt dưới 900px, `POST /api/admin/sessions` ghi audit `staff.sign_in`, tên ngắn cho khoá cấu hình ở web admin. Không làm danh tính riêng từng staff (chỉ một admin).
 
 ### WA-P2-106 — Trang công khai v2 theo hướng C
-- Status: doing
+- Status: done
 - Module: website
 - Gate: v1
 - Depends: WA-P2-101, WA-P2-102
 - DoD: trang chủ theo [website-v2-design.md](../docs/product/website-v2-design.md) (cụm ô màu, dải khoản thu chi, Freeva có gì, Riêng tư, Hỏi đáp, Tải app), header và footer mới dùng lockup, Be Vietnam Pro, màu bảng gốc qua token primitive; các trang phụ đổi theo, không đổi logic. Câu chữ theo [copy-guidelines.md](../docs/brand/copy-guidelines.md). Máy tính tự do tài chính để đợt sau.
+- Note: 2026-12-11, #173. Rà thêm theo Modern Web Guidance: chuyển động chỉ chạy khi không bật giảm chuyển động, nút tạm dừng dải chip, menu ☰ dùng popover, link "Đi tới nội dung chính". Vercel còn hai project (web-admin, web); `vercel.json` có `ignoreCommand` để chỉ build khi app đổi. Chưa làm: máy tính tự do tài chính (đợt sau, chưa có task).
