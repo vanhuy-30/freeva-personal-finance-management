@@ -124,7 +124,7 @@
 - Note: 2026-11-19 board I.3 Mục tiêu mới thêm ba chip Con cái, Kinh doanh, Sức khỏe theo app.
 
 ### MOB-P6-005 / BE-P6-003 — Chọn tiền tệ trước câu thu nhập và mục tiêu trong onboarding
-- Status: in review — 2026-12-11 (nhánh `feat/MOB-P6-005-onboarding-currency`)
+- Status: done — 2026-12-11 (PR #175, merge `15d6930`)
 - Module: 01, 02
 - Gate: v1
 - Depends: BE-P6-002 / MOB-P6-004
@@ -134,6 +134,7 @@
 - Làm:
   - Backend: seed 8 tiền tệ (VND, USD, EUR, JPY, KRW, CNY, SGD, THB) với `Currency.sortOrder`; cột `User.declaredIncomeCurrencyCode` (điền theo tiền mặc định cho thu nhập đã khai; check cùng có hoặc cùng trống). `PATCH /profile/onboarding` nhận `currencyCode` (đặt tiền mặc định, tăng `version`), khoảng thu nhập lưu theo tiền gửi kèm; `GET /profile` và export trả `declaredIncome.currencyCode`; xem trước mục tiêu chỉ tính "% thu nhập" khi cùng tiền. Migration `20261211090000_onboarding_currency`. Config `onboarding.incomeBands{Usd,Eur,Jpy,Krw,Cny,Sgd,Thb}` (+ nhãn web admin).
   - App: câu 2 Tiền tệ (`CurrencyStep`, `CurrencyList`), tiến độ /4, nhãn khoảng theo tiền ("1.000 – 2.500 $"; VND vẫn "triệu"), ký hiệu ở ô Số tiền; đổi tiền xoá khoảng và số tiền đã chọn; tiền không có mốc thì bỏ câu thu nhập. Cá nhân: dòng thu nhập theo tiền lúc khai, sheet thu nhập theo tiền hiện tại, sheet tiền tệ dùng cùng danh sách. Gợi ý ngân sách và "% thu nhập" của mục tiêu chỉ khi cùng tiền.
+- Verification 2026-12-11: backend 671 unit + 292 integration pass (có test giữ dòng user để kiểm tra đổi tiền tệ và xoá tài khoản giữa lúc lưu); `flutter analyze` sạch, 1267 test pass; golden `a1_a3_currency` sáng/tối/320 pt đối chiếu board ObCurrency, ObIncome, ObSaving: khớp. Chưa chạy trên thiết bị thật với backend thật.
 
 
 ### DS-P6-001 — Dọn design system: một thang cỡ chữ, icon, bo góc cho canvas và app; thẻ tổng phẳng
