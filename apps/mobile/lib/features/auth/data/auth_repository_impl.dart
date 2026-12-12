@@ -137,7 +137,7 @@ class AuthRepositoryImpl implements AuthRepository, AuthorizedApi {
         'challengeToken': challengeToken,
         'idToken': idToken,
         if (termsAccepted) 'termsAccepted': true,
-        'device': ?device,
+        if (device != null) 'device': device,
       },
     );
     _checkSession(result);
