@@ -86,7 +86,7 @@ export function buildAuthEmail(
     return {
       subject: 'Freeva — Xác thực email',
       text:
-        `Xác nhận email cho tài khoản Freeva của bạn:\n\n${link}\n\n` +
+        `Xác thực email cho tài khoản Freeva của bạn:\n\n${link}\n\n` +
         `Link có hiệu lực tối đa ${lifetime} và chỉ dùng được một lần. ` +
         'Nếu bạn không đăng ký Freeva, hãy bỏ qua email này.',
     };

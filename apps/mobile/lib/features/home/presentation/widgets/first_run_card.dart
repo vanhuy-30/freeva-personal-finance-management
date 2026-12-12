@@ -15,14 +15,27 @@ import '../../domain/first_run_checklist.dart';
 
 /// "Bắt đầu nào n/3" with a progress bar: what is left to set up (board
 /// ObHome). The first row not done carries the button ("Thêm ví", then
-/// "Ghi ngay"); the others open where to do them.
+/// "Ghi ngay"); the others open where to do them. The PIN row has "Để sau",
+/// and ✕ hides the card for good.
 class FirstRunCard extends StatelessWidget {
-  const FirstRunCard({required this.checklist, this.onWalletAdded, super.key});
+  const FirstRunCard({
+    required this.checklist,
+    this.onWalletAdded,
+    this.onSkipPin,
+    this.onHide,
+    super.key,
+  });
 
   final FirstRunChecklist checklist;
 
   /// Called after a wallet was added from here (Overview reloads).
   final VoidCallback? onWalletAdded;
+
+  /// "Để sau" on the PIN row.
+  final VoidCallback? onSkipPin;
+
+  /// ✕ in the corner.
+  final VoidCallback? onHide;
 
   Future<void> _addWallet(BuildContext context) async {
     final wallets = getIt<WalletViewModel>();
@@ -65,14 +78,15 @@ class FirstRunCard extends StatelessWidget {
                 onPressed: () => context.push('/record'),
               ),
       ),
-      if (checklist.showPin)
-        _Item(
-          label: s.checklistPin,
-          done: false,
-          weight: FontWeight.w500,
-          onTap: () => context.push('/me/security/pin-setup'),
-          chevron: true,
-        ),
+      _Item(
+        label: s.checklistPin,
+        done: checklist.pinDone,
+        weight: FontWeight.w500,
+        onTap: () => context.push('/me/security/pin-setup'),
+        action: checklist.pinDone
+            ? null
+            : _LaterButton(label: s.checklistLater, onPressed: onSkipPin),
+      ),
     ];
     return Container(
       padding: const EdgeInsets.fromLTRB(18, 18, 18, FreevaSpace.s2),
@@ -106,6 +120,8 @@ class FirstRunCard extends StatelessWidget {
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
+              const SizedBox(width: FreevaSpace.s1),
+              _HideButton(label: s.checklistHide, onPressed: onHide),
             ],
           ),
           const SizedBox(height: FreevaSpace.s3),
@@ -216,6 +232,66 @@ class _Item extends StatelessWidget {
                   ),
                 ],
               ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// "Để sau": grey 13/600 text, 36 high (board ObHome).
+class _LaterButton extends StatelessWidget {
+  const _LaterButton({required this.label, required this.onPressed});
+
+  final String label;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return TextButton(
+      onPressed: onPressed,
+      style: TextButton.styleFrom(
+        minimumSize: const Size(0, FreevaSize.buttonCompact),
+        padding: const EdgeInsets.symmetric(horizontal: FreevaSpace.s3),
+        tapTargetSize: MaterialTapTargetSize.padded,
+        foregroundColor: c.textSecondary,
+        shape: const StadiumBorder(),
+        textStyle: FreevaTypography.bodyS.copyWith(fontWeight: FontWeight.w600),
+      ),
+      child: Text(label),
+    );
+  }
+}
+
+/// ✕ in the card's corner: 32 glyph area, 44 touch area, no fill.
+class _HideButton extends StatelessWidget {
+  const _HideButton({required this.label, required this.onPressed});
+
+  final String label;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Tooltip(
+      message: label,
+      child: Semantics(
+        button: true,
+        label: label,
+        child: InkResponse(
+          onTap: onPressed,
+          radius: 22,
+          child: SizedBox(
+            width: FreevaSize.touch,
+            height: FreevaSize.touch,
+            child: ExcludeSemantics(
+              child: Icon(
+                LucideIcons.x,
+                size: FreevaSize.iconChip,
+                color: c.textSecondary,
+              ),
             ),
           ),
         ),

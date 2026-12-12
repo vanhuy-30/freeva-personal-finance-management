@@ -110,7 +110,7 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
       model.stage = AuthStage.setup;
       await tester.pumpWidget(app());
-      expect(find.text('Xác nhận email'), findsOneWidget);
+      expect(find.text('Xác thực email'), findsOneWidget);
       expect(find.text('protected content'), findsNothing);
       await tester.tap(find.text('Xong'));
       await tester.pumpAndSettle();

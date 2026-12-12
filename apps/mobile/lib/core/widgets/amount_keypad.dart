@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:intl/intl.dart';
 import 'package:mobile/core/theme/lucide_icons.g.dart';
 
 import '../l10n/generated/app_localizations.dart';
@@ -8,6 +9,7 @@ import '../theme/tokens.g.dart';
 import 'press_scale.dart';
 
 /// Freeva's own amount keypad (no system keyboard): 1–9, `000`, 0, delete.
+/// With [decimal] the `000` key becomes the comma (currencies with cents).
 /// Keys give a light haptic. The caller owns the value and the 13-digit cap.
 /// Defaults follow the record screen (keys 54, gap 2, radius 16, digits 24,
 /// `000` 18, delete 24); onboarding budget uses 50 / 4 / 14 / 22 / 17 / 22,
@@ -23,6 +25,7 @@ class AmountKeypad extends StatelessWidget {
     this.digitSize = 24,
     this.tripleZeroSize = 18,
     this.deleteIconSize = FreevaSize.icon,
+    this.decimal = false,
     super.key,
   });
 
@@ -30,7 +33,7 @@ class AmountKeypad extends StatelessWidget {
   /// (record screen).
   final bool filled;
 
-  /// Receives "0"–"9" or "000".
+  /// Receives "0"–"9", "000", or "," when [decimal].
   final ValueChanged<String> onDigits;
   final VoidCallback onDelete;
 
@@ -52,6 +55,9 @@ class AmountKeypad extends StatelessWidget {
   /// Size of the delete glyph.
   final double deleteIconSize;
 
+  /// Bottom-left key is the decimal comma instead of `000`.
+  final bool decimal;
+
   static const _keys = [
     '1', '2', '3', '4', '5', '6', '7', '8', '9', '000', '0', '', //
   ];
@@ -68,6 +74,17 @@ class AmountKeypad extends StatelessWidget {
             icon: LucideIcons.delete,
             size: deleteIconSize,
             onTap: onDelete,
+          )
+        : key == '000' && decimal
+        ? _Key(
+            label: NumberFormat.decimalPattern(
+              Localizations.localeOf(context).toString(),
+            ).symbols.DECIMAL_SEP,
+            semantics: S.of(context).keypadDecimal,
+            filled: filled,
+            radius: radius,
+            size: digitSize,
+            onTap: () => onDigits(','),
           )
         : _Key(
             label: key,
@@ -105,6 +122,7 @@ class _Key extends StatelessWidget {
     required this.radius,
     required this.size,
     this.icon,
+    this.semantics,
     this.filled = true,
   });
 
@@ -115,6 +133,9 @@ class _Key extends StatelessWidget {
   final double size;
 
   final String label;
+
+  /// Screen-reader label when it differs from [label].
+  final String? semantics;
   final IconData? icon;
   final VoidCallback onTap;
 
@@ -124,7 +145,7 @@ class _Key extends StatelessWidget {
     return PressScale(
       child: Semantics(
         button: true,
-        label: label,
+        label: semantics ?? label,
         excludeSemantics: true,
         child: Material(
           color: filled ? c.bgSurface : Colors.transparent,

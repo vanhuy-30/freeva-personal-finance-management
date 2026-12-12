@@ -1,6 +1,6 @@
 # Nhóm A — Onboarding và tài khoản
 
-Trạng thái: **chốt thiết kế 2026-10-21, sửa luồng 2026-10-23** (tạo tài khoản trước câu hỏi, xác nhận email bỏ qua được, PIN nhập lại, quy tắc mật khẩu), code A1 (tài khoản và bảo mật) và A2a (Welcome, Tạo tài khoản, ba câu hỏi) và A2b (Thiết lập tài chính, checklist trang chính, tên ở màn Mở khoá) xong 2026-10-23. Task: `DS-P2-004`.
+Trạng thái: **chốt thiết kế 2026-10-21, sửa luồng 2026-10-23** (tạo tài khoản trước câu hỏi, xác thực email bỏ qua được, PIN nhập lại, quy tắc mật khẩu), code A1 (tài khoản và bảo mật) và A2a (Welcome, Tạo tài khoản, ba câu hỏi) và A2b (Thiết lập tài chính, checklist trang chính, tên ở màn Mở khoá) xong 2026-10-23. Task: `DS-P2-004`.
 Canvas: trang **06 · Onboarding và tài khoản**, khối A1, A2. 
 (<https://claude.ai/artifact/SmyaVvz57doJiAM6Kn678T>, riêng tư). Spec chung:
 [design-system.md](../design-system.md).
@@ -53,12 +53,12 @@ Bước 3–5 có thanh tiến độ `1/3 … 3/3`, nút quay lại (trừ bư�
 |---|---|---|
 | 1 | Đăng nhập | Tiêu đề giữa. Ô email + ô mật khẩu (có mắt) trên cùng một màn. "Quên mật khẩu?" gạch chân ở giữa. Nút "Đăng nhập". "hoặc" → Google, Apple. "Chưa có tài khoản? Đăng ký" (→ A1.2) |
 | 2 | Tạo tài khoản bằng email | Ô email, mật khẩu, **nhập lại mật khẩu** (đều có mắt), thanh độ mạnh 3 nấc. Danh sách tự tick: "Ít nhất 8 ký tự" · "Có cả chữ và số" (bắt buộc) · "Thêm ký hiệu như ! @ # để mạnh hơn" (gợi ý) · "Hai mật khẩu khớp nhau". **Checkbox** "Tôi đồng ý với Điều khoản sử dụng và Chính sách bảo mật của Freeva." Nút "Tạo tài khoản" |
-| 3 | Xác nhận email | "Xác nhận email" · "Freeva đã gửi link xác nhận tới …". Thẻ "Email đã xác nhận giúp bạn": lấy lại mật khẩu · nhận cảnh báo khi có đăng nhập lạ · không bỏ lỡ thông báo quan trọng về tài khoản. Nút "Xong" (→ A1.3; không mở app Mail từ Freeva), "Gửi lại". **Không bắt buộc:** chữ "Bạn có thể xác nhận sau ở màn hình Cá nhân." Không có nút quay lại: tài khoản đã tạo, quay lại sẽ thành đăng xuất (owner 2026-10-27). |
+| 3 | Xác thực email | "Xác thực email" · "Freeva đã gửi link xác thực tới …". Thẻ "Email đã xác thực giúp bạn": lấy lại mật khẩu · nhận cảnh báo khi có đăng nhập lạ · không bỏ lỡ thông báo quan trọng về tài khoản. Nút "Xong" (→ A1.3; không mở app Mail từ Freeva), "Gửi lại". **Không bắt buộc:** chữ "Bạn có thể xác thực sau ở màn hình Cá nhân." Không có nút quay lại: tài khoản đã tạo, quay lại sẽ thành đăng xuất (owner 2026-10-27). |
 | 4 | Đặt mã PIN | Quay lại · "Để sau" (→ A1.7). "Đặt mã PIN" · "6 số để mở khoá Freeva trên máy này." 6 chấm + bàn phím số, nút "Tiếp tục" |
 | 5 | Nhập lại mã PIN | Quay lại · "Để sau". "Nhập lại mã PIN" · "Nhập lại 6 số vừa đặt để chắc chắn." 6 chấm, "Không khớp sẽ được nhập lại từ đầu.", nút "Xác nhận" |
 | 6 | Face ID | "Thiết lập Face ID" · "Mở khoá Freeva bằng khuôn mặt, nhanh hơn nhập PIN." "Thiết lập Face ID" / "Để sau" (→ A1.7) |
 | 7 | Quên mật khẩu | "Quên mật khẩu?" · "Nhập email, Freeva gửi link đặt lại." |
-| 8 | Mật khẩu mới | Mở từ link trong email (không có chip "Đã xác nhận …": link không mang email; bỏ khỏi board 2026-11-30): ô mật khẩu mới + nhập lại, độ mạnh và cùng danh sách điều kiện như màn 2, "Lưu và đăng nhập" |
+| 8 | Mật khẩu mới | Mở từ link trong email (không có chip "Đã xác thực …": link không mang email; bỏ khỏi board 2026-11-30): ô mật khẩu mới + nhập lại, độ mạnh và cùng danh sách điều kiện như màn 2, "Lưu và đăng nhập" |
 
 Mở khoá hằng ngày: màn Mở khoá ở hàng mẫu (avatar chữ cái, "Chào Minh", "Nhập mã PIN", nút Face ID trên bàn phím).
 
@@ -81,13 +81,13 @@ Mở khoá hằng ngày: màn Mở khoá ở hàng mẫu (avatar chữ cái, "Ch
 
 | Việc | Ghi chú |
 |---|---|
-| Link xác nhận email và đặt lại mật khẩu mở thẳng app | Chốt 2026-10-23: bỏ nhập mã 64 ký tự trên UI; backend gửi một link, người dùng bấm trong mail. Làm ở `BE-P2-016` / `MOB-P2-016` (2026-11-27): link HTTPS tới trang web, reset mở app bằng `freeva://`; Universal/App Links chờ domain. |
+| Link xác thực email và đặt lại mật khẩu mở thẳng app | Chốt 2026-10-23: bỏ nhập mã 64 ký tự trên UI; backend gửi một link, người dùng bấm trong mail. Làm ở `BE-P2-016` / `MOB-P2-016` (2026-11-27): link HTTPS tới trang web, reset mở app bằng `freeva://`; Universal/App Links chờ domain. |
 | Google, Apple trên mobile | ADR 010 đã có, mobile chưa làm. |
 | Ngân sách tháng (A1.5) | Xong: `PUT /budgets/current` nếu chưa có ngân sách, không thì giữ `budgetDraftMinor` (`BE-P2-E02`). |
 | PIN không còn bắt buộc ngay sau đăng nhập | App hiện bắt đặt PIN; đổi thành bước gợi ý có "Để sau", luôn có màn nhập lại PIN. |
 | Ô "nhập lại mật khẩu" | Giữ (2026-10-23), như app hiện tại. |
 | Quy tắc chữ + số | Xong ở backend + mobile (`DS-P2-004`, 2026-10-23). |
-| Xác nhận email không bắt buộc | Backend đã cho đăng nhập trước khi xác nhận (ADR 009); mobile cho đi tiếp sau A2.3; nơi xác nhận lại ở Cá nhân → Hồ sơ (`MOB-P2-017`, board G · 2c). |
+| Xác thực email không bắt buộc | Backend đã cho đăng nhập trước khi xác nhận (ADR 009); mobile cho đi tiếp sau A2.3; nơi xác nhận lại ở Cá nhân → Hồ sơ (`MOB-P2-017`, board G · 2c). |
 | Lưu đồng ý điều khoản | Cần ghi lại thời điểm và phiên bản điều khoản khi đăng ký email (Google/Apple: dòng chữ ở A1.2). |
 | Câu trả lời A1.3–A1.4 | Xong (A2a): `User.onboardingGoals/trackingHabit/reviewCadence`, `PATCH /api/v1/profile/onboarding`, mọi trường tuỳ chọn. Mục tiêu "Quản lý khoản nợ" đưa khối Thẻ tín dụng lên đầu Tổng quan; các mục tiêu khác chưa có khối (chưa thiết kế, owner chốt giữ nguyên 2026-10-29). Đọc lại qua `GET /profile` và có trong `GET /account/export` (`BE-P2-012`, 2026-10-30); số ngân sách đầu lưu thêm trên user. |
 | Chế độ khách | **Chưa làm** — cần dữ liệu cục bộ và gộp khi đăng ký; quyết định sau. |
@@ -100,9 +100,9 @@ Board thêm vào canvas cho các màn đã làm ở `BE/MOB-P2-016` và `MOB-P2-
 | Board | Màn | Nội dung |
 |---|---|---|
 | A2 · 1b. Đăng nhập · đã xóa tài khoản (`AuLoginDeleted`) | Đăng nhập sau khi xóa tài khoản | Thanh xanh "Đã xóa tài khoản." trên tiêu đề; hai ô email và mật khẩu để trống (tài khoản đã mất, không điền sẵn gì) |
-| A2 · 8b. Mật khẩu mới · link hết hạn (`AuResetExpired`) | Mở link đặt lại mà token đã hết hạn, đã dùng, hoặc bị email mới hơn thay | **Báo ngay khi mở link, trước khi hiện ô mật khẩu** (2026-11-28, chủ dự án): biểu tượng đồng hồ vàng, "Link đã hết hạn", "Link đặt lại mật khẩu chỉ dùng được một lần trong 30 phút. Hãy yêu cầu link mới.", nút "Yêu cầu link mới" (về A2.7) và "Quay lại đăng nhập". Đã làm (`BE/MOB-P2-021`): `POST /auth/reset-password/check`; mất mạng hoặc server bận thì vẫn mở form. Màn Mật khẩu mới vẫn phải xử lý lỗi muộn khi token hỏng giữa chừng (đua hai thiết bị), bằng thanh đỏ và nút "Yêu cầu link mới". Không có chip "Đã xác nhận {email}": link không mang email |
+| A2 · 8b. Mật khẩu mới · link hết hạn (`AuResetExpired`) | Mở link đặt lại mà token đã hết hạn, đã dùng, hoặc bị email mới hơn thay | **Báo ngay khi mở link, trước khi hiện ô mật khẩu** (2026-11-28, chủ dự án): biểu tượng đồng hồ vàng, "Link đã hết hạn", "Link đặt lại mật khẩu chỉ dùng được một lần trong 30 phút. Hãy yêu cầu link mới.", nút "Yêu cầu link mới" (về A2.7) và "Quay lại đăng nhập". Đã làm (`BE/MOB-P2-021`): `POST /auth/reset-password/check`; mất mạng hoặc server bận thì vẫn mở form. Màn Mật khẩu mới vẫn phải xử lý lỗi muộn khi token hỏng giữa chừng (đua hai thiết bị), bằng thanh đỏ và nút "Yêu cầu link mới". Không có chip "Đã xác thực {email}": link không mang email |
 | A2 · 9. Đặt lại mật khẩu (popup) (`AuResetConfirm`) | Chỉ hiện khi người dùng bấm link đặt lại mật khẩu lúc app đang đăng nhập, đang khóa PIN hoặc đang thiết lập sau đăng ký (đặt lại sẽ đăng xuất mọi thiết bị nên phải hỏi). Đang ở màn đăng nhập thì vào thẳng màn mật khẩu mới, không popup | "Đặt lại mật khẩu?" · "Bạn sẽ được đăng xuất khỏi máy này để đặt mật khẩu mới. Dữ liệu vẫn nằm trong tài khoản của bạn." · Huỷ / Đặt lại. Nếu còn thay đổi chưa đồng bộ: câu thứ hai thành "Thay đổi chưa đồng bộ trên máy này sẽ mất." và nút Đặt lại đỏ (ghi bằng chữ, không vẽ board trùng bố cục) |
-| A2 · 10, 10b, 10c. Trang xác nhận email (web) | Trang `/verify-email` mở từ link trong mail | Thiết kế lại 2026-11-28: nền chuyển sắc xanh nhạt, logo Freeva ở đầu, thẻ bo 28 với vòng tròn icon 72 (xanh dương: chờ bấm, xanh lá: xong, vàng: hết hạn), tiêu đề 24 đậm, nút xanh bo tròn 52: chưa xác nhận (nút "Xác nhận email"), "Email đã được xác nhận", "Link đã hết hạn hoặc đã dùng". Còn các trạng thái chữ khác trên cùng thẻ: đang xác nhận, thử lại khi bị giới hạn hoặc mất mạng, link không hợp lệ |
+| A2 · 10, 10b, 10c. Trang xác thực email (web) | Trang `/verify-email` mở từ link trong mail | Thiết kế lại 2026-11-28: nền chuyển sắc xanh nhạt, logo Freeva ở đầu, thẻ bo 28 với vòng tròn icon 72 (xanh dương: chờ bấm, xanh lá: xong, vàng: hết hạn), tiêu đề 24 đậm, nút xanh bo tròn 52: chưa xác nhận (nút "Xác thực email"), "Email đã được xác nhận", "Link đã hết hạn hoặc đã dùng". Còn các trạng thái chữ khác trên cùng thẻ: đang xác nhận, thử lại khi bị giới hạn hoặc mất mạng, link không hợp lệ |
 | A2 · 11. Trang đặt lại mật khẩu (web) | Trang `/reset-password` | "Mở Freeva trên điện thoại này để đặt mật khẩu mới." + nút "Mở Freeva"; nếu chưa mở được hiện dòng hướng dẫn dưới nút |
 
 Thông báo nhỏ không vẽ board: toast "Link không hợp lệ. Hãy mở lại link trong email." khi link sai định dạng; toast "Chưa đăng xuất được. Hãy thử mở lại link trong email." khi đăng xuất để đặt lại thất bại.

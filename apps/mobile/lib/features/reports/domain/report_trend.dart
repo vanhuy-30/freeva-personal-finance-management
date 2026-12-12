@@ -2,12 +2,21 @@ import 'report.dart';
 
 /// The bars for one currency and their average, for the trend card.
 class TrendSeries {
-  const TrendSeries({required this.bars, required this.average});
+  const TrendSeries({
+    required this.bars,
+    required this.average,
+    required this.averageCount,
+  });
 
   final List<TrendBar> bars;
 
-  /// Mean expense of all bars, rounded to a minor unit.
-  final BigInt average;
+  /// Mean expense of the bars from the first one with spending to the last,
+  /// rounded to a minor unit. Null until at least two bars count, so a new
+  /// account is not averaged over months it did not have (owner, 12/12).
+  final BigInt? average;
+
+  /// How many bars [average] covers.
+  final int averageCount;
 
   BigInt get peak =>
       bars.fold(BigInt.zero, (a, b) => a > b.expense ? a : b.expense);
@@ -40,10 +49,15 @@ TrendSeries trendSeries(TrendReport trend, String currency) {
         current: i == last,
       ),
   ];
-  final sum = bars.fold(BigInt.zero, (a, b) => a + b.expense);
-  final count = BigInt.from(bars.isEmpty ? 1 : bars.length);
+  final first = bars.indexWhere((bar) => bar.expense > BigInt.zero);
+  final counted = first < 0 ? const <TrendBar>[] : bars.sublist(first);
+  final sum = counted.fold(BigInt.zero, (a, b) => a + b.expense);
+  final count = BigInt.from(counted.length);
   return TrendSeries(
     bars: bars,
-    average: (sum * BigInt.two + count) ~/ (count * BigInt.two),
+    average: counted.length < 2
+        ? null
+        : (sum * BigInt.two + count) ~/ (count * BigInt.two),
+    averageCount: counted.length,
   );
 }

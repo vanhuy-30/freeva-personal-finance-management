@@ -167,6 +167,23 @@ class StubHomeViewModel extends HomeViewModel {
   }
 
   @override
+  bool pinStepSkipped = false;
+  @override
+  bool checklistHidden = false;
+
+  @override
+  Future<void> skipPinStep() async {
+    pinStepSkipped = true;
+    notifyListeners();
+  }
+
+  @override
+  Future<void> hideChecklist() async {
+    checklistHidden = true;
+    notifyListeners();
+  }
+
+  @override
   Future<void> toggleBalances() async {
     balancesHidden = !balancesHidden;
     notifyListeners();

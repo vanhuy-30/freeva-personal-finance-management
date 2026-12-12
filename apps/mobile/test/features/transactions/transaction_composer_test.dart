@@ -55,6 +55,32 @@ void main() {
     expect(c.amount.toString().length, TransactionComposer.maxDigits);
   });
 
+  test('a wallet with cents types whole units and a comma (2-0-0 is 200)', () {
+    final c = TransactionComposer(_Model())..accountId = 'usd';
+    c
+      ..typeKeys('2')
+      ..typeKeys('0')
+      ..typeKeys('0');
+    expect(c.amount, BigInt.from(20000));
+    c
+      ..typeKeys(',')
+      ..typeKeys('5');
+    expect(c.amount, BigInt.from(20050));
+    expect(c.amountText('vi'), '200,5');
+    c.backspace();
+    expect(c.amountText('vi'), '200,');
+  });
+
+  test('a cents wallet starts at 0,00 and 1,25 is 125 cents', () {
+    final c = TransactionComposer(_Model())..accountId = 'usd';
+    expect(c.amountText('vi'), '0,00');
+    c.typeKeys('1');
+    c.typeKeys(',');
+    c.typeKeys('2');
+    c.typeKeys('5');
+    expect(c.amount, BigInt.from(125));
+  });
+
   test('expense default skips a recent income category', () {
     final m = _Model();
     m.recentCategories = [

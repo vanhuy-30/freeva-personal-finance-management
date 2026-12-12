@@ -102,7 +102,7 @@
 - DoD: viết lại [terms-of-service.md](../docs/legal/terms-of-service.md) và [privacy-policy.md](../docs/legal/privacy-policy.md) cho người dùng đọc (không tên task, API hay bảng), khớp tính năng và dữ liệu app đang có sau Phase 5–6. Chỗ chưa chốt (pháp nhân, email liên hệ, nhà cung cấp hosting production, thời hạn lưu) để trong ngoặc vuông. Vẫn là bản nháp.
 
 ### MOB-P6-003 — Sửa theo phản hồi test tay (đợt sau Phase 6)
-- Status: đợt 2: đã sửa 7 lỗi (chưa merge), mục 8–14 chờ owner quyết — đợt 1 done 2026-12-04 (PR #149)
+- Status: đợt 2: đã sửa 7 lỗi (PR #177) và mục 8–13 (chưa commit), mục 14 là bật cờ trên server — đợt 1 done 2026-12-04 (PR #149)
 - Module: UI
 - Gate: v1
 - DoD: mỗi đợt ghi các thay đổi bên dưới; board và pattern sửa theo khi đổi câu chữ hoặc giao diện.
@@ -128,6 +128,14 @@
   - Chạy đúng: đăng ký email, thư xác nhận tới Mailhog; 4 câu onboarding (USD, khoảng 2.500–5.000 $, mục tiêu Du lịch 3.000 $ hạn 02/2027) lưu đúng (tiền mặc định USD, khoảng theo xu, mục tiêu tạo sau khi có ví); gợi ý ngân sách 3.000 $; thêm ví, ghi chi 12,50 $ có Hoàn tác; góp mục tiêu 200 $ (còn 933,34/tháng); đổi tiền mặc định sang VND ở Cá nhân lưu ngay lần đầu, sheet thu nhập hiện khoảng "triệu"; mua vàng 2 chỉ × 150 $ trừ ví và tính vào tài sản ròng (đầu tư 24%); ghi thu cập nhật Tổng quan. Cờ `insights`, `forecast`, `category_suggest` đang bật ở local.
   - Đã sửa (2026-12-12, nhánh `fix/MOB-P6-003-batch2`): 1 nút con mắt ra khỏi thứ tự focus (`FocusNode(skipTraversal)`); 2 Thêm/Sửa ví mở trên root navigator; 3 gợi ý chuyển ví chỉ hiện khi chọn ví; 4 câu mới "Ngày đạt tính theo số góp các tháng trước, chưa tính tháng này." khi mục tiêu đã có tiền (pattern R T.1 và I.5 ghi theo); 5 Báo cáo tải lại khi quay về tab (như Tổng quan) và khi hàng đợi đồng bộ đẩy xong, thẻ ngân sách tải lại cùng; 6 phần trăm ngân sách theo ngôn ngữ ("0,4"); 7 `compactMoney` giữ tối đa ba chữ số có nghĩa dưới 1.000 với tiền có xu ("12,5").
   - Kiểm tra sửa: `flutter analyze` sạch, 1275 test pass (test mới cho từng lỗi). Simulator: Báo cáo cập nhật ngay sau khi ghi chi (25,00 → 75,00, "Đã dùng 2,5%"), thẻ dự kiến mục tiêu hiện câu mới, sheet Góp thêm không còn gợi ý khi chỉ ghi nhận. Lỗi 1 và 2 chỉ kiểm bằng test (tài khoản test đã qua bước đăng ký và checklist).
+  - Owner quyết mục 8–14 (2026-12-12):
+    - 8 nhập số tiền: owner duyệt đề xuất — gõ theo đơn vị như máy tính; tiền có xu thì phím `000` thành `,`, VND/JPY giữ `000`. Board C2 · 1c `TxExpenseCents`; đã code (`AmountEntry`, phím `,` của `AmountKeypad`), thử trên simulator: 1-2-,-5 ra 12,5 $ và lưu đúng 12,50. Cùng lỗi ở trang Ngân sách (ô hạn mức, thẻ tiến độ, dòng danh mục coi mọi tiền tệ là 0 chữ số lẻ) — đã sửa theo tiền tệ của ngân sách, ô nhập dùng chung cách gõ (`BudgetAmountSheet`); trên máy 3-5-0-0 ra 3.500,00.
+    - 9 báo cáo tài khoản mới — đã sửa: kỳ trước không có thu chi thì bỏ mọi dòng "so với kỳ trước" (cả số dư ví); trung bình xu hướng chỉ tính từ kỳ đầu có chi, nhãn ghi đúng số kỳ, ẩn khi dưới 2 kỳ (`report_summary.dart`, `report_trend.dart`, pattern F).
+    - 10 ngân sách mỗi ngày tính cả hôm nay — đã sửa (`month_tile.dart`, golden Tổng quan và S.1 tạo lại).
+    - 11 checklist "Bắt đầu nào": owner duyệt — giữ 3 bước, thẻ ẩn khi xong cả 3; PIN có "Để sau"; ✕ ẩn hẳn thẻ; ngân sách không vào checklist. Board A1 · 7 `ObHome` và board mới B · 1c `BHomePin` (chỉ còn bước PIN: Tổng quan đầy đủ, thẻ dưới số dư); đã code, lựa chọn "Để sau"/✕ lưu trên máy (`pinStepSkipped`, `checklistHidden`), thử trên simulator.
+    - 12 dùng "Xác thực email" — đã đổi ở app, trang web `/verify-email`, email và trang link backend, chip web admin, board và pattern; luồng xoá tài khoản giữ "xác nhận".
+    - 13 lịch chọn ngày viết hoa ("Tháng 2 năm 2027") — đã sửa bằng `FreevaMaterialLocalizations` (kế thừa `MaterialLocalizationVi`, chỉ đổi `formatMonthYear`).
+    - 14 bật cờ `apple_sign_in` (TestFlight trước), `google_sign_in` giữ tắt tới trước khi phát hành chính thức. Việc vận hành trên web admin của server TestFlight dùng, không đổi code.
   - Chưa chạy lần này: chuyển tiền, danh sách giao dịch và tìm kiếm, gợi ý danh mục khi có ghi chú, thẻ Nhận định (cần thêm dữ liệu), định kỳ, thông báo, nhập CSV, PIN/Face ID, nút Apple khi bật cờ.
 
 ### BE-P6-002 / MOB-P6-004 — Onboarding làm lại: thu nhập theo khoảng, Hoàn tất, ví / PIN / ngân sách vào trong app

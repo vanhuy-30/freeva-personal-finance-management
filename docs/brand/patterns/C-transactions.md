@@ -42,7 +42,7 @@ Nút + → Ghi chi → Tất cả danh mục (sheet)
 
 | # | Màn | Nội dung | Thành phần |
 |---|---|---|---|
-| 1 | Ghi chi | Segmented Chi · Thu · Chuyển. Số tiền 52 focus sẵn. Chip 3 danh mục hay dùng + "Tất cả". Ô Ví (gần nhất), Ngày (hôm nay). Nút nét đứt "Ghi chú, cửa hàng, nhãn". Bàn phím số có `000`. "Lưu khoản chi" | Ghi thu: cùng màn, nút "Lưu khoản thu" |
+| 1 | Ghi chi | Segmented Chi · Thu · Chuyển. Số tiền 52 focus sẵn. Chip 3 danh mục hay dùng + "Tất cả". Ô Ví (gần nhất), Ngày (hôm nay). Nút nét đứt "Ghi chú, cửa hàng, nhãn". Bàn phím số có `000`. "Lưu khoản chi" | Ghi thu: cùng màn, nút "Lưu khoản thu". Gõ theo đơn vị như máy tính (bấm 2-0-0 ra 200). Tiền có xu (USD, EUR…): phím `000` thành phím `,` để gõ phần lẻ, tối đa số chữ số lẻ của tiền tệ (board C2 · 1c); VND, JPY giữ `000` |
 | 2 | Chọn danh mục (sheet) | "Chọn danh mục", ô tìm. "Hay dùng": 4 thẻ chọn, thẻ đang chọn nền `tint.blue` viền primary có dấu tích. "Tất cả": dòng danh mục cha (icon hai tông) + chip danh mục con thụt lề | Chọn cha hoặc con đều được; chọn xong đóng sheet |
 | 3 | Ghi chú, cửa hàng, nhãn | Ẩn bàn phím số; số tiền thu về 40, chạm để sửa. Thẻ: Danh mục · Ví · Thời gian (có giờ). Trường "Cửa hàng", "Ghi chú" (nhãn trong ô). Nhãn: chip violet có × và "+ Thêm nhãn" | Cũng là màn Sửa |
 | 4 | Nhãn (sheet) | "Nhãn" + "Xong". Ô "Tìm hoặc tạo nhãn". Dòng đầu "Tạo nhãn “Du lịch”" khi chưa có, rồi các nhãn khớp dạng checkbox. Mục "Đã chọn" | Đủ 20 nhãn trên một giao dịch: dòng tạo/checkbox còn lại bị khoá, chữ "Tối đa 20 nhãn" ngay dưới ô tìm. Không hiện giới hạn trước đó |

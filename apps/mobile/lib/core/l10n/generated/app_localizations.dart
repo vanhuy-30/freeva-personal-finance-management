@@ -1261,6 +1261,12 @@ abstract class S {
   /// **'Delete'**
   String get keypadDelete;
 
+  /// No description provided for @keypadDecimal.
+  ///
+  /// In en, this message translates to:
+  /// **'Decimal point'**
+  String get keypadDecimal;
+
   /// No description provided for @commonLoading.
   ///
   /// In en, this message translates to:
@@ -5969,6 +5975,18 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Lock the app with a PIN'**
   String get checklistPin;
+
+  /// No description provided for @checklistLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get checklistLater;
+
+  /// No description provided for @checklistHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide this card'**
+  String get checklistHide;
 
   /// No description provided for @authLockGreeting.
   ///

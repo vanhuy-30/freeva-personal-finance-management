@@ -246,6 +246,7 @@
   "commonCancel": "Cancel",
   "balanceHiddenSemantics": "balance hidden",
   "keypadDelete": "Delete",
+  "keypadDecimal": "Decimal point",
   "commonLoading": "Loading",
   "passwordShow": "Show password",
   "passwordHide": "Hide password",
@@ -1838,6 +1839,8 @@
   "checklistExpense": "Record your first expense",
   "checklistRecordNow": "Record now",
   "checklistPin": "Lock the app with a PIN",
+  "checklistLater": "Later",
+  "checklistHide": "Hide this card",
   "authLockGreeting": "Hi {name}",
   "@authLockGreeting": {
     "placeholders": {

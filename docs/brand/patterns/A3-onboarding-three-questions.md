@@ -11,7 +11,7 @@ Canvas: trang **06 · Onboarding và tài khoản**, khối A1. Spec chung: [des
 - Thu nhập chỉ hỏi theo **khoảng**, không bắt nhập số. Lưu khoảng là **thu nhập khai báo**, tách hẳn với thu nhập thực tế tính từ giao dịch.
 
 ```
-Tạo tài khoản → (email: Xác nhận email) → 1 Mục tiêu sử dụng → 2 Tiền tệ → 3 Thu nhập
+Tạo tài khoản → (email: Xác thực email) → 1 Mục tiêu sử dụng → 2 Tiền tệ → 3 Thu nhập
 → 4 Mục tiêu tài chính → 5 Hoàn tất → Trang chính lần đầu (+ sheet 6 Đặt ngân sách) → … sheet 7 Nhắc ghi chi
 ```
 
@@ -27,7 +27,7 @@ Tạo tài khoản → (email: Xác nhận email) → 1 Mục tiêu sử dụng 
 | 6 | Đặt ngân sách tháng (sheet trên Tổng quan) | Lần đầu vào trang chính khi chưa có ngân sách: icon biểu đồ tròn, "Đặt ngân sách tháng 11". Ô "Mức chi tối đa" (₫ ở cuối ô), dưới ô "Gợi ý theo thu nhập bạn chọn." "Đặt ngân sách" · "Để sau" | Chỉ hỏi một lần. Số gợi ý = giữa khoảng thu nhập × (100 − `onboarding.savingsSharePercent`)%, ví dụ 10–20 triệu → 12.000.000. Không chia sẻ thu nhập, hoặc thu nhập khai báo theo tiền khác tiền của tài khoản, thì ô trống, không có dòng gợi ý |
 | 7 | Mời bật nhắc ghi chi (sheet trên Tổng quan) | Sau giao dịch đầu tiên, nếu đã chọn "Quản lý thu nhập và chi tiêu": icon chuông, "Nhắc ghi chi mỗi tối". Ô Giờ nhắc 21:00. "Bật" · "Để sau" | Chỉ hỏi một lần, không cùng lúc với màn 6 |
 
-**Trang chính lần đầu (A1.7):** "Tổng số dư" 0 ₫ (chưa có ví thì không ghi "· 0 ví"). Checklist "Bắt đầu nào 0/3": Thêm ví đầu tiên (nút "Thêm ví", mở màn Thêm ví) · Ghi khoản chi đầu tiên (mũi tên; có ví rồi thì thành nút "Ghi ngay") · Khoá app bằng PIN (khi chưa có PIN).
+**Trang chính lần đầu (A1.7):** "Tổng số dư" 0 ₫ (chưa có ví thì không ghi "· 0 ví"). Checklist "Bắt đầu nào 0/3": Thêm ví đầu tiên (nút "Thêm ví", mở màn Thêm ví) · Ghi khoản chi đầu tiên (mũi tên; có ví rồi thì thành nút "Ghi ngay") · Khoá app bằng PIN (khi chưa có PIN; nút "Để sau" đánh dấu bước này xong và không nhắc lại, vẫn đặt được ở Bảo mật). Thẻ chỉ ẩn khi xong mọi bước, hoặc khi bấm ✕ ở góc thẻ (ẩn hẳn). Ngân sách không nằm trong checklist (đã có sheet riêng).
 
 ## Giữa khoảng thu nhập
 

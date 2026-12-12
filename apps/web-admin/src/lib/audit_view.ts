@@ -45,7 +45,7 @@ export const ACTION_LABELS: Record<string, string> = {
   "auth.change_password": "Đổi mật khẩu",
   "auth.revoke_session": "Đăng xuất một thiết bị",
   "auth.revoke_all_sessions": "Người dùng đăng xuất mọi thiết bị",
-  "auth.verify_email": "Xác nhận email",
+  "auth.verify_email": "Xác thực email",
   "auth.reset_password": "Đặt lại mật khẩu",
   "transaction_import.create": "Nhập CSV",
   "transaction_import.undo": "Hoàn tác nhập CSV",

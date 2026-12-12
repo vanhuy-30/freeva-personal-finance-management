@@ -3,11 +3,11 @@ import 'package:mobile/core/theme/lucide_icons.g.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
+import '../../../../core/money/currency_catalog.dart';
 import '../../../../core/money/money_text.dart';
 import '../../../../core/router/nav_back.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/theme/tokens.g.dart';
-import '../../../../core/widgets/amount_keypad.dart';
 import '../../../../core/widgets/error_retry.dart';
 import '../../../../core/widgets/freeva_button.dart';
 import '../../../../core/widgets/freeva_card.dart';
@@ -20,6 +20,7 @@ import '../../../auth/domain/auth_repository.dart';
 import '../../../settings/presentation/widgets/choice_sheet.dart';
 import '../../domain/budget.dart';
 import '../viewmodels/budget_view_model.dart';
+import '../widgets/budget_amount_sheet.dart';
 import '../widgets/budget_progress_card.dart';
 import '../widgets/threshold_sheet.dart';
 
@@ -122,10 +123,15 @@ class _BudgetPageState extends State<BudgetPage> {
     model.setCategoryLimit(picked, amount);
   }
 
+  /// Minor digits of the budget's currency (the profile currency until a
+  /// budget exists).
+  int get _digits => CurrencyCatalog.current.digits(
+    model.summary?.currencyCode ?? model.currency,
+  );
+
   Future<BigInt?> _askAmount(String title) async {
-    final s = S.of(context);
-    var digits = '';
-    final confirmed = await showModalBottomSheet<bool>(
+    BigInt? amount;
+    await showModalBottomSheet<void>(
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,
@@ -133,66 +139,24 @@ class _BudgetPageState extends State<BudgetPage> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (sheetContext) {
-        return StatefulBuilder(
-          builder: (context, setSheet) {
-            final locale = Localizations.localeOf(context).toString();
-            final display = digits.isEmpty
-                ? '0'
-                : formatMoneyText(BigInt.parse(digits), 0, locale);
-            return Padding(
-              padding: EdgeInsets.fromLTRB(
-                20,
-                20,
-                20,
-                20 + MediaQuery.paddingOf(context).bottom,
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(title, style: FreevaTypography.titleL),
-                  const SizedBox(height: FreevaSpace.s4),
-                  Text(
-                    display,
-                    textAlign: TextAlign.center,
-                    style: FreevaTypography.moneyDisplay.copyWith(
-                      color: context.colors.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(height: FreevaSpace.s4),
-                  AmountKeypad(
-                    filled: false,
-                    onDigits: (value) {
-                      setSheet(() {
-                        final next = '$digits$value';
-                        if (next.length <= 12) {
-                          digits = next.replaceFirst(RegExp(r'^0+(?=.)'), '');
-                        }
-                      });
-                    },
-                    onDelete: () => setSheet(() {
-                      if (digits.isNotEmpty) {
-                        digits = digits.substring(0, digits.length - 1);
-                      }
-                    }),
-                  ),
-                  const SizedBox(height: FreevaSpace.s4),
-                  FreevaButton(
-                    label: s.budgetSave,
-                    onPressed: digits.isEmpty
-                        ? null
-                        : () => Navigator.pop(context, true),
-                  ),
-                ],
-              ),
-            );
+      builder: (sheetContext) => Padding(
+        padding: EdgeInsets.fromLTRB(
+          20,
+          20,
+          20,
+          20 + MediaQuery.paddingOf(sheetContext).bottom,
+        ),
+        child: BudgetAmountSheet(
+          title: title,
+          digits: _digits,
+          onDone: (value) {
+            amount = value;
+            Navigator.pop(sheetContext);
           },
-        );
-      },
+        ),
+      ),
     );
-    if (confirmed != true || digits.isEmpty) return null;
-    return BigInt.parse(digits);
+    return amount;
   }
 
   Future<void> _editOverall() async {
@@ -268,7 +232,7 @@ class _BudgetPageState extends State<BudgetPage> {
               ],
               const SizedBox(height: FreevaSpace.s4),
               if (model.summary case final summary?) ...[
-                BudgetProgressCard(summary: summary, minorDigits: 0),
+                BudgetProgressCard(summary: summary, minorDigits: _digits),
                 const SizedBox(height: FreevaSpace.s4),
               ],
               FreevaCard(
@@ -290,7 +254,11 @@ class _BudgetPageState extends State<BudgetPage> {
                           Text(
                             model.draftLimit <= BigInt.zero
                                 ? s.budgetTapToSet
-                                : formatMoneyText(model.draftLimit, 0, locale),
+                                : formatMoneyText(
+                                    model.draftLimit,
+                                    _digits,
+                                    locale,
+                                  ),
                             style: FreevaTypography.titleL.copyWith(
                               color: c.textPrimary,
                             ),
@@ -349,7 +317,7 @@ class _BudgetPageState extends State<BudgetPage> {
                             ),
                           ),
                           Text(
-                            formatMoneyText(line.limitMinor, 0, locale),
+                            formatMoneyText(line.limitMinor, _digits, locale),
                             style: FreevaTypography.titleM,
                           ),
                           IconButton(

@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../../core/money/amount_entry.dart';
+
 import '../../../categories/domain/finance_category.dart';
 import '../../../sync/domain/sync_item.dart';
 import '../../../wallets/domain/wallet.dart';
@@ -51,7 +53,7 @@ class TransactionComposer extends ChangeNotifier {
     rate = from?.fx?.rate ?? '';
     _rateSeed = rate;
     quotedAt = from?.fx?.quotedAt;
-    amount = from?.legs.first.amountMinor.abs() ?? BigInt.zero;
+    _seed = from?.legs.first.amountMinor.abs() ?? BigInt.zero;
     clientIds = from != null && !copy
         ? from.legs.map((l) => l.clientId).toList()
         : [model.newClientId(), model.newClientId()];
@@ -60,7 +62,7 @@ class TransactionComposer extends ChangeNotifier {
   }
 
   /// Max digits typed on the keypad.
-  static const maxDigits = 13;
+  static const maxDigits = AmountEntry.maxDigits;
 
   final TransactionViewModel model;
   final TransactionBundle? existing;
@@ -71,7 +73,20 @@ class TransactionComposer extends ChangeNotifier {
   final SyncQueueItem? queued;
 
   late TransactionType type;
-  late BigInt amount;
+
+  /// The stored amount until the keypad is touched.
+  late BigInt _seed;
+
+  /// What the keypad typed; null until the first key.
+  AmountEntry? _entry;
+
+  /// In minor units of [currency]. Typed in whole units, so switching to a
+  /// wallet in another currency keeps the figure the person typed.
+  BigInt get amount => _entry?.minor(digits) ?? _seed;
+
+  /// The amount as typed ("12,"), for the amount header.
+  String amountText(String locale) =>
+      (_entry ?? AmountEntry.fromMinor(_seed, digits)).display(locale, digits);
   String? accountId;
   String? counterAccountId;
   String? categoryId;
@@ -163,17 +178,17 @@ class TransactionComposer extends ChangeNotifier {
 
   // Keypad -----------------------------------------------------------------
 
+  /// "0"–"9", "000" or "," (currencies with cents).
   void typeKeys(String keys) {
-    final next = amount.toString() == '0'
-        ? keys.replaceFirst(RegExp(r'^0+'), '')
-        : '$amount$keys';
-    if (next.isEmpty || next.length > maxDigits) return;
-    amount = BigInt.parse(next);
+    _entry = (_entry ?? AmountEntry.fromMinor(_seed, digits)).type(
+      keys,
+      digits,
+    );
     _changed();
   }
 
   void backspace() {
-    amount = amount ~/ BigInt.from(10);
+    _entry = (_entry ?? AmountEntry.fromMinor(_seed, digits)).backspace();
     _changed();
   }
 

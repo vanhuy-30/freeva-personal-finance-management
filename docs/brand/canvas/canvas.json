@@ -44,7 +44,7 @@
   "AuVerify.dc.html": {
    "h": 844,
    "page": "ob",
-   "title": "A2 · 3. Xác nhận email",
+   "title": "A2 · 3. Xác thực email",
    "w": 390,
    "x": 920,
    "y": 2178
@@ -1661,7 +1661,7 @@
    "h": 844,
    "is_interactive": true,
    "page": "me",
-   "title": "G · 2c. Hồ sơ · email chưa xác nhận",
+   "title": "G · 2c. Hồ sơ · email chưa xác thực",
    "w": 390,
    "x": 920,
    "y": 1814
@@ -1715,7 +1715,7 @@
    "h": 844,
    "is_interactive": true,
    "page": "ob",
-   "title": "A2 · 10. Trang xác nhận email (web)",
+   "title": "A2 · 10. Trang xác thực email (web)",
    "w": 390,
    "x": 1380,
    "y": 3142
@@ -1724,7 +1724,7 @@
    "h": 844,
    "is_interactive": true,
    "page": "ob",
-   "title": "A2 · 10b. Trang xác nhận email (web) · đã xác nhận",
+   "title": "A2 · 10b. Trang xác thực email (web) · đã xác thực",
    "w": 390,
    "x": 1840,
    "y": 3142
@@ -1733,7 +1733,7 @@
    "h": 844,
    "is_interactive": true,
    "page": "ob",
-   "title": "A2 · 10c. Trang xác nhận email (web) · link hết hạn",
+   "title": "A2 · 10c. Trang xác thực email (web) · link hết hạn",
    "w": 390,
    "x": 2300,
    "y": 3142
@@ -1833,7 +1833,7 @@
    "w": 1440,
    "h": 947,
    "page": "web",
-   "title": "W1 · 6. Xác nhận email",
+   "title": "W1 · 6. Xác thực email",
    "expand": "fill"
   },
   "AdLogin.dc.html": {
@@ -2023,6 +2023,30 @@
    "page": "web",
    "title": "W1 · 7. Đặt lại mật khẩu (từ link email)",
    "expand": "fill"
+  },
+  "TxExpenseCents.dc.html": {
+   "h": 844,
+   "page": "tx",
+   "title": "C2 · 1c. Ghi chi · tiền có xu (phím dấu phẩy)",
+   "w": 390,
+   "x": 3680,
+   "y": 1340
+  },
+  "BHomePin.dc.html": {
+   "h": 1700,
+   "page": "ov",
+   "title": "B · 1c. Tổng quan · chỉ còn bước PIN (checklist dưới số dư)",
+   "w": 390,
+   "x": 4600,
+   "y": 0
+  },
+  "CurBudgetCents.dc.html": {
+   "h": 1100,
+   "page": "ov",
+   "title": "N · 9b. Ngân sách tháng · tiền có xu (sheet hạn mức, phím dấu phẩy)",
+   "w": 390,
+   "x": 4140,
+   "y": 6938
   }
  },
  "createdOnFiles": {
@@ -2581,6 +2605,7 @@
   "Access.dc.html",
   "Motion.dc.html",
   "CurBudget.dc.html",
+  "CurBudgetCents.dc.html",
   "CurCalendar.dc.html",
   "CurCalendarDay.dc.html",
   "RevMonth.dc.html",
@@ -2708,7 +2733,9 @@
   "AppBudgets.dc.html",
   "AppGoals.dc.html",
   "AppImport.dc.html",
-  "AppSettings.dc.html"
+  "AppSettings.dc.html",
+  "TxExpenseCents.dc.html",
+  "BHomePin.dc.html"
  ],
  "pages": [
   {

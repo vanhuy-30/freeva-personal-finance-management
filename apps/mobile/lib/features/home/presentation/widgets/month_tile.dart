@@ -44,9 +44,8 @@ class MonthTile extends StatelessWidget {
     final b = budget;
     final total = periodTo.difference(periodFrom).inDays + 1;
     final passed = today.difference(periodFrom).inDays + 1;
-    // Same rule as the spending forecast: days after today; none on the
-    // last day.
-    final daysLeft = total - passed;
+    // Today counts: what is left can still be spent today (owner, 12/12).
+    final daysLeft = total - passed + 1;
     final remaining = b?.remainingMinor;
     final over = remaining != null && remaining < BigInt.zero;
     final percent = b == null ? null : (b.percentBps / 100).round();
