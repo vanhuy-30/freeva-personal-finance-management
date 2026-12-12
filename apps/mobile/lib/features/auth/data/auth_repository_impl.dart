@@ -8,6 +8,7 @@ import 'package:injectable/injectable.dart';
 
 import '../domain/auth_repository.dart';
 import '../domain/session_notice.dart';
+import 'apple_identity.dart';
 import 'auth_api.dart';
 import 'authorized_api.dart';
 import 'auth_platform.dart';
@@ -22,7 +23,11 @@ class AuthRepositoryImpl implements AuthRepository, AuthorizedApi {
     this._biometrics,
     this._limits, {
     @ignoreParam DeviceIdentity? device,
-  }) : _device = device ?? const PlatformDeviceIdentity();
+    @ignoreParam AppleIdentity? apple,
+  }) : _device = device ?? const PlatformDeviceIdentity(),
+       _apple = apple ?? const PlatformAppleIdentity();
+
+  final AppleIdentity _apple;
 
   /// Sent with a sign-in so the server keeps one session per phone.
   final DeviceIdentity _device;
@@ -109,6 +114,58 @@ class AuthRepositoryImpl implements AuthRepository, AuthorizedApi {
     return _record!['pinHash'] == null ? AuthStage.unlocked : AuthStage.locked;
   });
   @override
+  Future<Either<AuthFailure, bool>> signInWithApple({
+    required bool termsAccepted,
+  }) => _guard(() async {
+    final challenge = await _api.request(
+      'POST',
+      'auth/oauth/challenges',
+      body: {'provider': 'apple'},
+    );
+    final challengeToken = challenge['challengeToken'];
+    final nonce = challenge['nonce'];
+    if (challengeToken is! String || nonce is! String) {
+      throw const AuthFailure(AuthError.unavailable);
+    }
+    final idToken = await _apple.idToken(nonce);
+    final device = await _device.describe();
+    final result = await _api.request(
+      'POST',
+      'auth/oauth/login',
+      body: {
+        'provider': 'apple',
+        'challengeToken': challengeToken,
+        'idToken': idToken,
+        if (termsAccepted) 'termsAccepted': true,
+        'device': ?device,
+      },
+    );
+    _checkSession(result);
+    await _save({
+      'accessToken': result['accessToken'],
+      'tokenType': result['tokenType'],
+      'expiresAt': result['expiresAt'],
+      'sessionId': result['sessionId'],
+      'attempts': 0,
+      'biometrics': false,
+      // Shown (masked) on Cá nhân; may be an Apple relay address.
+      'email': appleTokenEmail(idToken),
+    });
+    return result['created'] == true;
+  });
+
+  /// A session answer the app can use, else [AuthError.unavailable].
+  static void _checkSession(Map<String, dynamic> result) {
+    final token = result['accessToken'];
+    if (result['tokenType'] != 'Bearer' ||
+        token is! String ||
+        !RegExp(r'^[a-f0-9]{64}$').hasMatch(token)) {
+      throw const AuthFailure(AuthError.unavailable);
+    }
+    DateTime.parse(result['expiresAt'] as String);
+  }
+
+  @override
   Future<Either<AuthFailure, Unit>> submit(
     AuthAction action,
     Map<String, String> fields,
@@ -130,12 +187,7 @@ class AuthRepositoryImpl implements AuthRepository, AuthorizedApi {
     }
     final result = await _api.request('POST', 'auth/$path', body: body);
     if (action == AuthAction.login) {
-      if (result['tokenType'] != 'Bearer' ||
-          !RegExp(r'^[a-f0-9]{64}$')
-              .hasMatch(result['accessToken'] as String)) {
-        throw const AuthFailure(AuthError.unavailable);
-      }
-      DateTime.parse(result['expiresAt'] as String);
+      _checkSession(result);
       await _save({
         ...result,
         'attempts': 0,
@@ -453,4 +505,21 @@ Future<String> derivePinHash(String pin, String salt) async {
         nonce: base64Decode(salt),
       );
   return base64Encode(await key.extractBytes());
+}
+
+/// The `email` claim of an Apple ID token, read without checking the
+/// signature (the server already did); null when absent or unreadable. Only
+/// for showing on Cá nhân.
+String? appleTokenEmail(String idToken) {
+  try {
+    final parts = idToken.split('.');
+    if (parts.length != 3) return null;
+    final payload = utf8.decode(
+      base64Url.decode(base64Url.normalize(parts[1])),
+    );
+    final email = (jsonDecode(payload) as Map<String, dynamic>)['email'];
+    return email is String && email.isNotEmpty ? email.toLowerCase() : null;
+  } on Object {
+    return null;
+  }
 }

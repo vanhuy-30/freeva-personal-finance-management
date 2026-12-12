@@ -296,12 +296,25 @@ describe('BE-P5-001 reader', () => {
     expect(published.config['onboarding.incomeBandsVnd']).toEqual(['5000000', '10000000', '20000000', '40000000']);
   });
 
-  it('publishes values with the version and no flags', async () => {
+  it('publishes values with the version and only the sign-in flags', async () => {
     const reader = new AppConfigReader(stored([{ key: 'report.topRows', value: 5 }]));
     const published = await reader.published();
     expect(published.version).toBe(2);
     expect(published.config['report.topRows']).toBe(5);
-    expect(published).not.toHaveProperty('flags');
+    expect(published.flags).toEqual({ apple_sign_in: false, google_sign_in: false });
+  });
+
+  it('MOB-P6-006 a sign-in flag is public only when on for everyone', async () => {
+    const flag = (key: string, enabled: boolean, percentage: number, userIds: string[] = []) =>
+      ({ key, enabled, percentage, userIds, version: 1, updatedAt: at, updatedBy: 's' });
+    const repository = stored([]);
+    (repository.snapshot as jest.Mock).mockResolvedValue({
+      version: 3,
+      values: [],
+      flags: [flag('apple_sign_in', true, 100), flag('google_sign_in', true, 50, ['5f0c1a52-8a1e-4f4c-9b7e-3c8f2e6d1a90']), flag('insights', true, 100)],
+    });
+    const published = await new AppConfigReader(repository).published();
+    expect(published.flags).toEqual({ apple_sign_in: true, google_sign_in: false });
   });
 
   it('caches for the TTL and reloads after invalidate or expiry', async () => {

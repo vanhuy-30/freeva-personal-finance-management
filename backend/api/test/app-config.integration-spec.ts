@@ -240,16 +240,22 @@ describe('BE-P5-E08 app config HTTP + PostgreSQL', () => {
     expect(options.body.currencies).toContainEqual({ code: 'VND', minorDigits: 0, symbol: '₫', isDefault: true });
   });
 
-  it('BE-P5-001 public config needs no session and has no flags', async () => {
+  it('BE-P5-001 public config needs no session and has only the sign-in flags', async () => {
     const response = await fetch(`${base}/api/v1/app-config/public`);
     expect(response.status).toBe(200);
     const body = await response.json();
     expect(body.config['password.minLength']).toBe(8);
     expect(body.config['limit.passwordMaxLength']).toBe(128);
-    expect(body).not.toHaveProperty('flags');
+    expect(body.flags).toEqual({ apple_sign_in: false, google_sign_in: false });
     expect(await call('PUT', '/admin/app-config/values/password.minLength', staffToken, { value: 10, version: 0 })).toMatchObject({ status: 200 });
     const after = await (await fetch(`${base}/api/v1/app-config/public`)).json();
     expect(after.config['password.minLength']).toBe(10);
     expect(after.version).toBeGreaterThan(body.version);
+    // MOB-P6-006: on for everyone, the Apple button shows before sign-in.
+    expect(await call('PUT', '/admin/app-config/flags/apple_sign_in', staffToken, {
+      enabled: true, userIds: [], percentage: 100, version: 0,
+    })).toMatchObject({ status: 200 });
+    const flagged = await (await fetch(`${base}/api/v1/app-config/public`)).json();
+    expect(flagged.flags).toEqual({ apple_sign_in: true, google_sign_in: false });
   });
 });

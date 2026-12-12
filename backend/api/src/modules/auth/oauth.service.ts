@@ -1,4 +1,5 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { ConflictException, Inject, Injectable } from '@nestjs/common';
+import type { SessionDevice } from './domain/auth.repository';
 import {
   OAUTH_REPOSITORY,
   OAUTH_VERIFIER,
@@ -7,7 +8,10 @@ import {
   type OAuthVerifier,
 } from './domain/oauth';
 import { AuthCrypto } from './infrastructure/auth-crypto';
-import { accountLocked, unauthorized } from './auth.service';
+import { TERMS_VERSION, accountLocked, unauthorized } from './auth.service';
+
+const conflict = (code: string, message: string) =>
+  new ConflictException({ error: { code, message } });
 
 @Injectable()
 export class OAuthService {
@@ -30,6 +34,7 @@ export class OAuthService {
     provider: OAuthProvider,
     idToken: string,
     challengeToken: string,
+    options: { termsAccepted?: boolean; device?: SessionDevice } = {},
   ) {
     this.verifier.assertEnabled(provider);
     const nonce = this.crypto.digest(challengeToken);
@@ -37,19 +42,34 @@ export class OAuthService {
       throw unauthorized();
     const identity = await this.verifier.verify(provider, idToken, nonce);
     const accessToken = this.crypto.token();
-    const session = await this.repository.login(
+    const result = await this.repository.login(
       identity,
       nonce,
       this.crypto.digest(accessToken),
       new Date(Date.now() + 7 * 24 * 60 * 60_000),
+      {
+        device: options.device,
+        terms: options.termsAccepted
+          ? { acceptedAt: new Date(), version: TERMS_VERSION }
+          : undefined,
+      },
     );
-    if (session === 'locked') throw accountLocked();
-    if (!session) throw unauthorized();
+    if (result === 'locked') throw accountLocked();
+    // Said only after the provider proved the email belongs to the caller.
+    if (result === 'emailInUse')
+      throw conflict(
+        'OAUTH_EMAIL_IN_USE',
+        'This email already has an account; sign in with the password',
+      );
+    if (result === 'termsRequired')
+      throw conflict('OAUTH_TERMS_REQUIRED', 'Accept the terms to sign up');
+    if (!result) throw unauthorized();
     return {
       accessToken,
       tokenType: 'Bearer' as const,
-      expiresAt: session.expiresAt,
-      sessionId: session.id,
+      expiresAt: result.session.expiresAt,
+      sessionId: result.session.id,
+      created: result.created,
     };
   }
 }

@@ -27,7 +27,7 @@ export const FLAG_DEFINITIONS = {
   insights: { description: 'Thẻ insight trên Tổng quan và màn phân tích (BE-P5-E04).' },
   forecast: { description: 'Dự báo chi cuối tháng và ngày dự kiến đạt mục tiêu (BE-P5-E06).' },
   google_sign_in: { description: 'Đăng nhập bằng Google trên app (đang hiện "Sắp có").' },
-  apple_sign_in: { description: 'Đăng nhập bằng Apple trên app (đang hiện "Sắp có").' },
+  apple_sign_in: { description: 'Đăng nhập bằng Apple trên iPhone. Nút hiện trước khi đăng nhập nên chỉ bật khi để 100% (danh sách user không áp dụng); tắt thì nút báo "Sắp có".' },
   profile_edit: { description: 'Sửa hồ sơ ở màn Cá nhân (đang hiện "Sắp có").' },
 } as const satisfies Record<string, FlagDefinition>;
 

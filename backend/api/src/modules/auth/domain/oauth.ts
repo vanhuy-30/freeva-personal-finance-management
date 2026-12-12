@@ -1,4 +1,4 @@
-import type { Session } from './auth.repository';
+import type { Session, SessionDevice } from './auth.repository';
 
 export type OAuthProvider = 'google' | 'apple';
 export interface OAuthIdentity {
@@ -28,5 +28,22 @@ export interface OAuthRepository {
     challengeHash: string,
     sessionHash: string,
     expiresAt: Date,
-  ): Promise<Session | 'locked' | null>;
+    options?: OAuthLoginOptions,
+  ): Promise<OAuthLoginResult>;
 }
+
+export interface OAuthLoginOptions {
+  device?: SessionDevice;
+  /** Recorded on the account only when this sign-in creates it. */
+  terms?: { acceptedAt: Date; version: string };
+}
+/**
+ * `emailInUse`: the provider's email already has a Freeva account (never
+ * merged). `termsRequired`: a new account, but the terms were not accepted.
+ */
+export type OAuthLoginResult =
+  | { session: Session; created: boolean }
+  | 'locked'
+  | 'emailInUse'
+  | 'termsRequired'
+  | null;

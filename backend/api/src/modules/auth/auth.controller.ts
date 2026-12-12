@@ -47,7 +47,15 @@ export class AuthController {
   @HttpCode(200)
   @Header('Cache-Control', 'no-store')
   oauthLogin(@Body() body: OAuthLoginDto) {
-    return this.oauth.login(body.provider, body.idToken, body.challengeToken);
+    return this.oauth.login(body.provider, body.idToken, body.challengeToken, {
+      termsAccepted: body.termsAccepted,
+      device: body.device && {
+        id: body.device.id,
+        name: body.device.name ?? null,
+        platform: body.device.platform,
+        osVersion: body.device.osVersion ?? null,
+      },
+    });
   }
 
   @Post('email-step')

@@ -185,6 +185,15 @@ void main() {
     );
     expect(mismatch.code, AuthError.conflict);
     expect(mismatch.serverCode, 'SYNC_SCHEMA_MISMATCH');
+    // MOB-P6-006: the two Apple sign-in refusals.
+    expect(
+      (await failureFor(409, '{"error":{"code":"OAUTH_EMAIL_IN_USE"}}')).code,
+      AuthError.emailInUse,
+    );
+    expect(
+      (await failureFor(409, '{"error":{"code":"OAUTH_TERMS_REQUIRED"}}')).code,
+      AuthError.termsRequired,
+    );
     final other = await failureFor(409, '{"error":{"code":"SOMETHING_ELSE"}}');
     expect(other.code, AuthError.conflict);
     expect(other.serverCode, 'SOMETHING_ELSE');

@@ -5141,7 +5141,7 @@ paths:
       operationId: loginOAuth
       tags: [Auth]
       security: []
-      description: Verify a Google or Apple ID token bound to the server nonce and issue an opaque 7-day session. Identity is provider plus subject. Never auto-link by email; conflicting email or missing verified email for a new identity returns generic 401. Existing identities need no email claim.
+      description: Verify a Google or Apple ID token bound to the server nonce and issue an opaque 7-day session. Identity is provider plus subject. Never auto-link by email: a new identity whose verified email already has an account returns 409 OAUTH_EMAIL_IN_USE; a new identity without a verified email returns 401. A new account needs termsAccepted true, else 409 OAUTH_TERMS_REQUIRED and nothing is created (the challenge is spent). Existing identities need no email claim. With device, the session replaces the user's earlier session on that device.
       requestBody:
         required: true
         content:
@@ -5154,7 +5154,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/AuthLoginResponse'
+                $ref: '#/components/schemas/OAuthLoginResponse'
         '400':
           description: Invalid request
           content:
@@ -5163,6 +5163,12 @@ paths:
                 $ref: '#/components/schemas/ErrorEnvelope'
         '401':
           description: Invalid credentials or challenge
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '409':
+          description: OAUTH_EMAIL_IN_USE (sign in with the password instead) or OAUTH_TERMS_REQUIRED (new account without termsAccepted).
           content:
             application/json:
               schema:
@@ -5914,8 +5920,9 @@ paths:
       summary: Config numbers for screens before sign-in
       description: >-
         BE-P5-001. No session needed. Same `config` values and `version` as `GET /api/v1/app-config`,
-        without flags (they are per user) and without anything about a user. Values may be up to
-        30 seconds old (server cache).
+        and nothing about a user. Flags are per user, so only the sign-in flags are here (MOB-P6-006),
+        each true only when staff turned it on for 100 % of users. Values may be up to 30 seconds old
+        (server cache).
       security: []
       responses:
         '200':
@@ -11690,6 +11697,31 @@ components:
           type: string
           minLength: 1
           maxLength: 16384
+        termsAccepted:
+          type: boolean
+          description: The person saw the terms note. Recorded only when this sign-in creates the account.
+        device:
+          $ref: '#/components/schemas/AuthSessionDevice'
+    OAuthLoginResponse:
+      type: object
+      additionalProperties: false
+      required: [accessToken, tokenType, expiresAt, sessionId, created]
+      properties:
+        accessToken:
+          type: string
+          pattern: ^[a-f0-9]{64}$
+        tokenType:
+          type: string
+          enum: [Bearer]
+        expiresAt:
+          type: string
+          format: date-time
+        sessionId:
+          type: string
+          format: uuid
+        created:
+          type: boolean
+          description: This sign-in created the account.
     Profile:
       type: object
       additionalProperties: false
@@ -12730,7 +12762,7 @@ components:
     PublicAppConfig:
       type: object
       additionalProperties: false
-      required: [version, config]
+      required: [version, config, flags]
       properties:
         version:
           type: integer
@@ -12739,6 +12771,15 @@ components:
           type: object
           additionalProperties:
             $ref: '#/components/schemas/AppConfigValue'
+        flags:
+          type: object
+          additionalProperties: false
+          required: [apple_sign_in, google_sign_in]
+          properties:
+            apple_sign_in:
+              type: boolean
+            google_sign_in:
+              type: boolean
     AppConfigLastChange:
       type: [object, 'null']
       required: [updatedAt, updatedBy]

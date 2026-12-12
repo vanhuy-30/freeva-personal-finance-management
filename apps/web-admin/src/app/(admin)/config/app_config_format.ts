@@ -293,6 +293,6 @@ export const FLAG_LABELS: Record<string, { name: string; caption: string }> = {
   insights: { name: "Điều đáng chú ý", caption: "Thẻ trên Tổng quan và màn Phân tích" },
   forecast: { name: "Dự báo chi", caption: "Dự báo cuối tháng, ngày đạt mục tiêu" },
   google_sign_in: { name: "Đăng nhập Google", caption: "Đang hiện “Sắp có” trên app" },
-  apple_sign_in: { name: "Đăng nhập Apple", caption: "Đang hiện “Sắp có” trên app" },
+  apple_sign_in: { name: "Đăng nhập Apple", caption: "Trên iPhone, hiện khi bật 100%" },
   profile_edit: { name: "Sửa hồ sơ", caption: "Đổi email ở màn Hồ sơ" },
 };
