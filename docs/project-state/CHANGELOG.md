@@ -2,6 +2,10 @@
 
 Nhật ký repo/process — không phải App Store release notes.
 
+## 2026-12-12
+
+- `MOB-P6-003` đợt 2 (#177): sửa 7 lỗi từ lần chạy cả luồng trên simulator và mục 8–13 owner quyết. Nhập số tiền một cách cho mọi màn (`AmountEntry`): tiền có xu gõ như máy tính, phím `000` thành `,`, áp cho màn ghi và ô hạn mức ngân sách; trang Ngân sách hiện theo chữ số lẻ của tiền tệ. Báo cáo không so với kỳ trước khi kỳ đó chưa có dữ liệu, trung bình chỉ tính kỳ có chi. Ngân sách mỗi ngày tính cả hôm nay. Checklist "Bắt đầu nào" 3 bước, PIN có "Để sau", ✕ ẩn thẻ. Đổi chữ thành "Xác thực email" ở app, web, admin, backend. Tiêu đề tháng trong lịch viết hoa. Canvas: board `TxExpenseCents`, `BHomePin`, `CurBudgetCents`, sửa `ObHome`. Cờ `apple_sign_in` bật trên server TestFlight, Google giữ tắt.
+
 ## 2026-12-11
 
 - `MOB-P6-005` / `BE-P6-003` (#175): onboarding hỏi tiền tệ của tài khoản trước câu thu nhập (4 câu, board `ObCurrency`). Server seed 8 tiền tệ theo thứ tự hiển thị, mỗi tiền một khóa mốc khoảng thu nhập `onboarding.incomeBands…`, thu nhập khai báo lưu kèm tiền tệ (`declaredIncome.currencyCode`, migration `20261211090000_onboarding_currency`). Khoảng thu nhập, ô Số tiền, Cá nhân và gợi ý ngân sách theo tiền tệ; không quy đổi. Canvas: cập nhật W1 theo web hiện tại, bỏ trang 15 (website v2 lưu ở `docs/brand/canvas-history/website-v2/`).

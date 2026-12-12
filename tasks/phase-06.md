@@ -102,7 +102,7 @@
 - DoD: viết lại [terms-of-service.md](../docs/legal/terms-of-service.md) và [privacy-policy.md](../docs/legal/privacy-policy.md) cho người dùng đọc (không tên task, API hay bảng), khớp tính năng và dữ liệu app đang có sau Phase 5–6. Chỗ chưa chốt (pháp nhân, email liên hệ, nhà cung cấp hosting production, thời hạn lưu) để trong ngoặc vuông. Vẫn là bản nháp.
 
 ### MOB-P6-003 — Sửa theo phản hồi test tay (đợt sau Phase 6)
-- Status: đợt 2: đã sửa 7 lỗi (PR #177) và mục 8–13 (chưa commit), mục 14 là bật cờ trên server — đợt 1 done 2026-12-04 (PR #149)
+- Status: done — đợt 2 2026-12-12 (PR #177, merge `63ffad8`: 7 lỗi + mục 8–13; mục 14 là bật cờ trên server, không đổi code); đợt 1 2026-12-04 (PR #149)
 - Module: UI
 - Gate: v1
 - DoD: mỗi đợt ghi các thay đổi bên dưới; board và pattern sửa theo khi đổi câu chữ hoặc giao diện.
@@ -129,7 +129,7 @@
   - Đã sửa (2026-12-12, nhánh `fix/MOB-P6-003-batch2`): 1 nút con mắt ra khỏi thứ tự focus (`FocusNode(skipTraversal)`); 2 Thêm/Sửa ví mở trên root navigator; 3 gợi ý chuyển ví chỉ hiện khi chọn ví; 4 câu mới "Ngày đạt tính theo số góp các tháng trước, chưa tính tháng này." khi mục tiêu đã có tiền (pattern R T.1 và I.5 ghi theo); 5 Báo cáo tải lại khi quay về tab (như Tổng quan) và khi hàng đợi đồng bộ đẩy xong, thẻ ngân sách tải lại cùng; 6 phần trăm ngân sách theo ngôn ngữ ("0,4"); 7 `compactMoney` giữ tối đa ba chữ số có nghĩa dưới 1.000 với tiền có xu ("12,5").
   - Kiểm tra sửa: `flutter analyze` sạch, 1275 test pass (test mới cho từng lỗi). Simulator: Báo cáo cập nhật ngay sau khi ghi chi (25,00 → 75,00, "Đã dùng 2,5%"), thẻ dự kiến mục tiêu hiện câu mới, sheet Góp thêm không còn gợi ý khi chỉ ghi nhận. Lỗi 1 và 2 chỉ kiểm bằng test (tài khoản test đã qua bước đăng ký và checklist).
   - Owner quyết mục 8–14 (2026-12-12):
-    - 8 nhập số tiền: owner duyệt đề xuất — gõ theo đơn vị như máy tính; tiền có xu thì phím `000` thành `,`, VND/JPY giữ `000`. Board C2 · 1c `TxExpenseCents`; đã code (`AmountEntry`, phím `,` của `AmountKeypad`), thử trên simulator: 1-2-,-5 ra 12,5 $ và lưu đúng 12,50. Cùng lỗi ở trang Ngân sách (ô hạn mức, thẻ tiến độ, dòng danh mục coi mọi tiền tệ là 0 chữ số lẻ) — đã sửa theo tiền tệ của ngân sách, ô nhập dùng chung cách gõ (`BudgetAmountSheet`); trên máy 3-5-0-0 ra 3.500,00.
+    - 8 nhập số tiền: owner duyệt đề xuất — gõ theo đơn vị như máy tính; tiền có xu thì phím `000` thành `,`, VND/JPY giữ `000`. Board C2 · 1c `TxExpenseCents`; đã code (`AmountEntry`, phím `,` của `AmountKeypad`), thử trên simulator: 1-2-,-5 ra 12,5 $ và lưu đúng 12,50. Cùng lỗi ở trang Ngân sách (ô hạn mức, thẻ tiến độ, dòng danh mục coi mọi tiền tệ là 0 chữ số lẻ) — đã sửa theo tiền tệ của ngân sách, ô nhập dùng chung cách gõ (`BudgetAmountSheet`); trên máy 3-5-0-0 ra 3.500,00. Board N · 9b `CurBudgetCents`.
     - 9 báo cáo tài khoản mới — đã sửa: kỳ trước không có thu chi thì bỏ mọi dòng "so với kỳ trước" (cả số dư ví); trung bình xu hướng chỉ tính từ kỳ đầu có chi, nhãn ghi đúng số kỳ, ẩn khi dưới 2 kỳ (`report_summary.dart`, `report_trend.dart`, pattern F).
     - 10 ngân sách mỗi ngày tính cả hôm nay — đã sửa (`month_tile.dart`, golden Tổng quan và S.1 tạo lại).
     - 11 checklist "Bắt đầu nào": owner duyệt — giữ 3 bước, thẻ ẩn khi xong cả 3; PIN có "Để sau"; ✕ ẩn hẳn thẻ; ngân sách không vào checklist. Board A1 · 7 `ObHome` và board mới B · 1c `BHomePin` (chỉ còn bước PIN: Tổng quan đầy đủ, thẻ dưới số dư); đã code, lựa chọn "Để sau"/✕ lưu trên máy (`pinStepSkipped`, `checklistHidden`), thử trên simulator.
