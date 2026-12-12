@@ -23,7 +23,7 @@ import 'package:mobile/features/reports/presentation/viewmodels/report_view_mode
 import 'package:mobile/features/wallets/domain/wallet.dart';
 
 import '../auth/fakes.dart';
-import '../home/home_fakes.dart' show FakeProfileViewModel;
+import '../home/home_fakes.dart' show FakeProfileViewModel, FakeSyncViewModel;
 import '../insights/insights_fakes.dart' show StubInsightsViewModel;
 
 BigInt _b(int v) => BigInt.from(v);
@@ -188,10 +188,14 @@ class StubReportCases implements ReportUseCases {
   /// Holdings that answer with no debt and no investment.
   final bool noHoldings;
 
+  /// How many times the totals were asked for.
+  int cashflowCalls = 0;
+
   @override
   Future<Either<AuthFailure, NamedCashflow>> loadCashflow(
     ReportPeriodQuery query,
   ) async {
+    cashflowCalls++;
     final current = query.on == null || query.on!.startsWith('2026-10');
     final report = current ? october() : _empty('2026-03-01', '2026-03-31');
     return right(
@@ -362,7 +366,7 @@ Future<Widget> f1App(
         ..hasPin = true
         ..ready = true;
   getIt.registerSingleton<AuthViewModel>(auth);
-  getIt.registerSingleton<BudgetUseCases>(_NoBudget());
+  getIt.registerSingleton<BudgetUseCases>(NoBudget());
   if (insights != null) getIt.registerSingleton<InsightsViewModel>(insights);
   getIt.registerSingleton<ReportViewModel>(
     DefaultReportViewModel(
@@ -370,6 +374,7 @@ Future<Widget> f1App(
       auth,
       _NoAnalytics(),
       FakeProfileViewModel(),
+      FakeSyncViewModel(),
       clock: () => DateTime(2026, 10, 21),
     ),
   );
@@ -388,22 +393,28 @@ Future<Widget> f1App(
 }
 
 /// No monthly budget set: the report shows no budget row.
-class _NoBudget implements BudgetUseCases {
+class NoBudget implements BudgetUseCases {
+  /// How many times the month budget was asked for.
+  int calls = 0;
+
   @override
   Future<Either<AuthFailure, BudgetCurrent>> current({
     String? on,
     BudgetApplyTo? applyTo,
-  }) async => right(
-    const BudgetCurrent(
-      budget: null,
-      period: BudgetPeriod(
-        from: '2026-10-01',
-        to: '2026-10-31',
-        timezone: 'Asia/Ho_Chi_Minh',
-        fiscalMonthStartDay: 1,
+  }) async {
+    calls++;
+    return right(
+      const BudgetCurrent(
+        budget: null,
+        period: BudgetPeriod(
+          from: '2026-10-01',
+          to: '2026-10-31',
+          timezone: 'Asia/Ho_Chi_Minh',
+          fiscalMonthStartDay: 1,
+        ),
       ),
-    ),
-  );
+    );
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);

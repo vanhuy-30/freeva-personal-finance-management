@@ -20,7 +20,7 @@ export function VerifyEmailFlow() {
     setState(status === 204 ? "done" : status === 400 ? "expired" : status === 429 ? "limited" : "error");
   }, [token]);
 
-  if (token === undefined) return <LinkCard tone="blue" icon="mail" title="Xác nhận email" busy />;
+  if (token === undefined) return <LinkCard tone="blue" icon="mail" title="Xác thực email" busy />;
   if (token === null) return <InvalidLink hint="hoặc chọn gửi lại email xác nhận trong ứng dụng Freeva." />;
   switch (state) {
     case "done":
@@ -38,7 +38,7 @@ export function VerifyEmailFlow() {
     case "limited":
     case "error":
       return (
-        <LinkCard tone="amber" icon="clock" title={state === "limited" ? "Thử quá nhiều lần" : "Chưa xác nhận được"}>
+        <LinkCard tone="amber" icon="clock" title={state === "limited" ? "Thử quá nhiều lần" : "Chưa xác thực được"}>
           <LinkText>{state === "limited" ? "Hãy chờ vài phút rồi thử lại." : "Có lỗi kết nối hoặc máy chủ. Hãy thử lại sau ít phút."}</LinkText>
           <LinkButton kind="primary" onClick={verify}>
             Thử lại
@@ -47,10 +47,10 @@ export function VerifyEmailFlow() {
       );
     default:
       return (
-        <LinkCard tone="blue" icon="mail" title="Xác nhận email" busy={state === "busy"}>
-          <LinkText>Bấm nút bên dưới để xác nhận email cho tài khoản Freeva của bạn.</LinkText>
+        <LinkCard tone="blue" icon="mail" title="Xác thực email" busy={state === "busy"}>
+          <LinkText>Bấm nút bên dưới để xác thực email cho tài khoản Freeva của bạn.</LinkText>
           <LinkButton kind="primary" onClick={verify} disabled={state === "busy"}>
-            {state === "busy" ? "Đang xác nhận…" : "Xác nhận email"}
+            {state === "busy" ? "Đang xác thực…" : "Xác thực email"}
           </LinkButton>
           <LinkHint>Link chỉ dùng được một lần.</LinkHint>
         </LinkCard>

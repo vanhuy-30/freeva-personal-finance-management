@@ -108,7 +108,7 @@ class SVi extends S {
   String get authCreateAccount => 'Tạo tài khoản';
 
   @override
-  String get authVerifyTitle => 'Xác nhận email';
+  String get authVerifyTitle => 'Xác thực email';
 
   @override
   String get authRecoverTitle => 'Quên mật khẩu?';
@@ -632,6 +632,9 @@ class SVi extends S {
 
   @override
   String get keypadDelete => 'Xoá';
+
+  @override
+  String get keypadDecimal => 'Dấu phẩy thập phân';
 
   @override
   String get commonLoading => 'Đang tải';
@@ -2922,11 +2925,11 @@ class SVi extends S {
 
   @override
   String authVerifySent(String email) {
-    return 'Freeva đã gửi link xác nhận tới $email.';
+    return 'Freeva đã gửi link xác thực tới $email.';
   }
 
   @override
-  String get authVerifyWhyTitle => 'Email đã xác nhận giúp bạn';
+  String get authVerifyWhyTitle => 'Email đã xác thực giúp bạn';
 
   @override
   String get authVerifyWhyReset => 'Lấy lại mật khẩu';
@@ -2945,10 +2948,10 @@ class SVi extends S {
   String get authResendLink => 'Gửi lại';
 
   @override
-  String get authVerificationSent => 'Đã gửi lại link xác nhận.';
+  String get authVerificationSent => 'Đã gửi lại link xác thực.';
 
   @override
-  String get authVerifyLater => 'Bạn có thể xác nhận sau ở màn hình Cá nhân.';
+  String get authVerifyLater => 'Bạn có thể xác thực sau ở màn hình Cá nhân.';
 
   @override
   String get authSendResetLink => 'Gửi link đặt lại';
@@ -3291,6 +3294,12 @@ class SVi extends S {
   String get checklistPin => 'Khoá app bằng PIN';
 
   @override
+  String get checklistLater => 'Để sau';
+
+  @override
+  String get checklistHide => 'Ẩn thẻ Bắt đầu nào';
+
+  @override
   String authLockGreeting(String name) {
     return 'Chào $name';
   }
@@ -3574,16 +3583,16 @@ class SVi extends S {
   }
 
   @override
-  String get meProfileEmailVerified => 'Email · đã xác nhận';
+  String get meProfileEmailVerified => 'Email · đã xác thực';
 
   @override
-  String get meProfileEmailUnverified => 'Email · chưa xác nhận';
+  String get meProfileEmailUnverified => 'Email · chưa xác thực';
 
   @override
-  String get meEmailSendLink => 'Xác nhận email';
+  String get meEmailSendLink => 'Xác thực email';
 
   @override
-  String get meEmailChipUnverified => 'Chưa xác nhận';
+  String get meEmailChipUnverified => 'Chưa xác thực';
 
   @override
   String get meEmailSent => 'Đã gửi link. Kiểm tra email rồi quay lại đây.';
@@ -3726,7 +3735,7 @@ class SVi extends S {
 
   @override
   String authResetVerified(Object email) {
-    return 'Đã xác nhận $email';
+    return 'Đã xác thực $email';
   }
 
   @override
@@ -6351,6 +6360,10 @@ class SVi extends S {
 
   @override
   String get goalForecastNotYetBody => 'Góp lần đầu để xem ngày đạt.';
+
+  @override
+  String get goalForecastPastMonthsBody =>
+      'Ngày đạt tính theo số góp các tháng trước, chưa tính tháng này.';
 
   @override
   String get goalDue => 'Hạn';

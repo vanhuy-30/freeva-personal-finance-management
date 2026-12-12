@@ -159,6 +159,34 @@ void main() {
       expect(back.savingsChangeBps, 20000);
     });
 
+    test('nothing recorded the period before means no comparison at all', () {
+      // A new account: last month is empty, the balance "before" is only the
+      // opening balance.
+      final current = CashflowReport(
+        period: report(const []).period,
+        totals: [total(0, 750)],
+        byCategory: const [],
+        byAccount: const [],
+        walletBalances: [
+          WalletBalance(
+            currency: 'VND',
+            endMinor: b(2250),
+            previousEndMinor: b(3000),
+          ),
+        ],
+      );
+      for (final before in [
+        report(const []),
+        report([total(0, 0)]),
+      ]) {
+        final s = reportSummary(current, 'VND', '2026-10-31', previous: before);
+        expect(s.walletBalance, b(2250));
+        expect(s.expenseChangeBps, isNull);
+        expect(s.averageChangeBps, isNull);
+        expect(s.walletChangeBps, isNull);
+      }
+    });
+
     test('a custom range has no comparison at all', () {
       const range = ReportPeriod(
         kind: ReportPeriodKind.range,
@@ -399,13 +427,45 @@ void main() {
       expect(series.bars.map((e) => e.current), [false, false, true]);
       expect(series.peak, b(400));
       expect(series.average, b(233));
+      expect(series.averageCount, 3);
       expect(
         trendSeries(
           const TrendReport(kind: ReportPeriodKind.week, buckets: []),
           'VND',
         ).average,
-        BigInt.zero,
+        isNull,
       );
+    });
+
+    test('averages only from the first bar with spending', () {
+      TrendBucket bucket(String from, int expense) => TrendBucket(
+        from: from,
+        to: from,
+        totals: [
+          TrendTotal(
+            currency: 'VND',
+            incomeMinor: b(0),
+            expenseMinor: b(-expense),
+          ),
+        ],
+      );
+      TrendSeries of(List<int> expenses) => trendSeries(
+        TrendReport(
+          kind: ReportPeriodKind.month,
+          buckets: [
+            for (var i = 0; i < expenses.length; i++)
+              bucket('2026-0${i + 1}-01', expenses[i]),
+          ],
+        ),
+        'VND',
+      );
+      final three = of([0, 0, 0, 300, 0, 600]);
+      expect(three.averageCount, 3);
+      expect(three.average, b(300));
+      // Only the month being viewed has data: nothing to average yet.
+      final first = of([0, 0, 0, 0, 0, 1250]);
+      expect(first.average, isNull);
+      expect(of([0, 0, 0, 0, 0, 0]).average, isNull);
     });
   });
 
@@ -427,6 +487,14 @@ void main() {
     test('rolls 999.9k up and reads minor digits', () {
       expect(short(999950), '1tr');
       expect(short(1250000, 2), '12,5k');
+    });
+
+    test('keeps cents below a thousand for currencies that have them', () {
+      expect(short(1250, 2), '12,5');
+      expect(short(125, 2), '1,25');
+      expect(short(45075, 2), '451');
+      expect(short(1200, 2), '12');
+      expect(short(99999, 2), '1k');
     });
   });
 

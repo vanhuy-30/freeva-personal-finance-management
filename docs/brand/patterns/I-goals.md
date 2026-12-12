@@ -20,7 +20,7 @@ Canvas: trang **11 · Mục tiêu, vay nợ, định kỳ**, khối I.
 | 2 | Mục tiêu | Thẻ wash "Đã để dành" tổng + hai ô "Mục tiêu · 3" và "Tháng này cần góp". Mỗi mục tiêu: icon, tên, `đã có / đích`, thanh, %, dòng phụ ("Còn 10 tháng · cần 8.000.000 mỗi tháng"). Dòng "Mục tiêu đã lưu trữ" | Quá hạn: "Hạn 30/09 đã qua · còn thiếu …". Đã đủ: "Đã đủ từ 12/09" |
 | 3 | Mục tiêu mới | Đóng · "Mục tiêu mới". Chip loại (11 loại, cuối là Khác). Tên, Số cần có + Đã có (một hàng), Ngày đạt, Giữ ở ví (hiện số dư ví). Thẻ xanh "Cần góp 8.000.000 mỗi tháng, khoảng 32% thu nhập." "Tạo mục tiêu" | % thu nhập chỉ hiện khi hồ sơ có thu nhập khai báo |
 | 4 | Chi tiết mục tiêu | Thẻ wash: đã có / đích, thanh, "33% · còn thiếu …". Ba ô: Cần mỗi tháng, Còn, Ngày đạt. Dòng "Giữ ở ví". Nút "Góp thêm" (primary) · "Rút ra". Lịch sử: góp từ ví khác, ghi nhận tiền đã ở sẵn, sửa số đã có | |
-| 5 | Góp / rút (sheet trên 4) | Công tắc "Góp vào · Rút ra". Số tiền lớn. "Lấy từ": danh sách ví có số dư, cuối cùng là "Đã nằm trong {ví giữ} · Chỉ ghi nhận, không chuyển tiền". Gợi ý "Ghi thành chuyển ví, không tính là chi tiêu." Nút "Góp 5.000.000 ₫" | Rút ra: đảo chiều, chọn ví nhận |
+| 5 | Góp / rút (sheet trên 4) | Công tắc "Góp vào · Rút ra". Số tiền lớn. "Lấy từ": danh sách ví có số dư, cuối cùng là "Đã nằm trong {ví giữ} · Chỉ ghi nhận, không chuyển tiền". Gợi ý "Ghi thành chuyển ví, không tính là chi tiêu." chỉ hiện khi chọn một ví (không hiện khi chọn "Đã nằm trong") Nút "Góp 5.000.000 ₫" | Rút ra: đảo chiều, chọn ví nhận |
 | 6 | ~~Tổng quan có khối mục tiêu~~ | Bỏ 2026-11-20 (`MOB-P6-005`): thay bằng ô "Mục tiêu" trong lưới PA 3 ([B-overview.md](B-overview.md)), board đã xoá | Ô hiện khi có ít nhất một mục tiêu, không phụ thuộc lựa chọn onboarding |
 
 ## Thành phần mới

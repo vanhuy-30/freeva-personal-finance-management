@@ -6,6 +6,8 @@ Canvas: trang **07 · Tổng quan, báo cáo, dự báo**, khối B.
 [design-system.md](../design-system.md). Màn lần đầu (checklist "Bắt đầu nào") ở
 [A-onboarding-auth.md](A-onboarding-auth.md) A1.7.
 
+**B · 1c (2026-12-12, `MOB-P6-003`):** đã có ví và giao dịch nhưng chưa xong bước PIN (chưa đặt PIN, chưa bấm "Để sau", chưa ✕) thì Tổng quan hiện đầy đủ, thẻ "Bắt đầu nào 2/3" nằm giữa thẻ tài sản và 4 ô nhanh (board `BHomePin`). Bố cục lần đầu (A1.7) chỉ dùng khi chưa có ví hoặc chưa ghi giao dịch nào.
+
 ## PA 3 · Tài sản ròng + ô nhanh (`MOB-P6-005`, 2026-11-20)
 
 Owner chọn PA 3 trong 5 phương án làm lại; các phương án còn lại và board cũ B9/B10 đã xoá khỏi canvas (2026-11-20). PA 3 là board `BHome` (B1). Board B1–B5, B7 và `InsHome` (nay xếp ở hàng B, tên "B · 9. Có điều đáng chú ý (S.1)") đã vẽ lại theo PA 3 với số liệu của golden; B6 (đang tải) và B8 (lỗi) không đổi. Thay màn 1 bên dưới; quy tắc của các trạng thái 2–8 giữ nguyên, trừ B4: không còn đưa thẻ lên trên theo mục tiêu "Quản lý khoản nợ", board đổi tên "Có thẻ tín dụng" (ô Thẻ một mình thì chiếm cả hàng).

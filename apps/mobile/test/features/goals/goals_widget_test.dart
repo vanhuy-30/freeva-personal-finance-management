@@ -166,8 +166,17 @@ void main() {
       await t.tap(find.text('Góp thêm').first);
       await t.pumpAndSettle();
       await t.enterText(find.byType(TextField).last, '1000000');
+      expect(
+        find.text('Ghi thành chuyển ví, không tính là chi tiêu.'),
+        findsOneWidget,
+      );
       await t.tap(find.text('Đã nằm trong Vietcombank'));
       await t.pump();
+      // No wallet moves, so the transfer hint would contradict the choice.
+      expect(
+        find.text('Ghi thành chuyển ví, không tính là chi tiêu.'),
+        findsNothing,
+      );
       await t.tap(find.text('Góp 1.000.000 ₫'));
       await t.pumpAndSettle();
       expect(h.cases.moves.single.$2.accountId, isNull);

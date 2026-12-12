@@ -42,6 +42,14 @@ abstract class HomeViewModel extends ChangeNotifier {
   /// Whether this device has a PIN (the checklist asks for one if not).
   bool get hasPin;
 
+  /// "Để sau" on the checklist's PIN step, kept on this phone.
+  bool get pinStepSkipped => false;
+
+  /// ✕ on the "Bắt đầu nào" card, kept on this phone.
+  bool get checklistHidden => false;
+  Future<void> skipPinStep() async {}
+  Future<void> hideChecklist() async {}
+
   /// Whether the user picked "Quản lý thu nhập và chi tiêu": the daily log
   /// reminder is offered after the first transaction.
   bool get trackGoal => false;
@@ -124,6 +132,14 @@ class DefaultHomeViewModel extends HomeViewModel {
   bool get balancesHidden => _settings.balancesHidden;
   @override
   bool get hasPin => _auth.hasPin;
+  @override
+  bool get pinStepSkipped => _settings.pinStepSkipped;
+  @override
+  bool get checklistHidden => _settings.checklistHidden;
+  @override
+  Future<void> skipPinStep() => _settings.skipPinStep();
+  @override
+  Future<void> hideChecklist() => _settings.hideChecklist();
   @override
   DateTime get today => _clock();
   @override

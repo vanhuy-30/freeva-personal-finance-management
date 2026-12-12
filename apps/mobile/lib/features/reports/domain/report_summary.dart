@@ -65,8 +65,13 @@ ReportSummary reportSummary(
   final balance = report.walletBalances
       .where((item) => item.currency == currency)
       .firstOrNull;
-  // A custom range has no "previous" worth comparing with.
-  final compare = report.period.kind == ReportPeriodKind.range
+  // A custom range has no "previous" worth comparing with, and neither has a
+  // period with nothing recorded (a new account: its balance "before" is only
+  // the opening balance; owner, 12/12).
+  final compare =
+      report.period.kind == ReportPeriodKind.range ||
+          previous == null ||
+          !_hasData(previous, currency)
       ? null
       : previous;
   final before = compare == null ? null : _totalOf(compare, currency);
@@ -163,6 +168,12 @@ String? pickCurrency(List<String> available, String? chosen, String preferred) {
   if (available.isEmpty) return null;
   if (chosen != null && available.contains(chosen)) return chosen;
   return available.contains(preferred) ? preferred : available.first;
+}
+
+bool _hasData(CashflowReport report, String currency) {
+  final row = _totalOf(report, currency);
+  return row != null &&
+      (row.incomeMinor != BigInt.zero || row.expenseMinor != BigInt.zero);
 }
 
 CashflowTotal? _totalOf(CashflowReport report, String currency) =>

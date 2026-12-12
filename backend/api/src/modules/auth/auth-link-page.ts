@@ -115,14 +115,14 @@ const SCRIPT = `
 const VERIFY_SECTIONS = `
 <section data-state="idle" hidden>
   <div class="ic ic-blue">${ICON_MAIL}</div>
-  <h1>Xác nhận email</h1>
-  <p>Bấm nút bên dưới để xác nhận email cho tài khoản Freeva của bạn.</p>
-  <button id="confirm" class="btn" type="button">Xác nhận email</button>
+  <h1>Xác thực email</h1>
+  <p>Bấm nút bên dưới để xác thực email cho tài khoản Freeva của bạn.</p>
+  <button id="confirm" class="btn" type="button">Xác thực email</button>
   <span class="hint">Link chỉ dùng được một lần.</span>
 </section>
 <section data-state="busy" hidden>
   <div class="ic ic-blue">${ICON_MAIL}</div>
-  <h1>Đang xác nhận…</h1>
+  <h1>Đang xác thực…</h1>
   <p>Vui lòng chờ trong giây lát.</p>
 </section>
 <section data-state="done" hidden>
@@ -143,7 +143,7 @@ const VERIFY_SECTIONS = `
 </section>
 <section data-state="error" hidden>
   <div class="ic ic-warn">${ICON_CLOCK}</div>
-  <h1>Chưa xác nhận được</h1>
+  <h1>Chưa xác thực được</h1>
   <p>Có lỗi kết nối hoặc máy chủ. Hãy thử lại sau ít phút.</p>
   <button class="btn" type="button" data-retry>Thử lại</button>
 </section>`;
@@ -169,7 +169,7 @@ const INVALID_SECTION = `
  * token lives in the URL fragment and is read only by the script in the browser.
  */
 export function renderAuthLinkPage(kind: AuthLinkKind, nonce: string): string {
-  const title = kind === 'verify-email' ? 'Xác nhận email' : 'Đặt lại mật khẩu';
+  const title = kind === 'verify-email' ? 'Xác thực email' : 'Đặt lại mật khẩu';
   const sections = kind === 'verify-email' ? VERIFY_SECTIONS : RESET_SECTIONS;
   return `<!doctype html>
 <html lang="vi">

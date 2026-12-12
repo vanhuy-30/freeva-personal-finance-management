@@ -6,6 +6,7 @@ import '../../../../core/analytics/analytics_service.dart';
 import '../../../auth/domain/auth_repository.dart';
 import '../../../auth/presentation/viewmodels/auth_view_model.dart';
 import '../../../profile/presentation/viewmodels/profile_view_model.dart';
+import '../../../sync/presentation/viewmodels/sync_view_model.dart';
 import '../../domain/report.dart';
 import '../../domain/report_flow.dart';
 import '../../domain/report_holdings.dart';
@@ -61,17 +62,25 @@ class DefaultReportViewModel extends ReportViewModel {
     this._cases,
     this._auth,
     this._analytics,
-    this._profile, {
+    this._profile,
+    this._sync, {
     @ignoreParam DateTime Function()? clock,
   }) : _clock = clock ?? DateTime.now {
     _stage = _auth.stage;
+    _seenApplied = _sync.appliedEpoch;
     _auth.addListener(_authChanged);
+    _sync.addListener(_syncChanged);
   }
 
   final ReportUseCases _cases;
   final AuthViewModel _auth;
   final AnalyticsService _analytics;
   final ProfileViewModel _profile;
+  final SyncViewModel _sync;
+  late int _seenApplied;
+
+  /// A save landed while a load was running; load the period again after it.
+  bool _staleWhileBusy = false;
   final DateTime Function() _clock;
   late AuthStage _stage;
   int _epoch = 0;
@@ -211,8 +220,24 @@ class DefaultReportViewModel extends ReportViewModel {
     );
     busy = false;
     notifyListeners();
+    if (_staleWhileBusy) {
+      _staleWhileBusy = false;
+      return reload();
+    }
     final period = data?.report.period;
     if (period != null) await _loadExtras(epoch, period);
+  }
+
+  /// The tab stays alive, so a transaction saved anywhere (once the server
+  /// has it) reloads the period on screen. Never loads a report not yet opened.
+  void _syncChanged() {
+    if (_sync.appliedEpoch == _seenApplied) return;
+    _seenApplied = _sync.appliedEpoch;
+    if (busy) {
+      _staleWhileBusy = true;
+      return;
+    }
+    if (data != null || failure != null) reload();
   }
 
   /// The comparison, the trend, the cash flow and the holdings arrive after
@@ -287,6 +312,7 @@ class DefaultReportViewModel extends ReportViewModel {
   void dispose() {
     _epoch++;
     _auth.removeListener(_authChanged);
+    _sync.removeListener(_syncChanged);
     super.dispose();
   }
 }

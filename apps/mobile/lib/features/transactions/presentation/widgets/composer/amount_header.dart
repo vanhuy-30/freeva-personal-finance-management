@@ -19,6 +19,7 @@ class AmountHeader extends StatelessWidget {
     this.transfer = false,
     this.editing = true,
     this.onTap,
+    this.text,
     super.key,
   });
 
@@ -36,6 +37,9 @@ class AmountHeader extends StatelessWidget {
   final bool editing;
   final VoidCallback? onTap;
 
+  /// The amount as typed ("12,"); formatted from [minor] when null.
+  final String? text;
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
@@ -44,7 +48,7 @@ class AmountHeader extends StatelessWidget {
     final (size, line, spacing, caret, mark) = compact
         ? (40.0, 44.0, -1.2, 0.0, 20.0)
         : (40.0, 44.0, -1.2, 28.0, 20.0);
-    final number = formatMoneyText(minor, digits, locale);
+    final number = text ?? formatMoneyText(minor, digits, locale);
     final style = FreevaTypography.moneyDisplay.copyWith(
       fontSize: size,
       height: line / size,

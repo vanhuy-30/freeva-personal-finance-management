@@ -26,6 +26,14 @@ abstract class SettingsViewModel extends ChangeNotifier {
   /// Monthly budget typed at first run (VND), kept on this device until the
   /// budget module exists; null when skipped.
   int? get budgetDraftMinor => null;
+
+  /// "Để sau" was tapped on the checklist's PIN step.
+  bool get pinStepSkipped => false;
+
+  /// The "Bắt đầu nào" card was closed with ✕.
+  bool get checklistHidden => false;
+  Future<void> skipPinStep() async {}
+  Future<void> hideChecklist() async {}
   Future<void> load();
   Future<void> refreshAccount();
   Future<void> setTheme(AppThemePreference value);
@@ -96,6 +104,24 @@ class DefaultSettingsViewModel extends SettingsViewModel {
   Future<void> setBalancesHidden(bool value) async {
     if (balancesHidden == value) return;
     await _update((p) => p.copyWith(balancesHidden: value));
+  }
+
+  @override
+  bool get pinStepSkipped => _preferences.pinStepSkipped;
+
+  @override
+  bool get checklistHidden => _preferences.checklistHidden;
+
+  @override
+  Future<void> skipPinStep() async {
+    if (pinStepSkipped) return;
+    await _update((p) => p.copyWith(pinStepSkipped: true));
+  }
+
+  @override
+  Future<void> hideChecklist() async {
+    if (checklistHidden) return;
+    await _update((p) => p.copyWith(checklistHidden: true));
   }
 
   @override

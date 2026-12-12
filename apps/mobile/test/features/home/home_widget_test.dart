@@ -38,7 +38,7 @@ void main() {
     expect(find.text('Tháng 11 còn'), findsOneWidget);
     expect(find.text('9.600.000'), findsOneWidget);
     expect(find.text('Đúng nhịp'), findsOneWidget);
-    expect(find.text('Khoảng 480.000 mỗi ngày'), findsOneWidget);
+    expect(find.text('Khoảng 457.142 mỗi ngày'), findsOneWidget);
     expect(find.text('Đã chi 5.400.000 / 15.000.000'), findsOneWidget);
     expect(find.text('31.030.000'), findsOneWidget);
     expect(find.text('3 khoản đến 30/11'), findsOneWidget);
@@ -139,6 +139,36 @@ void main() {
     expect(find.byTooltip('Tìm giao dịch'), findsNothing);
     expect(find.byTooltip('Ẩn số dư'), findsNothing);
     expect(find.text('Thu tháng 10'), findsNothing);
+  });
+
+  testWidgets('first run: "Để sau" ticks the PIN step, ✕ hides the card', (
+    tester,
+  ) async {
+    final model = homeState('firstRun');
+    await tester.pumpWidget(await homeApp(model));
+    await tester.pump();
+    await tester.tap(find.text('Để sau'));
+    await tester.pump();
+    expect(find.text('1/3'), findsOneWidget);
+    expect(find.text('Để sau'), findsNothing);
+    expect(find.text('Khoá app bằng PIN'), findsOneWidget);
+    await tester.tap(find.byTooltip('Ẩn thẻ Bắt đầu nào'));
+    await tester.pump();
+    expect(find.text('Bắt đầu nào'), findsNothing);
+    expect(find.text('Ghi thu'), findsOneWidget);
+  });
+
+  testWidgets('only the PIN left: full Overview with the card', (tester) async {
+    tester.view.physicalSize = const Size(390, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final model = homeState('ready')..hasPin = false;
+    await tester.pumpWidget(await homeApp(model));
+    await tester.pump();
+    expect(find.text('Bắt đầu nào'), findsOneWidget);
+    expect(find.text('2/3'), findsOneWidget);
+    expect(find.text('Ghi thu'), findsOneWidget);
+    expect(find.text('Giao dịch sẽ hiện ở đây'), findsNothing);
   });
 
   testWidgets('B6 loading keeps greeting and quick actions, no fake zero', (

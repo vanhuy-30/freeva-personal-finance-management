@@ -148,7 +148,7 @@ function Result({ initial }: { initial: UserAccountSummary }) {
         </Row>
         <Row label="Email">
           <span className="break-all">{user.email}</span>
-          {user.emailVerifiedAt ? <Chip tone="success">Đã xác nhận</Chip> : <Chip tone="warning">Chưa xác nhận</Chip>}
+          {user.emailVerifiedAt ? <Chip tone="success">Đã xác thực</Chip> : <Chip tone="warning">Chưa xác thực</Chip>}
         </Row>
         <Row label="Ngôn ngữ">{LOCALES[user.locale] ?? user.locale}</Row>
         <Row label="Múi giờ">{user.timezone}</Row>

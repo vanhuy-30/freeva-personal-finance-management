@@ -5,7 +5,7 @@ Canvas: trang **14 · Website** (id `web`), file `Web*.dc.html` (W1), `Ad*.dc.ht
 
 | Khối | Tên miền | Ứng dụng | Nội dung |
 |---|---|---|---|
-| W1 | freeva.io.vn | `apps/web` (Next, mới) | Trang công khai: giới thiệu, văn bản pháp lý, hỗ trợ, xoá tài khoản và xác nhận email từ link |
+| W1 | freeva.io.vn | `apps/web` (Next, mới) | Trang công khai: giới thiệu, văn bản pháp lý, hỗ trợ, xoá tài khoản và xác thực email từ link |
 | W2 | admin.freeva.io.vn | mở rộng `apps/web-admin` | Quản trị nội bộ |
 | W3 | app.freeva.io.vn | sau này | Web app cho người dùng, mới thiết kế |
 
@@ -40,11 +40,11 @@ Thay nguyên tắc chung và màn 1, 1b của W1 cho trang công khai (`apps/web
 | 2 | Điều khoản sử dụng | Ngày hiệu lực và cập nhật, mục lục 18 mục, văn bản dài |
 | 3 | Chính sách bảo mật | Cùng bố cục màn 2 |
 | 4 | Hỗ trợ | "Chúng tôi giúp được gì?", câu hỏi thường gặp theo cách dùng app |
-| 5 | Xoá tài khoản | Ba bước xoá trong app (nhanh nhất); không còn app thì nhập email nhận link xác nhận; danh sách những gì bị xoá; nhắc xuất dữ liệu trước |
+| 5 | Xoá tài khoản | Ba bước xoá trong app (nhanh nhất); không còn app thì nhập email nhận link xác thực; danh sách những gì bị xoá; nhắc xuất dữ liệu trước |
 | 5b | · đã gửi email | Thẻ viền, quầng xanh nhạt |
 | 5c | · xác nhận (từ link email) | "Xoá tài khoản này?", email che một phần, Xoá vĩnh viễn · Giữ tài khoản |
 | 5d | · đã xoá | |
-| 6 | Xác nhận email | Nút "Xác nhận email", "Link chỉ dùng được một lần." |
+| 6 | Xác thực email | Nút "Xác thực email", "Link chỉ dùng được một lần." |
 
 Màn thông báo (5b–6): nền trắng, thẻ có viền, quầng xanh nhạt.
 

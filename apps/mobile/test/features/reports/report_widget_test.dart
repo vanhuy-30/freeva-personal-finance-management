@@ -29,7 +29,7 @@ import 'package:mobile/features/wallets/data/wallet_repository_impl.dart';
 import 'package:mobile/features/wallets/domain/wallet_repository.dart';
 
 import '../auth/fakes.dart';
-import '../home/home_fakes.dart' show FakeProfileViewModel;
+import '../home/home_fakes.dart' show FakeProfileViewModel, FakeSyncViewModel;
 import '../settings/fakes.dart' show MemoryPreferences;
 import '../transactions/transaction_view_model_test.dart'
     show RecordingAnalytics;
@@ -90,6 +90,7 @@ void main() {
       auth,
       RecordingAnalytics(),
       FakeProfileViewModel(),
+      FakeSyncViewModel(),
       clock: () => DateTime(2026, 10, 23),
     );
     getIt.registerSingleton<ReportViewModel>(reports);

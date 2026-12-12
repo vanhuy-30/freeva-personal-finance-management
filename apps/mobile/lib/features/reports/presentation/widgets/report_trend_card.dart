@@ -114,28 +114,30 @@ class ReportTrendCard extends StatelessWidget {
                 ),
               ),
             ],
-            const SizedBox(height: 14),
-            Text.rich(
-              TextSpan(
-                children: [
-                  TextSpan(
-                    text:
-                        '${trendAverageLabel(s, model.trendKind, series.bars.length)}: ',
-                  ),
-                  TextSpan(
-                    text: formatMoneyText(series.average, digits, locale),
-                    style: TextStyle(
-                      color: c.textPrimary,
-                      fontWeight: FontWeight.w600,
+            if (series.average case final average?) ...[
+              const SizedBox(height: 14),
+              Text.rich(
+                TextSpan(
+                  children: [
+                    TextSpan(
+                      text:
+                          '${trendAverageLabel(s, model.trendKind, series.averageCount)}: ',
                     ),
-                  ),
-                ],
+                    TextSpan(
+                      text: formatMoneyText(average, digits, locale),
+                      style: TextStyle(
+                        color: c.textPrimary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+                style: FreevaTypography.bodyS.copyWith(
+                  color: c.textSecondary,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
               ),
-              style: FreevaTypography.bodyS.copyWith(
-                color: c.textSecondary,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
-            ),
+            ],
           ],
         ],
       ),

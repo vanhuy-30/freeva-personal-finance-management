@@ -25,7 +25,8 @@ Future<WalletEditResult?> openWalletEditor(
   if (model.busy || model.needsReload || model.currencies.isEmpty) {
     return Future.value();
   }
-  return Navigator.of(context).push<WalletEditResult>(
+  // Root navigator: opened from a tab (Tổng quan), it must cover the bottom bar.
+  return Navigator.of(context, rootNavigator: true).push<WalletEditResult>(
     MaterialPageRoute(
       fullscreenDialog: true,
       builder: (_) => WalletEditorPage(model: model, wallet: wallet),

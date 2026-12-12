@@ -246,6 +246,7 @@
   "commonCancel": "Cancel",
   "balanceHiddenSemantics": "balance hidden",
   "keypadDelete": "Delete",
+  "keypadDecimal": "Decimal point",
   "commonLoading": "Loading",
   "passwordShow": "Show password",
   "passwordHide": "Hide password",
@@ -1838,6 +1839,8 @@
   "checklistExpense": "Record your first expense",
   "checklistRecordNow": "Record now",
   "checklistPin": "Lock the app with a PIN",
+  "checklistLater": "Later",
+  "checklistHide": "Hide this card",
   "authLockGreeting": "Hi {name}",
   "@authLockGreeting": {
     "placeholders": {
@@ -3065,6 +3068,7 @@
   "@goalForecastCatchUp": {"placeholders": {"amount": {"type": "String"}}},
   "goalForecastNotYet": "Not enough data to estimate yet",
   "goalForecastNotYetBody": "Add your first contribution to see when you'll get there.",
+  "goalForecastPastMonthsBody": "The date uses past months' contributions, not this month's yet.",
   "goalDue": "Due date",
   "homeNetWorth": "Net worth",
   "homeNetWorthChange": "{percent} this month",

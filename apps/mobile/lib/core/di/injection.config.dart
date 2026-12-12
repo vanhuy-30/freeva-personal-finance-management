@@ -597,13 +597,6 @@ extension GetItInjectableX on _i174.GetIt {
           gh<_i887.ProfileViewModel>(),
           gh<_i990.AuthViewModel>(),
         ));
-    gh.lazySingleton<_i1044.ReportViewModel>(
-        () => _i1044.DefaultReportViewModel(
-              gh<_i146.ReportUseCases>(),
-              gh<_i990.AuthViewModel>(),
-              gh<_i1020.AnalyticsService>(),
-              gh<_i887.ProfileViewModel>(),
-            ));
     gh.lazySingleton<_i788.AutoSuggestViewModel>(
         () => _i788.DefaultAutoSuggestViewModel(
               gh<_i334.AutoSuggestRepository>(),
@@ -668,6 +661,14 @@ extension GetItInjectableX on _i174.GetIt {
               gh<_i990.AuthViewModel>(),
               gh<_i887.ProfileViewModel>(),
               gh<_i911.PushRegistrar>(),
+            ));
+    gh.lazySingleton<_i1044.ReportViewModel>(
+        () => _i1044.DefaultReportViewModel(
+              gh<_i146.ReportUseCases>(),
+              gh<_i990.AuthViewModel>(),
+              gh<_i1020.AnalyticsService>(),
+              gh<_i887.ProfileViewModel>(),
+              gh<_i488.SyncViewModel>(),
             ));
     gh.lazySingleton<_i332.TransactionViewModel>(
         () => _i332.DefaultTransactionViewModel(

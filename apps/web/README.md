@@ -1,12 +1,12 @@
 # @freeva/web
 
 Trang công khai của Freeva (W1): trang chủ, Hỏi đáp, Xoá tài khoản, Điều khoản, Chính sách bảo mật,
-và các trang mở từ email: xác nhận email, đặt lại mật khẩu, xác nhận xoá tài khoản.
+và các trang mở từ email: xác thực email, đặt lại mật khẩu, xác nhận xoá tài khoản.
 Next.js App Router, port **3002**, toàn bộ trang render tĩnh. Chỉ các trang từ email và form xoá tài khoản
 gọi API, từ trình duyệt, không cookie; token luôn nằm ở fragment `#token=` nên không tới server web.
 
 - Universal Links / App Links: `/.well-known/apple-app-site-association` và `/.well-known/assetlinks.json`
-  (`src/lib/app-links.ts`). Chỉ `/reset-password` mở thẳng app; xác nhận email và xoá tài khoản xong trên web.
+  (`src/lib/app-links.ts`). Chỉ `/reset-password` mở thẳng app; xác thực email và xoá tài khoản xong trên web.
 
 Local: `pnpm --filter @freeva/web dev`. Kiểm tra: `lint`, `test`, `build` (cùng filter).
 

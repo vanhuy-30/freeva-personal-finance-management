@@ -201,6 +201,9 @@ class _ComposerScreenState extends State<TransactionComposerScreen>
                           AmountHeader(
                             key: _amountKey,
                             minor: composer.amount,
+                            text: composer.amountText(
+                              Localizations.localeOf(context).toString(),
+                            ),
                             digits: composer.digits,
                             currency: composer.currency,
                             label: composer.transfer
@@ -237,6 +240,7 @@ class _ComposerScreenState extends State<TransactionComposerScreen>
                         ? AmountKeypad(
                             filled: false,
                             keyHeight: composer.transfer ? 50 : 54,
+                            decimal: composer.digits > 0,
                             onDigits: composer.typeKeys,
                             onDelete: composer.backspace,
                           )

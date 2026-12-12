@@ -21,6 +21,8 @@ const _preferenceKeys = {
   'pendingGoal',
   'dailyLogAsked',
   'budgetAsked',
+  'pinStepSkipped',
+  'checklistHidden',
 };
 
 AppPreferences decodePreferences(String raw) {
@@ -54,6 +56,8 @@ AppPreferences decodePreferences(String raw) {
     pendingGoal: _preferenceStrings(json, 'pendingGoal'),
     dailyLogAsked: _preferenceFlag(json, 'dailyLogAsked', false),
     budgetAsked: _preferenceFlag(json, 'budgetAsked', false),
+    pinStepSkipped: _preferenceFlag(json, 'pinStepSkipped', false),
+    checklistHidden: _preferenceFlag(json, 'checklistHidden', false),
   );
 }
 
@@ -93,4 +97,6 @@ String encodePreferences(AppPreferences value) => jsonEncode({
   if (value.pendingGoal != null) 'pendingGoal': value.pendingGoal,
   if (value.dailyLogAsked) 'dailyLogAsked': true,
   if (value.budgetAsked) 'budgetAsked': true,
+  if (value.pinStepSkipped) 'pinStepSkipped': true,
+  if (value.checklistHidden) 'checklistHidden': true,
 });

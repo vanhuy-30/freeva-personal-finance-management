@@ -640,6 +640,9 @@ class SEn extends S {
   String get keypadDelete => 'Delete';
 
   @override
+  String get keypadDecimal => 'Decimal point';
+
+  @override
   String get commonLoading => 'Loading';
 
   @override
@@ -3338,6 +3341,12 @@ class SEn extends S {
 
   @override
   String get checklistPin => 'Lock the app with a PIN';
+
+  @override
+  String get checklistLater => 'Later';
+
+  @override
+  String get checklistHide => 'Hide this card';
 
   @override
   String authLockGreeting(String name) {
@@ -6479,6 +6488,10 @@ class SEn extends S {
   @override
   String get goalForecastNotYetBody =>
       'Add your first contribution to see when you\'ll get there.';
+
+  @override
+  String get goalForecastPastMonthsBody =>
+      'The date uses past months\' contributions, not this month\'s yet.';
 
   @override
   String get goalDue => 'Due date';

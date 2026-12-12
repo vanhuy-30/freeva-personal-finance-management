@@ -160,10 +160,20 @@ class _HomePageState extends State<HomePage> {
               data,
               pending: model.pending.length,
               hasPin: model.hasPin,
+              pinSkipped: model.pinStepSkipped,
+              hidden: model.checklistHidden,
             );
       // First run (ObHome): greeting, compact balance, checklist and the
       // empty "Gần đây" hint only.
-      final firstRun = checklist != null && checklist.visible;
+      final firstRun = checklist != null && checklist.firstRunLayout;
+      final card = checklist == null || !checklist.visible
+          ? null
+          : FirstRunCard(
+              checklist: checklist,
+              onWalletAdded: model.load,
+              onSkipPin: model.skipPinStep,
+              onHide: model.hideChecklist,
+            );
       final gap = SizedBox(height: firstRun ? FreevaSpace.s5 : 22);
       final offline = model.status == HomeStatus.offline && data != null;
       return Scaffold(
@@ -200,10 +210,11 @@ class _HomePageState extends State<HomePage> {
                 BalanceSection(model: model, compact: firstRun),
                 gap,
                 if (firstRun) ...[
-                  FirstRunCard(checklist: checklist, onWalletAdded: model.load),
+                  card!,
                   gap,
                   const RecentEmptyHint(),
                 ] else ...[
+                  if (card != null) ...[card, gap],
                   const QuickActions(),
                   gap,
                   if (data != null)

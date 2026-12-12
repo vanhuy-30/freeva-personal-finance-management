@@ -22,6 +22,8 @@ class AppPreferences {
     this.pendingGoal,
     this.dailyLogAsked = false,
     this.budgetAsked = false,
+    this.pinStepSkipped = false,
+    this.checklistHidden = false,
   });
 
   final AppThemePreference theme;
@@ -47,6 +49,12 @@ class AppPreferences {
 
   /// The first-visit "Đặt ngân sách tháng" sheet was answered or closed.
   final bool budgetAsked;
+
+  /// "Để sau" on the checklist's PIN step: the step counts as done.
+  final bool pinStepSkipped;
+
+  /// ✕ on the "Bắt đầu nào" card: it never shows again on this phone.
+  final bool checklistHidden;
   static const _keep = Object();
 
   AppPreferences copyWith({
@@ -61,6 +69,8 @@ class AppPreferences {
     Object? pendingGoal = _keep,
     bool? dailyLogAsked,
     bool? budgetAsked,
+    bool? pinStepSkipped,
+    bool? checklistHidden,
   }) => AppPreferences(
     theme: theme ?? this.theme,
     onboardingCompleted: onboardingCompleted ?? this.onboardingCompleted,
@@ -78,5 +88,7 @@ class AppPreferences {
         : pendingGoal as Map<String, String>?,
     dailyLogAsked: dailyLogAsked ?? this.dailyLogAsked,
     budgetAsked: budgetAsked ?? this.budgetAsked,
+    pinStepSkipped: pinStepSkipped ?? this.pinStepSkipped,
+    checklistHidden: checklistHidden ?? this.checklistHidden,
   );
 }

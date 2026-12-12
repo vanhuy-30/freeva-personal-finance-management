@@ -23,6 +23,7 @@ import 'package:timezone/data/latest.dart' as tzdata;
 
 import 'core/di/injection.dart';
 import 'core/config/app_config.dart';
+import 'core/l10n/freeva_material_localizations.dart';
 import 'core/l10n/generated/app_localizations.dart';
 import 'core/logging/app_logger.dart';
 import 'core/router/app_router.dart';
@@ -113,6 +114,8 @@ class FreevaApp extends StatelessWidget {
                       supportedLocales: S.supportedLocales,
                       localizationsDelegates: const [
                         S.delegate,
+                        // Before Flutter's: capital month in calendar headers (vi).
+                        FreevaMaterialLocalizations.delegate,
                         GlobalMaterialLocalizations.delegate,
                         GlobalWidgetsLocalizations.delegate,
                         GlobalCupertinoLocalizations.delegate,
