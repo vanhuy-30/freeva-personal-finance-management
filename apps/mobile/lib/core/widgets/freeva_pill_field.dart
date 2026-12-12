@@ -46,6 +46,16 @@ class FreevaPillField extends StatefulWidget {
 class _FreevaPillFieldState extends State<FreevaPillField> {
   late var _hidden = widget.obscure;
 
+  /// The eye button stays tappable but out of focus order, so "Next" on the
+  /// keyboard goes to the next field instead of this button.
+  final _eyeFocus = FocusNode(skipTraversal: true);
+
+  @override
+  void dispose() {
+    _eyeFocus.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
@@ -102,6 +112,7 @@ class _FreevaPillFieldState extends State<FreevaPillField> {
               ? Padding(
                   padding: const EdgeInsetsDirectional.only(end: 6),
                   child: IconButton(
+                    focusNode: _eyeFocus,
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints.tightFor(
                       width: FreevaSize.touch,

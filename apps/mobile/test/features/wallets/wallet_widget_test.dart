@@ -364,4 +364,34 @@ void main() {
     expect(result, WalletEditResult.hidden);
     expect(model.wallets.first.archived, isTrue);
   });
+  testWidgets('"Thêm ví" opened inside a tab covers the bottom bar', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      app(
+        Column(
+          children: [
+            Expanded(
+              child: Navigator(
+                onGenerateRoute: (_) => MaterialPageRoute<void>(
+                  builder: (context) => TextButton(
+                    onPressed: () => openWalletEditor(context, model),
+                    child: const Text('open'),
+                  ),
+                ),
+              ),
+            ),
+            const Text('bottom bar'),
+          ],
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    expect(find.text('Lưu ví'), findsOneWidget);
+    expect(find.text('bottom bar'), findsNothing);
+  });
 }

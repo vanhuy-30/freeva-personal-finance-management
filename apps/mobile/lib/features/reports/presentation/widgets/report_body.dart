@@ -99,7 +99,12 @@ class ReportBody extends StatelessWidget {
         // Nothing (and no space) while the findings are not there or not this month.
         ReportInsightsCard(period: period),
         gap,
-        ReportBudgetRow(period: period, currency: code, minorDigits: digits),
+        ReportBudgetRow(
+          period: period,
+          currency: code,
+          minorDigits: digits,
+          revision: data,
+        ),
       ],
       // A cash flow that failed to load hides its card; while loading it shows a skeleton.
       if (model.flow != null || model.extrasLoading) ...[

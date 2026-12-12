@@ -16,7 +16,7 @@ import 'package:mobile/features/reports/presentation/viewmodels/report_view_mode
 import 'package:mobile/features/wallets/domain/wallet.dart';
 
 import '../auth/fakes.dart';
-import '../home/home_fakes.dart' show FakeProfileViewModel;
+import '../home/home_fakes.dart' show FakeProfileViewModel, FakeSyncViewModel;
 import '../../support/server_config_fixture.dart';
 
 void main() {
@@ -24,6 +24,7 @@ void main() {
   late DefaultAuthViewModel auth;
   late DefaultReportViewModel model;
   late _Analytics analytics;
+  late FakeSyncViewModel sync;
 
   setUp(() {
     cases = _Cases();
@@ -43,11 +44,13 @@ void main() {
           ..stage = AuthStage.unlocked
           ..hasPin = true
           ..ready = true;
+    sync = FakeSyncViewModel();
     model = DefaultReportViewModel(
       cases,
       auth,
       analytics,
       FakeProfileViewModel(),
+      sync,
       clock: () => DateTime(2026, 10, 23),
     );
   });
@@ -75,6 +78,22 @@ void main() {
       expect(analytics.events, hasLength(2));
     },
   );
+
+  test('reloads the viewed period after a sync applies changes', () async {
+    // Nothing viewed yet: a save elsewhere must not load the report early.
+    sync.applied();
+    await pumpEventQueue();
+    expect(cases.queries, isEmpty);
+
+    await model.load(const ReportPeriodQuery.month());
+    await model.step(-1);
+    final viewed = cases.queries.last;
+    sync.applied();
+    await pumpEventQueue();
+    expect(cases.queries, hasLength(3));
+    expect(cases.queries.last.kind, viewed.kind);
+    expect(cases.queries.last.on, viewed.on);
+  });
 
   test('does not step past year 9999', () async {
     cases.report = _named(to: '9999-12-31', from: '9999-12-25');

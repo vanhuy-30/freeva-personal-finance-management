@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/money/money_text.dart';
@@ -25,6 +26,13 @@ String budgetStatusLabel(S s, BudgetStatus status) => switch (status) {
   BudgetStatus.over => s.budgetStatusOver,
 };
 
+/// "80" or "0,4" for "Đã dùng {percent}%": whole percents without decimals,
+/// else one, with the locale's decimal mark.
+String budgetPercentText(int bps, String locale) => NumberFormat(
+  bps % 100 == 0 ? '#,##0' : '#,##0.0',
+  locale,
+).format(bps / 100);
+
 /// Progress card used on Reports (month) and the budget editor header. With
 /// a [title] (Reports) the title and the status share the first row, the
 /// percent sits under it beside the limit, and amounts carry the currency
@@ -49,9 +57,7 @@ class BudgetProgressCard extends StatelessWidget {
     final c = context.colors;
     final locale = Localizations.localeOf(context).toString();
     final color = budgetStatusColor(context, summary.status);
-    final percent = (summary.percentBps / 100).toStringAsFixed(
-      summary.percentBps % 100 == 0 ? 0 : 1,
-    );
+    final percent = budgetPercentText(summary.percentBps, locale);
     final symbol = MoneyDisplay.symbolFor(summary.currencyCode);
     String money(BigInt value) => title == null
         ? formatMoneyText(value, minorDigits, locale)

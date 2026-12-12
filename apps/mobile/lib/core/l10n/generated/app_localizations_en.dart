@@ -6481,6 +6481,10 @@ class SEn extends S {
       'Add your first contribution to see when you\'ll get there.';
 
   @override
+  String get goalForecastPastMonthsBody =>
+      'The date uses past months\' contributions, not this month\'s yet.';
+
+  @override
   String get goalDue => 'Due date';
 
   @override

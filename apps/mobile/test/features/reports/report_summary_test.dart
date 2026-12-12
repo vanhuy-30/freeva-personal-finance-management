@@ -428,6 +428,14 @@ void main() {
       expect(short(999950), '1tr');
       expect(short(1250000, 2), '12,5k');
     });
+
+    test('keeps cents below a thousand for currencies that have them', () {
+      expect(short(1250, 2), '12,5');
+      expect(short(125, 2), '1,25');
+      expect(short(45075, 2), '451');
+      expect(short(1200, 2), '12');
+      expect(short(99999, 2), '1k');
+    });
   });
 
   test('parses the trend response and category counts', () async {

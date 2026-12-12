@@ -19,12 +19,17 @@ class ReportBudgetRow extends StatefulWidget {
     required this.period,
     required this.currency,
     required this.minorDigits,
+    this.revision,
     super.key,
   });
 
   final ReportPeriod period;
   final String currency;
   final int minorDigits;
+
+  /// The report this card sits under. A new one (the report reloaded after a
+  /// save) reloads the budget too, so both show the same spending.
+  final Object? revision;
 
   @override
   State<ReportBudgetRow> createState() => _ReportBudgetRowState();
@@ -44,17 +49,24 @@ class _ReportBudgetRowState extends State<ReportBudgetRow> {
   @override
   void didUpdateWidget(covariant ReportBudgetRow oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.period.from != widget.period.from ||
-        oldWidget.period.to != widget.period.to) {
+    final samePeriod =
+        oldWidget.period.from == widget.period.from &&
+        oldWidget.period.to == widget.period.to;
+    if (!samePeriod) {
       _load();
+    } else if (!identical(oldWidget.revision, widget.revision)) {
+      // Same month refreshed: keep the card on screen, swap the numbers.
+      _load(quiet: true);
     }
   }
 
-  Future<void> _load() async {
-    setState(() {
-      _loading = true;
-      _failed = false;
-    });
+  Future<void> _load({bool quiet = false}) async {
+    if (!quiet) {
+      setState(() {
+        _loading = true;
+        _failed = false;
+      });
+    }
     final result = await getIt<BudgetUseCases>().current(
       on: widget.period.from,
     );

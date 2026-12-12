@@ -3065,6 +3065,7 @@
   "@goalForecastCatchUp": {"placeholders": {"amount": {"type": "String"}}},
   "goalForecastNotYet": "Not enough data to estimate yet",
   "goalForecastNotYetBody": "Add your first contribution to see when you'll get there.",
+  "goalForecastPastMonthsBody": "The date uses past months' contributions, not this month's yet.",
   "goalDue": "Due date",
   "homeNetWorth": "Net worth",
   "homeNetWorthChange": "{percent} this month",

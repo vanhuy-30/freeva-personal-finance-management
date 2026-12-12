@@ -6353,6 +6353,10 @@ class SVi extends S {
   String get goalForecastNotYetBody => 'Góp lần đầu để xem ngày đạt.';
 
   @override
+  String get goalForecastPastMonthsBody =>
+      'Ngày đạt tính theo số góp các tháng trước, chưa tính tháng này.';
+
+  @override
   String get goalDue => 'Hạn';
 
   @override

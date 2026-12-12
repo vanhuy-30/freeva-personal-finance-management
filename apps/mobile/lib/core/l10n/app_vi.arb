@@ -2047,6 +2047,7 @@
   "goalForecastCatchUp": "Góp {amount} mỗi tháng để kịp hạn.",
   "goalForecastNotYet": "Chưa đủ dữ liệu để dự kiến",
   "goalForecastNotYetBody": "Góp lần đầu để xem ngày đạt.",
+  "goalForecastPastMonthsBody": "Ngày đạt tính theo số góp các tháng trước, chưa tính tháng này.",
   "goalDue": "Hạn",
   "homeNetWorth": "Tài sản ròng",
   "homeNetWorthChange": "{percent} tháng này",

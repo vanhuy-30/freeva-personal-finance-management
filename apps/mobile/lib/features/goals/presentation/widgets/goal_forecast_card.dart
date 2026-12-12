@@ -13,7 +13,8 @@ import 'goal_forecast_timeline.dart';
 
 /// T.1 card under the goal tiles: "Với mức góp gần đây / Dự kiến đạt
 /// MM/yyyy", late/early chip, the Hôm nay → Hạn → Dự kiến timeline and the
-/// recent average. Before any contribution it only says so.
+/// recent average. Without a forecast it says why: nothing saved yet, or only
+/// this month (the estimate counts finished months only).
 class GoalForecastCard extends StatelessWidget {
   const GoalForecastCard({
     required this.forecast,
@@ -51,7 +52,12 @@ class GoalForecastCard extends StatelessWidget {
             children: [
               Text(s.goalForecastNotYet, style: title),
               const SizedBox(height: FreevaSpace.s1),
-              Text(s.goalForecastNotYetBody, style: muted),
+              Text(
+                goal.currentMinor > BigInt.zero
+                    ? s.goalForecastPastMonthsBody
+                    : s.goalForecastNotYetBody,
+                style: muted,
+              ),
             ],
           ),
         ),
