@@ -102,12 +102,33 @@
 - DoD: viết lại [terms-of-service.md](../docs/legal/terms-of-service.md) và [privacy-policy.md](../docs/legal/privacy-policy.md) cho người dùng đọc (không tên task, API hay bảng), khớp tính năng và dữ liệu app đang có sau Phase 5–6. Chỗ chưa chốt (pháp nhân, email liên hệ, nhà cung cấp hosting production, thời hạn lưu) để trong ngoặc vuông. Vẫn là bản nháp.
 
 ### MOB-P6-003 — Sửa theo phản hồi test tay (đợt sau Phase 6)
-- Status: done — 2026-12-04 (đợt 1, PR #149; đợt mới ghi thêm bên dưới khi có phản hồi)
+- Status: đợt 2: đã sửa 7 lỗi (chưa merge), mục 8–14 chờ owner quyết — đợt 1 done 2026-12-04 (PR #149)
 - Module: UI
 - Gate: v1
 - DoD: mỗi đợt ghi các thay đổi bên dưới; board và pattern sửa theo khi đổi câu chữ hoặc giao diện.
 - Đợt 1:
   - Xác nhận email: "Lấy lại mật khẩu khi quên" thành "Lấy lại mật khẩu"; "Không lỡ thông báo quan trọng về tài khoản" thành "Không bỏ lỡ thông báo quan trọng về tài khoản"; câu cuối chỉ còn "Bạn có thể xác nhận sau ở màn hình Cá nhân."
+- Đợt 2 (2026-12-12, chạy cả luồng trên simulator iPhone 17 với backend local, tài khoản mới chọn USD; chờ owner chọn mục sửa):
+  - Lỗi:
+    1. Đăng ký: bấm Return ở ô Mật khẩu nhảy sang nút con mắt thay vì ô Nhập lại; Return lần nữa thì hiện mật khẩu. Áp dụng cho mọi ô mật khẩu dùng `FreevaPillField` (bỏ nút con mắt khỏi thứ tự focus).
+    2. Thêm ví (từ Tổng quan): thanh điều hướng dưới và nút + che nút "Lưu ví".
+    3. Mục tiêu → Góp thêm: dòng "Ghi thành chuyển ví, không tính là chi tiêu." luôn hiện, kể cả khi chọn "Đã nằm trong <ví> · Chỉ ghi nhận, không chuyển tiền" (`goal_move_sheet.dart`). Chỉ hiện khi chọn ví khác.
+    4. Mục tiêu: sau lần góp đầu tiên thẻ dự kiến vẫn ghi "Góp lần đầu để xem ngày đạt." Backend chỉ tính các tháng đã qua, nên trong tháng đầu câu này sai; cần câu khác cho trường hợp đã góp nhưng chưa đủ một tháng.
+    5. Báo cáo không tải lại sau khi ghi giao dịch: ghi thu 2.000 $ xong, Tổng quan cập nhật nhưng tab Báo cáo vẫn số cũ cho tới khi mở lại app (`ReportPage` chỉ tải ở `initState`, tab được giữ sống).
+    6. Báo cáo → Ngân sách tháng: "Đã dùng 0.4%" dùng dấu chấm; chỗ khác dùng dấu phẩy ("25,0%"). `budget_progress_card.dart` dùng `toStringAsFixed` thay vì định dạng theo ngôn ngữ.
+    7. Báo cáo với tiền có xu (USD): giữa vòng "Tổng chi 13" và nhãn biểu đồ dòng tiền "−13" cho số thật 12,50 (`compactMoney` bỏ số lẻ dưới 1.000).
+  - Xem lại (owner quyết):
+    8. Ô số tiền ở màn ghi chi/thu nhập từ xu (bấm 2-0-0-0 ra 20,00 $; "2" rồi "000" hai lần ra 20.000,00 $), còn ô Góp mục tiêu, số dư ví, giá đầu tư nhập theo đơn vị (200 ra 200,00 $). Với tiền có xu, nút "000" dễ nhập nhầm.
+    9. Báo cáo của tài khoản mới tạo hôm nay: "Tổng số dư ví ↓25,0% so với tháng trước" (so với số dư ban đầu) và "Trung bình 6 tháng: 2,08" (chia 6 tháng dù chỉ có một ngày dữ liệu).
+    10. Ngân sách "Khoảng 157,23 mỗi ngày" chia cho số ngày còn lại không tính hôm nay (2.987,50 / 19 ngày, ngày 12/12).
+    11. Checklist "Bắt đầu nào" ở Tổng quan biến mất sau khoản chi đầu tiên dù bước PIN chưa làm.
+    12. Email có tiêu đề "Freeva — Xác thực email", app gọi là "Xác nhận email".
+    13. Lịch chọn ngày ghi tháng chữ thường ("tháng 2 năm 2027").
+    14. Đăng nhập: cờ `apple_sign_in` và `google_sign_in` đang tắt nên cả hai nút chỉ hiện "Sắp có". Owner báo Apple đã sẵn sàng, Google chưa: khi phát hành cần bật cờ Apple; nút Google không hoạt động có thể bị App Review từ chối (2.1), cân nhắc ẩn thay vì "Sắp có".
+  - Chạy đúng: đăng ký email, thư xác nhận tới Mailhog; 4 câu onboarding (USD, khoảng 2.500–5.000 $, mục tiêu Du lịch 3.000 $ hạn 02/2027) lưu đúng (tiền mặc định USD, khoảng theo xu, mục tiêu tạo sau khi có ví); gợi ý ngân sách 3.000 $; thêm ví, ghi chi 12,50 $ có Hoàn tác; góp mục tiêu 200 $ (còn 933,34/tháng); đổi tiền mặc định sang VND ở Cá nhân lưu ngay lần đầu, sheet thu nhập hiện khoảng "triệu"; mua vàng 2 chỉ × 150 $ trừ ví và tính vào tài sản ròng (đầu tư 24%); ghi thu cập nhật Tổng quan. Cờ `insights`, `forecast`, `category_suggest` đang bật ở local.
+  - Đã sửa (2026-12-12, nhánh `fix/MOB-P6-003-batch2`): 1 nút con mắt ra khỏi thứ tự focus (`FocusNode(skipTraversal)`); 2 Thêm/Sửa ví mở trên root navigator; 3 gợi ý chuyển ví chỉ hiện khi chọn ví; 4 câu mới "Ngày đạt tính theo số góp các tháng trước, chưa tính tháng này." khi mục tiêu đã có tiền (pattern R T.1 và I.5 ghi theo); 5 Báo cáo tải lại khi quay về tab (như Tổng quan) và khi hàng đợi đồng bộ đẩy xong, thẻ ngân sách tải lại cùng; 6 phần trăm ngân sách theo ngôn ngữ ("0,4"); 7 `compactMoney` giữ tối đa ba chữ số có nghĩa dưới 1.000 với tiền có xu ("12,5").
+  - Kiểm tra sửa: `flutter analyze` sạch, 1275 test pass (test mới cho từng lỗi). Simulator: Báo cáo cập nhật ngay sau khi ghi chi (25,00 → 75,00, "Đã dùng 2,5%"), thẻ dự kiến mục tiêu hiện câu mới, sheet Góp thêm không còn gợi ý khi chỉ ghi nhận. Lỗi 1 và 2 chỉ kiểm bằng test (tài khoản test đã qua bước đăng ký và checklist).
+  - Chưa chạy lần này: chuyển tiền, danh sách giao dịch và tìm kiếm, gợi ý danh mục khi có ghi chú, thẻ Nhận định (cần thêm dữ liệu), định kỳ, thông báo, nhập CSV, PIN/Face ID, nút Apple khi bật cờ.
 
 ### BE-P6-002 / MOB-P6-004 — Onboarding làm lại: thu nhập theo khoảng, Hoàn tất, ví / PIN / ngân sách vào trong app
 - Status: done — 2026-12-04 (BE `099e850`, mobile `8b3e6e4`, PR #149)

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/di/injection.dart';
+import '../../../../core/router/top_location.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/widgets/freeva_top_bar.dart';
 import '../../../insights/presentation/viewmodels/insights_view_model.dart';
@@ -18,6 +20,8 @@ class ReportPage extends StatefulWidget {
 
 class _ReportPageState extends State<ReportPage> {
   late final ReportViewModel model;
+  GoRouter? _router;
+  String? _lastPath;
 
   @override
   void initState() {
@@ -30,6 +34,32 @@ class _ReportPageState extends State<ReportPage> {
       final insights = getIt<InsightsViewModel>();
       if (!insights.loading) Future.microtask(insights.load);
     }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final router = GoRouter.maybeOf(context);
+    if (router == _router) return;
+    _router?.routerDelegate.removeListener(_routeChanged);
+    _router = router?..routerDelegate.addListener(_routeChanged);
+  }
+
+  /// The tab stays alive: coming back to Báo cáo (after recording, editing a
+  /// wallet…) reloads the period on screen, like Tổng quan.
+  void _routeChanged() {
+    final router = _router;
+    final path = router == null ? null : topLocation(router);
+    if (path == '/reports' && _lastPath != null && _lastPath != '/reports') {
+      model.reload();
+    }
+    _lastPath = path;
+  }
+
+  @override
+  void dispose() {
+    _router?.routerDelegate.removeListener(_routeChanged);
+    super.dispose();
   }
 
   @override

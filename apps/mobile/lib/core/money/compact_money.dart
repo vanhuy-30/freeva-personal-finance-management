@@ -29,7 +29,11 @@ String compactMoney(
     value /= 1000;
     tier++;
   }
-  final decimals = value >= 100 || tier == 0 ? 0 : (value >= 10 ? 1 : 2);
+  // Below a thousand only currencies with cents (USD 12,50) get decimals;
+  // VND and JPY stay whole.
+  final decimals = value >= 100 || (tier == 0 && minorDigits == 0)
+      ? 0
+      : (value >= 10 ? 1 : 2);
   final separator = NumberFormat.decimalPattern(locale).symbols.DECIMAL_SEP;
   var text = value.toStringAsFixed(decimals);
   if (decimals > 0) text = text.replaceFirst(RegExp(r'\.?0+$'), '');

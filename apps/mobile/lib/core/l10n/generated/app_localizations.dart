@@ -10840,6 +10840,12 @@ abstract class S {
   /// **'Add your first contribution to see when you\'ll get there.'**
   String get goalForecastNotYetBody;
 
+  /// No description provided for @goalForecastPastMonthsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The date uses past months\' contributions, not this month\'s yet.'**
+  String get goalForecastPastMonthsBody;
+
   /// No description provided for @goalDue.
   ///
   /// In en, this message translates to:

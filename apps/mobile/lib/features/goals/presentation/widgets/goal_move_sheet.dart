@@ -231,17 +231,20 @@ class _MoveSheetState extends State<_MoveSheet> {
               ],
             ),
           ),
-          const SizedBox(height: 10),
-          Padding(
-            padding: const EdgeInsets.only(left: 4),
-            child: Text(
-              s.goalMoveHint,
-              style: FreevaTypography.bodyS.copyWith(
-                height: 18 / 13,
-                color: c.textSecondary,
+          // Only a move between wallets is a transfer; "only record" touches none.
+          if (walletId != null) ...[
+            const SizedBox(height: 10),
+            Padding(
+              padding: const EdgeInsets.only(left: 4),
+              child: Text(
+                s.goalMoveHint,
+                style: FreevaTypography.bodyS.copyWith(
+                  height: 18 / 13,
+                  color: c.textSecondary,
+                ),
               ),
             ),
-          ),
+          ],
           const SizedBox(height: 18),
           FreevaButton(
             label: confirm,

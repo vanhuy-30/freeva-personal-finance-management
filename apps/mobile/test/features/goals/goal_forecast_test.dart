@@ -190,12 +190,31 @@ void main() {
       tall(t);
       final h = await goalsApp(
         const GoalDetailPage(goalId: 'home'),
+        goals: [goal(current: 0)],
         forecast: const GoalForecastInsufficient(months: 3),
       );
       await t.pumpWidget(h.app);
       await t.pumpAndSettle();
       expect(find.text('Chưa đủ dữ liệu để dự kiến'), findsOneWidget);
       expect(find.text('Góp lần đầu để xem ngày đạt.'), findsOneWidget);
+    });
+
+    testWidgets('saved this month but no past month yet', (t) async {
+      tall(t);
+      final h = await goalsApp(
+        const GoalDetailPage(goalId: 'home'),
+        forecast: const GoalForecastInsufficient(months: 3),
+      );
+      await t.pumpWidget(h.app);
+      await t.pumpAndSettle();
+      expect(find.text('Chưa đủ dữ liệu để dự kiến'), findsOneWidget);
+      expect(find.text('Góp lần đầu để xem ngày đạt.'), findsNothing);
+      expect(
+        find.text(
+          'Ngày đạt tính theo số góp các tháng trước, chưa tính tháng này.',
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('reloads after a contribution', (t) async {
