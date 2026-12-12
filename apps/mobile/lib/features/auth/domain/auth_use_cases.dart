@@ -7,6 +7,11 @@ import '../../server_config/domain/app_limits.dart';
 
 abstract class AuthUseCases {
   Future<Either<AuthFailure, AuthStage>> restore();
+
+  /// MOB-P6-006: see [AuthRepository.signInWithApple].
+  Future<Either<AuthFailure, bool>> signInWithApple({
+    required bool termsAccepted,
+  });
   Future<Either<AuthFailure, Unit>> submit(
     AuthAction action,
     Map<String, String> fields,
@@ -59,6 +64,10 @@ class DefaultAuthUseCases implements AuthUseCases {
 
   @override
   Future<Either<AuthFailure, AuthStage>> restore() => _repository.restore();
+  @override
+  Future<Either<AuthFailure, bool>> signInWithApple({
+    required bool termsAccepted,
+  }) => _repository.signInWithApple(termsAccepted: termsAccepted);
   @override
   Future<Either<AuthFailure, Unit>> submit(
     AuthAction action,

@@ -152,6 +152,18 @@
 - Note: nếu production đã lưu `onboarding.maxGoals` = 1 hoặc 2 trên web admin thì onboarding vẫn giới hạn ở số đó tới khi staff sửa lại.
 - Note: 2026-11-19 board I.3 Mục tiêu mới thêm ba chip Con cái, Kinh doanh, Sức khỏe theo app.
 
+### MOB-P6-006 — Đăng nhập Apple trên iPhone (trước bản TestFlight)
+- Status: in review — 2026-12-12 (nhánh `feat/MOB-P6-006-apple-sign-in`)
+- Module: 01, 22
+- Gate: v1
+- Depends: BE-P1-003
+- DoD: nút "Tiếp tục với Apple" ở Đăng nhập và Tạo tài khoản đăng nhập thật khi cờ `apple_sign_in` bật 100% và máy là iPhone; cờ tắt thì báo "Sắp có". Không gộp tài khoản theo email. Tài khoản mới lưu đồng ý điều khoản. Phiên có tên thiết bị.
+- Làm:
+  - Backend: `POST /auth/oauth/login` nhận `termsAccepted`, `device`; trả `created`; 409 `OAUTH_EMAIL_IN_USE` khi email đã có tài khoản, 409 `OAUTH_TERMS_REQUIRED` khi tạo mới mà chưa đồng ý điều khoản (không tạo gì). `GET /app-config/public` thêm `flags` chỉ gồm `apple_sign_in`, `google_sign_in` (true khi bật 100%); lưu cờ xoá cache cấu hình công khai. OpenAPI cập nhật.
+  - App: gói `sign_in_with_apple`, entitlement `com.apple.developer.applesignin`; `AppleIdentity` (sheet Apple, nonce từ server), `AuthRepository.signInWithApple`, banner lỗi ở hai màn, Apple ID chưa có tài khoản từ Đăng nhập thì chuyển sang Tạo tài khoản; tài khoản Apple mới bỏ bước xác thực email. Web admin: chú thích cờ Apple; board AdConfig, AdConfigEdit, pattern A.
+  - Owner: đặt `APPLE_OAUTH_CLIENT_IDS=com.vanhuy.freeva` trên server; bật Sign in with Apple cho App ID; bật cờ `apple_sign_in` 100%.
+- Còn lại trước App Store: thu hồi token Apple khi xoá tài khoản (cần khoá `.p8`).
+
 ### MOB-P6-005 / BE-P6-003 — Chọn tiền tệ trước câu thu nhập và mục tiêu trong onboarding
 - Status: done — 2026-12-11 (PR #175, merge `15d6930`)
 - Module: 01, 02

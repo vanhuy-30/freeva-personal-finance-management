@@ -82,13 +82,13 @@ Mở khoá hằng ngày: màn Mở khoá ở hàng mẫu (avatar chữ cái, "Ch
 | Việc | Ghi chú |
 |---|---|
 | Link xác thực email và đặt lại mật khẩu mở thẳng app | Chốt 2026-10-23: bỏ nhập mã 64 ký tự trên UI; backend gửi một link, người dùng bấm trong mail. Làm ở `BE-P2-016` / `MOB-P2-016` (2026-11-27): link HTTPS tới trang web, reset mở app bằng `freeva://`; Universal/App Links chờ domain. |
-| Google, Apple trên mobile | ADR 010 đã có, mobile chưa làm. |
+| Google, Apple trên mobile | Apple xong ở `MOB-P6-006` (2026-12-12): chỉ iPhone, khi cờ `apple_sign_in` bật 100%; cờ tắt thì nút báo "Sắp có". Từ A1.2 tạo được tài khoản (có dòng điều khoản); từ Đăng nhập, Apple ID chưa có tài khoản thì chuyển sang A1.2 với banner "Apple ID này chưa có tài khoản Freeva. Bấm Tiếp tục với Apple để tạo." Email đã có tài khoản mật khẩu: banner "Email này đã có tài khoản Freeva. Hãy đăng nhập bằng email và mật khẩu." (không gộp tài khoản). Tài khoản Apple mới bỏ bước xác thực email. Google chưa làm. |
 | Ngân sách tháng (A1.5) | Xong: `PUT /budgets/current` nếu chưa có ngân sách, không thì giữ `budgetDraftMinor` (`BE-P2-E02`). |
 | PIN không còn bắt buộc ngay sau đăng nhập | App hiện bắt đặt PIN; đổi thành bước gợi ý có "Để sau", luôn có màn nhập lại PIN. |
 | Ô "nhập lại mật khẩu" | Giữ (2026-10-23), như app hiện tại. |
 | Quy tắc chữ + số | Xong ở backend + mobile (`DS-P2-004`, 2026-10-23). |
 | Xác thực email không bắt buộc | Backend đã cho đăng nhập trước khi xác nhận (ADR 009); mobile cho đi tiếp sau A2.3; nơi xác nhận lại ở Cá nhân → Hồ sơ (`MOB-P2-017`, board G · 2c). |
-| Lưu đồng ý điều khoản | Cần ghi lại thời điểm và phiên bản điều khoản khi đăng ký email (Google/Apple: dòng chữ ở A1.2). |
+| Lưu đồng ý điều khoản | Email: lưu từ `DS-P2-004`. Google/Apple: tài khoản mới lưu thời điểm và phiên bản khi đăng ký từ A1.2 (`MOB-P6-006`). |
 | Câu trả lời A1.3–A1.4 | Xong (A2a): `User.onboardingGoals/trackingHabit/reviewCadence`, `PATCH /api/v1/profile/onboarding`, mọi trường tuỳ chọn. Mục tiêu "Quản lý khoản nợ" đưa khối Thẻ tín dụng lên đầu Tổng quan; các mục tiêu khác chưa có khối (chưa thiết kế, owner chốt giữ nguyên 2026-10-29). Đọc lại qua `GET /profile` và có trong `GET /account/export` (`BE-P2-012`, 2026-10-30); số ngân sách đầu lưu thêm trên user. |
 | Chế độ khách | **Chưa làm** — cần dữ liệu cục bộ và gộp khi đăng ký; quyết định sau. |
 | Copy l10n | Toàn bộ chuỗi trên thay chuỗi `auth*`, `onboarding*` hiện có trong `app_vi.arb` / `app_en.arb`. |

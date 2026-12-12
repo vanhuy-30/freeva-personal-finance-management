@@ -71,6 +71,8 @@ export class AppConfigService {
     if (!isFlagKey(key)) throw new AppConfigError('CONFIG_KEY_UNKNOWN');
     const state = parseFlagState(input);
     await this.repository.saveFlag({ key, state, expectedVersion: input.version, actorId });
+    // The public config carries the sign-in flags (MOB-P6-006).
+    this.reader.invalidate();
     return this.forStaff();
   }
 

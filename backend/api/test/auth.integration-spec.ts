@@ -175,6 +175,7 @@ describe('BE-P1-001 / BE-P1-002 HTTP + PostgreSQL', () => {
         provider,
         idToken: 'signed-token-fixture',
         challengeToken,
+        termsAccepted: true,
       };
       const results = await Promise.all([
         request('auth/oauth/login', body),
@@ -189,6 +190,8 @@ describe('BE-P1-001 / BE-P1-002 HTTP + PostgreSQL', () => {
       });
       expect(user.passwordHash).toBeNull();
       expect(user.emailVerifiedAt).not.toBeNull();
+      expect(user.termsVersion).toBe(TERMS_VERSION);
+      expect(login.body.created).toBe(true);
       expect(
         (await request('sessions', undefined, login.body.accessToken, 'GET'))
           .status,
@@ -202,15 +205,15 @@ describe('BE-P1-001 / BE-P1-002 HTTP + PostgreSQL', () => {
           .status,
       ).toBe(401);
       // Returning Apple users may have no email; stable subject remains authoritative.
+      // Signing in again needs no terms flag and creates nothing.
       oauthVerify.mockResolvedValue({ provider, subject: 'subject' });
-      expect(
-        (
-          await request('auth/oauth/login', {
-            ...body,
-            challengeToken: await oauthChallenge(provider),
-          })
-        ).status,
-      ).toBe(200);
+      const again = await request('auth/oauth/login', {
+        provider,
+        idToken: 'signed-token-fixture',
+        challengeToken: await oauthChallenge(provider),
+      });
+      expect(again.status).toBe(200);
+      expect(again.body.created).toBe(false);
       expect(await prisma.user.count()).toBe(1);
     },
   );
@@ -264,26 +267,45 @@ describe('BE-P1-001 / BE-P1-002 HTTP + PostgreSQL', () => {
     const original = await prisma.user.findUniqueOrThrow({
       where: { email: 'owner@example.test' },
     });
-    for (const identity of [
-      { provider: 'google', subject: 'different', email: original.email },
-      { provider: 'apple', subject: 'unverified' },
-    ]) {
+    for (const [identity, status, code] of [
+      [{ provider: 'google', subject: 'different', email: original.email }, 409, 'OAUTH_EMAIL_IN_USE'],
+      [{ provider: 'apple', subject: 'unverified' }, 401, 'INVALID_CREDENTIALS'],
+    ] as const) {
       oauthVerify.mockResolvedValue(identity);
-      expect(
-        (
-          await request('auth/oauth/login', {
-            provider: identity.provider,
-            idToken: 'fixture',
-            challengeToken: await oauthChallenge(identity.provider),
-          })
-        ).status,
-      ).toBe(401);
+      const result = await request('auth/oauth/login', {
+        provider: identity.provider,
+        idToken: 'fixture',
+        challengeToken: await oauthChallenge(identity.provider),
+        termsAccepted: true,
+      });
+      expect([result.status, result.body.error.code]).toEqual([status, code]);
     }
     expect(await prisma.oAuthIdentity.count()).toBe(0);
     expect(await prisma.authSession.count()).toBe(0);
     expect(
       await prisma.user.findUnique({ where: { id: original.id } }),
     ).toEqual(original);
+  });
+
+  it('MOB-P6-006 a new OAuth account needs the terms; the session keeps the device', async () => {
+    oauthVerify.mockResolvedValue({ provider: 'apple', subject: 'new', email: 'apple@example.test' });
+    const device = { id: '6f1d2a8e-6a0b-4c1e-9a55-2f7b1c3d4e5f', name: 'iPhone 17', platform: 'ios', osVersion: '26.1' };
+    const refused = await request('auth/oauth/login', {
+      provider: 'apple', idToken: 'fixture', challengeToken: await oauthChallenge('apple'), device,
+    });
+    expect([refused.status, refused.body.error.code]).toEqual([409, 'OAUTH_TERMS_REQUIRED']);
+    expect(await prisma.user.count()).toBe(0);
+    expect(await prisma.oAuthChallenge.count()).toBe(0);
+    for (let i = 0; i < 2; i++) {
+      const login = await request('auth/oauth/login', {
+        provider: 'apple', idToken: 'fixture', challengeToken: await oauthChallenge('apple'), termsAccepted: true, device,
+      });
+      expect(login.status).toBe(200);
+      expect(login.body.created).toBe(i === 0);
+    }
+    const sessions = await prisma.authSession.findMany();
+    expect(sessions).toHaveLength(1);
+    expect([sessions[0].deviceName, sessions[0].platform]).toEqual(['iPhone 17', 'ios']);
   });
 
   it('BE-P1-003 validates DTO, provider binding and expiry before verifier, rate limits challenge requests', async () => {
@@ -343,6 +365,7 @@ describe('BE-P1-001 / BE-P1-002 HTTP + PostgreSQL', () => {
           provider: 'google',
           idToken: 'fixture',
           challengeToken,
+          termsAccepted: true,
         }),
       ),
     );
@@ -1088,6 +1111,7 @@ describe('BE-P1-001 / BE-P1-002 HTTP + PostgreSQL', () => {
             provider: 'google',
             idToken: 'fixture',
             challengeToken,
+            termsAccepted: true,
           })
         ).status,
       ).toBe(503);

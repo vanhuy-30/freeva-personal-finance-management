@@ -1,4 +1,10 @@
+import 'dart:io';
+
 import 'package:injectable/injectable.dart';
+
+import '../../../core/di/injection.dart';
+import '../../../core/feature_flags/feature_flag_service.dart';
+import '../../server_config/domain/server_config.dart';
 
 import '../../../core/analytics/analytics_service.dart';
 import '../../notifications/domain/notification_use_cases.dart';
@@ -22,5 +28,10 @@ abstract class AuthPresentationModule {
     alerts: alerts,
     analytics: analytics,
     notifications: notifications,
+    // Read on each build, through getIt: the flag service sits on the server
+    // config, which itself watches this view model.
+    appleSignIn: () =>
+        Platform.isIOS &&
+        getIt<FeatureFlagService>().isEnabled(FeatureFlags.appleSignIn),
   );
 }

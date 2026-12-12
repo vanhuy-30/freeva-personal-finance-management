@@ -53,6 +53,8 @@ class _SetupPageState extends State<SetupPage> {
       limits: getIt<AppLimitsSource>(),
       today: widget.today,
     );
+    // An Apple account's email is verified already (MOB-P6-006).
+    if (widget.model.emailVerifiedAtSignUp) _step = SetupStep.goals;
     unawaited(_answers.load());
     getIt<SettingsViewModel>().beginOnboarding();
   }

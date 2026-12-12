@@ -25,6 +25,19 @@ abstract class AuthViewModel extends ChangeNotifier {
   String get email;
   AuthNotice? get notice;
   Future<void> login(String email, String password);
+
+  /// MOB-P6-006: whether "Tiếp tục với Apple" signs in (iPhone and the
+  /// `apple_sign_in` flag on); otherwise the button says "Sắp có".
+  bool get appleSignInAvailable;
+
+  /// Signs in with Apple. [signUp]: from Tạo tài khoản, where the terms note
+  /// is shown, so a new account may be made. From Đăng nhập, an Apple ID
+  /// without an account moves to Tạo tài khoản with a note.
+  Future<void> signInWithApple({required bool signUp});
+
+  /// The account was just made with Apple: its email is already verified, so
+  /// setup starts at the questions.
+  bool get emailVerifiedAtSignUp;
   Future<void> register(
     String email,
     String password,
@@ -107,8 +120,10 @@ class DefaultAuthViewModel extends AuthViewModel {
     this.alerts,
     this.analytics,
     this.notifications,
-  });
+    bool Function()? appleSignIn,
+  }) : _appleSignIn = appleSignIn ?? (() => false);
   final AuthUseCases _useCases;
+  final bool Function() _appleSignIn;
   final SettingsUseCases? settings;
   final SessionAlertNotifier? alerts;
   final AnalyticsService? analytics;
@@ -124,6 +139,37 @@ class DefaultAuthViewModel extends AuthViewModel {
   @override
   String? name;
   String _resetToken = '';
+
+  @override
+  bool get appleSignInAvailable => _appleSignIn();
+
+  @override
+  bool emailVerifiedAtSignUp = false;
+
+  @override
+  Future<void> signInWithApple({required bool signUp}) async {
+    await _run(() => _useCases.signInWithApple(termsAccepted: signUp), (
+      created,
+    ) {
+      succeeded = true;
+      emailVerifiedAtSignUp = created;
+      stage = created ? AuthStage.setup : AuthStage.unlocked;
+      hasPin = false;
+    });
+    switch (failure?.code) {
+      // Closing Apple's sheet is not an error.
+      case AuthError.cancelled:
+        failure = null;
+        notifyListeners();
+      // Same Apple sheet again from Tạo tài khoản makes the account; the
+      // failure stays as the note there.
+      case AuthError.termsRequired:
+        step = AuthStep.signUp;
+        notifyListeners();
+      default:
+        if (succeeded && stage == AuthStage.unlocked) await _noticeSessions();
+    }
+  }
 
   @override
   Future<void> login(String value, String password) async {
@@ -142,6 +188,7 @@ class DefaultAuthViewModel extends AuthViewModel {
       succeeded = true;
       stage = firstRun ? AuthStage.setup : AuthStage.unlocked;
       hasPin = false;
+      emailVerifiedAtSignUp = false;
     },
   );
 
@@ -300,6 +347,7 @@ class DefaultAuthViewModel extends AuthViewModel {
     hasPin = false;
     name = null;
     _resetToken = '';
+    emailVerifiedAtSignUp = false;
   }
 
   @override

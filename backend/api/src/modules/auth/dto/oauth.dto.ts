@@ -1,4 +1,15 @@
-import { IsIn, IsString, Matches, MaxLength, MinLength } from 'class-validator';
+import { Type } from 'class-transformer';
+import {
+  IsBoolean,
+  IsIn,
+  IsOptional,
+  IsString,
+  Matches,
+  MaxLength,
+  MinLength,
+  ValidateNested,
+} from 'class-validator';
+import { SessionDeviceDto } from './auth.dto';
 import type { OAuthProvider } from '../domain/oauth';
 
 export class OAuthChallengeDto {
@@ -15,4 +26,15 @@ export class OAuthLoginDto extends OAuthChallengeDto {
   @MinLength(1)
   @MaxLength(16384)
   idToken!: string;
+
+  /** Set when the person saw the terms note (Tạo tài khoản). A first
+   *  sign-in without it creates nothing and answers OAUTH_TERMS_REQUIRED. */
+  @IsOptional()
+  @IsBoolean()
+  termsAccepted?: boolean;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => SessionDeviceDto)
+  device?: SessionDeviceDto;
 }

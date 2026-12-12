@@ -974,6 +974,8 @@
   "authConfirmNewPassword": "Nhập lại mật khẩu mới",
   "authSaveAndLogin": "Lưu và đăng nhập",
   "authSocialSoon": "Sắp có",
+  "authAppleEmailInUse": "Email này đã có tài khoản Freeva. Hãy đăng nhập bằng email và mật khẩu.",
+  "authAppleNoAccount": "Apple ID này chưa có tài khoản Freeva. Bấm Tiếp tục với Apple để tạo.",
   "passwordWeak": "Chưa đủ",
   "passwordGood": "Khá tốt",
   "passwordStrong": "Rất chắc chắn",

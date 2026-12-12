@@ -50,6 +50,17 @@ enum AuthError {
 
   /// WA-P7-E01: staff locked the account; sign-in is refused until they unlock it.
   accountLocked,
+
+  /// MOB-P6-006: the person closed the Apple sheet. Nothing to say.
+  cancelled,
+
+  /// MOB-P6-006: the Apple ID's email already has a Freeva account (signed up
+  /// with a password); accounts are never merged.
+  emailInUse,
+
+  /// MOB-P6-006: no Freeva account for this Apple ID yet, and the sign-in
+  /// came from a screen without the terms note.
+  termsRequired,
 }
 
 class AuthFailure {
@@ -92,6 +103,13 @@ class AuthSession {
 
 abstract class AuthRepository {
   Future<Either<AuthFailure, AuthStage>> restore();
+
+  /// MOB-P6-006: signs in with Apple; right(true) when this created the
+  /// account. [termsAccepted] is sent only from Tạo tài khoản, where the terms
+  /// note is shown.
+  Future<Either<AuthFailure, bool>> signInWithApple({
+    required bool termsAccepted,
+  });
   Future<Either<AuthFailure, Unit>> submit(
     AuthAction action,
     Map<String, String> fields,

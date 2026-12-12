@@ -192,7 +192,7 @@ Bề mặt mới: `POST /api/v1/auth/oauth/challenges`, `POST /api/v1/auth/oauth
 - Account takeover qua email: không tự link/merge; subject là khóa ổn định, email verified chỉ dùng lúc tạo user mới. Email trùng bị từ chối.
 - DoS/JWKS outage: IP rate limit dùng DB, giới hạn JWT 16 KiB, JWKS timeout/cache/cooldown; 503 khi unavailable. Edge abuse và proxy topology vẫn cần review trước production.
 - Disclosure: không log JWT/challenge/nonce/subject, không lưu provider token/name/avatar; audit chỉ UUID/action. Google/Apple là bên xác thực thứ ba.
-- Residual: chưa live provider smoke, chưa mobile SDK; provider consent revoke không tự thu hồi Freeva session, chưa linking/recovery OAuth-only. Session hết hạn 7 ngày và có API revoke.
+- Residual: chưa live provider smoke; mobile có Apple từ `MOB-P6-006` (Google chưa). Mã 409 `OAUTH_EMAIL_IN_USE` chỉ trả khi provider đã xác minh email của người gọi, nên không dùng để dò email. Chưa thu hồi token Apple khi xoá tài khoản (Apple yêu cầu trước khi lên App Store); provider consent revoke không tự thu hồi Freeva session, chưa linking/recovery OAuth-only. Session hết hạn 7 ngày và có API revoke.
 
 Dependency audit 2026-09-24 được `SEC-P1-001` rà lại ngày 2026-10-12. Không advisory JOSE. Chi tiết vá và residual: [security-test-phase1.md](security-test-phase1.md).
 

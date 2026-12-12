@@ -64,4 +64,8 @@ String authFailureText(S s, AuthFailure failure) => switch (failure.code) {
   ),
   AuthError.expired => s.authExpired,
   AuthError.accountLocked => s.authAccountLocked,
+  AuthError.emailInUse => s.authAppleEmailInUse,
+  AuthError.termsRequired => s.authAppleNoAccount,
+  // Never shown: the view model drops it (the person closed Apple's sheet).
+  AuthError.cancelled => s.authUnavailable,
 };

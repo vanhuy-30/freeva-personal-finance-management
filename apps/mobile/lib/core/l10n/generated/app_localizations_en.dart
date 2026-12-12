@@ -3027,6 +3027,14 @@ class SEn extends S {
   String get authSocialSoon => 'Coming soon';
 
   @override
+  String get authAppleEmailInUse =>
+      'This email already has a Freeva account. Sign in with your email and password.';
+
+  @override
+  String get authAppleNoAccount =>
+      'This Apple ID has no Freeva account yet. Tap Continue with Apple to create one.';
+
+  @override
   String get passwordWeak => 'Not enough yet';
 
   @override

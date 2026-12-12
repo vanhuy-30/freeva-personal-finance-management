@@ -46,7 +46,11 @@ class ServerConfigRepositoryImpl implements ServerConfigRepository {
   Future<Either<AuthFailure, ServerConfig>> fetchPublic() async {
     try {
       final json = await _publicApi.request('GET', 'app-config/public');
-      return right(ServerConfig.fromJson({...json, 'flags': const {}}));
+      // Only the sign-in flags are public (MOB-P6-006); an older server sends
+      // none.
+      return right(
+        ServerConfig.fromJson({...json, 'flags': json['flags'] ?? const {}}),
+      );
     } on AuthFailure catch (failure) {
       return left(failure);
     } on FormatException {

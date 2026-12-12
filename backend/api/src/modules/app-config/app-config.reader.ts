@@ -1,5 +1,11 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { effectiveValue, type ConfigValue } from './domain/app-config';
+
+/**
+ * MOB-P6-006: flags a person needs before signing in (the sign-in buttons). There is no user
+ * yet, so each is on only when staff turned it on for everyone (100 %).
+ */
+export const PUBLIC_FLAGS = ['apple_sign_in', 'google_sign_in'] as const;
 import { CONFIG_DEFINITIONS, type ConfigKey, type ConfigValueOf } from './domain/app-config-registry';
 import { APP_CONFIG_REPOSITORY, type AppConfigRepository } from './domain/app-config.repository';
 
@@ -12,7 +18,12 @@ import { APP_CONFIG_REPOSITORY, type AppConfigRepository } from './domain/app-co
 export class AppConfigReader {
   static readonly TTL_MS = 30_000;
 
-  private cache: { at: number; version: number; values: Record<ConfigKey, ConfigValue> } | null = null;
+  private cache: {
+    at: number;
+    version: number;
+    values: Record<ConfigKey, ConfigValue>;
+    flags: Record<(typeof PUBLIC_FLAGS)[number], boolean>;
+  } | null = null;
 
   /** Replaced in tests. */
   clock: () => number = Date.now;
@@ -29,11 +40,15 @@ export class AppConfigReader {
 
   /**
    * Config values for anyone, signed in or not (`GET /api/v1/app-config/public`): product
-   * numbers only, no flags and nothing about a user, so sign-up screens can show the rules.
+   * numbers, the [PUBLIC_FLAGS] and nothing about a user, so sign-up screens can show the rules.
    */
-  async published(): Promise<{ version: number; config: Record<ConfigKey, ConfigValue> }> {
-    const { version, values } = await this.load();
-    return { version, config: values };
+  async published(): Promise<{
+    version: number;
+    config: Record<ConfigKey, ConfigValue>;
+    flags: Record<(typeof PUBLIC_FLAGS)[number], boolean>;
+  }> {
+    const { version, values, flags } = await this.load();
+    return { version, config: values, flags };
   }
 
   private async load() {
@@ -45,7 +60,12 @@ export class AppConfigReader {
     for (const [key, definition] of Object.entries(CONFIG_DEFINITIONS) as [ConfigKey, (typeof CONFIG_DEFINITIONS)[ConfigKey]][]) {
       values[key] = effectiveValue(definition, rows.get(key)).value;
     }
-    this.cache = { at: this.clock(), version: snapshot.version, values };
+    const flags = {} as Record<(typeof PUBLIC_FLAGS)[number], boolean>;
+    for (const key of PUBLIC_FLAGS) {
+      const row = snapshot.flags.find((flag) => flag.key === key);
+      flags[key] = !!row?.enabled && row.percentage >= 100;
+    }
+    this.cache = { at: this.clock(), version: snapshot.version, values, flags };
     return this.cache;
   }
 

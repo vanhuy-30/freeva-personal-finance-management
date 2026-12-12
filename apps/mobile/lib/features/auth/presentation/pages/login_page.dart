@@ -128,7 +128,11 @@ class _LoginPageState extends State<LoginPage> {
         SocialSignInButton(
           provider: SocialProvider.apple,
           label: s.authContinueApple,
-          onPressed: _soon,
+          onPressed: !model.appleSignInAvailable
+              ? _soon
+              : idle
+              ? () => model.signInWithApple(signUp: false)
+              : null,
         ),
       ],
     );
