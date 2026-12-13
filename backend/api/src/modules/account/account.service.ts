@@ -1,10 +1,14 @@
 import { BadRequestException, Inject, Injectable } from '@nestjs/common';
+import { OAuthService } from '../auth/oauth.service';
 import { AccountPrivacyError } from './domain/account-privacy';
 import { ACCOUNT_REPOSITORY, type AccountRepository } from './domain/account.repository';
 
 @Injectable()
 export class AccountService {
-  constructor(@Inject(ACCOUNT_REPOSITORY) private readonly accounts: AccountRepository) {}
+  constructor(
+    @Inject(ACCOUNT_REPOSITORY) private readonly accounts: AccountRepository,
+    private readonly oauth: OAuthService,
+  ) {}
 
   async export(userId: string) {
     const snapshot = await this.accounts.exportForUser(userId);
@@ -13,8 +17,9 @@ export class AccountService {
   }
 
   async remove(userId: string): Promise<void> {
-    const deleted = await this.accounts.deleteAccount(userId);
-    if (!deleted) throw new AccountPrivacyError('SESSION_INVALID');
+    const tokens = await this.accounts.deleteAccount(userId);
+    if (!tokens) throw new AccountPrivacyError('SESSION_INVALID');
+    await this.oauth.revokeStored(tokens);
   }
 
   /** BE-P2-102: the confirm page shows whose account will go, masked. */
@@ -26,7 +31,9 @@ export class AccountService {
 
   /** BE-P2-102: same deletion as `DELETE /v1/account`, proven by the emailed link instead of a session. */
   async removeByToken(tokenHash: string): Promise<void> {
-    if (!(await this.accounts.deleteAccountByToken(tokenHash))) throw invalidToken();
+    const tokens = await this.accounts.deleteAccountByToken(tokenHash);
+    if (!tokens) throw invalidToken();
+    await this.oauth.revokeStored(tokens);
   }
 }
 

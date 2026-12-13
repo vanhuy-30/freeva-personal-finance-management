@@ -717,11 +717,15 @@ enum OAuthProvider {
 }
 
 model OAuthIdentity {
-  id       String        @id @default(uuid()) @db.Uuid
-  provider OAuthProvider
-  subject  String        @db.VarChar(255)
-  userId   String        @db.Uuid
-  user     User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id                    String        @id @default(uuid()) @db.Uuid
+  provider              OAuthProvider
+  subject               String        @db.VarChar(255)
+  userId                String        @db.Uuid
+  user                  User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// BE-P6-004: Apple refresh token, AES-GCM with AUTH_SECRET_KEY; revoked when the account is deleted.
+  refreshTokenEncrypted String?       @db.Text
+  /// Client ID the refresh token was issued to (the app's bundle ID).
+  clientId              String?       @db.VarChar(255)
 
   @@unique([provider, subject])
   @@unique([userId, provider])

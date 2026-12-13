@@ -9,6 +9,7 @@ import { pinoRedactOptions } from '../src/core/logging/pino-redact';
 import { PrismaModule } from '../src/infrastructure/prisma/prisma.module';
 import { PrismaService } from '../src/infrastructure/prisma/prisma.service';
 import { AccountModule } from '../src/modules/account/account.module';
+import { AppleTokens } from '../src/modules/auth/infrastructure/apple-tokens';
 import { AuthCrypto } from '../src/modules/auth/infrastructure/auth-crypto';
 import { AuthMailWorker } from '../src/modules/auth/infrastructure/auth-mail.worker';
 import { purgeAuditEvents } from './support/audit-purge';
@@ -240,6 +241,38 @@ describe('BE-P1-010 HTTP + PostgreSQL', () => {
     expect((await request('POST', '/export')).status).toBe(401);
     expect((await request('DELETE', '')).status).toBe(401);
     for (const secret of [token, note, ownerEmail]) expect(logs).not.toContain(secret);
+  });
+
+  it('BE-P6-004 revokes the stored Apple token once the account is deleted', async () => {
+    const apple = app.get(AppleTokens);
+    const revoke = jest.spyOn(apple, 'revoke').mockResolvedValue(true);
+    try {
+      await prisma.oAuthIdentity.create({
+        data: {
+          userId: owner, provider: 'apple', subject: `apple-${owner}`, clientId: 'com.vanhuy.freeva',
+          refreshTokenEncrypted: app.get(AuthCrypto).encrypt('apple-refresh-secret'),
+        },
+      });
+      expect((await request('DELETE', '')).status).toBe(204);
+      expect(revoke).toHaveBeenCalledWith('com.vanhuy.freeva', 'apple-refresh-secret');
+      expect(await prisma.oAuthIdentity.count({ where: { userId: owner } })).toBe(0);
+      expect(logs).not.toContain('apple-refresh-secret');
+
+      revoke.mockClear().mockResolvedValue(false);
+      const next = await user();
+      await prisma.oAuthIdentity.create({
+        data: {
+          userId: next.id, provider: 'apple', subject: `apple-${next.id}`, clientId: 'com.vanhuy.freeva',
+          refreshTokenEncrypted: app.get(AuthCrypto).encrypt('apple-refresh-2'),
+        },
+      });
+      // Apple refusing the revoke does not bring the account back.
+      expect((await request('DELETE', '', next.bearer)).status).toBe(204);
+      expect(revoke).toHaveBeenCalledTimes(1);
+      expect(await prisma.user.findUnique({ where: { id: next.id } })).toBeNull();
+    } finally {
+      revoke.mockRestore();
+    }
   });
 
   it('still deletes when schema meta is missing and does not export', async () => {

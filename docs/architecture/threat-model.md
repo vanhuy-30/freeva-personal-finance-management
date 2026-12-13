@@ -191,8 +191,8 @@ Bề mặt mới: `POST /api/v1/auth/oauth/challenges`, `POST /api/v1/auth/oauth
 - Replay/login mix-up: challenge server gắn provider, expiry 5 phút; consume atomically cùng session. Client phải gắn challenge vào đúng attempt, dùng state/PKCE theo provider SDK.
 - Account takeover qua email: không tự link/merge; subject là khóa ổn định, email verified chỉ dùng lúc tạo user mới. Email trùng bị từ chối.
 - DoS/JWKS outage: IP rate limit dùng DB, giới hạn JWT 16 KiB, JWKS timeout/cache/cooldown; 503 khi unavailable. Edge abuse và proxy topology vẫn cần review trước production.
-- Disclosure: không log JWT/challenge/nonce/subject, không lưu provider token/name/avatar; audit chỉ UUID/action. Google/Apple là bên xác thực thứ ba.
-- Residual: chưa live provider smoke; mobile có Apple từ `MOB-P6-006` (Google chưa). Mã 409 `OAUTH_EMAIL_IN_USE` chỉ trả khi provider đã xác minh email của người gọi, nên không dùng để dò email. Chưa thu hồi token Apple khi xoá tài khoản (Apple yêu cầu trước khi lên App Store); provider consent revoke không tự thu hồi Freeva session, chưa linking/recovery OAuth-only. Session hết hạn 7 ngày và có API revoke.
+- Disclosure: không log JWT/challenge/nonce/subject, không lưu provider name/avatar; provider token chỉ lưu refresh token Apple, mã hoá AES-GCM bằng `AUTH_SECRET_KEY`, để huỷ khi xoá tài khoản (`BE-P6-004`); audit chỉ UUID/action. Google/Apple là bên xác thực thứ ba.
+- Residual: chưa live provider smoke; mobile có Apple từ `MOB-P6-006` (Google chưa). Mã 409 `OAUTH_EMAIL_IN_USE` chỉ trả khi provider đã xác minh email của người gọi, nên không dùng để dò email. Xoá tài khoản huỷ token Apple sau khi commit (`BE-P6-004`); huỷ lỗi chỉ ghi log (không token), không thử lại; tài khoản Apple chưa đăng nhập lại từ khi có khoá `.p8` thì không có token để huỷ. Khoá `.p8` chỉ ở biến môi trường host; provider consent revoke không tự thu hồi Freeva session, chưa linking/recovery OAuth-only. Session hết hạn 7 ngày và có API revoke.
 
 Dependency audit 2026-09-24 được `SEC-P1-001` rà lại ngày 2026-10-12. Không advisory JOSE. Chi tiết vá và residual: [security-test-phase1.md](security-test-phase1.md).
 

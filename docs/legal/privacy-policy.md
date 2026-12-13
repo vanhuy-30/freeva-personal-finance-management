@@ -54,6 +54,7 @@ Khi tính năng đăng nhập Google hoặc Apple được triển khai, chúng 
 - Mã định danh tài khoản do nhà cung cấp cấp.
 - Địa chỉ email được nhà cung cấp chia sẻ.
 - Địa chỉ email chuyển tiếp do Apple tạo nếu bạn chọn ẩn email.
+- Với đăng nhập Apple: mã do Apple cấp để Freeva yêu cầu Apple huỷ liên kết đăng nhập khi bạn xoá tài khoản. Mã này được mã hoá và bị xoá cùng tài khoản.
 
 Chúng tôi không nhận mật khẩu Google hoặc Apple của bạn.
 

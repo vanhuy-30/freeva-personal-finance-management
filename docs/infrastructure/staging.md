@@ -68,6 +68,8 @@ Staff token cho form lookup: nhập tay trên UI khi gọi API; không nhúng v�
 | `ANDROID_CERT_SHA256` | Vercel (web) | Fingerprint SHA-256 chứng chỉ ký Android (Play App Signing, thêm key upload khi test), cách nhau dấu phẩy. Trống thì `assetlinks.json` rỗng, link không mở thẳng app Android |
 | `SENTRY_DSN` | Render và Vercel (server) | `INF-P1-001`. Không commit. Trống = không gửi crash |
 | `NEXT_PUBLIC_SENTRY_DSN` | Vercel | Chỉ crash trình duyệt admin. Write key, vẫn không commit |
+| `APPLE_OAUTH_CLIENT_IDS` | Render | `com.vanhuy.freeva`. Trống = tắt đăng nhập Apple (`MOB-P6-006`) |
+| `APPLE_SIGN_IN_TEAM_ID`, `APPLE_SIGN_IN_KEY_ID`, `APPLE_SIGN_IN_PRIVATE_KEY_BASE64` | Render | `BE-P6-004`. Khoá `.p8` để huỷ token Apple khi xoá tài khoản; cách tạo ở [Sign in with Apple](#sign-in-with-apple-be-p6-004). Không commit. Trống = vẫn đăng nhập được, không lưu và không huỷ token |
 
 Template local: [backend/api/.env.example](../../backend/api/.env.example), [apps/web-admin/.env.example](../../apps/web-admin/.env.example).
 
@@ -88,6 +90,19 @@ Vercel còn hai project: **web-admin** và **web** (trang chính). Mỗi project
 `BE-P1-001` / `BE-P1-002` / `MOB-P1-001`: trước deploy đặt `AUTH_SECRET_KEY` (64 hex, giữ ổn định), `MAIL_PROVIDER=resend`, `MAIL_FROM="Freeva <onboarding@resend.dev>"`, `SMTP_PORT=2465` và secret `RESEND_API_KEY`. Blueprint có preset nhưng service hiện hữu vẫn cần kiểm tra Environment sau sync. Sender mặc định chỉ gửi đến email tài khoản Resend; xem [cấu hình và checklist E2E](email.md).
 
 SMTP staging bắt buộc TLS; migrate trước start. Free instance ngủ làm outbox gửi chậm; job giữ đến expiry và retry khi app chạy. Rate limit lấy socket IP mặc định, có thể gom nhiều user sau proxy; kiểm chứng trusted proxy topology trước thay cấu hình. Xem [ADR 009](../architecture/adr/009-email-auth-sessions.md).
+
+## Sign in with Apple (`BE-P6-004`)
+
+Apple yêu cầu app có xoá tài khoản thì phải huỷ token Sign in with Apple của người đó. Server cần khoá `.p8` để làm việc này.
+
+1. developer.apple.com → Certificates, Identifiers & Profiles → **Keys** → **+**.
+2. Đặt tên (ví dụ `Freeva Sign in with Apple`), tick **Sign in with Apple** → **Configure** → Primary App ID `com.vanhuy.freeva` → Save → Continue → Register.
+3. **Download** file `AuthKey_<KEYID>.p8`. Apple chỉ cho tải một lần: cất bản sao ở nơi an toàn (trình quản lý mật khẩu). Không để trong repo.
+4. Ghi lại **Key ID** (10 ký tự, trên trang khoá) và **Team ID** (trang Membership của team chứa app Freeva, `2JR7MV87X6`).
+5. Trên máy: `base64 -i AuthKey_<KEYID>.p8 | tr -d '\n' | pbcopy` (chép vào clipboard, không in ra màn hình).
+6. Render → service API → Environment: `APPLE_SIGN_IN_TEAM_ID`, `APPLE_SIGN_IN_KEY_ID`, `APPLE_SIGN_IN_PRIVATE_KEY_BASE64` (dán từ bước 5). Save → service deploy lại.
+
+Sau đó mỗi lần đăng nhập Apple, server đổi mã một lần của Apple lấy refresh token, mã hoá bằng `AUTH_SECRET_KEY` rồi lưu; xoá tài khoản (từ app hay link email) thì gửi Apple huỷ token. Tài khoản Apple đăng nhập trước khi có khoá chỉ có token từ lần đăng nhập kế tiếp. Đổi `AUTH_SECRET_KEY` làm token đã lưu không đọc được (lần đăng nhập sau sẽ lưu lại). Lộ khoá: revoke khoá trên trang Keys, tạo khoá mới, thay ba biến.
 
 ## Crash monitoring (`INF-P1-001`)
 

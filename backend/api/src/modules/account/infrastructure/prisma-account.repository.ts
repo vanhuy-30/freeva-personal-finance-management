@@ -4,6 +4,7 @@ import { PrismaService } from '../../../infrastructure/prisma/prisma.service';
 import { toAccountExport } from '../domain/account-export';
 import { AccountPrivacyError } from '../domain/account-privacy';
 import type { AccountRepository } from '../domain/account.repository';
+import type { StoredProviderToken } from '../../auth/domain/oauth';
 
 const order = [{ createdAt: 'asc' as const }, { id: 'asc' as const }];
 const options = { timeout: 15_000 };
@@ -50,13 +51,13 @@ export class PrismaAccountRepository implements AccountRepository {
   deleteAccountByToken(tokenHash: string) {
     return this.prisma.$transaction(async tx => {
       const token = await tx.authToken.findUnique({ where: { tokenHash } });
-      if (!token || token.purpose !== 'delete_account') return false;
-      if (!(await lockUser(tx, token.userId))) return false;
+      if (!token || token.purpose !== 'delete_account') return null;
+      if (!(await lockUser(tx, token.userId))) return null;
       // Re-checked under the user lock so two taps cannot both pass.
       const spent = await tx.authToken.deleteMany({
         where: { id: token.id, tokenHash, purpose: 'delete_account', expiresAt: { gt: new Date() } },
       });
-      if (spent.count !== 1) return false;
+      if (spent.count !== 1) return null;
       return this.removeAccount(tx, token.userId);
     }, options);
   }
@@ -208,8 +209,16 @@ export class PrismaAccountRepository implements AccountRepository {
     });
   }
 
-  private async removeAccount(tx: Prisma.TransactionClient, userId: string): Promise<boolean> {
-    if (!(await lockUser(tx, userId))) return false;
+  private async removeAccount(
+    tx: Prisma.TransactionClient,
+    userId: string,
+  ): Promise<StoredProviderToken[] | null> {
+    if (!(await lockUser(tx, userId))) return null;
+    // Read before the cascade removes them; revoked after commit (BE-P6-004).
+    const identities = await tx.oAuthIdentity.findMany({
+      where: { userId, refreshTokenEncrypted: { not: null }, clientId: { not: null } },
+      select: { provider: true, clientId: true, refreshTokenEncrypted: true },
+    });
     await tx.pushToken.deleteMany({ where: { userId } });
     await tx.inAppNotification.deleteMany({ where: { userId } });
     await tx.notificationPreference.deleteMany({ where: { userId } });
@@ -242,6 +251,8 @@ export class PrismaAccountRepository implements AccountRepository {
     await tx.$executeRaw`UPDATE "FeatureFlag" SET "userIds" = array_remove("userIds", ${userId}::uuid), "version" = "version" + 1, "updatedAt" = CURRENT_TIMESTAMP WHERE ${userId}::uuid = ANY("userIds")`;
     await tx.auditEvent.create({ data: audit(userId, 'user.account_delete') });
     await tx.user.delete({ where: { id: userId } });
-    return true;
+    return identities.flatMap(({ provider, clientId, refreshTokenEncrypted }) =>
+      clientId && refreshTokenEncrypted ? [{ provider, clientId, refreshTokenEncrypted }] : [],
+    );
   }
 }

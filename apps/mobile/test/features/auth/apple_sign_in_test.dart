@@ -57,6 +57,7 @@ void main() {
           'idToken': apple.idTokenValue,
           'termsAccepted': true,
           'device': device,
+          'authorizationCode': 'apple-code',
         });
         final saved = jsonDecode(vault.value!) as Map<String, dynamic>;
         expect(saved['accessToken'], 'a' * 64);
@@ -70,6 +71,14 @@ void main() {
       expect(result, right<AuthFailure, bool>(false));
       expect(api.bodies.last.containsKey('termsAccepted'), isFalse);
       expect(api.bodies.last.containsKey('device'), isFalse);
+      expect(api.bodies.last['authorizationCode'], 'apple-code');
+    });
+
+    test('without a code from Apple the sign-in still goes through', () async {
+      apple.code = null;
+      final result = await repository().signInWithApple(termsAccepted: true);
+      expect(result, right<AuthFailure, bool>(true));
+      expect(api.bodies.last.containsKey('authorizationCode'), isFalse);
     });
 
     test('a closed sheet signs in nothing', () async {
@@ -200,11 +209,13 @@ class _Apple implements AppleIdentity {
   final nonces = <String>[];
   AuthFailure? failure;
 
+  String? code = 'apple-code';
+
   @override
-  Future<String> idToken(String nonce) async {
+  Future<AppleCredential> credential(String nonce) async {
     nonces.add(nonce);
     if (failure != null) throw failure!;
-    return idTokenValue;
+    return AppleCredential(idToken: idTokenValue, authorizationCode: code);
   }
 }
 

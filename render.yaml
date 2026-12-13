@@ -53,6 +53,16 @@ services:
         value: "2465"
       - key: RESEND_API_KEY
         sync: false
+      # BE-P1-003 / MOB-P6-006: bundle ID của app (com.vanhuy.freeva); để trống thì tắt đăng nhập Apple.
+      - key: APPLE_OAUTH_CLIENT_IDS
+        sync: false
+      # BE-P6-004: khoá Sign in with Apple (.p8) để huỷ token Apple khi xoá tài khoản. Không commit giá trị thật.
+      - key: APPLE_SIGN_IN_TEAM_ID
+        sync: false
+      - key: APPLE_SIGN_IN_KEY_ID
+        sync: false
+      - key: APPLE_SIGN_IN_PRIVATE_KEY_BASE64
+        sync: false
       # INF-P1-001: DSN write key của project Sentry staging. Không commit giá trị thật.
       - key: SENTRY_DSN
         sync: false

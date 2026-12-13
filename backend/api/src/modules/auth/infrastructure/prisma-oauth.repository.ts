@@ -146,4 +146,15 @@ export class PrismaOAuthRepository implements OAuthRepository {
     }
     return null;
   }
+
+  async saveRefreshToken(
+    identity: Pick<OAuthIdentity, 'provider' | 'subject'>,
+    clientId: string,
+    refreshTokenEncrypted: string,
+  ): Promise<void> {
+    await this.prisma.oAuthIdentity.updateMany({
+      where: { provider: identity.provider, subject: identity.subject },
+      data: { clientId, refreshTokenEncrypted },
+    });
+  }
 }

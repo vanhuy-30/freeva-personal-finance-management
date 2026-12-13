@@ -49,6 +49,7 @@ export class AuthController {
   oauthLogin(@Body() body: OAuthLoginDto) {
     return this.oauth.login(body.provider, body.idToken, body.challengeToken, {
       termsAccepted: body.termsAccepted,
+      authorizationCode: body.authorizationCode,
       device: body.device && {
         id: body.device.id,
         name: body.device.name ?? null,

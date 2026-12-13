@@ -13,6 +13,7 @@ import { AuthLinkController } from './auth-link.controller';
 import { AuthService } from './auth.service';
 import { AuthGuard } from './auth.guard';
 import { AuthRateLimitGuard } from './auth-rate-limit.guard';
+import { AppleTokens } from './infrastructure/apple-tokens';
 import { AuthCrypto } from './infrastructure/auth-crypto';
 import { PrismaAuthRepository } from './infrastructure/prisma-auth.repository';
 import { AuthMailWorker } from './infrastructure/auth-mail.worker';
@@ -28,6 +29,7 @@ import { AuthMailWorker } from './infrastructure/auth-mail.worker';
     AuthGuard,
     AuthRateLimitGuard,
     AuthCrypto,
+    AppleTokens,
     AuthMailWorker,
     {
       provide: APP_LINK_SETTINGS,
@@ -37,6 +39,7 @@ import { AuthMailWorker } from './infrastructure/auth-mail.worker';
     { provide: AUTH_REPOSITORY, useClass: PrismaAuthRepository },
   ],
   // AccountModule reuses the rate limit and token hashing for web deletion (BE-P2-102).
-  exports: [AuthGuard, AuthService, AuthRateLimitGuard, AuthCrypto, AUTH_REPOSITORY],
+  // OAuthService: deletion revokes the Apple token (BE-P6-004).
+  exports: [AuthGuard, AuthService, AuthRateLimitGuard, AuthCrypto, AUTH_REPOSITORY, OAuthService],
 })
 export class AuthModule {}

@@ -106,9 +106,20 @@ export class OidcVerifier implements OAuthVerifier {
       typeof payload.email === 'string'
         ? payload.email.trim().toLowerCase()
         : undefined;
+    const clientId =
+      typeof payload.azp === 'string'
+        ? payload.azp
+        : [payload.aud]
+            .flat()
+            .find(
+              (aud): aud is string =>
+                typeof aud === 'string' &&
+                this.audiences[provider].includes(aud),
+            );
     return {
       provider,
       subject: payload.sub,
+      ...(clientId ? { clientId } : {}),
       ...(verified && email && email.length <= 254 && isEmail(email)
         ? { email }
         : {}),
