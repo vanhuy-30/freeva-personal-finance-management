@@ -1,7 +1,7 @@
 # STATUS
 
 - **Phase hiện tại:** 6 (sau v1; chờ điều kiện tiên quyết: đối tác ngân hàng hợp pháp, DPA) — Phase 0 **closed** 2026-09-21; Phase 1 **closed** 2026-10-21 (gate sổ cái); Phase 2 **closed** 2026-10-30; Phase 3 **closed** 2026-11-05; Phase 4 **closed** 2026-11-10; Phase 5 **closed** 2026-11-12. Backlog `Gate: v1` đã xong trên `develop`; chưa chạy thử trọn luồng trên thiết bị với backend thật. AI (gợi ý danh mục, insight) ra sau v1 từ 2026-11-02. Đối chiếu spec: [spec-alignment.md](../product/spec-alignment.md).
-- **Cập nhật:** 2026-12-11
+- **Cập nhật:** 2026-12-12
 - **Phạm vi Phase 5 (2026-11-11):** cờ và cấu hình ở server, sửa trên web admin; chuyển các số đang hardcode trong app (Phase 0–4) lên server; gợi ý danh mục, insight, dự báo chi tính bằng quy tắc (what-if bỏ 2026-11-11). Nhập sao kê ngân hàng bỏ. OCR và Ask Freeva sang Phase 8, chờ chốt hướng AI (DECISIONS-OPEN #12–14).
 - **Việc bổ sung Phase 2:** `BE-P2-010` khóa kind lúc ghi; `MOB-P2-011` xuất/xóa tài khoản trên app; `QA-P2-001` rà hàng đợi offline; `BE-P2-012` câu trả lời đầu gắn tài khoản; `BE-P2-013` quy đổi để hiển thị; `BE-P2-014` mật khẩu tối thiểu 8 + kiểm tra email trên app. Chi tiết: [tasks/phase-02.md](../../tasks/phase-02.md).
 - **CI:** `INF-P0-002` done. GitHub Actions có 5 job (`api`, `design-tokens`, `web`, `web-admin`, `mobile`), xanh trên PR #173. Vercel deploy web-admin và web ([ci-cd.md](../infrastructure/ci-cd.md)).
@@ -45,7 +45,7 @@
 - **Mobile analytics:** `MOB-P0-004` done; catalog typed, debug logger local, `schema_version: 1`, không property tùy ý/PII và chưa có vendor SDK.
 - **Backup/restore:** `BE-P0-005` done; [runbook và bằng chứng local](../../infra/runbooks/backup-restore.md), PostgreSQL 16.14. Production PITR/retention/RPO/RTO chưa triển khai.
 - **Scaffold:** xong trên `main` (`153d3e7`). Health API, admin placeholder, Flutter shell, docs, compose.
-- **Auth API:** `BE-P1-001` / `BE-P1-002` done; `BE-P1-003` Google/Apple ID token backend done — mobile mới có nút giữ chỗ (báo “sắp có”), chưa SDK, chưa live provider smoke.
+- **Auth API:** `BE-P1-001` / `BE-P1-002` done; `BE-P1-003` Google/Apple ID token backend done. Apple trên iPhone done ở `MOB-P6-006` (2026-12-12 #179): bật bằng cờ `apple_sign_in` 100% và `APPLE_OAUTH_CLIENT_IDS` trên server; chưa thử với Apple ID thật; chưa thu hồi token Apple khi xoá tài khoản (cần trước App Store). Google trên mobile vẫn là nút giữ chỗ (báo “sắp có”).
 - **Financial accounts:** `BE-P1-004` done: CRUD bốn loại ví, số dư derived bigint, credit config, sắp xếp/lưu trữ/khôi phục, owner/version/clientId; 117 unit và 33 PostgreSQL integration tests, build/OpenAPI pass. Không migration mới. [Thiết kế](../architecture/financial-accounts.md).
 - **Transactions:** `BE-P1-005` done: CRUD thu/chi/transfer nguyên tử, FX exact/quote bất biến, soft-delete/restore cả cặp, owner/version/Idempotency-Key/clientId, category/tags/filter. 145 unit/HTTP + 51 PostgreSQL tests, build/OpenAPI pass; không migration. [Thiết kế](../architecture/transactions.md).
 - **Categories:** `BE-P1-006` / `BE-P1-011` done: bộ VN, custom, `kind`, supplement một lần. Migration additive cần deploy trước API. [Thiết kế](../architecture/categories.md).

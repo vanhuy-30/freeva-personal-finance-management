@@ -153,7 +153,7 @@
 - Note: 2026-11-19 board I.3 Mục tiêu mới thêm ba chip Con cái, Kinh doanh, Sức khỏe theo app.
 
 ### MOB-P6-006 — Đăng nhập Apple trên iPhone (trước bản TestFlight)
-- Status: in review — 2026-12-12 (nhánh `feat/MOB-P6-006-apple-sign-in`)
+- Status: done — 2026-12-12 (PR #179, merge `330b482`). Chưa đăng nhập thử bằng Apple ID thật (chờ bản TestFlight).
 - Module: 01, 22
 - Gate: v1
 - Depends: BE-P1-003
