@@ -6,7 +6,7 @@ const fp = Array.from({ length: 32 }, () => "AB").join(":");
 
 test("iOS opens only the reset link in the app", () => {
   const details = appleAppSiteAssociation().applinks.details;
-  assert.deepEqual(details[0].appIDs, ["K6PQF8DYGA.com.vanhuy.freeva"]);
+  assert.deepEqual(details[0].appIDs, ["2JR7MV87X6.com.vanhuy.freeva"]);
   assert.deepEqual(details[0].components.map((c) => c["/"]), ["/reset-password"]);
 });
 

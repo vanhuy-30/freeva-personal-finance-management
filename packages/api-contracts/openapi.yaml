@@ -7686,7 +7686,7 @@ paths:
       operationId: deleteAccount
       tags: [Account]
       summary: Permanently delete the signed-in account
-      description: Bearer session plus step-up (SEC-P6-002, see AccountConfirmIdentity). Deletes owned financial data and the user row in one transaction, then cascades auth sessions, tokens, mail jobs and OAuth identities. Writes audit user.account_delete before the user row is removed. Audit rows are kept. Does not require SchemaMeta and does not apply a grace period. Cache-Control no-store. Does not log email, notes or amounts.
+      description: Bearer session plus step-up (SEC-P6-002, see AccountConfirmIdentity). Deletes owned financial data and the user row in one transaction, then cascades auth sessions, tokens, mail jobs and OAuth identities. After the commit, a kept Apple refresh token is revoked with Apple (BE-P6-004); a failed revoke is logged and does not undo the deletion. Writes audit user.account_delete before the user row is removed. Audit rows are kept. Does not require SchemaMeta and does not apply a grace period. Cache-Control no-store. Does not log email, notes or amounts.
       security:
       - UserBearer: []
       requestBody:
@@ -11702,6 +11702,11 @@ components:
           description: The person saw the terms note. Recorded only when this sign-in creates the account.
         device:
           $ref: '#/components/schemas/AuthSessionDevice'
+        authorizationCode:
+          type: string
+          minLength: 1
+          maxLength: 1024
+          description: Apple only (BE-P6-004). The one-time code from the sign-in sheet; the server trades it for a refresh token, kept encrypted and revoked when the account is deleted. A failed trade does not fail the sign-in.
     OAuthLoginResponse:
       type: object
       additionalProperties: false

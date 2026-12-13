@@ -5,6 +5,14 @@ export interface OAuthIdentity {
   provider: OAuthProvider;
   subject: string;
   email?: string;
+  /** The token's audience: the client ID it was issued to (BE-P6-004). */
+  clientId?: string;
+}
+/** BE-P6-004: a provider refresh token kept to revoke when the account goes. */
+export interface StoredProviderToken {
+  provider: OAuthProvider;
+  clientId: string;
+  refreshTokenEncrypted: string;
 }
 export const OAUTH_VERIFIER = Symbol('OAUTH_VERIFIER');
 export interface OAuthVerifier {
@@ -30,6 +38,12 @@ export interface OAuthRepository {
     expiresAt: Date,
     options?: OAuthLoginOptions,
   ): Promise<OAuthLoginResult>;
+  /** Keeps the newest refresh token for this identity (encrypted by the caller). */
+  saveRefreshToken(
+    identity: Pick<OAuthIdentity, 'provider' | 'subject'>,
+    clientId: string,
+    refreshTokenEncrypted: string,
+  ): Promise<void>;
 }
 
 export interface OAuthLoginOptions {

@@ -10,6 +10,7 @@ import { PrismaService } from '../src/infrastructure/prisma/prisma.service';
 import { AuthModule } from '../src/modules/auth/auth.module';
 import { AUTH_REPOSITORY } from '../src/modules/auth/domain/auth.repository';
 import { AuthService, TERMS_VERSION } from '../src/modules/auth/auth.service';
+import { AppleTokens } from '../src/modules/auth/infrastructure/apple-tokens';
 import { AuthCrypto } from '../src/modules/auth/infrastructure/auth-crypto';
 import { API_LINK_PAGES } from '../src/modules/auth/auth-link';
 import { AuthMailWorker } from '../src/modules/auth/infrastructure/auth-mail.worker';
@@ -306,6 +307,33 @@ describe('BE-P1-001 / BE-P1-002 HTTP + PostgreSQL', () => {
     const sessions = await prisma.authSession.findMany();
     expect(sessions).toHaveLength(1);
     expect([sessions[0].deviceName, sessions[0].platform]).toEqual(['iPhone 17', 'ios']);
+  });
+
+  it('BE-P6-004 an Apple sign-in with its code keeps the refresh token encrypted', async () => {
+    oauthVerify.mockResolvedValue({ provider: 'apple', subject: 'kept', email: 'kept@example.test', clientId: 'com.vanhuy.freeva' });
+    const exchange = jest.spyOn(app.get(AppleTokens), 'exchange').mockResolvedValue('apple-refresh-secret');
+    try {
+      const login = await request('auth/oauth/login', {
+        provider: 'apple', idToken: 'fixture', challengeToken: await oauthChallenge('apple'),
+        termsAccepted: true, authorizationCode: 'one-time-code',
+      });
+      expect(login.status).toBe(200);
+      expect(exchange).toHaveBeenCalledWith('com.vanhuy.freeva', 'one-time-code');
+      const row = await prisma.oAuthIdentity.findFirstOrThrow({ where: { subject: 'kept' } });
+      expect(row.clientId).toBe('com.vanhuy.freeva');
+      expect(row.refreshTokenEncrypted).not.toContain('apple-refresh-secret');
+      expect(app.get(AuthCrypto).decrypt(row.refreshTokenEncrypted!)).toBe('apple-refresh-secret');
+
+      // Apple refusing the code does not stop the sign-in or drop the kept token.
+      exchange.mockResolvedValueOnce(null);
+      const again = await request('auth/oauth/login', {
+        provider: 'apple', idToken: 'fixture', challengeToken: await oauthChallenge('apple'), authorizationCode: 'stale',
+      });
+      expect([again.status, again.body.created]).toEqual([200, false]);
+      expect((await prisma.oAuthIdentity.findFirstOrThrow({ where: { subject: 'kept' } })).refreshTokenEncrypted).toBe(row.refreshTokenEncrypted);
+    } finally {
+      exchange.mockRestore();
+    }
   });
 
   it('BE-P1-003 validates DTO, provider binding and expiry before verifier, rate limits challenge requests', async () => {

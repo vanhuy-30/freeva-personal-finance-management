@@ -57,6 +57,7 @@ describe('BE-P1-003 OIDC verification with signed JWTs', () => {
         provider,
         subject: 'stable-subject',
         email: 'person@example.test',
+        clientId: `${provider}-client`,
       });
       expect(
         await verifier.verify(

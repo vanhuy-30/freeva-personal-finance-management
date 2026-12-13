@@ -103,11 +103,14 @@ describe('BE-P1-010 account service', () => {
     findDeletionEmail: jest.fn(),
     deleteAccountByToken: jest.fn(),
   };
-  const service = new AccountService(repository);
+  const oauth = { revokeStored: jest.fn() };
+  const service = new AccountService(repository, oauth as never);
+  const apple = { provider: 'apple' as const, clientId: 'com.vanhuy.freeva', refreshTokenEncrypted: 'enc' };
 
   beforeEach(() => {
     repository.exportForUser.mockReset();
     repository.deleteAccount.mockReset();
+    oauth.revokeStored.mockReset();
   });
 
   it('returns the snapshot and rejects a missing owner without inventing data', async () => {
@@ -120,12 +123,23 @@ describe('BE-P1-010 account service', () => {
   });
 
   it('does not report deletion when the repository refuses or fails', async () => {
-    repository.deleteAccount.mockResolvedValueOnce(true);
+    repository.deleteAccount.mockResolvedValueOnce([]);
     await expect(service.remove(id)).resolves.toBeUndefined();
-    repository.deleteAccount.mockResolvedValueOnce(false);
+    repository.deleteAccount.mockResolvedValueOnce(null);
     await expect(service.remove(id)).rejects.toMatchObject({ code: 'SESSION_INVALID' });
     repository.deleteAccount.mockRejectedValueOnce(new Error('audit down'));
     await expect(service.remove(id)).rejects.toThrow('audit down');
+    expect(oauth.revokeStored).toHaveBeenCalledTimes(1);
+  });
+
+  it('BE-P6-004 revokes the Apple token only after the account is gone', async () => {
+    repository.deleteAccount.mockResolvedValueOnce([apple]);
+    await service.remove(id);
+    expect(oauth.revokeStored).toHaveBeenCalledWith([apple]);
+    expect(repository.deleteAccount.mock.invocationCallOrder[0]).toBeLessThan(oauth.revokeStored.mock.invocationCallOrder[0]);
+    repository.deleteAccountByToken.mockResolvedValueOnce([apple]);
+    await service.removeByToken('h');
+    expect(oauth.revokeStored).toHaveBeenLastCalledWith([apple]);
   });
 
   it('BE-P2-102 shows the masked owner of a live deletion link and rejects a dead one', async () => {
@@ -136,10 +150,11 @@ describe('BE-P1-010 account service', () => {
   });
 
   it('BE-P2-102 deletes by link only when the repository spent the token', async () => {
-    repository.deleteAccountByToken.mockResolvedValueOnce(true);
+    repository.deleteAccountByToken.mockResolvedValueOnce([]);
     await expect(service.removeByToken('h')).resolves.toBeUndefined();
-    repository.deleteAccountByToken.mockResolvedValueOnce(false);
+    repository.deleteAccountByToken.mockResolvedValueOnce(null);
     await expect(service.removeByToken('h')).rejects.toMatchObject({ status: 400 });
+    expect(oauth.revokeStored).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -169,6 +184,7 @@ describe('BE-P1-010 account repository audit', () => {
         }),
         delete: jest.fn(),
       },
+      oAuthIdentity: { findMany: jest.fn().mockResolvedValue([]) },
       financialAccount: { findMany: jest.fn().mockResolvedValue([]), deleteMany: jest.fn() },
       categoryGroup: { findMany: jest.fn().mockResolvedValue([]), deleteMany: jest.fn() },
       category: { findMany: jest.fn().mockResolvedValue([]), updateMany: jest.fn(), deleteMany: jest.fn() },
@@ -234,7 +250,7 @@ describe('BE-P1-010 account repository audit', () => {
 
   it('deletes the user only after the audit row is written', async () => {
     const client = tx();
-    await expect(repository(client).deleteAccount(id)).resolves.toBe(true);
+    await expect(repository(client).deleteAccount(id)).resolves.toEqual([]);
     expect(client.auditEvent.create).toHaveBeenCalledWith({
       data: expect.objectContaining({ action: 'user.account_delete', actorType: 'user', outcome: 'success' }),
     });
@@ -248,8 +264,16 @@ describe('BE-P1-010 account repository audit', () => {
 
     const absent = tx();
     absent.$queryRaw.mockResolvedValue([]);
-    await expect(repository(absent).deleteAccount(id)).resolves.toBe(false);
+    await expect(repository(absent).deleteAccount(id)).resolves.toBeNull();
     expect(absent.auditEvent.create).not.toHaveBeenCalled();
     expect(absent.user.delete).not.toHaveBeenCalled();
+  });
+
+  it('BE-P6-004 hands back the stored Apple token read before the user row goes', async () => {
+    const client = tx();
+    const stored = { provider: 'apple', clientId: 'com.vanhuy.freeva', refreshTokenEncrypted: 'enc' };
+    client.oAuthIdentity.findMany.mockResolvedValue([stored]);
+    await expect(repository(client).deleteAccount(id)).resolves.toEqual([stored]);
+    expect(client.oAuthIdentity.findMany.mock.invocationCallOrder[0]).toBeLessThan(client.user.delete.mock.invocationCallOrder[0]);
   });
 });

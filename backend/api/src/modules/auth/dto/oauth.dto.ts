@@ -37,4 +37,11 @@ export class OAuthLoginDto extends OAuthChallengeDto {
   @ValidateNested()
   @Type(() => SessionDeviceDto)
   device?: SessionDeviceDto;
+
+  /** Apple only: the one-time code from the sign-in sheet (BE-P6-004). */
+  @IsOptional()
+  @IsString()
+  @MinLength(1)
+  @MaxLength(1024)
+  authorizationCode?: string;
 }

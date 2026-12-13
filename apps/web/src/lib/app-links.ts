@@ -2,7 +2,7 @@
  * Universal Links (iOS) and App Links (Android) for the email links (BE-P2-104 / WA-P2-104).
  * Only `/reset-password` opens the app: email verification and account deletion finish on the web.
  */
-export const IOS_APP_ID = "K6PQF8DYGA.com.vanhuy.freeva";
+export const IOS_APP_ID = "2JR7MV87X6.com.vanhuy.freeva";
 export const ANDROID_PACKAGE = "com.vanhuy.freeva";
 export const APP_LINK_PATHS = ["/reset-password"];
 

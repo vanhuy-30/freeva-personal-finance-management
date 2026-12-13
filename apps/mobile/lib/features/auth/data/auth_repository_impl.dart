@@ -127,7 +127,8 @@ class AuthRepositoryImpl implements AuthRepository, AuthorizedApi {
     if (challengeToken is! String || nonce is! String) {
       throw const AuthFailure(AuthError.unavailable);
     }
-    final idToken = await _apple.idToken(nonce);
+    final apple = await _apple.credential(nonce);
+    final idToken = apple.idToken;
     final device = await _device.describe();
     final result = await _api.request(
       'POST',
@@ -138,6 +139,7 @@ class AuthRepositoryImpl implements AuthRepository, AuthorizedApi {
         'idToken': idToken,
         if (termsAccepted) 'termsAccepted': true,
         if (device != null) 'device': device,
+        if (apple.authorizationCode case final code?) 'authorizationCode': code,
       },
     );
     _checkSession(result);
