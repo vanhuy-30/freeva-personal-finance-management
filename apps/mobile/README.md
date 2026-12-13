@@ -65,6 +65,20 @@ verify/reset. Không truyền secret qua dart-define; URL là cấu hình public
 Không có URL mặc định: thiếu/sai cấu hình báo lỗi và không gửi credential.
 Local API cũng cần HTTPS với certificate được thiết bị tin cậy.
 
+## TestFlight
+
+App thử trên TestFlight gọi `https://freeva-api.onrender.com` (service Render `freeva-api`). Ký bằng App Store Connect API key của team `2JR7MV87X6` (app `6843268646`); khoá đặt ở `~/.appstoreconnect/private_keys/AuthKey_<KEYID>.p8`, không vào repo. Mỗi lần upload tăng `--build-number`.
+
+```bash
+fvm flutter build ios --release --config-only --build-name=0.0.1 --build-number=<N> --dart-define=APP_ENV=prod --dart-define=API_BASE_URL=https://freeva-api.onrender.com
+```
+
+```bash
+xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Release -destination 'generic/platform=iOS' -archivePath build/Freeva.xcarchive archive -allowProvisioningUpdates -authenticationKeyPath ~/.appstoreconnect/private_keys/AuthKey_<KEYID>.p8 -authenticationKeyID <KEYID> -authenticationKeyIssuerID <ISSUER_ID>
+```
+
+Upload: `xcodebuild -exportArchive -archivePath build/Freeva.xcarchive -exportPath build/upload -exportOptionsPlist <plist>` với cùng ba tham số khoá; plist có `method` = `app-store-connect`, `destination` = `upload`, `teamID` = `2JR7MV87X6`, `signingStyle` = `automatic`. Đổi `destination` thành `export` để chỉ tạo file `.ipa`.
+
 Android: SDK compile 35, min 23, NDK 26.3.11579264, AGP 8.6.1/Gradle 8.7 và JDK 17.
 Dùng JDK tương thích khi build; không dùng JDK 25 với Gradle này.
 iOS: deployment target 12, CocoaPods cho secure storage/local auth.

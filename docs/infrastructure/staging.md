@@ -31,6 +31,8 @@ Verified 2026-09-21 — task **done**.
 | API | https://freeva-api-staging.onrender.com |
 | Web admin | https://freeva-personal-finance-management.vercel.app |
 
+**API cho app thử (TestFlight):** từ 2026-12-13 app iOS gọi service Render **`freeva-api`** (`https://freeva-api.onrender.com`), không phải `freeva-api-staging` (đang bị Render tạm ngưng). Service `freeva-api` không nằm trong [render.yaml](../../render.yaml); biến môi trường đặt trên dashboard của chính service đó. Các biến đăng nhập Apple bên dưới đặt trên `freeva-api`. Cách build bản TestFlight: [apps/mobile/README.md](../../apps/mobile/README.md#testflight).
+
 ## Provision Render (API)
 
 1. Tài khoản Render → **New** → **Blueprint** → chọn repo, file `render.yaml`.
@@ -68,8 +70,8 @@ Staff token cho form lookup: nhập tay trên UI khi gọi API; không nhúng v�
 | `ANDROID_CERT_SHA256` | Vercel (web) | Fingerprint SHA-256 chứng chỉ ký Android (Play App Signing, thêm key upload khi test), cách nhau dấu phẩy. Trống thì `assetlinks.json` rỗng, link không mở thẳng app Android |
 | `SENTRY_DSN` | Render và Vercel (server) | `INF-P1-001`. Không commit. Trống = không gửi crash |
 | `NEXT_PUBLIC_SENTRY_DSN` | Vercel | Chỉ crash trình duyệt admin. Write key, vẫn không commit |
-| `APPLE_OAUTH_CLIENT_IDS` | Render | `com.vanhuy.freeva`. Trống = tắt đăng nhập Apple (`MOB-P6-006`) |
-| `APPLE_SIGN_IN_TEAM_ID`, `APPLE_SIGN_IN_KEY_ID`, `APPLE_SIGN_IN_PRIVATE_KEY_BASE64` | Render | `BE-P6-004`. Khoá `.p8` để huỷ token Apple khi xoá tài khoản; cách tạo ở [Sign in with Apple](#sign-in-with-apple-be-p6-004). Không commit. Trống = vẫn đăng nhập được, không lưu và không huỷ token |
+| `APPLE_OAUTH_CLIENT_IDS` | Render (`freeva-api`) | `com.vanhuy.freeva`. Trống = tắt đăng nhập Apple (`MOB-P6-006`) |
+| `APPLE_SIGN_IN_TEAM_ID`, `APPLE_SIGN_IN_KEY_ID`, `APPLE_SIGN_IN_PRIVATE_KEY_BASE64` | Render (`freeva-api`) | `BE-P6-004`. Khoá `.p8` để huỷ token Apple khi xoá tài khoản; cách tạo ở [Sign in with Apple](#sign-in-with-apple-be-p6-004). Không commit. Trống = vẫn đăng nhập được, không lưu và không huỷ token |
 
 Template local: [backend/api/.env.example](../../backend/api/.env.example), [apps/web-admin/.env.example](../../apps/web-admin/.env.example).
 
@@ -100,7 +102,7 @@ Apple yêu cầu app có xoá tài khoản thì phải huỷ token Sign in with 
 3. **Download** file `AuthKey_<KEYID>.p8`. Apple chỉ cho tải một lần: cất bản sao ở nơi an toàn (trình quản lý mật khẩu). Không để trong repo.
 4. Ghi lại **Key ID** (10 ký tự, trên trang khoá) và **Team ID** (trang Membership của team chứa app Freeva, `2JR7MV87X6`).
 5. Trên máy: `base64 -i AuthKey_<KEYID>.p8 | tr -d '\n' | pbcopy` (chép vào clipboard, không in ra màn hình).
-6. Render → service API → Environment: `APPLE_SIGN_IN_TEAM_ID`, `APPLE_SIGN_IN_KEY_ID`, `APPLE_SIGN_IN_PRIVATE_KEY_BASE64` (dán từ bước 5). Save → service deploy lại.
+6. Render → service **`freeva-api`** → Environment: `APPLE_SIGN_IN_TEAM_ID`, `APPLE_SIGN_IN_KEY_ID`, `APPLE_SIGN_IN_PRIVATE_KEY_BASE64` (dán từ bước 5). Save → service deploy lại.
 
 Sau đó mỗi lần đăng nhập Apple, server đổi mã một lần của Apple lấy refresh token, mã hoá bằng `AUTH_SECRET_KEY` rồi lưu; xoá tài khoản (từ app hay link email) thì gửi Apple huỷ token. Tài khoản Apple đăng nhập trước khi có khoá chỉ có token từ lần đăng nhập kế tiếp. Đổi `AUTH_SECRET_KEY` làm token đã lưu không đọc được (lần đăng nhập sau sẽ lưu lại). Lộ khoá: revoke khoá trên trang Keys, tạo khoá mới, thay ba biến.
 
