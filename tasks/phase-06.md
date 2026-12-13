@@ -163,7 +163,7 @@
   - Backend: `AppleTokens` ký client secret ES256 bằng khoá `.p8`, đổi mã lấy refresh token, lưu mã hoá (`OAuthIdentity.refreshTokenEncrypted`, `clientId`; migration `20261213090000_oauth_refresh_token`). Xoá tài khoản đọc token trước khi xoá, gọi `/auth/revoke` sau khi commit; lỗi chỉ ghi log. OpenAPI, README, threat model, `render.yaml`, `.env.example`, hướng dẫn tạo khoá ở [staging.md](../docs/infrastructure/staging.md#sign-in-with-apple-be-p6-004).
   - Owner: tạo khoá Sign in with Apple, đặt ba biến `APPLE_SIGN_IN_*` trên Render.
   - Ký iOS: đổi `DEVELOPMENT_TEAM` từ `K6PQF8DYGA` (team công ty) sang `2JR7MV87X6`, team chứa app Freeva trên App Store Connect (Apple ID app `6843268646`); Universal Links (`apple-app-site-association` trên web) đổi tiền tố theo.
-  - TestFlight: bản 0.0.1 (1) build từ nhánh này (cấu hình staging), ký bằng App Store Connect API key (chứng chỉ phân phối cloud), upload 2026-12-13. Đăng nhập Apple trên bản này cần server đã deploy nhánh này.
+  - TestFlight (2026-12-13): ký bằng App Store Connect API key (chứng chỉ phân phối cloud). Bản 0.0.1 (1) trỏ nhầm `freeva-api-staging` (đang bị tạm ngưng); bản 0.0.1 (2) trỏ `https://freeva-api.onrender.com`. Đăng nhập Apple cần `freeva-api` đã deploy PR #181 và có ba biến `APPLE_SIGN_IN_*`.
 
 ### MOB-P6-006 — Đăng nhập Apple trên iPhone (trước bản TestFlight)
 - Status: done — 2026-12-12 (PR #179, merge `330b482`). Chưa đăng nhập thử bằng Apple ID thật (chờ bản TestFlight).
