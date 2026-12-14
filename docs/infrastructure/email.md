@@ -9,7 +9,7 @@
 | Biến | Giá trị |
 |---|---|
 | `MAIL_PROVIDER` | `resend` |
-| `MAIL_FROM` | `freeva-api`: `Freeva <địa chỉ>@freeva.io.vn` (domain đã xác minh). Preset cũ `Freeva <onboarding@resend.dev>` chỉ gửi thử đến email chủ tài khoản Resend |
+| `MAIL_FROM` | `freeva-api`: `Freeva <no-reply@freeva.io.vn>` (domain đã xác minh). Preset cũ `Freeva <onboarding@resend.dev>` chỉ gửi thử đến email chủ tài khoản Resend |
 | `SMTP_PORT` | `2465` |
 | `RESEND_API_KEY` | API key có quyền gửi email, lưu dưới dạng secret |
 | `AUTH_SECRET_KEY` | Key 64 hex hiện có; giữ ổn định giữa các lần deploy |
@@ -17,7 +17,7 @@
 
 Preset cố định host `smtp.resend.com`, username `resend`, dùng API key làm password, TLS với kiểm tra certificate. Không cần `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD`; bỏ `SMTP_SECURE` cũ nếu đang override sai mode.
 
-Domain web `*.onrender.com` độc lập với domain gửi email. Domain `freeva.io.vn` đã được xác minh trên Resend và gắn vào `MAIL_FROM` của `freeva-api` (không cần sửa code), nên mail đến được người dùng khác. Sender `onboarding@resend.dev` chỉ gửi thử đến **email của tài khoản Resend** ([giới hạn test sender](https://resend.com/docs/knowledge-base/403-error-resend-dev-domain)); chỉ còn dùng cho `freeva-api-staging` nếu bật lại. Nếu đổi domain hoặc địa chỉ gửi, xác minh lại trên Resend trước.
+Domain web `*.onrender.com` độc lập với domain gửi email. Domain `freeva.io.vn` đã được xác minh trên Resend và gắn vào `MAIL_FROM` của `freeva-api` (không cần sửa code), và đã gửi mail thành công. Sender `onboarding@resend.dev` chỉ gửi thử đến **email của tài khoản Resend** ([giới hạn test sender](https://resend.com/docs/knowledge-base/403-error-resend-dev-domain)); chỉ còn dùng cho `freeva-api-staging` nếu bật lại. Nếu đổi domain hoặc địa chỉ gửi, xác minh lại trên Resend trước.
 
 [Render Free](https://render.com/docs/free) chặn outbound port 25/465/587. Dùng port TLS 2465 được [Resend hỗ trợ](https://resend.com/docs/send-with-smtp); lựa chọn khác là 2587 với `SMTP_SECURE=false` và STARTTLS bắt buộc. Cần kiểm chứng kết nối trên instance thật. Free instance ngủ có thể làm outbox chậm đến khi API thức lại.
 
@@ -38,7 +38,6 @@ Checklist E2E staging với email tài khoản Resend:
 - Đăng nhập bằng mật khẩu; request gửi lại mã khi còn chưa verify, mã cũ hết hiệu lực.
 - Quên mật khẩu → nhận email → bấm link trên điện thoại đã cài app → trang "Đặt lại mật khẩu" → "Mở Freeva" → màn mật khẩu mới → mật khẩu cũ và session cũ bị từ chối → login bằng mật khẩu mới. Thử thêm: link dùng lần hai và link quá hạn (báo hết hạn, có "Yêu cầu link mới"), mở link khi đang đăng nhập (hỏi xác nhận).
 - Mail scanner/preview: mở link bằng GET không làm mất token (chỉ nút trên trang mới tiêu thụ).
-- Gửi thử đến một email ngoài tài khoản Resend để chắc domain đã xác minh hoạt động (không còn lỗi 403 của test sender).
 - Đối chiếu Resend dashboard và inbox/spam; HTTP 202 chỉ xác nhận request, không bảo đảm delivery.
 - Kiểm chứng PIN/biometric, background/recents trên thiết bị thực trước khi đóng `MOB-P1-001`.
 

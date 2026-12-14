@@ -4,13 +4,6 @@
 # Staging only. Production hoster chốt khi chuẩn bị Store (không ràng buộc region — DECISIONS-OPEN #5).
 # Render Singapore = gần VN nhất hiện có trên platform; không thay region production VN.
 
-databases:
-  - name: freeva-staging-db
-    plan: free
-    region: singapore
-    databaseName: freeva_staging
-    user: freeva
-
 services:
   - type: web
     name: freeva-api-staging
@@ -31,10 +24,9 @@ services:
       # SEC-P6-002: Render's proxy is one hop. Never set more than the real hop count (client IP spoofing).
       - key: TRUST_PROXY_HOPS
         value: "1"
+      # Postgres chạy trên Neon: đặt chuỗi kết nối trên dashboard. Không commit giá trị thật.
       - key: DATABASE_URL
-        fromDatabase:
-          name: freeva-staging-db
-          property: connectionString
+        sync: false
       # Đặt sau khi có URL Vercel admin (comma-separated nếu nhiều origin).
       - key: CORS_ORIGINS
         sync: false
@@ -48,7 +40,7 @@ services:
       - key: MAIL_PROVIDER
         value: resend
       - key: MAIL_FROM
-        value: "Freeva <onboarding@resend.dev>"
+        value: "Freeva <no-reply@freeva.io.vn>"
       - key: SMTP_PORT
         value: "2465"
       - key: RESEND_API_KEY

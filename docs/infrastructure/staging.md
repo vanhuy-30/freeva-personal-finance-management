@@ -4,8 +4,8 @@ Môi trường trước phát hành: **API trên Render**, **Postgres trên Neon
 
 | Thành phần | Host | Ghi chú |
 |---|---|---|
-| Nest API (`@freeva/api`) | [Render](https://render.com) Web Service | Blueprint [render.yaml](../../render.yaml) |
-| Postgres | [Neon](https://neon.tech) (từ 2026-12) cho service `freeva-api`; Render PostgreSQL trong Blueprint chỉ còn cho `freeva-api-staging` | Chỉ data thử / seed. Chuỗi kết nối là `DATABASE_URL` đặt trên dashboard Render |
+| Nest API (`@freeva/api`) | [Render](https://render.com) Web Service | Blueprint [render.yaml](../../render.yaml) (chỉ service API, không tạo DB) |
+| Postgres | [Neon](https://neon.tech) (từ 2026-12) | Chỉ data thử / seed. Chuỗi kết nối là `DATABASE_URL` đặt tay trên dashboard Render |
 | Web admin (`@freeva/web-admin`) | [Vercel](https://vercel.com) | Root Directory `apps/web-admin` + [vercel.json](../../apps/web-admin/vercel.json) |
 | Web công khai (`@freeva/web`) | Vercel | Root Directory `apps/web` + [vercel.json](../../apps/web/vercel.json); domain `freeva.io.vn`. Không có bản web staging riêng (đã dừng 2026-12-11) |
 | Mobile | Không deploy store staging trong task này | Trỏ `API_BASE` thủ công khi cần |
@@ -20,10 +20,10 @@ Redis: chưa runtime-dependent ở P0 — không provision trên staging.
 
 Verified 2026-09-21 — task **done**.
 
-- [x] Blueprint Render tạo được service + DB; `GET /api/health` → 200, `database` = up.
+- [x] Blueprint Render tạo được service (lúc đó kèm DB Render, nay đã chuyển sang Neon); `GET /api/health` → 200, `database` = up.
 - [x] Vercel deploy admin; trang health hiển thị status từ API staging.
 - [x] `CORS_ORIGINS` = URL Vercel; `NEXT_PUBLIC_API_BASE_URL` = URL Render (HTTPS, không slash cuối).
-- [ ] Tài khoản web admin (`BE-P7-E03`): sau khi deploy chạy migration, từ máy local chạy `DATABASE_URL='<External Database URL của freeva-staging-db>' pnpm --filter @freeva/api staff:account -- --email <email>` (gói free không có Shell). Biến chỉ đặt cho lệnh đó, không ghi vào `.env`. Xoá `STAFF_AUTH_TOKEN` / `STAFF_ACTOR_ID` cũ khỏi dashboard.
+- [ ] Tài khoản web admin (`BE-P7-E03`): sau khi deploy chạy migration, từ máy local chạy `DATABASE_URL='<chuỗi kết nối Neon>' pnpm --filter @freeva/api staff:account -- --email <email>` (gói free không có Shell). Biến chỉ đặt cho lệnh đó, không ghi vào `.env`. Xoá `STAFF_AUTH_TOKEN` / `STAFF_ACTOR_ID` cũ khỏi dashboard.
 - [x] URL staging ghi vào [STATUS](../project-state/STATUS.md).
 
 | Thành phần | URL staging |
@@ -31,15 +31,16 @@ Verified 2026-09-21 — task **done**.
 | API | https://freeva-api-staging.onrender.com |
 | Web admin | https://freeva-personal-finance-management.vercel.app |
 
-**Database của `freeva-api`:** Postgres chạy trên Neon, không dùng Render PostgreSQL. DB free của Render bị xoá sau khoảng 30 ngày và không có backup nên không còn dùng cho app thử. `DATABASE_URL` trên `freeva-api` là chuỗi kết nối Neon, đặt tay trên dashboard (không từ `fromDatabase` như Blueprint). Migrate vẫn chạy trong `startCommand`.
+**Database của `freeva-api`:** Postgres chạy trên Neon, không dùng Render PostgreSQL. DB free của Render bị xoá sau khoảng 30 ngày và không có backup nên không còn dùng cho app thử. Blueprint không tạo DB; `DATABASE_URL` là chuỗi kết nối Neon, đặt tay trên dashboard. Migrate vẫn chạy trong `startCommand`.
 
 **API cho app thử (TestFlight):** từ 2026-12-13 app iOS gọi service Render **`freeva-api`** (`https://freeva-api.onrender.com`), không phải `freeva-api-staging` (đang bị Render tạm ngưng). Service `freeva-api` không nằm trong [render.yaml](../../render.yaml); biến môi trường đặt trên dashboard của chính service đó. Các biến đăng nhập Apple bên dưới đặt trên `freeva-api`. Cách build bản TestFlight: [apps/mobile/README.md](../../apps/mobile/README.md#testflight).
 
 ## Provision Render (API)
 
 1. Tài khoản Render → **New** → **Blueprint** → chọn repo, file `render.yaml`.
-2. Tạo service + DB theo Blueprint.
+2. Tạo service theo Blueprint.
 3. Dashboard API → Environment:
+   - `DATABASE_URL` = chuỗi kết nối Neon.
    - `CORS_ORIGINS` = `https://<vercel-admin-host>` (bước Vercel có host).
 4. Deploy; mở `https://<api-host>/api/health`.
 5. Migrate chạy trong `startCommand` (`prisma migrate deploy`). Lỗi migrate → xem log Render, không chạy migrate prod từ máy local vào staging trừ khi cố ý.
@@ -62,7 +63,7 @@ Staff token cho form lookup: nhập tay trên UI khi gọi API; không nhúng v�
 
 | Biến | Ở đâu | Ghi chú |
 |---|---|---|
-| `DATABASE_URL` | Render | `freeva-api`: chuỗi kết nối Neon, đặt tay. `freeva-api-staging` (Blueprint): gắn sẵn từ Render PostgreSQL |
+| `DATABASE_URL` | Render | Chuỗi kết nối Neon, đặt tay (Blueprint không gắn DB) |
 | `PORT` | Render | Platform set; app đọc `process.env.PORT` |
 | `CORS_ORIGINS` | Render | Origin Vercel của admin và của web `apps/web`, cách nhau dấu phẩy (web gọi API cho xoá tài khoản và trang link email) |
 | `NODE_ENV` | Render | `staging` |
@@ -91,7 +92,7 @@ Vercel còn hai project: **web-admin** và **web** (trang chính). Mỗi project
 
 ## Phase 1 auth configuration
 
-`BE-P1-001` / `BE-P1-002` / `MOB-P1-001`: trước deploy đặt `AUTH_SECRET_KEY` (64 hex, giữ ổn định), `MAIL_PROVIDER=resend`, `MAIL_FROM="Freeva <onboarding@resend.dev>"`, `SMTP_PORT=2465` và secret `RESEND_API_KEY`. Blueprint có preset nhưng service hiện hữu vẫn cần kiểm tra Environment sau sync. Domain `freeva.io.vn` đã xác minh trên Resend và `MAIL_FROM` dùng địa chỉ thuộc domain đó, nên gửi được đến người dùng khác; xem [cấu hình và checklist E2E](email.md).
+`BE-P1-001` / `BE-P1-002` / `MOB-P1-001`: trước deploy đặt `AUTH_SECRET_KEY` (64 hex, giữ ổn định), `MAIL_PROVIDER=resend`, `MAIL_FROM="Freeva <onboarding@resend.dev>"`, `SMTP_PORT=2465` và secret `RESEND_API_KEY`. Blueprint có preset nhưng service hiện hữu vẫn cần kiểm tra Environment sau sync. Domain `freeva.io.vn` đã xác minh trên Resend và `MAIL_FROM` dùng địa chỉ thuộc domain đó, và mail đã gửi thành công; xem [cấu hình và checklist E2E](email.md).
 
 SMTP staging bắt buộc TLS; migrate trước start. Free instance ngủ làm outbox gửi chậm; job giữ đến expiry và retry khi app chạy. Rate limit lấy socket IP mặc định, có thể gom nhiều user sau proxy; kiểm chứng trusted proxy topology trước thay cấu hình. Xem [ADR 009](../architecture/adr/009-email-auth-sessions.md).
 
