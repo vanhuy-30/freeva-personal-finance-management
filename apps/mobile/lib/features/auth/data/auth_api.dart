@@ -106,7 +106,7 @@ class HttpAuthApi implements AuthApi {
       final response = await _client
           .send(request)
           .then(http.Response.fromStream)
-          .timeout(const Duration(seconds: 20));
+          .timeout(const Duration(seconds: 45));
       final ms = DateTime.now().difference(started).inMilliseconds;
       if (response.statusCode >= 200 && response.statusCode < 300) {
         _logger?.http('← $method $path ${response.statusCode} ${ms}ms');

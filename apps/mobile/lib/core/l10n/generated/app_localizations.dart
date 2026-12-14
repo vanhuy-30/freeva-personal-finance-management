@@ -1099,23 +1099,11 @@ abstract class S {
   /// **'FAQ'**
   String get faqTitle;
 
-  /// No description provided for @legalDraft.
-  ///
-  /// In en, this message translates to:
-  /// **'Draft for PRD-P0-002. This is not legal advice and is not in effect. The operating entity and contact channel are not decided yet.'**
-  String get legalDraft;
-
   /// No description provided for @tosTitle.
   ///
   /// In en, this message translates to:
-  /// **'Terms of service'**
+  /// **'Terms of use'**
   String get tosTitle;
-
-  /// No description provided for @tosBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Freeva lets you record wallets and transactions you enter. You keep your financial data. The service operator is not decided yet. You can export your data and delete your account from Profile. This summary does not replace the full terms.'**
-  String get tosBody;
 
   /// No description provided for @privacyTitle.
   ///
@@ -1123,11 +1111,11 @@ abstract class S {
   /// **'Privacy policy'**
   String get privacyTitle;
 
-  /// No description provided for @privacyBody.
+  /// No description provided for @legalLoadFailed.
   ///
   /// In en, this message translates to:
-  /// **'The account stores email, language, time zone, default currency, and the financial month start day. Amounts you enter are not written to logs. Feedback you compose stays on this device until a contact channel exists. Analytics events do not include email, balances, or account numbers. This summary does not replace the full policy.'**
-  String get privacyBody;
+  /// **'Could not load this text. Try again later.'**
+  String get legalLoadFailed;
 
   /// No description provided for @balanceHiddenMask.
   ///

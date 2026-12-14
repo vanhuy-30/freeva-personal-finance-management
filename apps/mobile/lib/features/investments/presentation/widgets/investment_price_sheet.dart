@@ -27,6 +27,7 @@ Future<bool?> showInvestmentPriceSheet(
   final s = S.of(context);
   return showFreevaSheet<bool>(
     context: context,
+    form: true,
     title: s.investmentPriceTitle(investment.name),
     builder: (context) => _PriceSheet(model: model, investment: investment),
   );

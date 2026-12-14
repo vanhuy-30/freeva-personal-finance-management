@@ -553,22 +553,13 @@ class SEn extends S {
   String get faqTitle => 'FAQ';
 
   @override
-  String get legalDraft =>
-      'Draft for PRD-P0-002. This is not legal advice and is not in effect. The operating entity and contact channel are not decided yet.';
-
-  @override
-  String get tosTitle => 'Terms of service';
-
-  @override
-  String get tosBody =>
-      'Freeva lets you record wallets and transactions you enter. You keep your financial data. The service operator is not decided yet. You can export your data and delete your account from Profile. This summary does not replace the full terms.';
+  String get tosTitle => 'Terms of use';
 
   @override
   String get privacyTitle => 'Privacy policy';
 
   @override
-  String get privacyBody =>
-      'The account stores email, language, time zone, default currency, and the financial month start day. Amounts you enter are not written to logs. Feedback you compose stays on this device until a contact channel exists. Analytics events do not include email, balances, or account numbers. This summary does not replace the full policy.';
+  String get legalLoadFailed => 'Could not load this text. Try again later.';
 
   @override
   String get balanceHiddenMask => '••••';

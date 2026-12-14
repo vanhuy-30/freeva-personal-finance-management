@@ -103,6 +103,65 @@ void main() {
     expect(model.stage, AuthStage.signedOut);
   });
 
+  test(
+    'a register that times out but did reach the server still signs in',
+    () async {
+      final flaky = _RegisterTimesOutApi();
+      final flakyModel = DefaultAuthViewModel(
+        DefaultAuthUseCases(
+          AuthRepositoryImpl(
+            flaky,
+            vault,
+            FakeBiometrics(),
+            testServerConfigModel(),
+          ),
+          testServerConfigModel(),
+        ),
+      );
+      addTearDown(flakyModel.dispose);
+      flakyModel.registerDraft
+        ..email = 'new@example.com'
+        ..password = password;
+      await flakyModel.register(
+        'new@example.com',
+        password,
+        password,
+        termsAccepted: true,
+      );
+      expect(flaky.paths, ['auth/register', 'auth/login']);
+      expect(flakyModel.stage, AuthStage.setup);
+      expect(flakyModel.failure, isNull);
+      expect(flakyModel.registerDraft.password, isEmpty);
+    },
+  );
+
+  test('a register that times out and finds no account keeps the network error '
+      'and the typed form', () async {
+    final flaky = _RegisterTimesOutApi(accountExists: false);
+    final flakyModel = DefaultAuthViewModel(
+      DefaultAuthUseCases(
+        AuthRepositoryImpl(
+          flaky,
+          vault,
+          FakeBiometrics(),
+          testServerConfigModel(),
+        ),
+        testServerConfigModel(),
+      ),
+    );
+    addTearDown(flakyModel.dispose);
+    flakyModel.registerDraft.password = password;
+    await flakyModel.register(
+      'new@example.com',
+      password,
+      password,
+      termsAccepted: true,
+    );
+    expect(flakyModel.stage, AuthStage.signedOut);
+    expect(flakyModel.failure?.code, AuthError.network);
+    expect(flakyModel.registerDraft.password, password);
+  });
+
   test('setup can be skipped, leaving no PIN, or finished with one', () async {
     await model.register(
       'a@example.com',
@@ -191,4 +250,37 @@ void main() {
       expect(restarted.name, isNull);
     },
   );
+}
+
+/// `auth/register` drops the connection (the API was asleep). With
+/// [accountExists] the server still made the account, so sign-in works.
+class _RegisterTimesOutApi extends FakeApi {
+  _RegisterTimesOutApi({this.accountExists = true});
+
+  final bool accountExists;
+  final paths = <String>[];
+
+  @override
+  Future<Map<String, dynamic>> request(
+    String method,
+    String path, {
+    Map<String, dynamic>? body,
+    String? token,
+    Map<String, String>? headers,
+  }) {
+    paths.add(path);
+    if (path == 'auth/register') {
+      throw const AuthFailure(AuthError.network);
+    }
+    if (path == 'auth/login' && !accountExists) {
+      throw const AuthFailure(AuthError.credentials);
+    }
+    return super.request(
+      method,
+      path,
+      body: body,
+      token: token,
+      headers: headers,
+    );
+  }
 }
