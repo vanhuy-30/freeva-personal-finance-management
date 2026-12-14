@@ -1,6 +1,6 @@
 # Email giao dịch — Resend / SMTP
 
-Áp dụng `MOB-P1-001`, `BE-P1-001`. Staging dùng Resend qua SMTP; auth phụ thuộc port `EmailSender`, không phụ thuộc vendor. `MailModule` chọn cấu hình, `SmtpEmailSender` thực hiện transport; outbox vẫn chịu trách nhiệm mã hóa token, retry và expiry.
+Áp dụng `MOB-P1-001`, `BE-P1-001`. Staging và app thử (`freeva-api`) dùng Resend qua SMTP; auth phụ thuộc port `EmailSender`, không phụ thuộc vendor. `MailModule` chọn cấu hình, `SmtpEmailSender` thực hiện transport; outbox vẫn chịu trách nhiệm mã hóa token, retry và expiry.
 
 ## Cấu hình Render hiện tại
 
@@ -9,7 +9,7 @@
 | Biến | Giá trị |
 |---|---|
 | `MAIL_PROVIDER` | `resend` |
-| `MAIL_FROM` | `Freeva <onboarding@resend.dev>` |
+| `MAIL_FROM` | `freeva-api`: `Freeva <no-reply@freeva.io.vn>` (domain đã xác minh). Preset cũ `Freeva <onboarding@resend.dev>` chỉ gửi thử đến email chủ tài khoản Resend |
 | `SMTP_PORT` | `2465` |
 | `RESEND_API_KEY` | API key có quyền gửi email, lưu dưới dạng secret |
 | `AUTH_SECRET_KEY` | Key 64 hex hiện có; giữ ổn định giữa các lần deploy |
@@ -17,7 +17,7 @@
 
 Preset cố định host `smtp.resend.com`, username `resend`, dùng API key làm password, TLS với kiểm tra certificate. Không cần `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD`; bỏ `SMTP_SECURE` cũ nếu đang override sai mode.
 
-Domain web `*.onrender.com` độc lập với domain gửi email. Sender `onboarding@resend.dev` chỉ gửi thử đến **email của tài khoản Resend**. Để gửi đến người dùng khác, xác minh domain trên Resend rồi đổi `MAIL_FROM` (ví dụ `Freeva <no-reply@freeva.com>`); không cần sửa code. Xem [giới hạn test sender](https://resend.com/docs/knowledge-base/403-error-resend-dev-domain).
+Domain web `*.onrender.com` độc lập với domain gửi email. Domain `freeva.io.vn` đã được xác minh trên Resend và gắn vào `MAIL_FROM` của `freeva-api` (không cần sửa code), và đã gửi mail thành công. Sender `onboarding@resend.dev` chỉ gửi thử đến **email của tài khoản Resend** ([giới hạn test sender](https://resend.com/docs/knowledge-base/403-error-resend-dev-domain)); chỉ còn dùng cho `freeva-api-staging` nếu bật lại. Nếu đổi domain hoặc địa chỉ gửi, xác minh lại trên Resend trước.
 
 [Render Free](https://render.com/docs/free) chặn outbound port 25/465/587. Dùng port TLS 2465 được [Resend hỗ trợ](https://resend.com/docs/send-with-smtp); lựa chọn khác là 2587 với `SMTP_SECURE=false` và STARTTLS bắt buộc. Cần kiểm chứng kết nối trên instance thật. Free instance ngủ có thể làm outbox chậm đến khi API thức lại.
 
