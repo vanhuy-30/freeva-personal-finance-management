@@ -2,6 +2,10 @@
 
 Nhật ký repo/process — không phải App Store release notes.
 
+## 2026-12-14
+
+- Hạ tầng app thử (`freeva-api`): Postgres chuyển sang Neon; domain `freeva.io.vn` xác minh trên Resend và gắn vào `MAIL_FROM`; `SENTRY_DSN` đã đặt trên Render. Cập nhật staging.md, email.md, environments.md, secrets.md, DECISIONS-OPEN #4, STATUS.
+
 ## 2026-12-12
 
 - `MOB-P6-003` đợt 2 (#177): sửa 7 lỗi từ lần chạy cả luồng trên simulator và mục 8–13 owner quyết. Nhập số tiền một cách cho mọi màn (`AmountEntry`): tiền có xu gõ như máy tính, phím `000` thành `,`, áp cho màn ghi và ô hạn mức ngân sách; trang Ngân sách hiện theo chữ số lẻ của tiền tệ. Báo cáo không so với kỳ trước khi kỳ đó chưa có dữ liệu, trung bình chỉ tính kỳ có chi. Ngân sách mỗi ngày tính cả hôm nay. Checklist "Bắt đầu nào" 3 bước, PIN có "Để sau", ✕ ẩn thẻ. Đổi chữ thành "Xác thực email" ở app, web, admin, backend. Tiêu đề tháng trong lịch viết hoa. Canvas: board `TxExpenseCents`, `BHomePin`, `CurBudgetCents`, sửa `ObHome`. Google giữ tắt. (Sửa ghi chú cũ: bật cờ `apple_sign_in` lúc này chưa đủ vì app chưa có đăng nhập Apple — làm ở `MOB-P6-006`.)

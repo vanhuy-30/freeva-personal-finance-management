@@ -34,6 +34,7 @@ Future<bool?> showDebtRepaySheet(
   final s = S.of(context);
   return showFreevaSheet<bool>(
     context: context,
+    form: true,
     titleGap: 0,
     builder: (context) => SheetTitled(
       title: debt.lent

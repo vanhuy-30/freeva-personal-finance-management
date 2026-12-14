@@ -116,6 +116,16 @@ class TransactionComposer extends ChangeNotifier {
   Wallet? wallet(String? id) =>
       model.wallets.where((w) => w.id == id).firstOrNull;
   Wallet? get source => wallet(accountId);
+
+  /// The date is before the day the source wallet started: the transaction
+  /// goes into history and reports but leaves the wallet balance as it is.
+  bool get beforeWalletStart {
+    final opened = source?.openedOn;
+    return opened != null &&
+        occurredOn.isNotEmpty &&
+        occurredOn.compareTo(opened) < 0;
+  }
+
   Wallet? get destination => wallet(counterAccountId);
   int digitsOf(String? code) =>
       model.currencies

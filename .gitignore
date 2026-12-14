@@ -76,3 +76,6 @@ apps/mobile/config/dev-*.json
 
 # Flutter golden test failure diffs
 **/test/**/failures/
+
+# Claude Code worktrees
+.claude/worktrees/

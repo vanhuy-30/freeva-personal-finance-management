@@ -47,7 +47,7 @@ class _DepositPageState extends State<DepositPage> {
   }
 
   Future<void> _load() async {
-    if (!model.loaded) await model.load();
+    await model.load();
     if (!mounted) return;
     await model.loadTrades([widget.id]);
   }

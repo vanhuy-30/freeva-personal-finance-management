@@ -35,6 +35,7 @@ Future<List<int>?> showThresholdSheet(
   final rules = limits ?? getIt<AppLimitsSource>().requireLimits;
   return showFreevaSheet<List<int>>(
     context: context,
+    form: true,
     title: s.budgetThresholdsSheetTitle,
     subtitle: s.budgetThresholdsSheetSub(rules.budgetMaxThresholds),
     titleGap: 18,

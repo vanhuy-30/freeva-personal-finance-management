@@ -9,10 +9,13 @@ import {
 
 const select = {
   id: true, clientId: true, name: true, type: true, currencyCode: true,
-  initialBalanceMinor: true, sortOrder: true, creditLimitMinor: true,
-  statementCloseDay: true, paymentDueDay: true, minimumPaymentMinor: true, archivedAt: true,
+  initialBalanceMinor: true, openedOn: true, sortOrder: true, creditLimitMinor: true,
+  statementCloseDay: true, paymentDueDay: true, minimumPaymentMinor: true, statementDueMinor: true, archivedAt: true,
   version: true, createdAt: true, updatedAt: true,
 } satisfies Prisma.FinancialAccountSelect;
+/** What is left of a closed statement after the payments made into the card since it was opened. */
+const remaining = (due: bigint | null, paid: bigint): bigint | null =>
+  due === null ? null : due > paid ? due - paid : 0n;
 type Row = Prisma.FinancialAccountGetPayload<{ select: typeof select }>;
 
 @Injectable()
@@ -38,16 +41,22 @@ export class PrismaFinancialAccountRepository implements FinancialAccountReposit
     if (!rows.length) return [];
     // PostgreSQL SUM(bigint) is numeric. Cast to text to preserve sums beyond int64 too. Deleted rows count for the
     // type/currency lock (restoring them must not change denomination) but not for the balance.
-    const totals = await tx.$queryRaw<{ accountId: string; total: string }[]>(Prisma.sql`
-      SELECT "accountId", COALESCE(SUM("amountMinor") FILTER (WHERE "deletedAt" IS NULL), 0)::text AS total
-      FROM "Transaction"
-      WHERE "userId" = ${userId}::uuid
-        AND "accountId" IN (${Prisma.join(rows.map(row => Prisma.sql`${row.id}::uuid`))})
-      GROUP BY "accountId"
+    const totals = await tx.$queryRaw<{ accountId: string; total: string; paid: string }[]>(Prisma.sql`
+      SELECT t."accountId", COALESCE(SUM(t."amountMinor") FILTER (
+        WHERE t."deletedAt" IS NULL AND t."occurredOn" >= a."openedOn"), 0)::text AS total,
+        COALESCE(SUM(t."amountMinor") FILTER (
+        WHERE t."deletedAt" IS NULL AND t."occurredOn" >= a."openedOn" AND t."amountMinor" > 0), 0)::text AS paid
+      FROM "Transaction" t
+      JOIN "FinancialAccount" a ON a.id = t."accountId"
+      WHERE t."userId" = ${userId}::uuid
+        AND t."accountId" IN (${Prisma.join(rows.map(row => Prisma.sql`${row.id}::uuid`))})
+      GROUP BY t."accountId"
     `);
     const byId = new Map(totals.map(total => [total.accountId, BigInt(total.total)]));
+    const paid = new Map(totals.map(total => [total.accountId, BigInt(total.paid)]));
     return rows.map(row => ({
       ...row, balanceMinor: row.initialBalanceMinor + (byId.get(row.id) ?? 0n), hasTransactions: byId.has(row.id),
+      statementRemainingMinor: remaining(row.statementDueMinor, paid.get(row.id) ?? 0n),
     }));
   }
 
@@ -68,8 +77,11 @@ export class PrismaFinancialAccountRepository implements FinancialAccountReposit
         return { account, created: false };
       }
       await this.currency(tx, input.currencyCode);
-      const row = await tx.financialAccount.create({ data: { ...input, userId }, select });
-      return { account: { ...row, balanceMinor: row.initialBalanceMinor, hasTransactions: false }, created: true };
+      // The wallet starts today in the person's own timezone.
+      const owner = await tx.user.findUnique({ where: { id: userId }, select: { timezone: true } });
+      const openedOn = new Date(new Intl.DateTimeFormat('en-CA', { timeZone: owner?.timezone ?? 'Asia/Ho_Chi_Minh' }).format(new Date()));
+      const row = await tx.financialAccount.create({ data: { ...input, userId, openedOn }, select });
+      return { account: { ...row, balanceMinor: row.initialBalanceMinor, hasTransactions: false, statementRemainingMinor: row.statementDueMinor }, created: true };
     }, true);
   }
 
@@ -104,7 +116,7 @@ export class PrismaFinancialAccountRepository implements FinancialAccountReposit
       const row = await tx.financialAccount.findFirstOrThrow({ where: { id, userId }, select });
       // Include deleted transactions: changing their denomination/type would corrupt restored history.
       const hasTransactions = await tx.transaction.count({ where: { accountId: id } }) > 0;
-      const fields = updatedFields({ ...row, balanceMinor: row.initialBalanceMinor, hasTransactions }, patch, hasTransactions);
+      const fields = updatedFields({ ...row, balanceMinor: row.initialBalanceMinor, hasTransactions, statementRemainingMinor: null }, patch, hasTransactions);
       await this.currency(tx, fields.currencyCode);
       const saved = await tx.financialAccount.update({
         where: { id, userId, version: patch.version },

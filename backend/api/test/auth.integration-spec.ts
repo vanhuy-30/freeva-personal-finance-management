@@ -641,20 +641,23 @@ describe('BE-P1-001 / BE-P1-002 HTTP + PostgreSQL', () => {
     ).toBe(401);
   });
 
-  it('does not overwrite duplicate registration and returns generic responses', async () => {
+  it('does not overwrite duplicate registration and says the email is taken', async () => {
     const body = { email: 'owner@example.test', password };
-    const first = await request('auth/register', body);
+    await request('auth/register', body);
     const before = await prisma.user.findUniqueOrThrow({
       where: { email: body.email },
     });
-    expect(
-      (
-        await request('auth/register', {
-          ...body,
-          password: 'different password value 2',
-        })
-      ).body,
-    ).toEqual(first.body);
+    const again = await request('auth/register', {
+      ...body,
+      password: 'different password value 2',
+    });
+    expect(again.status).toBe(409);
+    expect(again.body).toEqual({
+      error: {
+        code: 'EMAIL_TAKEN',
+        message: 'This email already has an account',
+      },
+    });
     expect(
       (await prisma.user.findUniqueOrThrow({ where: { email: body.email } }))
         .passwordHash,
@@ -1192,8 +1195,8 @@ describe('BE-P1-001 / BE-P1-002 HTTP + PostgreSQL', () => {
     const registrations = await Promise.all(
       [1, 2].map(() => request('auth/register', { email, password })),
     );
-    expect(registrations.map((response) => response.status)).toEqual([
-      202, 202,
+    expect(registrations.map((response) => response.status).sort()).toEqual([
+      202, 409,
     ]);
     expect(await prisma.user.count()).toBe(1);
     expect(await prisma.authMailJob.count()).toBe(1);

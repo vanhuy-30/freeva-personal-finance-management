@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -8,7 +9,9 @@ import '../../../auth/presentation/viewmodels/auth_view_model.dart';
 import '../../../categories/domain/category_use_cases.dart';
 import '../../../categories/domain/finance_category.dart';
 import '../../../sync/domain/sync_queue.dart';
+import '../../../../core/di/injection.dart';
 import '../../../wallets/domain/wallet.dart';
+import '../../../wallets/presentation/viewmodels/wallet_view_model.dart';
 import '../../../wallets/domain/wallet_use_cases.dart';
 import '../../domain/csv_peek.dart';
 import '../../domain/import_file_picker.dart';
@@ -619,6 +622,14 @@ class DefaultImportViewModel extends ImportViewModel {
     _notify();
   }
 
+  /// Imported or undone rows moved balances: the wallets, Home and the
+  /// lists that follow them reload.
+  void _refreshWallets() {
+    if (getIt.isRegistered<WalletViewModel>()) {
+      unawaited(getIt<WalletViewModel>().load());
+    }
+  }
+
   @override
   Future<bool> commit() async {
     if (committing || importCount == 0) return false;
@@ -639,6 +650,7 @@ class DefaultImportViewModel extends ImportViewModel {
       step = ImportStep.done;
       written = true;
     });
+    if (written) _refreshWallets();
     _notify();
     return written;
   }
@@ -655,6 +667,7 @@ class DefaultImportViewModel extends ImportViewModel {
     busy = false;
     int? done;
     response.fold(_fail, (value) => done = value.undoneCount);
+    if (done != null) _refreshWallets();
     _notify();
     return done;
   }

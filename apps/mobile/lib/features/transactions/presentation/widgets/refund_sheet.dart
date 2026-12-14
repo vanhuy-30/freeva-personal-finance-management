@@ -35,6 +35,7 @@ Future<bool?> showRefundSheet(
   TransactionNaming naming,
 ) => showFreevaSheet<bool>(
   context: context,
+  form: true,
   titleGap: 0,
   builder: (_) => _RefundSheet(model: model, expense: expense, naming: naming),
 );

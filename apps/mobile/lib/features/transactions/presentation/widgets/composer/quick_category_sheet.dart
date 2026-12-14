@@ -23,7 +23,7 @@ Future<FinanceCategory?> showQuickCategorySheet(
   String initialName = '',
 }) => showFreevaSheet<FinanceCategory>(
   context: context,
-  scrollable: false,
+  form: true,
   title: S.of(context).txNewCategory,
   builder: (_) =>
       _Body(kind: kind, categories: categories, initialName: initialName),

@@ -5,12 +5,17 @@ import '../theme/tokens.g.dart';
 
 /// Bottom sheet: radius 28, our own drag handle, ink scrim. For quick picks
 /// (wallet, category, date) and quick views (transaction detail).
+///
+/// Always full-height capable: a sheet capped at 9/16 of the screen (the
+/// default when not scroll-controlled) hid its fields behind the keyboard.
+/// A sheet with fields or a keypad passes [form] so its content scrolls and
+/// the focused field stays above the keyboard on small phones too.
 Future<T?> showFreevaSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
   String? title,
   String? subtitle,
-  bool scrollable = true,
+  bool form = false,
   double titleGap = FreevaSheetBody.defaultTitleGap,
 }) {
   return showModalBottomSheet<T>(
@@ -19,7 +24,7 @@ Future<T?> showFreevaSheet<T>({
     // navigator is the tab's, which sits under the nav and reports the nav's
     // height as bottom padding (the sheet then overflowed).
     useRootNavigator: true,
-    isScrollControlled: scrollable,
+    isScrollControlled: true,
     useSafeArea: true,
     // FreevaSheetBody paints the surface and its shadow.
     backgroundColor: Colors.transparent,
@@ -28,6 +33,7 @@ Future<T?> showFreevaSheet<T>({
       title: title,
       subtitle: subtitle,
       titleGap: titleGap,
+      scrollContent: form,
       child: builder(context),
     ),
   );
@@ -58,6 +64,7 @@ class FreevaSheetBody extends StatelessWidget {
     this.title,
     this.subtitle,
     this.titleGap = defaultTitleGap,
+    this.scrollContent = false,
     super.key,
   });
 
@@ -71,6 +78,10 @@ class FreevaSheetBody extends StatelessWidget {
   /// Space between the title block and the content: 14, 16 (TxCategory,
   /// MeTheme) or 20 (TxFilter).
   final double titleGap;
+
+  /// Wraps [child] in a scroll view (sheets with fields; not for a child that
+  /// is itself a list).
+  final bool scrollContent;
 
   @override
   Widget build(BuildContext context) {
@@ -126,7 +137,11 @@ class FreevaSheetBody extends StatelessWidget {
                   ),
                 SizedBox(height: titleGap),
               ],
-              Flexible(child: child),
+              Flexible(
+                child: scrollContent
+                    ? SingleChildScrollView(child: child)
+                    : child,
+              ),
             ],
           ),
         ),

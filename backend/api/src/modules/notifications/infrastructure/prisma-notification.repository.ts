@@ -315,11 +315,12 @@ export class PrismaNotificationRepository implements NotificationRepository {
     let creditCards: EvaluateUserContext['creditCards'] = [];
     if (creditRows.length > 0) {
       const totals = await this.prisma.$queryRaw<{ accountId: string; total: string }[]>(Prisma.sql`
-        SELECT "accountId", COALESCE(SUM("amountMinor") FILTER (WHERE "deletedAt" IS NULL), 0)::text AS total
-        FROM "Transaction"
-        WHERE "userId" = ${userId}::uuid
-          AND "accountId" IN (${Prisma.join(creditRows.map(row => Prisma.sql`${row.id}::uuid`))})
-        GROUP BY "accountId"
+        SELECT t."accountId", COALESCE(SUM(t."amountMinor") FILTER (
+          WHERE t."deletedAt" IS NULL AND t."occurredOn" >= a."openedOn"), 0)::text AS total
+        FROM "Transaction" t JOIN "FinancialAccount" a ON a.id = t."accountId"
+        WHERE t."userId" = ${userId}::uuid
+          AND t."accountId" IN (${Prisma.join(creditRows.map(row => Prisma.sql`${row.id}::uuid`))})
+        GROUP BY t."accountId"
       `);
       const byId = new Map(totals.map(total => [total.accountId, BigInt(total.total)]));
       creditCards = creditRows.map(row => ({

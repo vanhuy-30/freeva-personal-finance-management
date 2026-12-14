@@ -44,7 +44,7 @@ class _TradePageState extends State<TradePage> {
   void initState() {
     super.initState();
     Future.microtask(() async {
-      if (!model.loaded) await model.load();
+      await model.load();
       if (!mounted) return;
       await model.loadTrades([widget.id]);
     });

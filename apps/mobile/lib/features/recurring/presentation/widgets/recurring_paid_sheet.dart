@@ -33,6 +33,7 @@ Future<bool?> showRecurringPaidSheet(
   FinanceCategory? category,
 }) => showFreevaSheet<bool>(
   context: context,
+  form: true,
   builder: (context) =>
       _PaidSheet(model: model, rule: rule, category: category),
 );

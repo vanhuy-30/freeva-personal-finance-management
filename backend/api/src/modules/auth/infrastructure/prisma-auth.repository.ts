@@ -29,7 +29,7 @@ export class PrismaAuthRepository implements AuthRepository {
     passwordHash: string,
     challenge: EmailChallenge,
     terms: TermsConsent,
-  ): Promise<void> {
+  ): Promise<'created' | 'exists'> {
     try {
       await this.prisma.$transaction(async (tx) => {
         const user = await tx.user.create({
@@ -54,15 +54,17 @@ export class PrismaAuthRepository implements AuthRepository {
       });
     } catch (error) {
       // Registration never overwrites an existing user's password or verification state.
+      // The caller is told the email is taken (the email-step already says so).
       if (
         error instanceof Prisma.PrismaClientKnownRequestError &&
         error.code === 'P2002' &&
         Array.isArray(error.meta?.target) &&
         error.meta.target.includes('email')
       )
-        return;
+        return 'exists';
       throw error;
     }
+    return 'created';
   }
 
   findUser(email: string) {

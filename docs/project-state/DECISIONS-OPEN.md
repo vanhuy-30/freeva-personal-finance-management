@@ -7,7 +7,7 @@
 | 1 | Nền tảng phát hành | iOS + Android (Flutter). Web consumer sau. Admin = Next nội bộ. | Chốt stack; web user chưa |
 | 2 | Thị trường / pháp lý | Việt Nam, PDPD. Không cần luật sư (owner, 2026-12-04: app làm chơi, thử nghiệm). | Chốt 2026-12-04 |
 | 3 | Offline MVP | Queue giao dịch `POST /api/v1/sync`, optimistic version, không ghi đè, không CRDT (`BE-P1-009`) | Chốt 2026-10-09 |
-| 4 | Backend self vs managed | Local = Compose. **Staging** = Render (API+Postgres) + Vercel (web-admin). **Production** hoster chốt khi chuẩn bị Store; không ràng buộc region (#5). | Staging chốt 2026-09-18; prod vendor mở |
+| 4 | Backend self vs managed | Local = Compose. **Staging / app thử** = Render (API) + Neon (Postgres, từ 2026-12) + Vercel (web-admin). **Production** hoster chốt khi chuẩn bị Store; không ràng buộc region (#5). | Staging chốt 2026-09-18; prod vendor mở |
 | 5 | Region dữ liệu | **Bỏ ràng buộc Việt Nam** (2026-12-04, owner): production chọn hosting theo chi phí, không bắt buộc đặt ở Việt Nam. Bản chốt 2026-09-18 (production primary Việt Nam) không còn hiệu lực. | Chốt lại 2026-12-04 |
 | 6 | Nguồn FX / giá / bank | FX tay ở MVP; partner Phase 6. Đề xuất đầy đủ và 8 câu cần chốt: [ADR 015](../architecture/adr/015-investment-foreign-currency-and-auto-prices.md) | Mở |
 | 7 | Free vs Premium | Core miễn phí; thu phí mở rộng Phase 7 | Đề xuất |

@@ -4,6 +4,7 @@ import '../../support/server_config_fixture.dart';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/core/di/injection.dart';
+import 'package:mobile/core/theme/lucide_icons.g.dart';
 import 'package:mobile/core/l10n/generated/app_localizations.dart';
 import 'package:mobile/features/auth/data/auth_repository_impl.dart';
 import 'package:mobile/features/auth/domain/auth_repository.dart';
@@ -40,7 +41,11 @@ void main() {
     await getIt.reset();
     registerTestServerConfig();
   });
-  Widget app({String locale = 'vi', double textScale = 1}) => MaterialApp(
+  Widget app({
+    String locale = 'vi',
+    double textScale = 1,
+    DateTime Function()? clock,
+  }) => MaterialApp(
     locale: Locale(locale),
     builder: (context, child) => MediaQuery(
       data: MediaQuery.of(context)
@@ -49,27 +54,73 @@ void main() {
     ),
     localizationsDelegates: S.localizationsDelegates,
     supportedLocales: S.supportedLocales,
-    home: const AuthGate(child: Text('protected content')),
+    home: AuthGate(
+      clock: clock ?? DateTime.now,
+      child: const Text('protected content'),
+    ),
   );
   testWidgets(
-    'background hides content immediately and resume requires unlock',
+    'background hides content immediately; a long trip needs the PIN',
     (tester) async {
       model
         ..stage = AuthStage.unlocked
         ..hasPin = true;
-      await tester.pumpWidget(app());
+      var now = DateTime(2026, 12, 14, 9);
+      await tester.pumpWidget(app(clock: () => now));
       expect(find.text('protected content'), findsOneWidget);
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
       await tester.pump();
-      expect(find.text('protected content'), findsNothing);
+      expect(find.byIcon(LucideIcons.lock), findsOneWidget);
+      now = now.add(appLockDelay);
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       await tester.pumpAndSettle();
       expect(find.text('Nhập mã PIN'), findsOneWidget);
       expect(find.text('protected content'), findsNothing);
     },
   );
+  testWidgets('a trip to the background keeps what the page had typed', (
+    tester,
+  ) async {
+    model
+      ..stage = AuthStage.unlocked
+      ..hasPin = true;
+    await tester.pumpWidget(
+      const MaterialApp(
+        localizationsDelegates: S.localizationsDelegates,
+        supportedLocales: S.supportedLocales,
+        home: AuthGate(child: Scaffold(body: TextField())),
+      ),
+    );
+    await tester.enterText(find.byType(TextField), 'Vàng');
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    await tester.pump();
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+    expect(find.text('Vàng'), findsOneWidget);
+  });
+  testWidgets('a short trip to the background resumes without the PIN', (
+    tester,
+  ) async {
+    model
+      ..stage = AuthStage.unlocked
+      ..hasPin = true;
+    var now = DateTime(2026, 12, 14, 9);
+    await tester.pumpWidget(app(clock: () => now));
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    await tester.pump();
+    expect(find.byIcon(LucideIcons.lock), findsOneWidget);
+    now = now.add(appLockDelay - const Duration(seconds: 1));
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+    expect(find.text('protected content'), findsOneWidget);
+    expect(model.stage, AuthStage.unlocked);
+  });
   testWidgets(
     'a system dialog (inactive only) neither covers the app nor locks it',
     (tester) async {

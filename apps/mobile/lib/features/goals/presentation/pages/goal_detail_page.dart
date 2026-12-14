@@ -45,7 +45,7 @@ class _GoalDetailPageState extends State<GoalDetailPage> {
   void initState() {
     super.initState();
     Future.microtask(() async {
-      if (!model.loaded) await model.load();
+      await model.load();
       if (!mounted) return;
       await Future.wait([_loadEntries(), _forecast.load(widget.goalId)]);
     });

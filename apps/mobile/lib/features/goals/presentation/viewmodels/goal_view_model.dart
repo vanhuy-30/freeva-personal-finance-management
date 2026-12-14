@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:dartz/dartz.dart';
@@ -148,6 +149,8 @@ class GoalViewModel extends ChangeNotifier {
       return null;
     }
     failure = null;
+    // A contribution or withdrawal moves money in a wallet.
+    unawaited(_wallets.load());
     if (append && byId(saved.id) == null) {
       _all = [..._all, saved];
     } else {

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
@@ -133,7 +134,11 @@ class RecurringViewModel extends ChangeNotifier {
     if (running || _auth.stage != AuthStage.unlocked) return;
     running = true;
     final result = await _cases.run();
-    result.fold((_) {}, (_) {});
+    // Posted occurrences moved balances: wallets (and so Home and the lists
+    // that follow them) must show it.
+    result.fold((_) {}, (run) {
+      if (run.created > 0) unawaited(_wallets.load());
+    });
     running = false;
   }
 
@@ -172,6 +177,7 @@ class RecurringViewModel extends ChangeNotifier {
       },
       (done) {
         failure = null;
+        unawaited(_wallets.load());
         rules = [
           for (final item in rules)
             if (item.id == rule.id) done.rule else item,

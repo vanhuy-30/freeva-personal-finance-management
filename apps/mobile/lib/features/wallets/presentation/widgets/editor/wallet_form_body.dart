@@ -27,6 +27,7 @@ class WalletFormBody extends StatelessWidget {
     required this.amount,
     required this.limit,
     required this.minimum,
+    required this.statementDue,
     this.onHide,
     this.showTypes = true,
     this.gap = FreevaSpace.s4,
@@ -38,6 +39,7 @@ class WalletFormBody extends StatelessWidget {
   final TextEditingController amount;
   final TextEditingController limit;
   final TextEditingController minimum;
+  final TextEditingController statementDue;
 
   /// "Ẩn ví" under the fields; only when editing.
   final VoidCallback? onHide;
@@ -113,6 +115,7 @@ class WalletFormBody extends StatelessWidget {
             debt: amount,
             limit: limit,
             minimum: minimum,
+            statementDue: statementDue,
           )
         else ...[
           FreevaTextField(
@@ -120,9 +123,10 @@ class WalletFormBody extends StatelessWidget {
             controller: amount,
             hint: '0',
             suffix: MoneyDisplay.symbolFor(form.currency),
-            keyboardType: const TextInputType.numberWithOptions(
-              signed: true,
-              decimal: true,
+            // `signed` would switch iOS to the numbers-and-punctuation
+            // keyboard; a plain number pad is what people expect here.
+            keyboardType: TextInputType.numberWithOptions(
+              decimal: form.minorDigits > 0,
             ),
             inputFormatters: [
               MoneyInputFormatter(

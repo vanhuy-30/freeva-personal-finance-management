@@ -8,10 +8,13 @@ function response(account: FinancialAccount) {
   return {
     id: account.id, clientId: account.clientId, name: account.name, type: account.type,
     currencyCode: account.currencyCode, initialBalanceMinor: account.initialBalanceMinor.toString(),
+    openedOn: account.openedOn.toISOString().slice(0, 10),
     balanceMinor: account.balanceMinor.toString(), sortOrder: account.sortOrder,
     creditLimitMinor: account.creditLimitMinor?.toString() ?? null,
     statementCloseDay: account.statementCloseDay, paymentDueDay: account.paymentDueDay,
     minimumPaymentMinor: account.minimumPaymentMinor?.toString() ?? null,
+    statementDueMinor: account.statementDueMinor?.toString() ?? null,
+    statementRemainingMinor: account.statementRemainingMinor?.toString() ?? null,
     archivedAt: account.archivedAt?.toISOString() ?? null, version: account.version,
     createdAt: account.createdAt.toISOString(), updatedAt: account.updatedAt.toISOString(),
     hasTransactions: account.hasTransactions,
@@ -31,6 +34,7 @@ export class FinancialAccountService {
       creditLimitMinor: dto.creditLimitMinor == null ? null : minor(dto.creditLimitMinor),
       statementCloseDay: dto.statementCloseDay ?? null, paymentDueDay: dto.paymentDueDay ?? null,
       minimumPaymentMinor: dto.minimumPaymentMinor == null ? null : minor(dto.minimumPaymentMinor),
+      statementDueMinor: dto.statementDueMinor == null ? null : minor(dto.statementDueMinor),
     };
     validateCredit(input);
     const result = await this.repository.create(userId, input);
@@ -47,12 +51,15 @@ export class FinancialAccountService {
     return { items: result.items.map(response), page: query.page, pageSize: query.pageSize, total: result.total };
   }
   async update(userId: string, id: string, dto: UpdateAccountDto) {
-    const { initialBalanceMinor, creditLimitMinor, minimumPaymentMinor, ...rest } = dto;
+    const { initialBalanceMinor, creditLimitMinor, minimumPaymentMinor, statementDueMinor, ...rest } = dto;
     const patch: AccountPatch = { ...rest };
     if (initialBalanceMinor !== undefined) patch.initialBalanceMinor = minor(initialBalanceMinor);
     if (creditLimitMinor !== undefined) patch.creditLimitMinor = creditLimitMinor === null ? null : minor(creditLimitMinor);
     if (minimumPaymentMinor !== undefined) {
       patch.minimumPaymentMinor = minimumPaymentMinor === null ? null : minor(minimumPaymentMinor);
+    }
+    if (statementDueMinor !== undefined) {
+      patch.statementDueMinor = statementDueMinor === null ? null : minor(statementDueMinor);
     }
     return response(await this.repository.update(userId, id, patch));
   }

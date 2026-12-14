@@ -33,6 +33,7 @@ class CreditInfoCard extends StatelessWidget {
     final days = card.daysUntilDue(today);
     final closeDay = card.wallet.draft.closeDay;
     final minimum = card.wallet.draft.minimumPayment;
+    final remaining = card.wallet.statementRemaining;
     String money(BigInt value) => formatMoneyText(value, minorDigits, locale);
     final value = FreevaTypography.body.copyWith(
       fontSize: 14,
@@ -94,6 +95,12 @@ class CreditInfoCard extends StatelessWidget {
               ),
             ],
           ]),
+          if (remaining != null && remaining > BigInt.zero) ...[
+            Divider(height: 1, color: c.listDivider),
+            row(s.creditStatementRemaining, [
+              Text(money(remaining), style: value),
+            ]),
+          ],
           Divider(height: 1, color: c.listDivider),
           row(s.creditCloseTitle, [
             Text(

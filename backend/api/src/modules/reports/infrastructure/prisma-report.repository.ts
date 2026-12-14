@@ -246,7 +246,8 @@ export class PrismaReportRepository implements ReportRepository {
       CROSS JOIN "FinancialAccount" a
       LEFT JOIN LATERAL (
         SELECT SUM(t."amountMinor") AS total FROM "Transaction" t
-        WHERE t."accountId" = a.id AND t."userId" = a."userId" AND t."deletedAt" IS NULL AND t."occurredOn" <= b.as_of
+        WHERE t."accountId" = a.id AND t."userId" = a."userId" AND t."deletedAt" IS NULL
+          AND t."occurredOn" >= a."openedOn" AND t."occurredOn" <= b.as_of
       ) mv ON true
       WHERE a."userId" = ${userId}::uuid AND a."archivedAt" IS NULL
       GROUP BY b.idx, a."currencyCode", CASE WHEN a.type::text = 'credit' THEN 'liability' ELSE 'asset' END
@@ -345,8 +346,10 @@ export class PrismaReportRepository implements ReportRepository {
         SUM(a."initialBalanceMinor" + COALESCE(mv.total, 0))::text AS total
       FROM "FinancialAccount" a
       LEFT JOIN (
-        SELECT "accountId", SUM("amountMinor") AS total FROM "Transaction"
-        WHERE "userId" = ${userId}::uuid AND "deletedAt" IS NULL GROUP BY "accountId"
+        SELECT t."accountId", SUM(t."amountMinor") AS total FROM "Transaction" t
+        JOIN "FinancialAccount" fa ON fa.id = t."accountId"
+        WHERE t."userId" = ${userId}::uuid AND t."deletedAt" IS NULL AND t."occurredOn" >= fa."openedOn"
+        GROUP BY t."accountId"
       ) mv ON mv."accountId" = a.id
       WHERE a."userId" = ${userId}::uuid AND a."archivedAt" IS NULL
       GROUP BY a."currencyCode", CASE WHEN a.type::text = 'credit' THEN 'liability' ELSE 'asset' END

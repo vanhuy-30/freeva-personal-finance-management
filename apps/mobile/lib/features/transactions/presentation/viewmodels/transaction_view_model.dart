@@ -150,13 +150,16 @@ class DefaultTransactionViewModel extends TransactionViewModel {
     _seenApplied = _sync.appliedEpoch;
     _auth.addListener(_authChanged);
     _sync.addListener(_syncChanged);
+    _walletScreen.addListener(_walletsChanged);
     _categoryChanges = _categoriesUseCases.changes.listen(
       (_) => unawaited(_reloadCategories()),
     );
+    _tagChanges = _tagsUseCases.changes.listen((_) => unawaited(_reloadTags()));
     if (_stage == AuthStage.unlocked) Future.microtask(load);
   }
 
   late final StreamSubscription<void> _categoryChanges;
+  late final StreamSubscription<void> _tagChanges;
 
   /// A category was added, hidden or deleted elsewhere: the composer and the
   /// filters must offer the new list, not the one read at the first load.
@@ -170,6 +173,8 @@ class DefaultTransactionViewModel extends TransactionViewModel {
       recentCategories = value.recent;
       notifyListeners();
     });
+    // Rows show the category name and icon.
+    unawaited(_pageAt(++_listEpoch, replace: true));
   }
 
   final FxRateUseCases _fx;
@@ -251,6 +256,22 @@ class DefaultTransactionViewModel extends TransactionViewModel {
     _reset();
     notifyListeners();
     if (_stage == AuthStage.unlocked) load();
+  }
+
+  List<Wallet>? _walletsMirrored;
+
+  /// A wallet was added, edited or hidden elsewhere (wallet screen, first-run
+  /// card): the composer must offer it now, not after a restart.
+  void _walletsChanged() {
+    final fresh = _walletScreen.wallets;
+    if (identical(fresh, _walletsMirrored)) return;
+    _walletsMirrored = fresh;
+    if (_stage != AuthStage.unlocked || !composerReady || fresh.isEmpty) return;
+    wallets = fresh;
+    notifyListeners();
+    // A ledger row may have been written outside this view model (goal move,
+    // debt payment, investment buy, recurring, import): the list follows.
+    if (!_writing) unawaited(_pageAt(++_listEpoch, replace: true));
   }
 
   void _syncChanged() {
@@ -387,6 +408,15 @@ class DefaultTransactionViewModel extends TransactionViewModel {
       return false;
     }
     return true;
+  }
+
+  /// A tag was added, renamed or deleted elsewhere (Cá nhân → Nhãn): the
+  /// composer and the filters must offer the new list.
+  Future<void> _reloadTags() async {
+    if (_stage != AuthStage.unlocked || !composerReady) return;
+    final epoch = _epoch;
+    await _loadTags(epoch);
+    if (epoch == _epoch) notifyListeners();
   }
 
   Future<void> _loadTags(int epoch) async {
@@ -824,7 +854,9 @@ class DefaultTransactionViewModel extends TransactionViewModel {
     _listEpoch++;
     _auth.removeListener(_authChanged);
     _sync.removeListener(_syncChanged);
+    _walletScreen.removeListener(_walletsChanged);
     unawaited(_categoryChanges.cancel());
+    unawaited(_tagChanges.cancel());
     super.dispose();
   }
 }

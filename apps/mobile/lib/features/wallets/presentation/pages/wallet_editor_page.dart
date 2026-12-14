@@ -58,6 +58,7 @@ class _WalletEditorPageState extends State<WalletEditorPage> {
   final amount = TextEditingController();
   final limit = TextEditingController();
   final minimum = TextEditingController();
+  final statementDue = TextEditingController();
   bool _filled = false;
 
   /// Errors from earlier screens are not this form's; show only after Lưu.
@@ -79,6 +80,7 @@ class _WalletEditorPageState extends State<WalletEditorPage> {
     amount.text = form.amountText(locale);
     limit.text = form.limitText(locale);
     minimum.text = form.minimumText(locale);
+    statementDue.text = form.statementDueText(locale);
   }
 
   void _changed() {
@@ -97,6 +99,7 @@ class _WalletEditorPageState extends State<WalletEditorPage> {
       amount: amount.text,
       limit: limit.text,
       minimum: minimum.text,
+      statementDue: statementDue.text,
       locale: Localizations.localeOf(context).toString(),
     );
     if (draft == null) return;
@@ -117,7 +120,7 @@ class _WalletEditorPageState extends State<WalletEditorPage> {
   void dispose() {
     model.removeListener(_changed);
     form.dispose();
-    for (final c in [name, amount, limit, minimum]) {
+    for (final c in [name, amount, limit, minimum, statementDue]) {
       c.dispose();
     }
     super.dispose();
@@ -162,6 +165,7 @@ class _WalletEditorPageState extends State<WalletEditorPage> {
                   amount: amount,
                   limit: limit,
                   minimum: minimum,
+                  statementDue: statementDue,
                   onHide: editing && !model.busy ? _hide : null,
                   gap: roomy ? 18 : FreevaSpace.s4,
                 ),

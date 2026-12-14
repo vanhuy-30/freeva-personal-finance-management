@@ -1,6 +1,7 @@
 import { AppConfigReader } from '../app-config/app-config.reader';
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   HttpException,
   Inject,
@@ -17,8 +18,8 @@ import {
 import { TOKEN_TTL_MINUTES } from './auth-link';
 import { AuthCrypto } from './infrastructure/auth-crypto';
 
-/** Version of the Terms and Privacy policy people agree to at sign-up. */
-export const TERMS_VERSION = '2026-10';
+/** Version of the Terms and Privacy policy people agree to at sign-up: the month the current docs/legal text takes effect (v1.0, 01/01/2027). */
+export const TERMS_VERSION = '2027-01';
 
 export const accepted = {
   message: 'If the account is eligible, an email will be sent.',
@@ -85,12 +86,19 @@ export class AuthService {
   async register(email: string, password: string) {
     await this.checkNewPassword(password);
     const passwordHash = await this.crypto.hashPassword(password);
-    await this.repository.register(
+    const result = await this.repository.register(
       email,
       passwordHash,
       this.challenge('verify_email'),
       { acceptedAt: new Date(), version: TERMS_VERSION },
     );
+    if (result === 'exists')
+      throw new ConflictException({
+        error: {
+          code: 'EMAIL_TAKEN',
+          message: 'This email already has an account',
+        },
+      });
     return accepted;
   }
 

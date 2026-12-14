@@ -50,7 +50,7 @@ export interface AuthRepository {
     passwordHash: string,
     challenge: EmailChallenge,
     terms: TermsConsent,
-  ): Promise<void>;
+  ): Promise<'created' | 'exists'>;
   findUser(email: string): Promise<AuthUser | null>;
   issueChallenge(
     email: string,

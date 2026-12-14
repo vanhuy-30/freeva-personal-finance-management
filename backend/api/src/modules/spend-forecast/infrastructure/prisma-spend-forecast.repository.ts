@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../../infrastructure/prisma/prisma.service';
 import type { ForecastProfile, Outlook, SpendForecastRepository } from '../domain/spend-forecast.repository';
 
@@ -36,18 +37,20 @@ export class PrismaSpendForecastRepository implements SpendForecastRepository {
   async outlook(userId: string, currencyCode: string): Promise<Outlook> {
     const walletWhere = { userId, archivedAt: null, type: { not: 'credit' as const }, currencyCode };
     const [accounts, sums, rules] = await Promise.all([
-      this.prisma.financialAccount.findMany({ where: walletWhere, select: { id: true, initialBalanceMinor: true } }),
-      this.prisma.transaction.groupBy({
-        by: ['accountId'],
-        where: { userId, deletedAt: null, account: walletWhere },
-        _sum: { amountMinor: true },
-      }),
+      this.prisma.financialAccount.findMany({ where: walletWhere, select: { id: true, initialBalanceMinor: true, openedOn: true } }),
+      // Only what happened from the day each wallet started counts toward its balance.
+      this.prisma.$queryRaw<{ accountId: string; total: bigint }[]>(Prisma.sql`
+        SELECT t."accountId", SUM(t."amountMinor")::bigint AS total
+        FROM "Transaction" t JOIN "FinancialAccount" a ON a.id = t."accountId"
+        WHERE t."userId" = ${userId}::uuid AND t."deletedAt" IS NULL AND t."occurredOn" >= a."openedOn"
+          AND a."archivedAt" IS NULL AND a.type::text <> 'credit' AND a."currencyCode" = ${currencyCode}
+        GROUP BY t."accountId"`),
       this.prisma.recurringRule.findMany({
         where: { userId, active: true, currencyCode, type: { in: ['income', 'expense'] }, OR: [{ account: null }, { account: { type: { not: 'credit' } } }] },
         select: { type: true, amountMinor: true, unit: true, interval: true, startDate: true, endDate: true, nextExecutionDate: true },
       }),
     ]);
-    const byAccount = new Map(sums.map(row => [row.accountId, row._sum.amountMinor ?? 0n]));
+    const byAccount = new Map(sums.map(row => [row.accountId, row.total ?? 0n]));
     return {
       walletCount: accounts.length,
       balanceMinor: accounts.reduce((sum, a) => sum + a.initialBalanceMinor + (byAccount.get(a.id) ?? 0n), 0n),

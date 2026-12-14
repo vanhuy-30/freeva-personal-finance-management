@@ -120,7 +120,13 @@ class DefaultWalletViewModel extends WalletViewModel {
 
   @override
   Future<void> load() async {
-    if (busy || _stage != AuthStage.unlocked) return;
+    if (_stage != AuthStage.unlocked) return;
+    if (busy) {
+      // Asked while a save or an earlier load runs: that one may have read
+      // the wallets before this change, so run once more when it ends.
+      _loadAgain = true;
+      return;
+    }
     final epoch = ++_epoch;
     busy = true;
     failure = null;
@@ -140,7 +146,13 @@ class DefaultWalletViewModel extends WalletViewModel {
     if (epoch != _epoch) return;
     busy = false;
     notifyListeners();
+    if (_loadAgain) {
+      _loadAgain = false;
+      await load();
+    }
   }
+
+  bool _loadAgain = false;
 
   bool get _canWrite => !busy && !needsReload && _stage == AuthStage.unlocked;
   void _replace(Wallet value) {

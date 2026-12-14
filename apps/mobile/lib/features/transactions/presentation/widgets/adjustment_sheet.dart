@@ -23,6 +23,7 @@ Future<bool?> showAdjustmentSheet(
   TransactionBundle bundle,
 ) => showFreevaSheet<bool>(
   context: context,
+  form: true,
   titleGap: 0,
   builder: (_) => AdjustmentSheet(model: model, bundle: bundle),
 );

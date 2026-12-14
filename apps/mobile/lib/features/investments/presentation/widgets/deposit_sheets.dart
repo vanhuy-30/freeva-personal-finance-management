@@ -33,6 +33,7 @@ Future<bool?> showDepositWithdrawSheet(
   final s = S.of(context);
   return showFreevaSheet<bool>(
     context: context,
+    form: true,
     title: s.depositWithdraw,
     builder: (context) => _WithdrawSheet(model: model, deposit: deposit),
   );
@@ -198,6 +199,7 @@ Future<bool?> showDepositEditSheet(
   final s = S.of(context);
   return showFreevaSheet<bool>(
     context: context,
+    form: true,
     title: s.depositEditTitle,
     builder: (context) => _EditSheet(model: model, deposit: deposit),
   );

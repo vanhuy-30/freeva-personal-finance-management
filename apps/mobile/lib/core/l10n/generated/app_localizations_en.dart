@@ -37,6 +37,10 @@ class SEn extends S {
   String get authInvalidCredentials => 'Email or password is incorrect.';
 
   @override
+  String get authEmailTaken =>
+      'This email already has an account. Sign in, or use Forgot password.';
+
+  @override
   String get authInvalidToken =>
       'This link is invalid, already used, or expired.';
 
@@ -553,22 +557,13 @@ class SEn extends S {
   String get faqTitle => 'FAQ';
 
   @override
-  String get legalDraft =>
-      'Draft for PRD-P0-002. This is not legal advice and is not in effect. The operating entity and contact channel are not decided yet.';
-
-  @override
-  String get tosTitle => 'Terms of service';
-
-  @override
-  String get tosBody =>
-      'Freeva lets you record wallets and transactions you enter. You keep your financial data. The service operator is not decided yet. You can export your data and delete your account from Profile. This summary does not replace the full terms.';
+  String get tosTitle => 'Terms of use';
 
   @override
   String get privacyTitle => 'Privacy policy';
 
   @override
-  String get privacyBody =>
-      'The account stores email, language, time zone, default currency, and the financial month start day. Amounts you enter are not written to logs. Feedback you compose stays on this device until a contact channel exists. Analytics events do not include email, balances, or account numbers. This summary does not replace the full policy.';
+  String get legalLoadFailed => 'Could not load this text. Try again later.';
 
   @override
   String get balanceHiddenMask => '••••';
@@ -928,6 +923,10 @@ class SEn extends S {
 
   @override
   String get txDetailDate => 'Date';
+
+  @override
+  String get txBeforeWalletStart =>
+      'This date is before the wallet was set up. The transaction goes into history and reports; the wallet balance stays as it is.';
 
   @override
   String get txDetailTags => 'Tags';
@@ -1346,6 +1345,19 @@ class SEn extends S {
   String get creditInitialDebt => 'Starting balance owed';
 
   @override
+  String get creditDebtHelp =>
+      'Enter the total you owe on the card. If a closed statement is still unpaid, enter it in the field below so Freeva shows the amount to pay and lowers it as you pay the card.';
+
+  @override
+  String get creditStatementDue => 'Closed statement still to pay';
+
+  @override
+  String get creditStatementDueInvalid => 'Cannot be more than the total owed.';
+
+  @override
+  String get creditStatementRemaining => 'Closed statement to pay';
+
+  @override
   String get creditLimitField => 'Limit';
 
   @override
@@ -1401,10 +1413,10 @@ class SEn extends S {
   String get walletAmountInvalid => 'That amount doesn\'t look right.';
 
   @override
-  String get dayDueTitle => 'Which day is it due?';
+  String get dayDueTitle => 'Choose statement payment day';
 
   @override
-  String get dayCloseTitle => 'Which day does it close?';
+  String get dayCloseTitle => 'Choose statement closing day';
 
   @override
   String get dayMonthly => 'Every month';
@@ -5680,6 +5692,19 @@ class SEn extends S {
 
   @override
   String get investmentPurchasePrice => 'Purchase price';
+
+  @override
+  String investmentAveragePrice(String unit) {
+    String _temp0 = intl.Intl.selectLogic(unit, {
+      'chi': 'chi',
+      'luong': 'luong',
+      'share': 'share',
+      'unit': 'unit',
+      'coin': 'coin',
+      'other': 'unit',
+    });
+    return 'Average price per $_temp0';
+  }
 
   @override
   String get investmentDepositAmount => 'Deposit amount';

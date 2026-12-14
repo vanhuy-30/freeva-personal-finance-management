@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dartz/dartz.dart';
 import 'package:injectable/injectable.dart';
 
@@ -14,6 +16,10 @@ abstract class TagUseCases {
   });
   Future<Either<AuthFailure, Tag>> rename(Tag tag, String name);
   Future<Either<AuthFailure, Unit>> delete(Tag tag);
+
+  /// Fires after a tag was added, renamed or deleted, so screens that keep
+  /// their own copy (the transaction composer and filters) reload.
+  Stream<void> get changes;
 }
 
 @LazySingleton(as: TagUseCases)
@@ -23,6 +29,18 @@ class DefaultTagUseCases implements TagUseCases {
   /// Server limits (MOB-P5-001).
   final AppLimitsSource _limits;
   final TagRepository _repository;
+  final _changes = StreamController<void>.broadcast();
+
+  @override
+  Stream<void> get changes => _changes.stream;
+
+  Future<Either<AuthFailure, T>> _announce<T>(
+    Future<Either<AuthFailure, T>> result,
+  ) async {
+    final done = await result;
+    if (done.isRight() && !_changes.isClosed) _changes.add(null);
+    return done;
+  }
 
   @override
   Future<Either<AuthFailure, List<Tag>>> list() => _repository.list();
@@ -37,7 +55,7 @@ class DefaultTagUseCases implements TagUseCases {
         trimmed.length > _limits.requireLimits.tagNameMaxLength) {
       return Future.value(left(const AuthFailure(AuthError.invalidInput)));
     }
-    return _repository.create(clientId: clientId, name: trimmed);
+    return _announce(_repository.create(clientId: clientId, name: trimmed));
   }
 
   @override
@@ -47,9 +65,10 @@ class DefaultTagUseCases implements TagUseCases {
         trimmed.length > _limits.requireLimits.tagNameMaxLength) {
       return Future.value(left(const AuthFailure(AuthError.invalidInput)));
     }
-    return _repository.rename(tag, trimmed);
+    return _announce(_repository.rename(tag, trimmed));
   }
 
   @override
-  Future<Either<AuthFailure, Unit>> delete(Tag tag) => _repository.delete(tag);
+  Future<Either<AuthFailure, Unit>> delete(Tag tag) =>
+      _announce(_repository.delete(tag));
 }
