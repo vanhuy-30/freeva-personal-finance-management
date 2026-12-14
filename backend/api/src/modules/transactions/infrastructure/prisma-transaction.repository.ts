@@ -213,7 +213,8 @@ export class PrismaTransactionRepository implements TransactionRepository {
       if (!account) throw new TransactionError('ACCOUNT_NOT_FOUND');
       const [sum] = await tx.$queryRaw<{ total: string }[]>(Prisma.sql`
         SELECT COALESCE(SUM("amountMinor"), 0)::text AS total FROM "Transaction"
-        WHERE "userId" = ${userId}::uuid AND "accountId" = ${accountId}::uuid AND "deletedAt" IS NULL`);
+        WHERE "userId" = ${userId}::uuid AND "accountId" = ${accountId}::uuid AND "deletedAt" IS NULL
+          AND "occurredOn" >= ${account.openedOn}::date`);
       const target = reconcileTarget(account.type, input.actualBalanceMinor);
       const replay = await tx.transaction.findFirst({ where: { userId, clientId: input.clientId } });
       if (replay) {

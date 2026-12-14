@@ -8,6 +8,7 @@ function response(account: FinancialAccount) {
   return {
     id: account.id, clientId: account.clientId, name: account.name, type: account.type,
     currencyCode: account.currencyCode, initialBalanceMinor: account.initialBalanceMinor.toString(),
+    openedOn: account.openedOn.toISOString().slice(0, 10),
     balanceMinor: account.balanceMinor.toString(), sortOrder: account.sortOrder,
     creditLimitMinor: account.creditLimitMinor?.toString() ?? null,
     statementCloseDay: account.statementCloseDay, paymentDueDay: account.paymentDueDay,

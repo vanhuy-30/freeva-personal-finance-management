@@ -162,29 +162,31 @@ void main() {
       return h.cases;
     }
 
-    testWidgets('gold: total follows quantity × price; saves có sẵn', (
-      t,
-    ) async {
-      final cases = await open(t);
-      expect(find.text('Khoản đầu tư mới'), findsOneWidget);
-      expect(find.text('Tính theo chỉ'), findsOneWidget);
-      final fields = find.byType(TextField);
-      await t.enterText(fields.at(0), 'Vàng SJC');
-      await t.enterText(fields.at(1), '3');
-      await t.enterText(fields.at(2), '7200000');
-      await t.pumpAndSettle();
-      expect(find.textContaining('21.600.000'), findsWidgets);
-      await t.tap(find.text('Đã có từ trước'));
-      await t.pumpAndSettle();
-      await t.tap(find.text('Lưu khoản đầu tư'));
-      await t.pumpAndSettle();
-      final d = cases.created.single;
-      expect(d.kind, InvestmentKind.gold);
-      expect(d.unit, 'chi');
-      expect(d.quantity, BigInt.from(300000000));
-      expect(d.priceMinor, b(7200000));
-      expect(d.accountId, isNull);
-    });
+    testWidgets(
+      'gold: the amount paid is typed, the average price follows; saves có sẵn',
+      (t) async {
+        final cases = await open(t);
+        expect(find.text('Khoản đầu tư mới'), findsOneWidget);
+        expect(find.text('Tính theo chỉ'), findsOneWidget);
+        final fields = find.byType(TextField);
+        await t.enterText(fields.at(0), 'Vàng SJC');
+        await t.enterText(fields.at(1), '3');
+        await t.enterText(fields.at(2), '21600000');
+        await t.pumpAndSettle();
+        expect(find.textContaining('7.200.000'), findsWidgets);
+        await t.tap(find.text('Đã có từ trước'));
+        await t.pumpAndSettle();
+        await t.tap(find.text('Lưu khoản đầu tư'));
+        await t.pumpAndSettle();
+        final d = cases.created.single;
+        expect(d.kind, InvestmentKind.gold);
+        expect(d.unit, 'chi');
+        expect(d.quantity, BigInt.from(300000000));
+        expect(d.amountMinor, b(21600000));
+        expect(d.priceMinor, isNull);
+        expect(d.accountId, isNull);
+      },
+    );
 
     testWidgets('save stays off until the form is usable', (t) async {
       await open(t);

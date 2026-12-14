@@ -171,6 +171,8 @@ class DefaultTransactionViewModel extends TransactionViewModel {
       recentCategories = value.recent;
       notifyListeners();
     });
+    // Rows show the category name and icon.
+    unawaited(_pageAt(++_listEpoch, replace: true));
   }
 
   final FxRateUseCases _fx;
@@ -265,6 +267,9 @@ class DefaultTransactionViewModel extends TransactionViewModel {
     if (_stage != AuthStage.unlocked || !composerReady || fresh.isEmpty) return;
     wallets = fresh;
     notifyListeners();
+    // A ledger row may have been written outside this view model (goal move,
+    // debt payment, investment buy, recurring, import): the list follows.
+    if (!_writing) unawaited(_pageAt(++_listEpoch, replace: true));
   }
 
   void _syncChanged() {

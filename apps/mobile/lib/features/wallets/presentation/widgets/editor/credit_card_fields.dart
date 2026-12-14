@@ -95,6 +95,18 @@ class CreditCardFields extends StatelessWidget {
                 : null,
           ),
         ),
+        if (form.isNew)
+          Padding(
+            padding: const EdgeInsets.only(
+              top: FreevaSpace.s2,
+              left: FreevaSpace.s1,
+              right: FreevaSpace.s1,
+            ),
+            child: Text(
+              s.creditDebtHelp,
+              style: FreevaTypography.bodyS.copyWith(color: c.textSecondary),
+            ),
+          ),
         const SizedBox(height: FreevaSpace.s4),
         FreevaTextField(
           label: s.creditMinimumField,

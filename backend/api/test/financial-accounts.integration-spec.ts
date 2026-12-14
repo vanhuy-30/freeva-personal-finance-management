@@ -98,7 +98,8 @@ describe('BE-P1-004 HTTP + PostgreSQL', () => {
   async function transaction(accountId: string, amountMinor: bigint, extra = {}) {
     return prisma.transaction.create({ data: {
       userId: owner, clientId: randomUUID(), accountId, amountMinor, type: amountMinor < 0n ? 'expense' : 'income',
-      currencyCode: 'VND', occurredOn: new Date('2026-09-24'), ...extra,
+      currencyCode: 'VND', // After any wallet's opening day, so it counts toward the balance.
+      occurredOn: new Date('2099-01-01'), ...extra,
     } });
   }
 
@@ -212,6 +213,16 @@ describe('BE-P1-004 HTTP + PostgreSQL', () => {
     expect((await request('GET', `/${onlyDeleted.id}`)).body).toMatchObject({ hasTransactions: true, balanceMinor: onlyDeleted.balanceMinor });
     expect((await request('PATCH', `/${onlyDeleted.id}`, { version: 1, currencyCode: 'USD' })).status).toBe(409);
     expect((await request()).body.items.find((item: { id: string }) => item.id === account.id).balanceMinor).toBe('500');
+  });
+
+  it('a wallet counts transactions from its opening day; earlier ones are history', async () => {
+    const account = await create({ initialBalanceMinor: '1000000' });
+    expect(account.openedOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    await transaction(account.id, -50000n, { occurredOn: new Date('2020-01-01') });
+    await transaction(account.id, -20000n, { occurredOn: new Date(account.openedOn) });
+    const read = (await request('GET', `/${account.id}`)).body;
+    expect(read.balanceMinor).toBe('980000');
+    expect(read.hasTransactions).toBe(true);
   });
 
   it('reads account fields and ledger from one snapshot across a concurrent commit', async () => {

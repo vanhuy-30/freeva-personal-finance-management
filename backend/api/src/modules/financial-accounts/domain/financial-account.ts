@@ -14,6 +14,8 @@ export interface AccountFields {
 export interface FinancialAccount extends AccountFields {
   id: string;
   clientId: string;
+  /** The balance counts transactions from this day on; earlier ones are history. */
+  openedOn: Date;
   version: number;
   archivedAt: Date | null;
   createdAt: Date;

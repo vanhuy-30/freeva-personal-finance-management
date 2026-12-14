@@ -37,6 +37,7 @@ class Wallet {
     required this.sortOrder,
     required this.archived,
     this.hasTransactions = false,
+    this.openedOn,
   });
   final String id;
   final DateTime createdAt;
@@ -48,4 +49,8 @@ class Wallet {
 
   /// Any transaction, deleted ones included: type and currency are locked.
   final bool hasTransactions;
+
+  /// yyyy-MM-dd: the balance counts transactions from this day on; earlier
+  /// ones are history only. Null from older servers (everything counts).
+  final String? openedOn;
 }

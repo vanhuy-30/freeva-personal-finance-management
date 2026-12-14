@@ -919,6 +919,10 @@ class SVi extends S {
   String get txDetailDate => 'Thời gian';
 
   @override
+  String get txBeforeWalletStart =>
+      'Ngày này trước khi ví bắt đầu được theo dõi. Giao dịch vào lịch sử và báo cáo, số dư ví giữ nguyên.';
+
+  @override
   String get txDetailTags => 'Nhãn';
 
   @override
@@ -1319,6 +1323,10 @@ class SVi extends S {
 
   @override
   String get creditInitialDebt => 'Dư nợ ban đầu';
+
+  @override
+  String get creditDebtHelp =>
+      'Nhập tổng số tiền đang nợ trên thẻ, gồm kỳ đã chốt chưa trả và các khoản đã tiêu kỳ này. Kỳ đã thanh toán xong thì không tính.';
 
   @override
   String get creditLimitField => 'Hạn mức';
@@ -5584,6 +5592,19 @@ class SVi extends S {
 
   @override
   String get investmentPurchasePrice => 'Giá mua';
+
+  @override
+  String investmentAveragePrice(String unit) {
+    String _temp0 = intl.Intl.selectLogic(unit, {
+      'chi': 'một chỉ',
+      'luong': 'một lượng',
+      'share': 'một cổ phiếu',
+      'unit': 'một CCQ',
+      'coin': 'một coin',
+      'other': 'một đơn vị',
+    });
+    return 'Giá bình quân $_temp0';
+  }
 
   @override
   String get investmentDepositAmount => 'Số tiền gửi';

@@ -34,6 +34,7 @@ class WalletRepositoryImpl implements WalletRepository {
     archived: j['archivedAt'] != null,
     // Older servers omit the flag; they still reject the change on save.
     hasTransactions: j['hasTransactions'] as bool? ?? false,
+    openedOn: j['openedOn'] as String?,
   );
   Future<Either<AuthFailure, T>> _request<T>(
     String method,

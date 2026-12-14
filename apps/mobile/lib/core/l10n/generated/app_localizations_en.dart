@@ -925,6 +925,10 @@ class SEn extends S {
   String get txDetailDate => 'Date';
 
   @override
+  String get txBeforeWalletStart =>
+      'This date is before the wallet was set up. The transaction goes into history and reports; the wallet balance stays as it is.';
+
+  @override
   String get txDetailTags => 'Tags';
 
   @override
@@ -1339,6 +1343,10 @@ class SEn extends S {
 
   @override
   String get creditInitialDebt => 'Starting balance owed';
+
+  @override
+  String get creditDebtHelp =>
+      'Enter the total you owe on the card now: statements closed but unpaid plus what was spent this cycle. A statement already paid is not counted.';
 
   @override
   String get creditLimitField => 'Limit';
@@ -5675,6 +5683,19 @@ class SEn extends S {
 
   @override
   String get investmentPurchasePrice => 'Purchase price';
+
+  @override
+  String investmentAveragePrice(String unit) {
+    String _temp0 = intl.Intl.selectLogic(unit, {
+      'chi': 'chi',
+      'luong': 'luong',
+      'share': 'share',
+      'unit': 'unit',
+      'coin': 'coin',
+      'other': 'unit',
+    });
+    return 'Average price per $_temp0';
+  }
 
   @override
   String get investmentDepositAmount => 'Deposit amount';

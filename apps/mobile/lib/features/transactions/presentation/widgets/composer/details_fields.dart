@@ -74,6 +74,18 @@ class DetailsFields extends StatelessWidget {
             ],
           ),
         ),
+        if (composer.beforeWalletStart)
+          Padding(
+            padding: const EdgeInsets.only(
+              top: FreevaSpace.s2,
+              left: FreevaSpace.s1,
+              right: FreevaSpace.s1,
+            ),
+            child: Text(
+              s.txBeforeWalletStart,
+              style: FreevaTypography.bodyS.copyWith(color: c.textSecondary),
+            ),
+          ),
         const SizedBox(height: FreevaSpace.s4),
         if (composer.hasMerchant) ...[
           FreevaTextField(

@@ -1747,6 +1747,12 @@ abstract class S {
   /// **'Date'**
   String get txDetailDate;
 
+  /// No description provided for @txBeforeWalletStart.
+  ///
+  /// In en, this message translates to:
+  /// **'This date is before the wallet was set up. The transaction goes into history and reports; the wallet balance stays as it is.'**
+  String get txBeforeWalletStart;
+
   /// No description provided for @txDetailTags.
   ///
   /// In en, this message translates to:
@@ -2448,6 +2454,12 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Starting balance owed'**
   String get creditInitialDebt;
+
+  /// No description provided for @creditDebtHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the total you owe on the card now: statements closed but unpaid plus what was spent this cycle. A statement already paid is not counted.'**
+  String get creditDebtHelp;
 
   /// No description provided for @creditLimitField.
   ///
@@ -9754,6 +9766,12 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Purchase price'**
   String get investmentPurchasePrice;
+
+  /// No description provided for @investmentAveragePrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Average price per {unit, select, chi{chi} luong{luong} share{share} unit{unit} coin{coin} other{unit}}'**
+  String investmentAveragePrice(String unit);
 
   /// No description provided for @investmentDepositAmount.
   ///
