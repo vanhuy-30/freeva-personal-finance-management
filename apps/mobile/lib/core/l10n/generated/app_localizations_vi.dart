@@ -37,6 +37,10 @@ class SVi extends S {
   String get authInvalidCredentials => 'Email hoặc mật khẩu không đúng.';
 
   @override
+  String get authEmailTaken =>
+      'Email này đã có tài khoản. Hãy đăng nhập hoặc chọn Quên mật khẩu.';
+
+  @override
   String get authInvalidToken => 'Link không hợp lệ, đã dùng hoặc đã hết hạn.';
 
   @override
@@ -1372,10 +1376,10 @@ class SVi extends S {
   String get walletAmountInvalid => 'Số tiền chưa đúng.';
 
   @override
-  String get dayDueTitle => 'Đến hạn ngày nào?';
+  String get dayDueTitle => 'Chọn ngày thanh toán sao kê';
 
   @override
-  String get dayCloseTitle => 'Chốt sao kê ngày nào?';
+  String get dayCloseTitle => 'Chọn ngày chốt sao kê';
 
   @override
   String get dayMonthly => 'Hằng tháng';

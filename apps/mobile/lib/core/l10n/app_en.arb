@@ -15,6 +15,7 @@
   "authPassword": "Password",
   "authInvalidInput": "Check your email and password.",
   "authInvalidCredentials": "Email or password is incorrect.",
+  "authEmailTaken": "This email already has an account. Sign in, or use Forgot password.",
   "authInvalidToken": "This link is invalid, already used, or expired.",
   "authRateLimited": "Too many requests. Try again in {seconds} seconds.",
   "authNetworkError": "Unable to connect. Check your connection and retry.",
@@ -832,8 +833,8 @@
   },
   "walletNameMissing": "Give it a name.",
   "walletAmountInvalid": "That amount doesn't look right.",
-  "dayDueTitle": "Which day is it due?",
-  "dayCloseTitle": "Which day does it close?",
+  "dayDueTitle": "Choose statement payment day",
+  "dayCloseTitle": "Choose statement closing day",
   "dayMonthly": "Every month",
   "dayConfirm": "Pick day {day}",
   "@dayConfirm": {

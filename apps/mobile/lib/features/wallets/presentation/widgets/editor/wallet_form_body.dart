@@ -120,9 +120,10 @@ class WalletFormBody extends StatelessWidget {
             controller: amount,
             hint: '0',
             suffix: MoneyDisplay.symbolFor(form.currency),
-            keyboardType: const TextInputType.numberWithOptions(
-              signed: true,
-              decimal: true,
+            // `signed` would switch iOS to the numbers-and-punctuation
+            // keyboard; a plain number pad is what people expect here.
+            keyboardType: TextInputType.numberWithOptions(
+              decimal: form.minorDigits > 0,
             ),
             inputFormatters: [
               MoneyInputFormatter(

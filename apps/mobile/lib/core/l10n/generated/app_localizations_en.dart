@@ -37,6 +37,10 @@ class SEn extends S {
   String get authInvalidCredentials => 'Email or password is incorrect.';
 
   @override
+  String get authEmailTaken =>
+      'This email already has an account. Sign in, or use Forgot password.';
+
+  @override
   String get authInvalidToken =>
       'This link is invalid, already used, or expired.';
 
@@ -1392,10 +1396,10 @@ class SEn extends S {
   String get walletAmountInvalid => 'That amount doesn\'t look right.';
 
   @override
-  String get dayDueTitle => 'Which day is it due?';
+  String get dayDueTitle => 'Choose statement payment day';
 
   @override
-  String get dayCloseTitle => 'Which day does it close?';
+  String get dayCloseTitle => 'Choose statement closing day';
 
   @override
   String get dayMonthly => 'Every month';

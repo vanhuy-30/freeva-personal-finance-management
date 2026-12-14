@@ -4,6 +4,7 @@ import '../../support/server_config_fixture.dart';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/core/di/injection.dart';
+import 'package:mobile/core/theme/lucide_icons.g.dart';
 import 'package:mobile/core/l10n/generated/app_localizations.dart';
 import 'package:mobile/features/auth/data/auth_repository_impl.dart';
 import 'package:mobile/features/auth/domain/auth_repository.dart';
@@ -71,7 +72,7 @@ void main() {
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
       await tester.pump();
-      expect(find.text('protected content'), findsNothing);
+      expect(find.byIcon(LucideIcons.lock), findsOneWidget);
       now = now.add(appLockDelay);
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       await tester.pumpAndSettle();
@@ -79,6 +80,29 @@ void main() {
       expect(find.text('protected content'), findsNothing);
     },
   );
+  testWidgets('a trip to the background keeps what the page had typed', (
+    tester,
+  ) async {
+    model
+      ..stage = AuthStage.unlocked
+      ..hasPin = true;
+    await tester.pumpWidget(
+      const MaterialApp(
+        localizationsDelegates: S.localizationsDelegates,
+        supportedLocales: S.supportedLocales,
+        home: AuthGate(child: Scaffold(body: TextField())),
+      ),
+    );
+    await tester.enterText(find.byType(TextField), 'Vàng');
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    await tester.pump();
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+    expect(find.text('Vàng'), findsOneWidget);
+  });
   testWidgets('a short trip to the background resumes without the PIN', (
     tester,
   ) async {
@@ -90,7 +114,7 @@ void main() {
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
     await tester.pump();
-    expect(find.text('protected content'), findsNothing);
+    expect(find.byIcon(LucideIcons.lock), findsOneWidget);
     now = now.add(appLockDelay - const Duration(seconds: 1));
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.pumpAndSettle();

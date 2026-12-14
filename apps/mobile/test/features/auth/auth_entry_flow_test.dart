@@ -162,6 +162,30 @@ void main() {
     expect(flakyModel.registerDraft.password, password);
   });
 
+  test('signing up with an email that has an account says so', () async {
+    final taken = _TakenEmailApi();
+    final takenModel = DefaultAuthViewModel(
+      DefaultAuthUseCases(
+        AuthRepositoryImpl(
+          taken,
+          vault,
+          FakeBiometrics(),
+          testServerConfigModel(),
+        ),
+        testServerConfigModel(),
+      ),
+    );
+    addTearDown(takenModel.dispose);
+    await takenModel.register(
+      'taken@example.com',
+      password,
+      password,
+      termsAccepted: true,
+    );
+    expect(takenModel.stage, AuthStage.signedOut);
+    expect(takenModel.failure?.code, AuthError.emailTaken);
+  });
+
   test('setup can be skipped, leaving no PIN, or finished with one', () async {
     await model.register(
       'a@example.com',
@@ -275,6 +299,28 @@ class _RegisterTimesOutApi extends FakeApi {
     if (path == 'auth/login' && !accountExists) {
       throw const AuthFailure(AuthError.credentials);
     }
+    return super.request(
+      method,
+      path,
+      body: body,
+      token: token,
+      headers: headers,
+    );
+  }
+}
+
+/// `auth/register` answers as usual, but the sign-in that follows is refused:
+/// the email already has an account with another password.
+class _TakenEmailApi extends FakeApi {
+  @override
+  Future<Map<String, dynamic>> request(
+    String method,
+    String path, {
+    Map<String, dynamic>? body,
+    String? token,
+    Map<String, String>? headers,
+  }) {
+    if (path == 'auth/login') throw const AuthFailure(AuthError.credentials);
     return super.request(
       method,
       path,

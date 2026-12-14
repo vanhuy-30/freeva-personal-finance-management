@@ -54,6 +54,7 @@ String authFailureText(S s, AuthFailure failure) => switch (failure.code) {
   AuthError.invalidEmail => s.authInvalidEmail,
   AuthError.passwordMismatch => s.authPasswordMismatch,
   AuthError.credentials => s.authInvalidCredentials,
+  AuthError.emailTaken => s.authEmailTaken,
   AuthError.invalidToken => s.authInvalidToken,
   AuthError.rateLimited => s.authRateLimited(failure.retryAfter ?? 900),
   AuthError.network => s.authNetworkError,

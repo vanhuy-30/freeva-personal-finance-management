@@ -75,18 +75,25 @@ class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: _model,
     builder: (context, _) {
-      if (_covered) {
-        return const Scaffold(body: Center(child: Icon(LucideIcons.lock)));
-      }
-      if (!_model.ready) {
-        return const Scaffold(body: Center(child: CircularProgressIndicator()));
-      }
-      return switch (_model.stage) {
-        AuthStage.signedOut => AuthPage(model: _model),
-        AuthStage.setup => SetupPage(model: _model),
-        AuthStage.locked => LockPage(model: _model),
-        AuthStage.unlocked => widget.child,
-      };
+      final content = !_model.ready
+          ? const Scaffold(body: Center(child: CircularProgressIndicator()))
+          : switch (_model.stage) {
+              AuthStage.signedOut => AuthPage(model: _model),
+              AuthStage.setup => SetupPage(model: _model),
+              AuthStage.locked => LockPage(model: _model),
+              AuthStage.unlocked => widget.child,
+            };
+      // The cover goes on top of the page instead of replacing it: swapping
+      // it out threw the page's state away on every trip to the background
+      // (typed text, the chosen kind of investment, an open keyboard).
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          content,
+          if (_covered)
+            const Scaffold(body: Center(child: Icon(LucideIcons.lock))),
+        ],
+      );
     },
   );
 }

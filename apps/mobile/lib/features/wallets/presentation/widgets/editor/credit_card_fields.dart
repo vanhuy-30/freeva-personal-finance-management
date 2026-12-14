@@ -70,9 +70,8 @@ class CreditCardFields extends StatelessWidget {
             label: form.isNew ? s.creditCurrentDebt : s.creditInitialDebt,
             controller: debt,
             hint: '0',
-            keyboardType: const TextInputType.numberWithOptions(
-              signed: true,
-              decimal: true,
+            keyboardType: TextInputType.numberWithOptions(
+              decimal: form.minorDigits > 0,
             ),
             inputFormatters: [money()],
             tabular: true,

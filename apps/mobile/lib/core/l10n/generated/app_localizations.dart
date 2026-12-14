@@ -151,6 +151,12 @@ abstract class S {
   /// **'Email or password is incorrect.'**
   String get authInvalidCredentials;
 
+  /// No description provided for @authEmailTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'This email already has an account. Sign in, or use Forgot password.'**
+  String get authEmailTaken;
+
   /// No description provided for @authInvalidToken.
   ///
   /// In en, this message translates to:
@@ -2542,13 +2548,13 @@ abstract class S {
   /// No description provided for @dayDueTitle.
   ///
   /// In en, this message translates to:
-  /// **'Which day is it due?'**
+  /// **'Choose statement payment day'**
   String get dayDueTitle;
 
   /// No description provided for @dayCloseTitle.
   ///
   /// In en, this message translates to:
-  /// **'Which day does it close?'**
+  /// **'Choose statement closing day'**
   String get dayCloseTitle;
 
   /// No description provided for @dayMonthly.

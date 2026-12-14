@@ -246,9 +246,13 @@ class DefaultAuthViewModel extends AuthViewModel {
       }
     } else if (failure == null) {
       // The server answers 202 whether or not the email is new, so the next
-      // step is always a sign-in: a taken email fails there with the usual
-      // "email or password is wrong".
+      // step is always a sign-in. A taken email (other password) fails there
+      // with "wrong password", which reads as a typo: say the account exists.
       await _signIn(password, firstRun: true);
+      if (failure?.code == AuthError.credentials) {
+        failure = const AuthFailure(AuthError.emailTaken);
+        notifyListeners();
+      }
     }
     if (succeeded) registerDraft.clear();
   }

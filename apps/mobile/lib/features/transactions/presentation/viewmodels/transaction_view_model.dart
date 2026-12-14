@@ -150,6 +150,7 @@ class DefaultTransactionViewModel extends TransactionViewModel {
     _seenApplied = _sync.appliedEpoch;
     _auth.addListener(_authChanged);
     _sync.addListener(_syncChanged);
+    _walletScreen.addListener(_walletsChanged);
     _categoryChanges = _categoriesUseCases.changes.listen(
       (_) => unawaited(_reloadCategories()),
     );
@@ -251,6 +252,19 @@ class DefaultTransactionViewModel extends TransactionViewModel {
     _reset();
     notifyListeners();
     if (_stage == AuthStage.unlocked) load();
+  }
+
+  List<Wallet>? _walletsMirrored;
+
+  /// A wallet was added, edited or hidden elsewhere (wallet screen, first-run
+  /// card): the composer must offer it now, not after a restart.
+  void _walletsChanged() {
+    final fresh = _walletScreen.wallets;
+    if (identical(fresh, _walletsMirrored)) return;
+    _walletsMirrored = fresh;
+    if (_stage != AuthStage.unlocked || !composerReady || fresh.isEmpty) return;
+    wallets = fresh;
+    notifyListeners();
   }
 
   void _syncChanged() {
@@ -824,6 +838,7 @@ class DefaultTransactionViewModel extends TransactionViewModel {
     _listEpoch++;
     _auth.removeListener(_authChanged);
     _sync.removeListener(_syncChanged);
+    _walletScreen.removeListener(_walletsChanged);
     unawaited(_categoryChanges.cancel());
     super.dispose();
   }

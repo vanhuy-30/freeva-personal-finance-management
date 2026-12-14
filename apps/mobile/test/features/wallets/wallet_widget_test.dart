@@ -305,7 +305,7 @@ void main() {
     await tester.enterText(find.byType(TextField).at(2), '20000000');
     await tester.tap(find.bySemanticsLabel('Đến hạn, Chọn ngày'));
     await tester.pumpAndSettle();
-    expect(find.text('Đến hạn ngày nào?'), findsOneWidget);
+    expect(find.text('Chọn ngày thanh toán sao kê'), findsOneWidget);
     await tester.tap(find.bySemanticsLabel('25'));
     await tester.pump();
     await tester.tap(find.text('Chọn ngày 25'));

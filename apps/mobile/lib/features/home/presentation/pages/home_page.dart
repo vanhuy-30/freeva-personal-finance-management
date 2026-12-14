@@ -11,6 +11,8 @@ import '../../../../core/theme/tokens.g.dart';
 import '../../../../core/widgets/freeva_banner.dart';
 import '../../../auth/presentation/widgets/session_alert_banner.dart';
 import '../../../goals/presentation/viewmodels/goal_view_model.dart';
+import '../../../wallets/domain/wallet.dart';
+import '../../../wallets/presentation/viewmodels/wallet_view_model.dart';
 import '../../../insights/presentation/viewmodels/insights_view_model.dart';
 import '../../../notifications/presentation/viewmodels/notification_view_model.dart';
 import '../../../onboarding/presentation/viewmodels/first_run_nudges_view_model.dart';
@@ -50,6 +52,14 @@ class _HomePageState extends State<HomePage> {
   final InsightsViewModel? _insights = getIt.isRegistered<InsightsViewModel>()
       ? getIt<InsightsViewModel>()
       : null;
+
+  /// Every wallet or transaction write reloads the wallets list; Overview
+  /// follows it instead of waiting for a pull-to-refresh or a route change
+  /// (`Navigator.pop` does not always reach the router listener).
+  final WalletViewModel? _walletModel = getIt.isRegistered<WalletViewModel>()
+      ? getIt<WalletViewModel>()
+      : null;
+  List<Wallet>? _walletsSeen;
   OverviewData? _checked;
   OverviewData? _insightsFor;
   bool _sheetOpen = false;
@@ -60,6 +70,8 @@ class _HomePageState extends State<HomePage> {
     model.addListener(_modelChanged);
     model.addListener(_loadInsights);
     _nudges?.addListener(_nudgesChanged);
+    _walletsSeen = _walletModel?.wallets;
+    _walletModel?.addListener(_walletsChanged);
     if (model.data == null) Future.microtask(model.load);
     Future.microtask(_loadInsights);
   }
@@ -88,6 +100,14 @@ class _HomePageState extends State<HomePage> {
       incomeMidpointMinor: model.incomeMidpointMinor,
     );
     if (created && model.saveGoal) getIt<GoalViewModel>().load();
+  }
+
+  void _walletsChanged() {
+    final wallets = _walletModel?.wallets;
+    if (!mounted || identical(wallets, _walletsSeen)) return;
+    _walletsSeen = wallets;
+    model.load();
+    if (model.saveGoal) getIt<GoalViewModel>().load();
   }
 
   void _nudgesChanged() {
@@ -143,6 +163,7 @@ class _HomePageState extends State<HomePage> {
     model.removeListener(_modelChanged);
     model.removeListener(_loadInsights);
     _nudges?.removeListener(_nudgesChanged);
+    _walletModel?.removeListener(_walletsChanged);
     _router?.routerDelegate.removeListener(_routeChanged);
     super.dispose();
   }
