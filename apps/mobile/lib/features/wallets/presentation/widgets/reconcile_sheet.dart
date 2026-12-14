@@ -27,6 +27,7 @@ Future<bool?> showReconcileSheet(
   Wallet wallet,
 ) => showFreevaSheet<bool>(
   context: context,
+  form: true,
   // The board centres its own 17/600 title, so the sheet draws it.
   titleGap: 0,
   builder: (context) => ReconcileSheet(model: model, wallet: wallet),

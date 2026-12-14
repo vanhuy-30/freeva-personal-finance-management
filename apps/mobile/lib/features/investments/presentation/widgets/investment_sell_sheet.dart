@@ -33,6 +33,7 @@ Future<bool?> showInvestmentSellSheet(
   final s = S.of(context);
   return showFreevaSheet<bool>(
     context: context,
+    form: true,
     title: s.investmentSellTitle(investment.name),
     builder: (context) => _SellSheet(model: model, investment: investment),
   );

@@ -106,7 +106,7 @@ class HttpAuthApi implements AuthApi {
       final response = await _client
           .send(request)
           .then(http.Response.fromStream)
-          .timeout(const Duration(seconds: 20));
+          .timeout(const Duration(seconds: 45));
       final ms = DateTime.now().difference(started).inMilliseconds;
       if (response.statusCode >= 200 && response.statusCode < 300) {
         _logger?.http('← $method $path ${response.statusCode} ${ms}ms');
@@ -133,6 +133,7 @@ class HttpAuthApi implements AuthApi {
                 : AuthError.invalidToken,
           409 => switch (_errorCode(response.body)) {
             'OAUTH_EMAIL_IN_USE' => AuthError.emailInUse,
+            'EMAIL_TAKEN' => AuthError.emailTaken,
             'OAUTH_TERMS_REQUIRED' => AuthError.termsRequired,
             'REFUND_EXISTS' => AuthError.refundExists,
             'REFUND_EXCEEDS_ORIGINAL' => AuthError.refundExceeds,

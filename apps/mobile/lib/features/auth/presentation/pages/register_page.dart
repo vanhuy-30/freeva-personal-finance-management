@@ -27,10 +27,23 @@ class RegisterPage extends StatefulWidget {
 }
 
 class _RegisterPageState extends State<RegisterPage> {
-  late final _email = TextEditingController(text: widget.model.email);
-  final _password = TextEditingController();
-  final _repeat = TextEditingController();
-  var _agreed = false;
+  // Seeded from the model's draft and written back on every change, so the
+  // form survives opening the terms and coming back.
+  late final _draft = widget.model.registerDraft;
+  late final _email = TextEditingController(
+    text: _draft.email.isEmpty ? widget.model.email : _draft.email,
+  );
+  late final _password = TextEditingController(text: _draft.password);
+  late final _repeat = TextEditingController(text: _draft.repeat);
+  late var _agreed = _draft.agreed;
+
+  @override
+  void initState() {
+    super.initState();
+    _email.addListener(() => _draft.email = _email.text);
+    _password.addListener(() => _draft.password = _password.text);
+    _repeat.addListener(() => _draft.repeat = _repeat.text);
+  }
 
   PasswordCheck get _check => PasswordCheck(
     _password.text,
@@ -54,9 +67,9 @@ class _RegisterPageState extends State<RegisterPage> {
       _repeat.text,
       termsAccepted: _agreed,
     );
+    // The passwords stay on a failed try (cold server, no network) so the
+    // person can press the button again instead of typing everything again.
     if (!mounted) return;
-    _password.clear();
-    _repeat.clear();
     setState(() {});
   }
 
@@ -119,7 +132,10 @@ class _RegisterPageState extends State<RegisterPage> {
         const SizedBox(height: FreevaSpace.s5),
         ConsentCheckbox(
           checked: _agreed,
-          onChanged: (value) => setState(() => _agreed = value),
+          onChanged: (value) => setState(() {
+            _agreed = value;
+            _draft.agreed = value;
+          }),
           onTerms: () => context.push('/help/legal?doc=terms'),
           onPrivacy: () => context.push('/help/legal?doc=privacy'),
         ),

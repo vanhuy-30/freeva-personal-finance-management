@@ -119,13 +119,18 @@ class _InvestmentEditorPageState extends State<InvestmentEditorPage> {
   BigInt? _price(String locale) =>
       parseGroupedMoney(price.text, _digits, locale);
 
-  /// What the buy costs; null until both numbers are typed.
-  BigInt? _total(String locale) {
-    final p = _price(locale);
-    if (kind.singleLot) return p;
+  /// What the buy cost: the amount typed (the quantity and what was really
+  /// paid are the facts; fees and rounding make quantity x price differ).
+  BigInt? _total(String locale) => _price(locale);
+
+  /// Average price of one unit, worked out from the total; null until both
+  /// numbers are typed.
+  BigInt? _unitPrice(String locale) {
+    final total = _total(locale);
     final q = _quantity(locale);
-    if (p == null || q == null) return null;
-    return quantityTotalMinor(q, p);
+    if (total == null || q == null || q <= BigInt.zero) return null;
+    return (total * BigInt.from(10).pow(quantityDigits) * BigInt.two + q) ~/
+        (q * BigInt.two);
   }
 
   int? _rateBps(String locale) =>
@@ -204,7 +209,6 @@ class _InvestmentEditorPageState extends State<InvestmentEditorPage> {
     final s = S.of(context);
     final locale = Localizations.localeOf(context).toString();
     final deposit = kind == InvestmentKind.savingsDeposit;
-    final lot = kind.singleLot;
     final text = note.text.trim();
     setState(() => saving = true);
     final saved = await model.create(
@@ -217,8 +221,7 @@ class _InvestmentEditorPageState extends State<InvestmentEditorPage> {
         unit: unit,
         quantity: _quantity(locale)!,
         tradedOn: tradedOn,
-        priceMinor: lot ? null : _price(locale),
-        amountMinor: lot ? _price(locale) : null,
+        amountMinor: _price(locale),
         accountId: walletId,
         note: text.isEmpty ? null : text,
         interestRateBps: deposit ? _rateBps(locale) : null,
@@ -282,7 +285,6 @@ class _InvestmentEditorPageState extends State<InvestmentEditorPage> {
     final c = context.colors;
     final deposit = kind == InvestmentKind.savingsDeposit;
     final lot = kind.singleLot;
-    final total = _total(locale);
     final symbol = MoneyDisplay.symbolFor(_currency);
     Widget field(
       String label,
@@ -318,11 +320,7 @@ class _InvestmentEditorPageState extends State<InvestmentEditorPage> {
           onTap: onTap,
         );
     final priceField = field(
-      deposit
-          ? s.investmentDepositAmount
-          : lot
-          ? s.investmentPurchasePrice
-          : s.investmentUnitPrice(unit),
+      deposit ? s.investmentDepositAmount : s.investmentPurchasePrice,
       price,
       _digits,
       suffix: symbol,
@@ -418,8 +416,8 @@ class _InvestmentEditorPageState extends State<InvestmentEditorPage> {
         date(s.investmentBuyDate, tradedOn, () => _pickDate(maturity: false)),
         const SizedBox(height: 14),
         _TotalRow(
-          label: s.investmentTotalMoney,
-          minor: total ?? BigInt.zero,
+          label: s.investmentAveragePrice(unit),
+          minor: _unitPrice(locale) ?? BigInt.zero,
           currency: _currency,
           digits: _digits,
           hidden: false,

@@ -151,6 +151,12 @@ abstract class S {
   /// **'Email or password is incorrect.'**
   String get authInvalidCredentials;
 
+  /// No description provided for @authEmailTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'This email already has an account. Sign in, or use Forgot password.'**
+  String get authEmailTaken;
+
   /// No description provided for @authInvalidToken.
   ///
   /// In en, this message translates to:
@@ -1099,23 +1105,11 @@ abstract class S {
   /// **'FAQ'**
   String get faqTitle;
 
-  /// No description provided for @legalDraft.
-  ///
-  /// In en, this message translates to:
-  /// **'Draft for PRD-P0-002. This is not legal advice and is not in effect. The operating entity and contact channel are not decided yet.'**
-  String get legalDraft;
-
   /// No description provided for @tosTitle.
   ///
   /// In en, this message translates to:
-  /// **'Terms of service'**
+  /// **'Terms of use'**
   String get tosTitle;
-
-  /// No description provided for @tosBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Freeva lets you record wallets and transactions you enter. You keep your financial data. The service operator is not decided yet. You can export your data and delete your account from Profile. This summary does not replace the full terms.'**
-  String get tosBody;
 
   /// No description provided for @privacyTitle.
   ///
@@ -1123,11 +1117,11 @@ abstract class S {
   /// **'Privacy policy'**
   String get privacyTitle;
 
-  /// No description provided for @privacyBody.
+  /// No description provided for @legalLoadFailed.
   ///
   /// In en, this message translates to:
-  /// **'The account stores email, language, time zone, default currency, and the financial month start day. Amounts you enter are not written to logs. Feedback you compose stays on this device until a contact channel exists. Analytics events do not include email, balances, or account numbers. This summary does not replace the full policy.'**
-  String get privacyBody;
+  /// **'Could not load this text. Try again later.'**
+  String get legalLoadFailed;
 
   /// No description provided for @balanceHiddenMask.
   ///
@@ -1752,6 +1746,12 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Date'**
   String get txDetailDate;
+
+  /// No description provided for @txBeforeWalletStart.
+  ///
+  /// In en, this message translates to:
+  /// **'This date is before the wallet was set up. The transaction goes into history and reports; the wallet balance stays as it is.'**
+  String get txBeforeWalletStart;
 
   /// No description provided for @txDetailTags.
   ///
@@ -2455,6 +2455,30 @@ abstract class S {
   /// **'Starting balance owed'**
   String get creditInitialDebt;
 
+  /// No description provided for @creditDebtHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the total you owe on the card. If a closed statement is still unpaid, enter it in the field below so Freeva shows the amount to pay and lowers it as you pay the card.'**
+  String get creditDebtHelp;
+
+  /// No description provided for @creditStatementDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed statement still to pay'**
+  String get creditStatementDue;
+
+  /// No description provided for @creditStatementDueInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot be more than the total owed.'**
+  String get creditStatementDueInvalid;
+
+  /// No description provided for @creditStatementRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed statement to pay'**
+  String get creditStatementRemaining;
+
   /// No description provided for @creditLimitField.
   ///
   /// In en, this message translates to:
@@ -2554,13 +2578,13 @@ abstract class S {
   /// No description provided for @dayDueTitle.
   ///
   /// In en, this message translates to:
-  /// **'Which day is it due?'**
+  /// **'Choose statement payment day'**
   String get dayDueTitle;
 
   /// No description provided for @dayCloseTitle.
   ///
   /// In en, this message translates to:
-  /// **'Which day does it close?'**
+  /// **'Choose statement closing day'**
   String get dayCloseTitle;
 
   /// No description provided for @dayMonthly.
@@ -9760,6 +9784,12 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Purchase price'**
   String get investmentPurchasePrice;
+
+  /// No description provided for @investmentAveragePrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Average price per {unit, select, chi{chi} luong{luong} share{share} unit{unit} coin{coin} other{unit}}'**
+  String investmentAveragePrice(String unit);
 
   /// No description provided for @investmentDepositAmount.
   ///

@@ -17,7 +17,26 @@ enum AuthStep { welcome, signUp, login, register, forgot, reset, resetExpired }
 
 enum AuthNotice { verificationSent, resetSent, passwordChanged, accountDeleted }
 
+/// What was typed on "Tạo tài khoản", kept for as long as the app runs so
+/// opening Điều khoản or Chính sách (or any rebuild) and coming back loses
+/// nothing. Memory only; cleared on success and on sign-out.
+class RegisterDraft {
+  String email = '';
+  String password = '';
+  String repeat = '';
+  bool agreed = false;
+
+  void clear() {
+    email = '';
+    password = '';
+    repeat = '';
+    agreed = false;
+  }
+}
+
 abstract class AuthViewModel extends ChangeNotifier {
+  RegisterDraft get registerDraft;
+
   AuthStage get stage;
   AuthStep get step;
 
@@ -131,6 +150,8 @@ class DefaultAuthViewModel extends AuthViewModel {
   @override
   AuthStep step = AuthStep.login;
   @override
+  final registerDraft = RegisterDraft();
+  @override
   String email = '';
   @override
   AuthNotice? notice;
@@ -213,10 +234,23 @@ class DefaultAuthViewModel extends AuthViewModel {
       }),
       (_) {},
     );
-    // The server answers 202 whether or not the email is new, so the next
-    // step is always a sign-in: a taken email fails there with the usual
-    // "email or password is wrong".
-    if (failure == null) await _signIn(password, firstRun: true);
+    // A timeout or dropped connection (the API waking up) says nothing about
+    // whether the server went on to make the account; a second try then meets
+    // "email taken" for the account this very form made. Either way, try the
+    // sign-in with what was typed: if it works, carry on; if not, keep the
+    // original error (network, or "this email already has an account").
+    final lost = failure;
+    final code = lost?.code;
+    if (code == AuthError.network || code == AuthError.emailTaken) {
+      await _signIn(password, firstRun: true);
+      if (!succeeded) {
+        failure = lost;
+        notifyListeners();
+      }
+    } else if (failure == null) {
+      await _signIn(password, firstRun: true);
+    }
+    if (succeeded) registerDraft.clear();
   }
 
   @override
@@ -340,6 +374,7 @@ class DefaultAuthViewModel extends AuthViewModel {
 
   void _resetFlow() {
     step = AuthStep.login;
+    registerDraft.clear();
     email = '';
     notice = null;
     newSessionAlert = false;

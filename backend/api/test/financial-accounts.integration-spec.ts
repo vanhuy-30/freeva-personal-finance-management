@@ -98,7 +98,8 @@ describe('BE-P1-004 HTTP + PostgreSQL', () => {
   async function transaction(accountId: string, amountMinor: bigint, extra = {}) {
     return prisma.transaction.create({ data: {
       userId: owner, clientId: randomUUID(), accountId, amountMinor, type: amountMinor < 0n ? 'expense' : 'income',
-      currencyCode: 'VND', occurredOn: new Date('2026-09-24'), ...extra,
+      currencyCode: 'VND', // After any wallet's opening day, so it counts toward the balance.
+      occurredOn: new Date('2099-01-01'), ...extra,
     } });
   }
 
@@ -212,6 +213,33 @@ describe('BE-P1-004 HTTP + PostgreSQL', () => {
     expect((await request('GET', `/${onlyDeleted.id}`)).body).toMatchObject({ hasTransactions: true, balanceMinor: onlyDeleted.balanceMinor });
     expect((await request('PATCH', `/${onlyDeleted.id}`, { version: 1, currencyCode: 'USD' })).status).toBe(409);
     expect((await request()).body.items.find((item: { id: string }) => item.id === account.id).balanceMinor).toBe('500');
+  });
+
+  it('a wallet counts transactions from its opening day; earlier ones are history', async () => {
+    const account = await create({ initialBalanceMinor: '1000000' });
+    expect(account.openedOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    await transaction(account.id, -50000n, { occurredOn: new Date('2020-01-01') });
+    await transaction(account.id, -20000n, { occurredOn: new Date(account.openedOn) });
+    const read = (await request('GET', `/${account.id}`)).body;
+    expect(read.balanceMinor).toBe('980000');
+    expect(read.hasTransactions).toBe(true);
+  });
+
+  it('a credit card keeps a closed statement still to pay, lowered by payments into the card', async () => {
+    const card = await create({
+      type: 'credit', initialBalanceMinor: '-5000000', creditLimitMinor: '20000000',
+      statementCloseDay: 10, paymentDueDay: 25, statementDueMinor: '3000000',
+    });
+    expect(card).toMatchObject({ statementDueMinor: '3000000', statementRemainingMinor: '3000000' });
+    await transaction(card.id, -400000n);
+    await transaction(card.id, 1000000n, { type: 'transfer', transferGroupId: randomUUID() });
+    const read = (await request('GET', `/${card.id}`)).body;
+    expect(read).toMatchObject({ balanceMinor: '-4400000', statementRemainingMinor: '2000000' });
+    await transaction(card.id, 9000000n, { type: 'transfer', transferGroupId: randomUUID() });
+    expect((await request('GET', `/${card.id}`)).body.statementRemainingMinor).toBe('0');
+    // More than the debt, or on a wallet that is not a card, is refused.
+    expect((await request('POST', '', input({ type: 'credit', initialBalanceMinor: '-100', statementDueMinor: '101' }))).status).toBe(400);
+    expect((await request('POST', '', input({ type: 'cash', statementDueMinor: '1' }))).status).toBe(400);
   });
 
   it('reads account fields and ledger from one snapshot across a concurrent commit', async () => {

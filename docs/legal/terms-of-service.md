@@ -379,13 +379,13 @@ Nếu không thể giải quyết bằng thương lượng, tranh chấp sẽ đ
 
 **Tư cách:** Cá nhân
 
-**Địa chỉ liên hệ:** Gia Dinh Ward, Ho Chi Minh City
+**Địa chỉ liên hệ:** Phan Đăng Lưu, Phường Gia Định, TP. HCM
 
-**Email hỗ trợ:** support@freeva.app
+**Email hỗ trợ:** support@freeva.io.vn
 
-**Email bảo mật:** security@freeva.app
+**Email bảo mật:** security@freeva.io.vn
 
-**Website:** https://freeva.app
+**Website:** https://freeva.io.vn
 
 Mọi yêu cầu hỗ trợ, phản ánh hoặc khiếu nại liên quan đến Freeva vui lòng gửi đến các địa chỉ liên hệ nêu trên.
 

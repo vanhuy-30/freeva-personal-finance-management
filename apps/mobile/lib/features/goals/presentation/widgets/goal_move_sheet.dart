@@ -29,6 +29,7 @@ Future<bool?> showGoalMoveSheet(
   required bool out,
 }) => showFreevaSheet<bool>(
   context: context,
+  form: true,
   builder: (context) => _MoveSheet(model: model, goal: goal, out: out),
 );
 

@@ -202,12 +202,16 @@ model FinancialAccount {
   type                FinancialAccountType
   currencyCode        String               @db.Char(3)
   initialBalanceMinor BigInt
+  /// Balance counts transactions from this day on; earlier ones are history.
+  openedOn            DateTime             @default(dbgenerated("'1970-01-01'")) @db.Date
   sortOrder           Int                  @default(0)
   archivedAt          DateTime?            @db.Timestamptz
   creditLimitMinor    BigInt?
   statementCloseDay   Int?
   paymentDueDay       Int?
   minimumPaymentMinor BigInt?
+  /// Credit card: closed statements still unpaid when the card was added.
+  statementDueMinor   BigInt?
   version             Int                  @default(1)
   createdAt           DateTime             @default(now()) @db.Timestamptz
   updatedAt           DateTime             @updatedAt @db.Timestamptz

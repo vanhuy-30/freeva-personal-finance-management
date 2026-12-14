@@ -211,18 +211,22 @@ void main() {
       expect(cases.deletedTrades, ['b1']);
     });
 
-    testWidgets('editing sends the new quantity and price', (t) async {
+    testWidgets('editing sends the new quantity and the amount paid', (
+      t,
+    ) async {
       final cases = await open(t, const TradeEditPage(id: 'g1', tradeId: 'b1'));
       expect(find.text('Sửa lần mua'), findsOneWidget);
       expect(find.text('Xoá lần mua này'), findsOneWidget);
-      await t.enterText(find.byType(TextField).at(1), '6');
+      await t.enterText(find.byType(TextField).at(1), '10');
       await t.pumpAndSettle();
-      expect(find.textContaining('42.000.000'), findsWidgets);
+      // The amount paid stays; the average price follows the new quantity.
+      expect(find.textContaining('3.500.000'), findsWidgets);
       await t.tap(find.text('Lưu'));
       await t.pumpAndSettle();
       final e = cases.edited.single;
-      expect(e.quantity, BigInt.from(600000000));
-      expect(e.priceMinor, b(7000000));
+      expect(e.quantity, BigInt.from(1000000000));
+      expect(e.amountMinor, b(35000000));
+      expect(e.priceMinor, isNull);
       expect(e.accountId, 'vcb');
       expect(e.tradedOn, '2026-09-10');
     });

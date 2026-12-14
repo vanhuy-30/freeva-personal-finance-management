@@ -37,6 +37,10 @@ class SVi extends S {
   String get authInvalidCredentials => 'Email hoặc mật khẩu không đúng.';
 
   @override
+  String get authEmailTaken =>
+      'Email này đã có tài khoản. Hãy đăng nhập hoặc chọn Quên mật khẩu.';
+
+  @override
   String get authInvalidToken => 'Link không hợp lệ, đã dùng hoặc đã hết hạn.';
 
   @override
@@ -547,22 +551,13 @@ class SVi extends S {
   String get faqTitle => 'Câu hỏi thường gặp';
 
   @override
-  String get legalDraft =>
-      'Bản nháp cho PRD-P0-002. Đây không phải tư vấn pháp lý và chưa có hiệu lực. Pháp nhân vận hành và kênh liên hệ chưa được chốt.';
-
-  @override
-  String get tosTitle => 'Điều khoản dịch vụ';
-
-  @override
-  String get tosBody =>
-      'Freeva để bạn ghi ví và giao dịch do bạn nhập. Bạn giữ dữ liệu tài chính của mình. Đơn vị vận hành chưa được chốt. Bạn có thể xuất dữ liệu và xóa tài khoản trong Hồ sơ. Bản tóm tắt này không thay điều khoản đầy đủ.';
+  String get tosTitle => 'Điều khoản sử dụng';
 
   @override
   String get privacyTitle => 'Chính sách bảo mật';
 
   @override
-  String get privacyBody =>
-      'Tài khoản lưu email, ngôn ngữ, múi giờ, tiền tệ mặc định và ngày bắt đầu tháng tài chính. Số tiền bạn nhập không được ghi vào log. Phản hồi bạn soạn ở lại trên thiết bị cho đến khi có kênh liên hệ. Sự kiện phân tích không gồm email, số dư hoặc số tài khoản. Bản tóm tắt này không thay chính sách đầy đủ.';
+  String get legalLoadFailed => 'Không tải được nội dung. Thử lại sau.';
 
   @override
   String get balanceHiddenMask => '••••';
@@ -922,6 +917,10 @@ class SVi extends S {
 
   @override
   String get txDetailDate => 'Thời gian';
+
+  @override
+  String get txBeforeWalletStart =>
+      'Ngày này trước khi ví bắt đầu được theo dõi. Giao dịch vào lịch sử và báo cáo, số dư ví giữ nguyên.';
 
   @override
   String get txDetailTags => 'Nhãn';
@@ -1326,6 +1325,19 @@ class SVi extends S {
   String get creditInitialDebt => 'Dư nợ ban đầu';
 
   @override
+  String get creditDebtHelp =>
+      'Nhập tổng số tiền đang nợ trên thẻ. Nếu có kỳ đã chốt mà chưa trả, nhập riêng ở ô dưới để Freeva hiện đúng số cần thanh toán và trừ dần khi bạn trả thẻ.';
+
+  @override
+  String get creditStatementDue => 'Đã chốt kỳ trước, còn phải trả';
+
+  @override
+  String get creditStatementDueInvalid => 'Không được lớn hơn tổng dư nợ.';
+
+  @override
+  String get creditStatementRemaining => 'Kỳ đã chốt cần thanh toán';
+
+  @override
   String get creditLimitField => 'Hạn mức';
 
   @override
@@ -1381,10 +1393,10 @@ class SVi extends S {
   String get walletAmountInvalid => 'Số tiền chưa đúng.';
 
   @override
-  String get dayDueTitle => 'Đến hạn ngày nào?';
+  String get dayDueTitle => 'Chọn ngày thanh toán sao kê';
 
   @override
-  String get dayCloseTitle => 'Chốt sao kê ngày nào?';
+  String get dayCloseTitle => 'Chọn ngày chốt sao kê';
 
   @override
   String get dayMonthly => 'Hằng tháng';
@@ -5589,6 +5601,19 @@ class SVi extends S {
 
   @override
   String get investmentPurchasePrice => 'Giá mua';
+
+  @override
+  String investmentAveragePrice(String unit) {
+    String _temp0 = intl.Intl.selectLogic(unit, {
+      'chi': 'một chỉ',
+      'luong': 'một lượng',
+      'share': 'một cổ phiếu',
+      'unit': 'một CCQ',
+      'coin': 'một coin',
+      'other': 'một đơn vị',
+    });
+    return 'Giá bình quân $_temp0';
+  }
 
   @override
   String get investmentDepositAmount => 'Số tiền gửi';

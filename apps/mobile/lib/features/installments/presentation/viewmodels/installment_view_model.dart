@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dartz/dartz.dart';
 import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
@@ -186,6 +188,8 @@ class InstallmentViewModel extends ChangeNotifier {
       _details[saved.id] = saved;
       final card = wallet(saved.accountId);
       if (card != null) await loadCard(card);
+      // The card's debt changed.
+      unawaited(_wallets.load());
     }
     _notify();
     return saved;

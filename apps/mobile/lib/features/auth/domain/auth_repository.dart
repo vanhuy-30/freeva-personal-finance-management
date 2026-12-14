@@ -40,6 +40,10 @@ enum AuthError {
   invalidEmail,
   passwordMismatch,
   credentials,
+
+  /// Sign-up for an email that already has an account (the register call
+  /// answers 202 either way; the sign-in that follows is what tells).
+  emailTaken,
   invalidToken,
   rateLimited,
   network,

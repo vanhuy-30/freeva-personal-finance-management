@@ -265,6 +265,23 @@ void main() {
     return budgets;
   }
 
+  testWidgets('budget sheet: the amount field stays above the keyboard', (
+    t,
+  ) async {
+    t.view.physicalSize = const Size(375, 667);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.resetPhysicalSize);
+    addTearDown(t.view.resetDevicePixelRatio);
+    await openBudget(t, midpoint: BigInt.from(15000000));
+    t.view.viewInsets = const FakeViewPadding(bottom: 300);
+    addTearDown(t.view.resetViewInsets);
+    await t.pumpAndSettle();
+    expect(t.takeException(), isNull);
+    final field = t.getRect(find.text('12.000.000'));
+    expect(field.bottom, lessThanOrEqualTo(667 - 300));
+    expect(field.top, greaterThanOrEqualTo(0));
+  });
+
   testWidgets('budget sheet: suggested from income, "Đặt ngân sách" saves it', (
     t,
   ) async {

@@ -17,6 +17,7 @@ Future<void> showIncomeSheet(BuildContext context, ProfileViewModel profile) {
   final s = S.of(context);
   return showFreevaSheet<void>(
     context: context,
+    form: true,
     title: s.meIncome,
     builder: (context) => _IncomeBody(profile: profile),
   );

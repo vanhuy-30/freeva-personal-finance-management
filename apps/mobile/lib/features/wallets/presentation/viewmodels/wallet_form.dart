@@ -4,7 +4,7 @@ import '../../../../core/money/money_input_formatter.dart';
 import '../../../../core/money/money_text.dart';
 import '../../domain/wallet.dart';
 
-enum WalletFormError { name, amount, limit, minimum }
+enum WalletFormError { name, amount, limit, minimum, statementDue }
 
 /// State of the add / edit wallet form (D, màn 5–8). Amounts stay text until
 /// [build] parses them into minor units. A credit card's debt is typed as a
@@ -88,6 +88,11 @@ class WalletForm extends ChangeNotifier {
     return value == null ? '' : formatMoneyText(value, minorDigits, locale);
   }
 
+  String statementDueText(String locale) {
+    final value = wallet?.draft.statementDue;
+    return value == null ? '' : formatMoneyText(value, minorDigits, locale);
+  }
+
   /// The draft to save, or null after marking what is wrong in [errors].
   /// Empty amount = 0; empty limit / minimum = none.
   WalletDraft? build({
@@ -96,6 +101,7 @@ class WalletForm extends ChangeNotifier {
     required String limit,
     required String locale,
     String minimum = '',
+    String statementDue = '',
   }) {
     final typed = amount.trim().isEmpty
         ? BigInt.zero
@@ -106,6 +112,9 @@ class WalletForm extends ChangeNotifier {
     final minPay = minimum.trim().isEmpty
         ? null
         : parseGroupedMoney(minimum, minorDigits, locale);
+    final due = statementDue.trim().isEmpty
+        ? null
+        : parseGroupedMoney(statementDue, minorDigits, locale);
     errors = {
       if (name.trim().isEmpty) WalletFormError.name,
       if (typed == null) WalletFormError.amount,
@@ -115,6 +124,13 @@ class WalletForm extends ChangeNotifier {
           minimum.trim().isNotEmpty &&
           (minPay == null || minPay.isNegative))
         WalletFormError.minimum,
+      // A closed statement is part of the debt, never more than it.
+      if (credit &&
+          statementDue.trim().isNotEmpty &&
+          (due == null ||
+              due.isNegative ||
+              (typed != null && due > typed.abs())))
+        WalletFormError.statementDue,
     };
     notifyListeners();
     if (errors.isNotEmpty) return null;
@@ -127,6 +143,7 @@ class WalletForm extends ChangeNotifier {
       closeDay: credit ? closeDay : null,
       dueDay: credit ? dueDay : null,
       minimumPayment: credit ? minPay : null,
+      statementDue: credit ? due : null,
     );
   }
 }

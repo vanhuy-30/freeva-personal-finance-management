@@ -76,11 +76,9 @@ class _TradeEditPageState extends State<TradeEditPage> {
     if (t != null && i != null) {
       final locale = Localizations.localeOf(context).toString();
       quantity.text = formatQuantity(t.quantity, locale);
-      price.text = formatMoneyText(
-        lot ? t.amountMinor : t.unitPriceMinor,
-        digits,
-        locale,
-      );
+      // The amount really paid is the fact kept; the unit price is worked
+      // out from it (fees and rounding make quantity x price differ).
+      price.text = formatMoneyText(t.amountMinor, digits, locale);
       name.text = i.name;
       note.text = t.note ?? '';
       tradedOn = t.tradedOn;
@@ -104,11 +102,13 @@ class _TradeEditPageState extends State<TradeEditPage> {
   BigInt? _price(String locale) =>
       parseGroupedMoney(price.text, digits, locale);
 
-  BigInt? _total(String locale) {
-    final p = _price(locale);
-    if (lot) return p;
+  /// Average price of one unit from the typed total; null until both are typed.
+  BigInt? _unitPrice(String locale) {
+    final total = _price(locale);
     final q = _quantity(locale);
-    return p == null || q == null ? null : quantityTotalMinor(q, p);
+    if (total == null || q == null || q <= BigInt.zero) return null;
+    return (total * BigInt.from(10).pow(quantityDigits) * BigInt.two + q) ~/
+        (q * BigInt.two);
   }
 
   bool _valid(String locale) {
@@ -187,8 +187,7 @@ class _TradeEditPageState extends State<TradeEditPage> {
       widget.tradeId,
       TradeEdit(
         quantity: _quantity(locale)!,
-        priceMinor: lot ? null : _price(locale),
-        amountMinor: lot ? _price(locale) : null,
+        amountMinor: _price(locale),
         accountId: walletId,
         tradedOn: tradedOn,
         note: note.text,
@@ -300,7 +299,7 @@ class _TradeEditPageState extends State<TradeEditPage> {
   ) {
     final c = context.colors;
     final i = inv!;
-    final total = _total(locale);
+    final unitPrice = _unitPrice(locale);
     final walletName = walletId == null
         ? s.investmentExisting
         : (model.wallets
@@ -326,7 +325,7 @@ class _TradeEditPageState extends State<TradeEditPage> {
       onChanged: (_) => setState(() {}),
     );
     final priceField = field(
-      lot ? s.investmentPurchasePrice : s.investmentUnitPrice(i.unit),
+      s.investmentPurchasePrice,
       price,
       digits,
       suffix: MoneyDisplay.symbolFor(i.currencyCode),
@@ -374,7 +373,7 @@ class _TradeEditPageState extends State<TradeEditPage> {
               children: [
                 Expanded(
                   child: Text(
-                    s.investmentTotalMoney,
+                    s.investmentAveragePrice(i.unit),
                     style: FreevaTypography.bodyM.copyWith(
                       fontWeight: FontWeight.w500,
                       color: c.textPrimary,
@@ -382,7 +381,7 @@ class _TradeEditPageState extends State<TradeEditPage> {
                   ),
                 ),
                 MoneyDisplay(
-                  minor: total ?? BigInt.zero,
+                  minor: unitPrice ?? BigInt.zero,
                   currency: i.currencyCode,
                   minorDigits: digits,
                   style: FreevaTypography.titleM,

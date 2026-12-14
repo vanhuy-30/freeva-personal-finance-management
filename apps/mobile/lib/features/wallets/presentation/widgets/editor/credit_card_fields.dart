@@ -19,6 +19,7 @@ class CreditCardFields extends StatelessWidget {
     required this.debt,
     required this.limit,
     required this.minimum,
+    required this.statementDue,
     super.key,
   });
 
@@ -26,6 +27,7 @@ class CreditCardFields extends StatelessWidget {
   final TextEditingController debt;
   final TextEditingController limit;
   final TextEditingController minimum;
+  final TextEditingController statementDue;
 
   @override
   Widget build(BuildContext context) {
@@ -70,9 +72,8 @@ class CreditCardFields extends StatelessWidget {
             label: form.isNew ? s.creditCurrentDebt : s.creditInitialDebt,
             controller: debt,
             hint: '0',
-            keyboardType: const TextInputType.numberWithOptions(
-              signed: true,
-              decimal: true,
+            keyboardType: TextInputType.numberWithOptions(
+              decimal: form.minorDigits > 0,
             ),
             inputFormatters: [money()],
             tabular: true,
@@ -96,6 +97,33 @@ class CreditCardFields extends StatelessWidget {
                 : null,
           ),
         ),
+        if (form.isNew) ...[
+          const SizedBox(height: FreevaSpace.s4),
+          FreevaTextField(
+            label: s.creditStatementDue,
+            controller: statementDue,
+            hint: '0',
+            keyboardType: TextInputType.numberWithOptions(
+              decimal: form.minorDigits > 0,
+            ),
+            inputFormatters: [money()],
+            tabular: true,
+            error: form.errors.contains(WalletFormError.statementDue)
+                ? s.creditStatementDueInvalid
+                : null,
+          ),
+          Padding(
+            padding: const EdgeInsets.only(
+              top: FreevaSpace.s2,
+              left: FreevaSpace.s1,
+              right: FreevaSpace.s1,
+            ),
+            child: Text(
+              s.creditDebtHelp,
+              style: FreevaTypography.bodyS.copyWith(color: c.textSecondary),
+            ),
+          ),
+        ],
         const SizedBox(height: FreevaSpace.s4),
         FreevaTextField(
           label: s.creditMinimumField,

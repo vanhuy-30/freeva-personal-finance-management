@@ -106,6 +106,10 @@ class DefaultHomeViewModel extends HomeViewModel {
   int _epoch = 0;
   bool _busy = false;
 
+  /// A reload was asked for while one was running: the running one may have
+  /// read the data before the change, so it runs once more when it ends.
+  bool _again = false;
+
   @override
   HomeStatus status = HomeStatus.loading;
   @override
@@ -156,6 +160,7 @@ class DefaultHomeViewModel extends HomeViewModel {
     data = null;
     status = HomeStatus.loading;
     _busy = false;
+    _again = false;
     notifyListeners();
     if (_stage == AuthStage.unlocked) load();
   }
@@ -171,7 +176,11 @@ class DefaultHomeViewModel extends HomeViewModel {
 
   @override
   Future<void> load() async {
-    if (_busy || _stage != AuthStage.unlocked) return;
+    if (_stage != AuthStage.unlocked) return;
+    if (_busy) {
+      _again = true;
+      return;
+    }
     final epoch = ++_epoch;
     _busy = true;
     if (data == null) {
@@ -196,6 +205,10 @@ class DefaultHomeViewModel extends HomeViewModel {
       },
     );
     notifyListeners();
+    if (_again) {
+      _again = false;
+      await load();
+    }
   }
 
   @override

@@ -85,10 +85,17 @@ class _ComposerScreenState extends State<TransactionComposerScreen>
     if (!onAmount) _hideKeypad();
   }
 
-  void _showKeypad() => setState(() {
+  void _showKeypad() {
+    // The notes or merchant field may still hold the system keyboard; it
+    // would stay up next to the amount keypad.
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState(_openKeypad);
+  }
+
+  void _openKeypad() {
     details = false;
     keypadOpen = true;
-  });
+  }
 
   /// After a refused save, open what is missing instead of only saying so.
   @override
@@ -186,48 +193,61 @@ class _ComposerScreenState extends State<TransactionComposerScreen>
                     child: Listener(
                       behavior: HitTestBehavior.translucent,
                       onPointerDown: _touched,
-                      child: ListView(
-                        // Board gaps: keypad view 18 (+18 above the
-                        // amount), transfer 16 (+6), details 16 (+8 in the
-                        // compact amount).
-                        padding: EdgeInsets.only(
-                          top: details
-                              ? FreevaSpace.s4
-                              : composer.transfer
-                              ? 22
-                              : 36,
-                        ),
+                      // The list clips at its own edges; widen it by the
+                      // focus ring so the ring shows on the sides too.
+                      child: Stack(
+                        clipBehavior: Clip.none,
                         children: [
-                          AmountHeader(
-                            key: _amountKey,
-                            minor: composer.amount,
-                            text: composer.amountText(
-                              Localizations.localeOf(context).toString(),
+                          Positioned.fill(
+                            left: -FreevaBorder.focusRing,
+                            right: -FreevaBorder.focusRing,
+                            child: ListView(
+                              // Board gaps: keypad view 18 (+18 above the
+                              // amount), transfer 16 (+6), details 16 (+8 in the
+                              // compact amount).
+                              padding: EdgeInsets.only(
+                                left: FreevaBorder.focusRing,
+                                right: FreevaBorder.focusRing,
+                                top: details
+                                    ? FreevaSpace.s4
+                                    : composer.transfer
+                                    ? 22
+                                    : 36,
+                              ),
+                              children: [
+                                AmountHeader(
+                                  key: _amountKey,
+                                  minor: composer.amount,
+                                  text: composer.amountText(
+                                    Localizations.localeOf(context).toString(),
+                                  ),
+                                  digits: composer.digits,
+                                  currency: composer.currency,
+                                  label: composer.transfer
+                                      ? s.txTransferAmountLabel
+                                      : s.txAmountLabel,
+                                  compact: details,
+                                  transfer: composer.transfer,
+                                  editing: keypad,
+                                  onTap: keypad ? null : _showKeypad,
+                                ),
+                                SizedBox(
+                                  height: details || composer.transfer
+                                      ? FreevaSpace.s4
+                                      : FreevaSpace.s5,
+                                ),
+                                ComposerBody(
+                                  composer: composer,
+                                  details: details,
+                                  merchant: merchant,
+                                  notes: notes,
+                                  suggest: suggest,
+                                  onMore: () => setState(() => details = true),
+                                ),
+                                const SizedBox(height: FreevaSpace.s4),
+                              ],
                             ),
-                            digits: composer.digits,
-                            currency: composer.currency,
-                            label: composer.transfer
-                                ? s.txTransferAmountLabel
-                                : s.txAmountLabel,
-                            compact: details,
-                            transfer: composer.transfer,
-                            editing: keypad,
-                            onTap: keypad ? null : _showKeypad,
                           ),
-                          SizedBox(
-                            height: details || composer.transfer
-                                ? FreevaSpace.s4
-                                : FreevaSpace.s5,
-                          ),
-                          ComposerBody(
-                            composer: composer,
-                            details: details,
-                            merchant: merchant,
-                            notes: notes,
-                            suggest: suggest,
-                            onMore: () => setState(() => details = true),
-                          ),
-                          const SizedBox(height: FreevaSpace.s4),
                         ],
                       ),
                     ),

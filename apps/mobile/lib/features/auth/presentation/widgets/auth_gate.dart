@@ -8,9 +8,23 @@ import '../pages/lock_page.dart';
 import '../pages/setup_page.dart';
 import '../viewmodels/auth_view_model.dart';
 
+/// How long the app may stay in the background before it asks for the PIN or
+/// Face ID again. Short trips (a message, a bank app for an OTP) resume where
+/// the person was; the screen is still covered while away.
+const appLockDelay = Duration(minutes: 15);
+
 class AuthGate extends StatefulWidget {
-  const AuthGate({required this.child, super.key});
+  const AuthGate({
+    required this.child,
+    this.lockAfter = appLockDelay,
+    this.clock = DateTime.now,
+    super.key,
+  });
   final Widget child;
+  final Duration lockAfter;
+
+  /// Tests pass their own clock.
+  final DateTime Function() clock;
   @override
   State<AuthGate> createState() => _AuthGateState();
 }
@@ -18,6 +32,9 @@ class AuthGate extends StatefulWidget {
 class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
   late final AuthViewModel _model;
   bool _covered = false;
+
+  /// When the app left the foreground; null while it is in front.
+  DateTime? _leftAt;
   @override
   void initState() {
     super.initState();
@@ -29,13 +46,22 @@ class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
   /// `inactive` is not "left the app": iOS reports it while a system dialog
   /// (the notification-permission prompt) or the control centre is up, and
   /// covering the app then blanked the screen behind the prompt and locked
-  /// the session. Only a real trip to the background covers and locks; the
-  /// app-switcher snapshot is covered natively (AppDelegate).
+  /// the session. Only a real trip to the background covers the app (the
+  /// app-switcher snapshot is covered natively too, AppDelegate); it locks
+  /// only when the trip lasted [AuthGate.lockAfter] or more.
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.inactive) return;
     final covered = state != AppLifecycleState.resumed;
-    if (covered) _model.lock();
+    if (covered) {
+      _leftAt ??= widget.clock();
+    } else {
+      final left = _leftAt;
+      _leftAt = null;
+      if (left != null && widget.clock().difference(left) >= widget.lockAfter) {
+        _model.lock();
+      }
+    }
     setState(() => _covered = covered);
   }
 
@@ -49,18 +75,25 @@ class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: _model,
     builder: (context, _) {
-      if (_covered) {
-        return const Scaffold(body: Center(child: Icon(LucideIcons.lock)));
-      }
-      if (!_model.ready) {
-        return const Scaffold(body: Center(child: CircularProgressIndicator()));
-      }
-      return switch (_model.stage) {
-        AuthStage.signedOut => AuthPage(model: _model),
-        AuthStage.setup => SetupPage(model: _model),
-        AuthStage.locked => LockPage(model: _model),
-        AuthStage.unlocked => widget.child,
-      };
+      final content = !_model.ready
+          ? const Scaffold(body: Center(child: CircularProgressIndicator()))
+          : switch (_model.stage) {
+              AuthStage.signedOut => AuthPage(model: _model),
+              AuthStage.setup => SetupPage(model: _model),
+              AuthStage.locked => LockPage(model: _model),
+              AuthStage.unlocked => widget.child,
+            };
+      // The cover goes on top of the page instead of replacing it: swapping
+      // it out threw the page's state away on every trip to the background
+      // (typed text, the chosen kind of investment, an open keyboard).
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          content,
+          if (_covered)
+            const Scaffold(body: Center(child: Icon(LucideIcons.lock))),
+        ],
+      );
     },
   );
 }

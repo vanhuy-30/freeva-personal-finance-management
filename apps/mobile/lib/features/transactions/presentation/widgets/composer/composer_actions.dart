@@ -33,6 +33,7 @@ mixin ComposerActions<T extends StatefulWidget> on State<T> {
       );
       if (!discard || !mounted) return;
     }
+    FocusManager.instance.primaryFocus?.unfocus();
     Navigator.of(context).pop();
   }
 
@@ -60,6 +61,7 @@ mixin ComposerActions<T extends StatefulWidget> on State<T> {
       actionLabel: wasNew && saved != null ? s.commonUndo : null,
       onAction: saved == null ? null : () => model.remove(saved),
     );
+    FocusManager.instance.primaryFocus?.unfocus();
     Navigator.of(context).pop();
   }
 

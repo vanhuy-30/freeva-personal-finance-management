@@ -30,6 +30,9 @@ import 'g1_harness.dart';
 import 'package:mobile/core/app_version/app_version.dart';
 
 class FakeTags implements TagUseCases {
+  @override
+  Stream<void> get changes => const Stream.empty();
+
   final tags = [
     const Tag(
       id: 'a',

@@ -34,6 +34,7 @@ Future<bool?> showLoanPaySheet(
   final due = next?.dueDate ?? loan.nextDueDate;
   return showFreevaSheet<bool>(
     context: context,
+    form: true,
     titleGap: 0,
     builder: (context) => SheetTitled(
       title: due == null ? s.loanRecordPayment : s.loanPayTitle(debtDay(due)),

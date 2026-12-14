@@ -15,17 +15,15 @@ Bằng việc sử dụng Freeva, bạn xác nhận đã được thông báo v�
 
 **Ứng dụng:** Freeva
 
-**Chủ sở hữu và đơn vị vận hành:** [Họ và tên đầy đủ của cá nhân vận hành Freeva]
+**Chủ sở hữu và đơn vị vận hành:** Ly Van Huy (Stephen)
 
 **Tư cách:** Cá nhân
 
-**Địa chỉ liên hệ:** [Địa chỉ liên hệ]
+**Địa chỉ liên hệ:** Phan Đăng Lưu, Phường Gia Định, TP. HCM
 
-**Email hỗ trợ:** [Email hỗ trợ]
+**Email hỗ trợ:** support@freeva.io.vn
 
-**Email về quyền riêng tư:** [Email tiếp nhận yêu cầu liên quan đến dữ liệu cá nhân]
-
-**Email bảo mật:** [Email tiếp nhận báo cáo sự cố và lỗ hổng bảo mật]
+**Email bảo mật:** security@freeva.io.vn
 
 Cá nhân nêu trên là người quyết định mục đích và phương tiện xử lý dữ liệu cá nhân của Người dùng và trực tiếp thực hiện một số hoạt động xử lý dữ liệu trong phạm vi vận hành Freeva.
 
@@ -263,9 +261,9 @@ Chúng tôi không bán dữ liệu cá nhân, không cung cấp dữ liệu tà
 
 Dữ liệu chính của Freeva được lưu trữ trên máy chủ của nhà cung cấp hạ tầng nêu dưới đây.
 
-**Nhà cung cấp hạ tầng:** [Tên nhà cung cấp hosting production].
+**Nhà cung cấp hạ tầng:** Vercel
 
-**Khu vực lưu trữ:** [Điền khi chốt hosting; có thể ở ngoài Việt Nam].
+**Khu vực lưu trữ:** Việt Nam.
 
 ### 6.2. Xử lý dữ liệu tại nước ngoài
 
@@ -299,10 +297,10 @@ Chúng tôi chỉ lưu trữ dữ liệu trong khoảng thời gian cần thiế
 | Dữ liệu học được để gợi ý | Đến khi bạn xóa dữ liệu học hoặc xóa tài khoản |
 | Phiên đăng nhập | Tự hết hạn sau 7 ngày hoặc khi bạn chủ động đăng xuất |
 | Mã nhận thông báo | Đến khi bạn tắt thông báo, gỡ thiết bị hoặc xóa tài khoản |
-| Nội dung góp ý | [Thời hạn lưu trữ] hoặc đến khi xóa tài khoản |
-| Nhật ký kỹ thuật và địa chỉ IP | Tối đa [Số ngày] |
-| Báo cáo lỗi | Theo thời hạn của nhà cung cấp, tối đa [Số ngày] |
-| Bản sao lưu hệ thống | Tối đa [Số ngày] kể từ khi dữ liệu bị xóa khỏi hệ thống chính |
+| Nội dung góp ý | 24 tháng hoặc đến khi xóa tài khoản |
+| Nhật ký kỹ thuật và địa chỉ IP | Tối đa 30 ngày |
+| Báo cáo lỗi | Theo thời hạn của nhà cung cấp, tối đa 30 ngày |
+| Bản sao lưu hệ thống | Tối đa 7 ngày kể từ khi dữ liệu bị xóa khỏi hệ thống chính |
 
 ### 7.1. Bản sao lưu
 
@@ -392,7 +390,7 @@ Freeva hiện sử dụng hoặc dự kiến sử dụng các nhà cung cấp sa
 
 | Nhà cung cấp | Mục đích | Dữ liệu được xử lý |
 |---|---|---|
-| [Nhà cung cấp hosting production] | Lưu trữ và vận hành máy chủ, cơ sở dữ liệu | Dữ liệu được lưu trên máy chủ Freeva |
+| Vercel | Lưu trữ và vận hành máy chủ, cơ sở dữ liệu | Dữ liệu được lưu trên máy chủ Freeva |
 | Resend | Gửi email xác nhận và đặt lại mật khẩu | Email và nội dung email |
 | Google Firebase Cloud Messaging | Gửi thông báo đến thiết bị | Mã nhận thông báo và nội dung thông báo |
 | Apple Push Notification service | Gửi thông báo đến thiết bị Apple | Mã nhận thông báo và nội dung thông báo |
@@ -493,15 +491,13 @@ Nếu bạn có câu hỏi, yêu cầu hoặc khiếu nại liên quan đến vi
 
 **Ứng dụng:** Freeva
 
-**Chủ thể vận hành:** [Họ và tên đầy đủ]
+**Chủ thể vận hành:** Ly Van Huy (Stephen)
 
-**Địa chỉ liên hệ:** [Địa chỉ liên hệ]
+**Địa chỉ liên hệ:** Phan Đăng Lưu, Phường Gia Định, TP. HCM
 
-**Email quyền riêng tư:** [Email quyền riêng tư]
+**Email hỗ trợ:** support@freeva.io.vn
 
-**Email hỗ trợ:** [Email hỗ trợ]
-
-**Email bảo mật:** [Email bảo mật]
+**Email bảo mật:** security@freeva.io.vn
 
 Khi gửi yêu cầu, vui lòng mô tả rõ vấn đề cần hỗ trợ và cung cấp thông tin cần thiết để xác minh tài khoản.
 

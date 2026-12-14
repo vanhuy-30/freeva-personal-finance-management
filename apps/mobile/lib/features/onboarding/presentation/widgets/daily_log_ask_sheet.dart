@@ -21,7 +21,6 @@ Future<bool> showDailyLogAskSheet(
 ) async {
   final on = await showFreevaSheet<bool>(
     context: context,
-    scrollable: false,
     builder: (context) => DailyLogAskBody(notifications: notifications),
   );
   return on ?? false;

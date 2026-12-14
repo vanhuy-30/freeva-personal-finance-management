@@ -25,7 +25,7 @@ Future<void> showBudgetAskSheet(
   DateTime? today,
 }) => showFreevaSheet<void>(
   context: context,
-  scrollable: false,
+  form: true,
   builder: (context) => BudgetAskBody(
     nudges: nudges,
     currency: currency,
