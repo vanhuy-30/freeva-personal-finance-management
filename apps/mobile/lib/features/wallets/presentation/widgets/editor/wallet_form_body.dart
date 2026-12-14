@@ -27,6 +27,7 @@ class WalletFormBody extends StatelessWidget {
     required this.amount,
     required this.limit,
     required this.minimum,
+    required this.statementDue,
     this.onHide,
     this.showTypes = true,
     this.gap = FreevaSpace.s4,
@@ -38,6 +39,7 @@ class WalletFormBody extends StatelessWidget {
   final TextEditingController amount;
   final TextEditingController limit;
   final TextEditingController minimum;
+  final TextEditingController statementDue;
 
   /// "Ẩn ví" under the fields; only when editing.
   final VoidCallback? onHide;
@@ -113,6 +115,7 @@ class WalletFormBody extends StatelessWidget {
             debt: amount,
             limit: limit,
             minimum: minimum,
+            statementDue: statementDue,
           )
         else ...[
           FreevaTextField(

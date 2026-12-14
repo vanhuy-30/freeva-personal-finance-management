@@ -2458,8 +2458,26 @@ abstract class S {
   /// No description provided for @creditDebtHelp.
   ///
   /// In en, this message translates to:
-  /// **'Enter the total you owe on the card now: statements closed but unpaid plus what was spent this cycle. A statement already paid is not counted.'**
+  /// **'Enter the total you owe on the card. If a closed statement is still unpaid, enter it in the field below so Freeva shows the amount to pay and lowers it as you pay the card.'**
   String get creditDebtHelp;
+
+  /// No description provided for @creditStatementDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed statement still to pay'**
+  String get creditStatementDue;
+
+  /// No description provided for @creditStatementDueInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot be more than the total owed.'**
+  String get creditStatementDueInvalid;
+
+  /// No description provided for @creditStatementRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed statement to pay'**
+  String get creditStatementRemaining;
 
   /// No description provided for @creditLimitField.
   ///

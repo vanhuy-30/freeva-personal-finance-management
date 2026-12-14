@@ -84,6 +84,28 @@ void main() {
         (null, null, null),
       );
     });
+    test('a closed statement is part of the debt, never more than it', () {
+      final f = form()..setType(WalletType.credit);
+      final ok = f.build(
+        name: 'Thẻ',
+        amount: '5.000.000',
+        limit: '',
+        statementDue: '3.000.000',
+        locale: 'vi',
+      )!;
+      expect(ok.statementDue, b(3000000));
+      expect(
+        f.build(
+          name: 'Thẻ',
+          amount: '5.000.000',
+          limit: '',
+          statementDue: '5.000.001',
+          locale: 'vi',
+        ),
+        isNull,
+      );
+      expect(f.errors, {WalletFormError.statementDue});
+    });
     test('marks what is wrong instead of saving', () {
       final f = form()..setType(WalletType.credit);
       expect(

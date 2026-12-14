@@ -7,7 +7,7 @@ import { CreateAccountDto, ReorderAccountsDto, UpdateAccountDto } from './financ
 
 const current: FinancialAccount = {
   id: randomUUID(), clientId: randomUUID(), name: 'Ví', type: 'cash', currencyCode: 'VND',
-  initialBalanceMinor: 0n, openedOn: new Date('2026-01-01'), balanceMinor: 0n, hasTransactions: false, sortOrder: 0, creditLimitMinor: null,
+  initialBalanceMinor: 0n, openedOn: new Date('2026-01-01'), statementDueMinor: null, statementRemainingMinor: null, balanceMinor: 0n, hasTransactions: false, sortOrder: 0, creditLimitMinor: null,
   statementCloseDay: null, paymentDueDay: null, minimumPaymentMinor: null, version: 1, archivedAt: null,
   createdAt: new Date(), updatedAt: new Date(),
 };
@@ -23,6 +23,7 @@ describe('BE-P1-004 account rules', () => {
     expect(sameCreate(current, {
       clientId: current.clientId, name: 'Ví', type: 'cash', currencyCode: 'VND', initialBalanceMinor: minor('00'),
       sortOrder: 0, creditLimitMinor: null, statementCloseDay: null, paymentDueDay: null, minimumPaymentMinor: null,
+      statementDueMinor: null,
     })).toBe(true);
   });
   it('locks denomination and type with history but allows correction of initial balance', () => {

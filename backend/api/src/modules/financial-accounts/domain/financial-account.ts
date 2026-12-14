@@ -10,6 +10,8 @@ export interface AccountFields {
   statementCloseDay: number | null;
   paymentDueDay: number | null;
   minimumPaymentMinor: bigint | null;
+  /** Credit card: closed statements still unpaid when the card was added (part of the starting debt). */
+  statementDueMinor: bigint | null;
 }
 export interface FinancialAccount extends AccountFields {
   id: string;
@@ -23,6 +25,8 @@ export interface FinancialAccount extends AccountFields {
   balanceMinor: bigint;
   /** Any transaction, deleted ones included: type and currency are then locked. */
   hasTransactions: boolean;
+  /** What is still to pay of `statementDueMinor` after payments into the card since it was opened; null without one. */
+  statementRemainingMinor: bigint | null;
 }
 export type CreateAccount = AccountFields & { clientId: string };
 export type AccountPatch = Partial<AccountFields> & { version: number; archived?: boolean };
@@ -47,6 +51,7 @@ export function minor(value: string): bigint {
 export function validateCredit(fields: AccountFields): void {
   const values = [
     fields.creditLimitMinor, fields.statementCloseDay, fields.paymentDueDay, fields.minimumPaymentMinor,
+    fields.statementDueMinor,
   ];
   if (fields.type !== 'credit' && values.some(value => value !== null)) {
     throw new AccountError('VALIDATION_ERROR');
@@ -55,6 +60,11 @@ export function validateCredit(fields: AccountFields): void {
     throw new AccountError('VALIDATION_ERROR');
   }
   if (fields.minimumPaymentMinor !== null && fields.minimumPaymentMinor < 0n) {
+    throw new AccountError('VALIDATION_ERROR');
+  }
+  // A closed statement is part of the debt, never more than it.
+  if (fields.statementDueMinor !== null && (fields.statementDueMinor < 0n
+    || fields.statementDueMinor > (fields.initialBalanceMinor < 0n ? -fields.initialBalanceMinor : 0n))) {
     throw new AccountError('VALIDATION_ERROR');
   }
 }
@@ -78,15 +88,17 @@ export function updatedFields(current: FinancialAccount, patch: AccountPatch, ha
     minimumPaymentMinor: patch.minimumPaymentMinor === undefined
       ? current.minimumPaymentMinor
       : patch.minimumPaymentMinor,
+    statementDueMinor: patch.statementDueMinor === undefined ? current.statementDueMinor : patch.statementDueMinor,
   };
   if (current.type === 'credit' && fields.type !== 'credit') {
     // Reject contradictory input, but clear old card configuration automatically.
-    if ([patch.creditLimitMinor, patch.statementCloseDay, patch.paymentDueDay, patch.minimumPaymentMinor]
+    if ([patch.creditLimitMinor, patch.statementCloseDay, patch.paymentDueDay, patch.minimumPaymentMinor, patch.statementDueMinor]
       .some(value => value !== undefined && value !== null)) throw new AccountError('VALIDATION_ERROR');
     fields.creditLimitMinor = null;
     fields.statementCloseDay = null;
     fields.paymentDueDay = null;
     fields.minimumPaymentMinor = null;
+    fields.statementDueMinor = null;
   }
   validateCredit(fields);
   return fields;

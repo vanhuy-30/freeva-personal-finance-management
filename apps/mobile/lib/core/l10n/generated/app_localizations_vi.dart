@@ -1326,7 +1326,16 @@ class SVi extends S {
 
   @override
   String get creditDebtHelp =>
-      'Nhập tổng số tiền đang nợ trên thẻ, gồm kỳ đã chốt chưa trả và các khoản đã tiêu kỳ này. Kỳ đã thanh toán xong thì không tính.';
+      'Nhập tổng số tiền đang nợ trên thẻ. Nếu có kỳ đã chốt mà chưa trả, nhập riêng ở ô dưới để Freeva hiện đúng số cần thanh toán và trừ dần khi bạn trả thẻ.';
+
+  @override
+  String get creditStatementDue => 'Đã chốt kỳ trước, còn phải trả';
+
+  @override
+  String get creditStatementDueInvalid => 'Không được lớn hơn tổng dư nợ.';
+
+  @override
+  String get creditStatementRemaining => 'Kỳ đã chốt cần thanh toán';
 
   @override
   String get creditLimitField => 'Hạn mức';

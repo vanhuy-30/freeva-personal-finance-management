@@ -27,6 +27,9 @@ class WalletRepositoryImpl implements WalletRepository {
       minimumPayment: j['minimumPaymentMinor'] == null
           ? null
           : BigInt.parse(j['minimumPaymentMinor'] as String),
+      statementDue: j['statementDueMinor'] == null
+          ? null
+          : BigInt.parse(j['statementDueMinor'] as String),
     ),
     balance: BigInt.parse(j['balanceMinor'] as String),
     version: j['version'] as int,
@@ -35,6 +38,9 @@ class WalletRepositoryImpl implements WalletRepository {
     // Older servers omit the flag; they still reject the change on save.
     hasTransactions: j['hasTransactions'] as bool? ?? false,
     openedOn: j['openedOn'] as String?,
+    statementRemaining: j['statementRemainingMinor'] == null
+        ? null
+        : BigInt.parse(j['statementRemainingMinor'] as String),
   );
   Future<Either<AuthFailure, T>> _request<T>(
     String method,
@@ -108,6 +114,8 @@ class WalletRepositoryImpl implements WalletRepository {
       'statementCloseDay': d.closeDay,
       'paymentDueDay': d.dueDay,
       'minimumPaymentMinor': d.minimumPayment?.toString(),
+      if (d.type == WalletType.credit)
+        'statementDueMinor': d.statementDue?.toString(),
     },
   );
   @override
