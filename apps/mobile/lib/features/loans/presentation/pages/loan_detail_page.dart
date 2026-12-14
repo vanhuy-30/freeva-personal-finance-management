@@ -41,7 +41,7 @@ class _LoanDetailPageState extends State<LoanDetailPage> {
   void initState() {
     super.initState();
     Future.microtask(() async {
-      if (!model.loaded) await model.load();
+      await model.load();
       final loan = model.byId(widget.loanId);
       if (loan != null) await model.loadSchedule(loan);
     });

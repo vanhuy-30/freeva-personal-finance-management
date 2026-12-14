@@ -40,7 +40,7 @@ class _DebtDetailPageState extends State<DebtDetailPage> {
   void initState() {
     super.initState();
     Future.microtask(() async {
-      if (!model.loaded) await model.load();
+      await model.load();
       await _loadPayments();
     });
   }

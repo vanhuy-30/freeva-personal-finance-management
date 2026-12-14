@@ -37,7 +37,7 @@ class _InsightsPageState extends State<InsightsPage> {
   @override
   void initState() {
     super.initState();
-    if (!_model.loaded && !_model.loading) Future.microtask(_model.load);
+    if (!_model.loading) Future.microtask(_model.load);
     // Always fresh: the figure moves with every expense.
     if (!_forecast.loading) Future.microtask(_forecast.load);
   }

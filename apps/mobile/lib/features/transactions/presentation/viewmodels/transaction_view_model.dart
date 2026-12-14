@@ -154,10 +154,12 @@ class DefaultTransactionViewModel extends TransactionViewModel {
     _categoryChanges = _categoriesUseCases.changes.listen(
       (_) => unawaited(_reloadCategories()),
     );
+    _tagChanges = _tagsUseCases.changes.listen((_) => unawaited(_reloadTags()));
     if (_stage == AuthStage.unlocked) Future.microtask(load);
   }
 
   late final StreamSubscription<void> _categoryChanges;
+  late final StreamSubscription<void> _tagChanges;
 
   /// A category was added, hidden or deleted elsewhere: the composer and the
   /// filters must offer the new list, not the one read at the first load.
@@ -406,6 +408,15 @@ class DefaultTransactionViewModel extends TransactionViewModel {
       return false;
     }
     return true;
+  }
+
+  /// A tag was added, renamed or deleted elsewhere (Cá nhân → Nhãn): the
+  /// composer and the filters must offer the new list.
+  Future<void> _reloadTags() async {
+    if (_stage != AuthStage.unlocked || !composerReady) return;
+    final epoch = _epoch;
+    await _loadTags(epoch);
+    if (epoch == _epoch) notifyListeners();
   }
 
   Future<void> _loadTags(int epoch) async {
@@ -845,6 +856,7 @@ class DefaultTransactionViewModel extends TransactionViewModel {
     _sync.removeListener(_syncChanged);
     _walletScreen.removeListener(_walletsChanged);
     unawaited(_categoryChanges.cancel());
+    unawaited(_tagChanges.cancel());
     super.dispose();
   }
 }
