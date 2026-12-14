@@ -133,6 +133,7 @@ class HttpAuthApi implements AuthApi {
                 : AuthError.invalidToken,
           409 => switch (_errorCode(response.body)) {
             'OAUTH_EMAIL_IN_USE' => AuthError.emailInUse,
+            'EMAIL_TAKEN' => AuthError.emailTaken,
             'OAUTH_TERMS_REQUIRED' => AuthError.termsRequired,
             'REFUND_EXISTS' => AuthError.refundExists,
             'REFUND_EXCEEDS_ORIGINAL' => AuthError.refundExceeds,

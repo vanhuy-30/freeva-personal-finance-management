@@ -309,7 +309,7 @@ class _RegisterTimesOutApi extends FakeApi {
   }
 }
 
-/// `auth/register` answers as usual, but the sign-in that follows is refused:
+/// `auth/register` is refused with EMAIL_TAKEN and the sign-in is refused too:
 /// the email already has an account with another password.
 class _TakenEmailApi extends FakeApi {
   @override
@@ -320,6 +320,7 @@ class _TakenEmailApi extends FakeApi {
     String? token,
     Map<String, String>? headers,
   }) {
+    if (path == 'auth/register') throw const AuthFailure(AuthError.emailTaken);
     if (path == 'auth/login') throw const AuthFailure(AuthError.credentials);
     return super.request(
       method,

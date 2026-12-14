@@ -1,6 +1,7 @@
 import { AppConfigReader } from '../app-config/app-config.reader';
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   HttpException,
   Inject,
@@ -85,12 +86,19 @@ export class AuthService {
   async register(email: string, password: string) {
     await this.checkNewPassword(password);
     const passwordHash = await this.crypto.hashPassword(password);
-    await this.repository.register(
+    const result = await this.repository.register(
       email,
       passwordHash,
       this.challenge('verify_email'),
       { acceptedAt: new Date(), version: TERMS_VERSION },
     );
+    if (result === 'exists')
+      throw new ConflictException({
+        error: {
+          code: 'EMAIL_TAKEN',
+          message: 'This email already has an account',
+        },
+      });
     return accepted;
   }
 

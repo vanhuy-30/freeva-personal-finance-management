@@ -235,24 +235,20 @@ class DefaultAuthViewModel extends AuthViewModel {
       (_) {},
     );
     // A timeout or dropped connection (the API waking up) says nothing about
-    // whether the server went on to make the account. Try the sign-in once:
-    // if the account is there, carry on; if not, keep the original error.
+    // whether the server went on to make the account; a second try then meets
+    // "email taken" for the account this very form made. Either way, try the
+    // sign-in with what was typed: if it works, carry on; if not, keep the
+    // original error (network, or "this email already has an account").
     final lost = failure;
-    if (lost?.code == AuthError.network) {
+    final code = lost?.code;
+    if (code == AuthError.network || code == AuthError.emailTaken) {
       await _signIn(password, firstRun: true);
       if (!succeeded) {
         failure = lost;
         notifyListeners();
       }
     } else if (failure == null) {
-      // The server answers 202 whether or not the email is new, so the next
-      // step is always a sign-in. A taken email (other password) fails there
-      // with "wrong password", which reads as a typo: say the account exists.
       await _signIn(password, firstRun: true);
-      if (failure?.code == AuthError.credentials) {
-        failure = const AuthFailure(AuthError.emailTaken);
-        notifyListeners();
-      }
     }
     if (succeeded) registerDraft.clear();
   }
