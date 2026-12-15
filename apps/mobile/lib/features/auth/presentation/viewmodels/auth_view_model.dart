@@ -54,6 +54,13 @@ abstract class AuthViewModel extends ChangeNotifier {
   /// without an account moves to Tạo tài khoản with a note.
   Future<void> signInWithApple({required bool signUp});
 
+  /// Whether "Tiếp tục với Google" signs in (iPhone or Android and the
+  /// `google_sign_in` flag on); otherwise the button says "Sắp có".
+  bool get googleSignInAvailable;
+
+  /// Signs in with Google; [signUp] as for [signInWithApple].
+  Future<void> signInWithGoogle({required bool signUp});
+
   /// The account was just made with Apple: its email is already verified, so
   /// setup starts at the questions.
   bool get emailVerifiedAtSignUp;
@@ -140,9 +147,12 @@ class DefaultAuthViewModel extends AuthViewModel {
     this.analytics,
     this.notifications,
     bool Function()? appleSignIn,
-  }) : _appleSignIn = appleSignIn ?? (() => false);
+    bool Function()? googleSignIn,
+  }) : _appleSignIn = appleSignIn ?? (() => false),
+       _googleSignIn = googleSignIn ?? (() => false);
   final AuthUseCases _useCases;
   final bool Function() _appleSignIn;
+  final bool Function() _googleSignIn;
   final SettingsUseCases? settings;
   final SessionAlertNotifier? alerts;
   final AnalyticsService? analytics;
@@ -165,24 +175,34 @@ class DefaultAuthViewModel extends AuthViewModel {
   bool get appleSignInAvailable => _appleSignIn();
 
   @override
+  bool get googleSignInAvailable => _googleSignIn();
+
+  @override
   bool emailVerifiedAtSignUp = false;
 
   @override
-  Future<void> signInWithApple({required bool signUp}) async {
-    await _run(() => _useCases.signInWithApple(termsAccepted: signUp), (
-      created,
-    ) {
+  Future<void> signInWithApple({required bool signUp}) =>
+      _socialSignIn(() => _useCases.signInWithApple(termsAccepted: signUp));
+
+  @override
+  Future<void> signInWithGoogle({required bool signUp}) =>
+      _socialSignIn(() => _useCases.signInWithGoogle(termsAccepted: signUp));
+
+  Future<void> _socialSignIn(
+    Future<Either<AuthFailure, bool>> Function() attempt,
+  ) async {
+    await _run(attempt, (created) {
       succeeded = true;
       emailVerifiedAtSignUp = created;
       stage = created ? AuthStage.setup : AuthStage.unlocked;
       hasPin = false;
     });
     switch (failure?.code) {
-      // Closing Apple's sheet is not an error.
+      // Closing the provider's sheet is not an error.
       case AuthError.cancelled:
         failure = null;
         notifyListeners();
-      // Same Apple sheet again from Tạo tài khoản makes the account; the
+      // Same sheet again from Tạo tài khoản makes the account; the
       // failure stays as the note there.
       case AuthError.termsRequired:
         step = AuthStep.signUp;

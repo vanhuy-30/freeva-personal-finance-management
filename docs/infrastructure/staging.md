@@ -74,6 +74,7 @@ Staff token cho form lookup: nhập tay trên UI khi gọi API; không nhúng v�
 | `SENTRY_DSN` | Render và Vercel (server) | `INF-P1-001`. Đã đặt trên Render (`freeva-api`). Không commit. Trống = không gửi crash |
 | `NEXT_PUBLIC_SENTRY_DSN` | Vercel | Chỉ crash trình duyệt admin. Write key, vẫn không commit |
 | `APPLE_OAUTH_CLIENT_IDS` | Render (`freeva-api`) | `com.vanhuy.freeva`. Trống = tắt đăng nhập Apple (`MOB-P6-006`) |
+| `GOOGLE_OAUTH_SERVER_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET` | Render (`freeva-api`) | `MOB-P6-008`. Client Web của Google Cloud (Credentials → client Web → Client secret); để huỷ quyền Google khi xoá tài khoản. Không commit. |
 | `APPLE_SIGN_IN_TEAM_ID`, `APPLE_SIGN_IN_KEY_ID`, `APPLE_SIGN_IN_PRIVATE_KEY_BASE64` | Render (`freeva-api`) | `BE-P6-004`. Khoá `.p8` để huỷ token Apple khi xoá tài khoản; cách tạo ở [Sign in with Apple](#sign-in-with-apple-be-p6-004). Không commit. Trống = vẫn đăng nhập được, không lưu và không huỷ token |
 
 Template local: [backend/api/.env.example](../../backend/api/.env.example), [apps/web-admin/.env.example](../../apps/web-admin/.env.example).

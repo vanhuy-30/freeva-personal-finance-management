@@ -55,14 +55,14 @@ enum AuthError {
   /// WA-P7-E01: staff locked the account; sign-in is refused until they unlock it.
   accountLocked,
 
-  /// MOB-P6-006: the person closed the Apple sheet. Nothing to say.
+  /// MOB-P6-006: the person closed the Apple or Google sheet. Nothing to say.
   cancelled,
 
-  /// MOB-P6-006: the Apple ID's email already has a Freeva account (signed up
+  /// MOB-P6-006: the Apple or Google account's email already has a Freeva account (signed up
   /// with a password); accounts are never merged.
   emailInUse,
 
-  /// MOB-P6-006: no Freeva account for this Apple ID yet, and the sign-in
+  /// MOB-P6-006: no Freeva account for this Apple or Google account yet, and the sign-in
   /// came from a screen without the terms note.
   termsRequired,
 }
@@ -112,6 +112,11 @@ abstract class AuthRepository {
   /// account. [termsAccepted] is sent only from Tạo tài khoản, where the terms
   /// note is shown.
   Future<Either<AuthFailure, bool>> signInWithApple({
+    required bool termsAccepted,
+  });
+
+  /// Signs in with Google; same contract as [signInWithApple].
+  Future<Either<AuthFailure, bool>> signInWithGoogle({
     required bool termsAccepted,
   });
   Future<Either<AuthFailure, Unit>> submit(

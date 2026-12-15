@@ -13,6 +13,7 @@ import 'auth_api.dart';
 import 'authorized_api.dart';
 import 'auth_platform.dart';
 import 'device_identity.dart';
+import 'google_identity.dart';
 import '../../server_config/domain/app_limits.dart';
 
 @LazySingleton(as: AuthRepository)
@@ -24,10 +25,13 @@ class AuthRepositoryImpl implements AuthRepository, AuthorizedApi {
     this._limits, {
     @ignoreParam DeviceIdentity? device,
     @ignoreParam AppleIdentity? apple,
+    @ignoreParam GoogleIdentity? google,
   }) : _device = device ?? const PlatformDeviceIdentity(),
-       _apple = apple ?? const PlatformAppleIdentity();
+       _apple = apple ?? const PlatformAppleIdentity(),
+       _google = google ?? const PlatformGoogleIdentity();
 
   final AppleIdentity _apple;
+  final GoogleIdentity _google;
 
   /// Sent with a sign-in so the server keeps one session per phone.
   final DeviceIdentity _device;
@@ -116,30 +120,55 @@ class AuthRepositoryImpl implements AuthRepository, AuthorizedApi {
   @override
   Future<Either<AuthFailure, bool>> signInWithApple({
     required bool termsAccepted,
-  }) => _guard(() async {
+  }) => _signInWithProvider('apple', termsAccepted, (nonce) async {
+    final apple = await _apple.credential(nonce);
+    return (
+      apple.idToken,
+      {if (apple.authorizationCode case final code?) 'authorizationCode': code},
+    );
+  });
+
+  @override
+  Future<Either<AuthFailure, bool>> signInWithGoogle({
+    required bool termsAccepted,
+  }) => _signInWithProvider('google', termsAccepted, (nonce) async {
+    final google = await _google.credential(nonce);
+    return (
+      google.idToken,
+      {if (google.serverAuthCode case final code?) 'authorizationCode': code},
+    );
+  });
+
+  /// The shared OAuth flow (BE-P1-003): ask the server for a challenge, let
+  /// [identify] get the provider's ID token for its nonce (plus any extra
+  /// fields for the login body), then trade the token for a session.
+  Future<Either<AuthFailure, bool>> _signInWithProvider(
+    String provider,
+    bool termsAccepted,
+    Future<(String, Map<String, dynamic>)> Function(String nonce) identify,
+  ) => _guard(() async {
     final challenge = await _api.request(
       'POST',
       'auth/oauth/challenges',
-      body: {'provider': 'apple'},
+      body: {'provider': provider},
     );
     final challengeToken = challenge['challengeToken'];
     final nonce = challenge['nonce'];
     if (challengeToken is! String || nonce is! String) {
       throw const AuthFailure(AuthError.unavailable);
     }
-    final apple = await _apple.credential(nonce);
-    final idToken = apple.idToken;
+    final (idToken, extra) = await identify(nonce);
     final device = await _device.describe();
     final result = await _api.request(
       'POST',
       'auth/oauth/login',
       body: {
-        'provider': 'apple',
+        'provider': provider,
         'challengeToken': challengeToken,
         'idToken': idToken,
         if (termsAccepted) 'termsAccepted': true,
         if (device != null) 'device': device,
-        if (apple.authorizationCode case final code?) 'authorizationCode': code,
+        ...extra,
       },
     );
     _checkSession(result);
@@ -151,7 +180,7 @@ class AuthRepositoryImpl implements AuthRepository, AuthorizedApi {
       'attempts': 0,
       'biometrics': false,
       // Shown (masked) on Cá nhân; may be an Apple relay address.
-      'email': appleTokenEmail(idToken),
+      'email': idTokenEmail(idToken),
     });
     return result['created'] == true;
   });
@@ -509,10 +538,10 @@ Future<String> derivePinHash(String pin, String salt) async {
   return base64Encode(await key.extractBytes());
 }
 
-/// The `email` claim of an Apple ID token, read without checking the
+/// The `email` claim of an Apple or Google ID token, read without checking the
 /// signature (the server already did); null when absent or unreadable. Only
 /// for showing on Cá nhân.
-String? appleTokenEmail(String idToken) {
+String? idTokenEmail(String idToken) {
   try {
     final parts = idToken.split('.');
     if (parts.length != 3) return null;

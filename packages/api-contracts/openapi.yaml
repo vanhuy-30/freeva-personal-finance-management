@@ -11706,7 +11706,7 @@ components:
           type: string
           minLength: 1
           maxLength: 1024
-          description: Apple only (BE-P6-004). The one-time code from the sign-in sheet; the server trades it for a refresh token, kept encrypted and revoked when the account is deleted. A failed trade does not fail the sign-in.
+          description: BE-P6-004, MOB-P6-008. The one-time code from the provider (Apple: the sign-in sheet; Google: the server auth code); the server trades it for a refresh token, kept encrypted and revoked when the account is deleted. A failed trade does not fail the sign-in.
     OAuthLoginResponse:
       type: object
       additionalProperties: false

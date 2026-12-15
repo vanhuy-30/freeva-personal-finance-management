@@ -165,6 +165,19 @@
   - Ký iOS: đổi `DEVELOPMENT_TEAM` từ `K6PQF8DYGA` (team công ty) sang `2JR7MV87X6`, team chứa app Freeva trên App Store Connect (Apple ID app `6843268646`); Universal Links (`apple-app-site-association` trên web) đổi tiền tố theo.
   - TestFlight (2026-12-13): ký bằng App Store Connect API key (chứng chỉ phân phối cloud). Bản 0.0.1 (1) trỏ nhầm `freeva-api-staging` (đang bị tạm ngưng); bản 0.0.1 (2) trỏ `https://freeva-api.onrender.com`. Đăng nhập Apple cần `freeva-api` đã deploy PR #181 và có ba biến `APPLE_SIGN_IN_*`.
 
+### MOB-P6-008 — Đăng nhập Google trên iPhone và Android
+- Status: in review — 2026-12-15 (nhánh `feat/google-sign-in`). Chưa đăng nhập thử bằng tài khoản Google thật trên máy.
+- Module: 01, 22
+- Gate: v1
+- Depends: BE-P1-003, MOB-P6-006
+- DoD: nút "Tiếp tục với Google" ở Đăng nhập và Tạo tài khoản đăng nhập thật khi cờ `google_sign_in` bật 100% và máy là iPhone hoặc Android; cờ tắt thì báo "Sắp có". Cùng luật với Apple: không gộp tài khoản theo email, tài khoản mới lưu đồng ý điều khoản, bỏ bước xác thực email.
+- Làm:
+  - App: gói `google_sign_in`; `GoogleIdentity` (nonce từ server truyền vào `initialize` mỗi lần đăng nhập, `serverClientId` là client Web); `AuthRepository.signInWithGoogle` dùng chung luồng challenge → login với Apple; URL scheme (client iOS đảo ngược) trong `Info.plist`. Câu báo "email đã có tài khoản" / "chưa có tài khoản" dùng chung cho Apple và Google (`authSocial*`).
+  - Google Cloud (owner, 2026-12-15): 3 OAuth client (Web, iOS `com.vanhuy.freeva`, Android debug). Chưa có client Android cho SHA-1 Play App Signing: thêm khi app lên Google Play.
+  - Owner: đặt `GOOGLE_OAUTH_CLIENT_IDS` trên server = client Web (audience của token) và client iOS; đặt `GOOGLE_OAUTH_SERVER_CLIENT_ID` (client Web) và `GOOGLE_OAUTH_CLIENT_SECRET`; chuyển consent screen sang In production trước khi mở cho người dùng; bật cờ `google_sign_in` 100%.
+  - Huỷ quyền Google khi xoá tài khoản: app lấy server auth code (`authorizeServer(['email'])`, tốt nhất có thể, Android có thể hiện thêm một màn đồng ý), server (`GoogleTokens`) đổi lấy refresh token, lưu mã hoá như Apple, huỷ khi xoá. Cần `GOOGLE_OAUTH_SERVER_CLIENT_ID` + `GOOGLE_OAUTH_CLIENT_SECRET` trên server; thiếu thì không giữ/huỷ, đăng nhập vẫn chạy.
+  - Email: Google/Apple đã xác minh email nên tài khoản mới bỏ bước xác thực email (server chỉ nhận email khi `email_verified`).
+
 ### MOB-P6-006 — Đăng nhập Apple trên iPhone (trước bản TestFlight)
 - Status: done — 2026-12-12 (PR #179, merge `330b482`). Chưa đăng nhập thử bằng Apple ID thật (chờ bản TestFlight).
 - Module: 01, 22
