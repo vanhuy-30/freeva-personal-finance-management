@@ -2458,7 +2458,7 @@ abstract class S {
   /// No description provided for @creditDebtHelp.
   ///
   /// In en, this message translates to:
-  /// **'Enter the total you owe on the card. If a closed statement is still unpaid, enter it in the field below so Freeva shows the amount to pay and lowers it as you pay the card.'**
+  /// **'Enter the total you owe on the card. If a closed statement is still unpaid, enter it in the field above so Freeva shows the amount to pay and lowers it as you pay the card.'**
   String get creditDebtHelp;
 
   /// No description provided for @creditStatementDue.

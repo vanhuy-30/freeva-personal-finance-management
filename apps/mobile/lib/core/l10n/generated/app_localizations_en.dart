@@ -1346,7 +1346,7 @@ class SEn extends S {
 
   @override
   String get creditDebtHelp =>
-      'Enter the total you owe on the card. If a closed statement is still unpaid, enter it in the field below so Freeva shows the amount to pay and lowers it as you pay the card.';
+      'Enter the total you owe on the card. If a closed statement is still unpaid, enter it in the field above so Freeva shows the amount to pay and lowers it as you pay the card.';
 
   @override
   String get creditStatementDue => 'Closed statement still to pay';

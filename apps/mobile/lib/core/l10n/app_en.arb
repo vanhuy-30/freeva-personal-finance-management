@@ -794,7 +794,7 @@
   "walletCurrentBalance": "Current balance",
   "creditCurrentDebt": "Current balance owed",
   "creditInitialDebt": "Starting balance owed",
-  "creditDebtHelp": "Enter the total you owe on the card. If a closed statement is still unpaid, enter it in the field below so Freeva shows the amount to pay and lowers it as you pay the card.",
+  "creditDebtHelp": "Enter the total you owe on the card. If a closed statement is still unpaid, enter it in the field above so Freeva shows the amount to pay and lowers it as you pay the card.",
   "creditStatementDue": "Closed statement still to pay",
   "creditStatementDueInvalid": "Cannot be more than the total owed.",
   "creditStatementRemaining": "Closed statement to pay",
