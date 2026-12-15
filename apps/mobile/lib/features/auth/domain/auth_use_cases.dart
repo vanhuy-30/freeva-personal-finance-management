@@ -12,6 +12,11 @@ abstract class AuthUseCases {
   Future<Either<AuthFailure, bool>> signInWithApple({
     required bool termsAccepted,
   });
+
+  /// See [AuthRepository.signInWithGoogle].
+  Future<Either<AuthFailure, bool>> signInWithGoogle({
+    required bool termsAccepted,
+  });
   Future<Either<AuthFailure, Unit>> submit(
     AuthAction action,
     Map<String, String> fields,
@@ -68,6 +73,10 @@ class DefaultAuthUseCases implements AuthUseCases {
   Future<Either<AuthFailure, bool>> signInWithApple({
     required bool termsAccepted,
   }) => _repository.signInWithApple(termsAccepted: termsAccepted);
+  @override
+  Future<Either<AuthFailure, bool>> signInWithGoogle({
+    required bool termsAccepted,
+  }) => _repository.signInWithGoogle(termsAccepted: termsAccepted);
   @override
   Future<Either<AuthFailure, Unit>> submit(
     AuthAction action,

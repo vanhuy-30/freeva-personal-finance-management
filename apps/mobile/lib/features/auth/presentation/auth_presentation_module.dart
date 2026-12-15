@@ -33,5 +33,8 @@ abstract class AuthPresentationModule {
     appleSignIn: () =>
         Platform.isIOS &&
         getIt<FeatureFlagService>().isEnabled(FeatureFlags.appleSignIn),
+    googleSignIn: () =>
+        (Platform.isIOS || Platform.isAndroid) &&
+        getIt<FeatureFlagService>().isEnabled(FeatureFlags.googleSignIn),
   );
 }

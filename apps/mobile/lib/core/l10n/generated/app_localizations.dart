@@ -5424,17 +5424,17 @@ abstract class S {
   /// **'Coming soon'**
   String get authSocialSoon;
 
-  /// No description provided for @authAppleEmailInUse.
+  /// No description provided for @authSocialEmailInUse.
   ///
   /// In en, this message translates to:
   /// **'This email already has a Freeva account. Sign in with your email and password.'**
-  String get authAppleEmailInUse;
+  String get authSocialEmailInUse;
 
-  /// No description provided for @authAppleNoAccount.
+  /// No description provided for @authSocialNoAccount.
   ///
   /// In en, this message translates to:
-  /// **'This Apple ID has no Freeva account yet. Tap Continue with Apple to create one.'**
-  String get authAppleNoAccount;
+  /// **'No Freeva account for this sign-in yet. Tap the same button again to create one.'**
+  String get authSocialNoAccount;
 
   /// No description provided for @passwordWeak.
   ///

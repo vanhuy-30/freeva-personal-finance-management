@@ -38,7 +38,8 @@ export class OAuthLoginDto extends OAuthChallengeDto {
   @Type(() => SessionDeviceDto)
   device?: SessionDeviceDto;
 
-  /** Apple only: the one-time code from the sign-in sheet (BE-P6-004). */
+  /** The one-time code from the provider's sign-in (Apple's sheet, Google's
+   *  server auth code), traded for the refresh token deletion revokes. */
   @IsOptional()
   @IsString()
   @MinLength(1)

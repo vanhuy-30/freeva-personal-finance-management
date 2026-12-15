@@ -12,8 +12,8 @@ import '../viewmodels/auth_view_model.dart';
 import '../widgets/auth_scaffold.dart';
 import '../widgets/coin_rest_illustration.dart';
 
-/// Tạo tài khoản Freeva: Google, Apple or email. Google says "Sắp có"; Apple
-/// signs in when [AuthViewModel.appleSignInAvailable], else says "Sắp có".
+/// Tạo tài khoản Freeva: Google, Apple or email. Google and Apple each sign in
+/// when their `*SignInAvailable` is on, else say "Sắp có".
 class SignUpChoicePage extends StatelessWidget {
   const SignUpChoicePage({required this.model, super.key});
 
@@ -33,7 +33,11 @@ class SignUpChoicePage extends StatelessWidget {
           SocialSignInButton(
             provider: SocialProvider.google,
             label: s.authContinueGoogle,
-            onPressed: soon,
+            onPressed: !model.googleSignInAvailable
+                ? soon
+                : model.loading
+                ? null
+                : () => model.signInWithGoogle(signUp: true),
           ),
           const SizedBox(height: 10),
           SocialSignInButton(
@@ -82,7 +86,7 @@ class SignUpChoicePage extends StatelessWidget {
           textAlign: TextAlign.center,
           style: FreevaTypography.body.copyWith(color: c.textSecondary),
         ),
-        // Apple sign-in failures (MOB-P6-006), e.g. the email already has an
+        // Apple and Google sign-in failures (MOB-P6-006), e.g. the email already has an
         // account, or "no account yet" when coming from Đăng nhập.
         AuthMessage(model: model),
       ],

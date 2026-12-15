@@ -122,7 +122,11 @@ class _LoginPageState extends State<LoginPage> {
         SocialSignInButton(
           provider: SocialProvider.google,
           label: s.authContinueGoogle,
-          onPressed: _soon,
+          onPressed: !model.googleSignInAvailable
+              ? _soon
+              : idle
+              ? () => model.signInWithGoogle(signUp: false)
+              : null,
         ),
         const SizedBox(height: 10),
         SocialSignInButton(

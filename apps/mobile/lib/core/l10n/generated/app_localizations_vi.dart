@@ -2989,12 +2989,12 @@ class SVi extends S {
   String get authSocialSoon => 'Sắp có';
 
   @override
-  String get authAppleEmailInUse =>
+  String get authSocialEmailInUse =>
       'Email này đã có tài khoản Freeva. Hãy đăng nhập bằng email và mật khẩu.';
 
   @override
-  String get authAppleNoAccount =>
-      'Apple ID này chưa có tài khoản Freeva. Bấm Tiếp tục với Apple để tạo.';
+  String get authSocialNoAccount =>
+      'Chưa có tài khoản Freeva cho lựa chọn này. Bấm lại đúng nút vừa chọn để tạo.';
 
   @override
   String get passwordWeak => 'Chưa đủ';

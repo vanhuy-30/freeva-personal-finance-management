@@ -39,6 +39,7 @@ dependencies:
   app_links: ^7.2.2
   url_launcher: ^6.3.3
   sign_in_with_apple: ^8.2.0
+  google_sign_in: ^7.2.0
 
 dev_dependencies:
   flutter_test:

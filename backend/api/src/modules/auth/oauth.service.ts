@@ -10,6 +10,7 @@ import {
   type StoredProviderToken,
 } from './domain/oauth';
 import { AppleTokens } from './infrastructure/apple-tokens';
+import { GoogleTokens } from './infrastructure/google-tokens';
 import { AuthCrypto } from './infrastructure/auth-crypto';
 import { TERMS_VERSION, accountLocked, unauthorized } from './auth.service';
 
@@ -25,6 +26,7 @@ export class OAuthService {
     @Inject(OAUTH_VERIFIER) private readonly verifier: OAuthVerifier,
     private readonly crypto: AuthCrypto,
     private readonly apple: AppleTokens,
+    private readonly google: GoogleTokens,
   ) {}
 
   async challenge(provider: OAuthProvider) {
@@ -43,7 +45,7 @@ export class OAuthService {
     options: {
       termsAccepted?: boolean;
       device?: SessionDevice;
-      /** Apple's one-time code, traded for the refresh token deletion revokes. */
+      /** The provider's one-time code, traded for the refresh token deletion revokes. */
       authorizationCode?: string;
     } = {},
   ) {
@@ -75,8 +77,16 @@ export class OAuthService {
     if (result === 'termsRequired')
       throw conflict('OAUTH_TERMS_REQUIRED', 'Accept the terms to sign up');
     if (!result) throw unauthorized();
-    if (provider === 'apple' && options.authorizationCode && identity.clientId)
-      await this.keepAppleToken(identity, identity.clientId, options.authorizationCode);
+    if (options.authorizationCode) {
+      if (provider === 'apple' && identity.clientId)
+        await this.keepToken(identity, identity.clientId, () =>
+          this.apple.exchange(identity.clientId!, options.authorizationCode!),
+        );
+      if (provider === 'google' && this.google.enabled)
+        await this.keepToken(identity, this.google.clientId, () =>
+          this.google.exchange(options.authorizationCode!),
+        );
+    }
     return {
       accessToken,
       tokenType: 'Bearer' as const,
@@ -92,27 +102,29 @@ export class OAuthService {
    */
   async revokeStored(tokens: StoredProviderToken[]): Promise<void> {
     for (const token of tokens) {
-      if (token.provider !== 'apple') continue;
       let refreshToken: string;
       try {
         refreshToken = this.crypto.decrypt(token.refreshTokenEncrypted);
       } catch {
-        this.logger.warn('Stored Apple token could not be read');
+        this.logger.warn(`Stored ${token.provider} token could not be read`);
         continue;
       }
-      if (!(await this.apple.revoke(token.clientId, refreshToken)))
-        this.logger.warn('Apple token was not revoked');
+      const revoked =
+        token.provider === 'apple'
+          ? await this.apple.revoke(token.clientId, refreshToken)
+          : await this.google.revoke(refreshToken);
+      if (!revoked) this.logger.warn(`${token.provider} token was not revoked`);
     }
   }
 
   /** Best effort: the sign-in already succeeded, so a failure here only loses the revoke. */
-  private async keepAppleToken(
+  private async keepToken(
     identity: Pick<OAuthIdentity, 'provider' | 'subject'>,
     clientId: string,
-    code: string,
+    exchange: () => Promise<string | null>,
   ): Promise<void> {
     try {
-      const refreshToken = await this.apple.exchange(clientId, code);
+      const refreshToken = await exchange();
       if (refreshToken)
         await this.repository.saveRefreshToken(
           identity,
@@ -120,7 +132,7 @@ export class OAuthService {
           this.crypto.encrypt(refreshToken),
         );
     } catch {
-      this.logger.warn('Apple token could not be kept');
+      this.logger.warn(`${identity.provider} token could not be kept`);
     }
   }
 }

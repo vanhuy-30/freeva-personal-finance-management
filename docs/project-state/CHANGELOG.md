@@ -2,6 +2,10 @@
 
 Nhật ký repo/process — không phải App Store release notes.
 
+## 2026-12-15
+
+- `MOB-P6-008`: đăng nhập Google trên iPhone và Android (gói `google_sign_in`, nonce từ server, cùng luồng với Apple). Nút Google chỉ đăng nhập thật khi cờ `google_sign_in` bật 100% và server có `GOOGLE_OAUTH_CLIENT_IDS`. Xoá tài khoản huỷ quyền Google như Apple (server đổi server auth code lấy refresh token, cần `GOOGLE_OAUTH_SERVER_CLIENT_ID` + `GOOGLE_OAUTH_CLIENT_SECRET`). Câu lỗi "email đã có tài khoản / chưa có tài khoản" dùng chung cho hai nhà cung cấp.
+
 ## 2026-12-14
 
 - Hạ tầng app thử (`freeva-api`): Postgres chuyển sang Neon; domain `freeva.io.vn` xác minh trên Resend và gắn vào `MAIL_FROM`; `SENTRY_DSN` đã đặt trên Render. Cập nhật staging.md, email.md, environments.md, secrets.md, DECISIONS-OPEN #4, STATUS.

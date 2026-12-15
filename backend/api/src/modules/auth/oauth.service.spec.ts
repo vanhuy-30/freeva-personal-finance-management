@@ -26,8 +26,20 @@ describe('BE-P6-004 OAuthService and the Apple token', () => {
       },
     };
     const apple = { exchange: jest.fn().mockResolvedValue('refresh-1'), revoke: jest.fn().mockResolvedValue(true) };
-    const service = new OAuthService(repository as never, verifier as never, crypto as never, apple as never);
-    return { service, repository, verifier, apple };
+    const google = {
+      enabled: true,
+      clientId: 'web.apps.googleusercontent.com',
+      exchange: jest.fn().mockResolvedValue('g-refresh'),
+      revoke: jest.fn().mockResolvedValue(true),
+    };
+    const service = new OAuthService(
+      repository as never,
+      verifier as never,
+      crypto as never,
+      apple as never,
+      google as never,
+    );
+    return { service, repository, verifier, apple, google };
   }
 
   it('keeps the refresh token, encrypted, for the client the token was issued to', async () => {
@@ -58,7 +70,6 @@ describe('BE-P6-004 OAuthService and the Apple token', () => {
     const { service, apple } = make();
     await service.revokeStored([
       { provider: 'apple', clientId: 'com.vanhuy.freeva', refreshTokenEncrypted: 'garbage' },
-      { provider: 'google', clientId: 'g', refreshTokenEncrypted: 'enc(g)' },
       { provider: 'apple', clientId: 'com.vanhuy.freeva', refreshTokenEncrypted: 'enc(refresh-1)' },
     ]);
     expect(apple.revoke).toHaveBeenCalledTimes(1);
@@ -67,5 +78,46 @@ describe('BE-P6-004 OAuthService and the Apple token', () => {
     await expect(
       service.revokeStored([{ provider: 'apple', clientId: 'c', refreshTokenEncrypted: 'enc(r)' }]),
     ).resolves.toBeUndefined();
+  });
+
+  describe('Google', () => {
+    const google = { ...identity, provider: 'google' as const, subject: 'g-sub', clientId: 'ios.apps.googleusercontent.com' };
+
+    it('keeps the refresh token under the server client ID', async () => {
+      const { service, repository, verifier, google: tokens } = make();
+      verifier.verify.mockResolvedValueOnce(google);
+      await service.login('google', 'id', 'c'.repeat(64), { authorizationCode: 'code-g' });
+      expect(tokens.exchange).toHaveBeenCalledWith('code-g');
+      expect(repository.saveRefreshToken).toHaveBeenCalledWith(
+        expect.objectContaining({ provider: 'google', subject: 'g-sub' }),
+        'web.apps.googleusercontent.com',
+        'enc(g-refresh)',
+      );
+    });
+
+    it('signs in without a code, when disabled, or when the exchange fails', async () => {
+      const { service, repository, verifier, google: tokens } = make();
+      verifier.verify.mockResolvedValue(google);
+      await service.login('google', 'id', 'c'.repeat(64));
+      expect(tokens.exchange).not.toHaveBeenCalled();
+      tokens.enabled = false;
+      await service.login('google', 'id', 'c'.repeat(64), { authorizationCode: 'x' });
+      expect(tokens.exchange).not.toHaveBeenCalled();
+      tokens.enabled = true;
+      tokens.exchange.mockRejectedValueOnce(new Error('down'));
+      await expect(
+        service.login('google', 'id', 'c'.repeat(64), { authorizationCode: 'x' }),
+      ).resolves.toMatchObject({ sessionId: 's' });
+      expect(repository.saveRefreshToken).not.toHaveBeenCalled();
+    });
+
+    it('revokes stored Google tokens', async () => {
+      const { service, google: tokens, apple } = make();
+      await service.revokeStored([
+        { provider: 'google', clientId: 'web', refreshTokenEncrypted: 'enc(g-refresh)' },
+      ]);
+      expect(tokens.revoke).toHaveBeenCalledWith('g-refresh');
+      expect(apple.revoke).not.toHaveBeenCalled();
+    });
   });
 });

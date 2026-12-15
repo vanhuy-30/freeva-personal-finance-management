@@ -17,6 +17,15 @@
 				<string>freeva</string>
 			</array>
 		</dict>
+		<!-- Google sign-in returns here: the iOS client ID, reversed. -->
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.googleusercontent.apps.178364413934-6i3k8b3fdlg36bmuqgm7a7tbo0h4lrhn</string>
+			</array>
+		</dict>
 	</array>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Xác thực để mở khóa Freeva / Authenticate to unlock Freeva.</string>
