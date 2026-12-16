@@ -196,7 +196,11 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: Listenable.merge([model, ?_debts, ?_goals]),
+    listenable: Listenable.merge([
+      model,
+      if (_debts != null) _debts,
+      if (_goals != null) _goals,
+    ]),
     builder: (context, _) {
       final s = S.of(context);
       final data = model.data;
