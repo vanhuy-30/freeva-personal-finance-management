@@ -126,6 +126,49 @@ void main() {
     );
   });
 
+  // DebtWalletPick
+  testWidgets('wallet pick', skip: !Platform.isMacOS, (t) async {
+    await shot(
+      t,
+      const DebtEditorPage(),
+      'wallet_pick',
+      then: (_) async {
+        await t.enterText(find.byType(TextField).at(0), '5000000');
+        await t.enterText(find.byType(TextField).at(1), 'Tuấn');
+        await t.tap(find.text('Lấy từ ví'));
+        await t.pumpAndSettle();
+      },
+    );
+  });
+
+  // DebtAddExisting
+  Future<void> pickExisting(WidgetTester t) async {
+    await t.enterText(find.byType(TextField).at(0), '5000000');
+    await t.enterText(find.byType(TextField).at(1), 'Tuấn');
+    await t.tap(find.text('Lấy từ ví'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Đã có từ trước'));
+    await t.pumpAndSettle();
+  }
+
+  testWidgets('add existing', skip: !Platform.isMacOS, (t) async {
+    await shot(
+      t,
+      const DebtEditorPage(),
+      'add_existing',
+      then: (_) => pickExisting(t),
+    );
+  });
+  testWidgets('add existing dark', skip: !Platform.isMacOS, (t) async {
+    await shot(
+      t,
+      const DebtEditorPage(),
+      'add_existing_dark',
+      dark: true,
+      then: (_) => pickExisting(t),
+    );
+  });
+
   // DebtDetail
   testWidgets('detail', skip: !Platform.isMacOS, (t) async {
     await shot(t, const DebtDetailPage(debtId: 'tuan'), 'detail');
@@ -165,6 +208,22 @@ void main() {
       'pay_dark',
       dark: true,
       then: (_) => openPay(t),
+    );
+  });
+
+  // DebtPayRecordOnly
+  testWidgets('pay record only', skip: !Platform.isMacOS, (t) async {
+    await shot(
+      t,
+      const DebtDetailPage(debtId: 'tuan'),
+      'pay_record_only',
+      then: (_) async {
+        await openPay(t);
+        await t.tap(find.text('Vào ví'));
+        await t.pumpAndSettle();
+        await t.tap(find.text('Chỉ ghi nhận'));
+        await t.pumpAndSettle();
+      },
     );
   });
 

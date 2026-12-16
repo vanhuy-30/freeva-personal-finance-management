@@ -23,6 +23,9 @@ const _preferenceKeys = {
   'budgetAsked',
   'pinStepSkipped',
   'checklistHidden',
+  'quickActionsExpanded',
+  'checklistSkipped',
+  'importOffered',
 };
 
 AppPreferences decodePreferences(String raw) {
@@ -58,6 +61,9 @@ AppPreferences decodePreferences(String raw) {
     budgetAsked: _preferenceFlag(json, 'budgetAsked', false),
     pinStepSkipped: _preferenceFlag(json, 'pinStepSkipped', false),
     checklistHidden: _preferenceFlag(json, 'checklistHidden', false),
+    quickActionsExpanded: _preferenceFlag(json, 'quickActionsExpanded', false),
+    checklistSkipped: _preferenceList(json, 'checklistSkipped'),
+    importOffered: _preferenceFlag(json, 'importOffered', false),
   );
 }
 
@@ -68,6 +74,15 @@ Map<String, String>? _preferenceStrings(Map<String, dynamic> json, String key) {
     throw const FormatException('preferences');
   }
   return {for (final e in value.entries) '${e.key}': e.value as String};
+}
+
+Set<String> _preferenceList(Map<String, dynamic> json, String key) {
+  final value = json[key];
+  if (value == null) return const {};
+  if (value is! List || value.any((v) => v is! String)) {
+    throw const FormatException('preferences');
+  }
+  return {for (final v in value) v as String};
 }
 
 int? _preferenceNumber(Map<String, dynamic> json, String key) {
@@ -99,4 +114,8 @@ String encodePreferences(AppPreferences value) => jsonEncode({
   if (value.budgetAsked) 'budgetAsked': true,
   if (value.pinStepSkipped) 'pinStepSkipped': true,
   if (value.checklistHidden) 'checklistHidden': true,
+  if (value.quickActionsExpanded) 'quickActionsExpanded': true,
+  if (value.checklistSkipped.isNotEmpty)
+    'checklistSkipped': value.checklistSkipped.toList()..sort(),
+  if (value.importOffered) 'importOffered': true,
 });

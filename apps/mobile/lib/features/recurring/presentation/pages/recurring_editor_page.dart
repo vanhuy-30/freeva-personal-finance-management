@@ -185,6 +185,8 @@ class _RecurringEditorPageState extends State<RecurringEditorPage> {
       context,
       value: next,
       today: model.today,
+      // A past date would post every missed repeat at once.
+      fromToday: true,
     );
     if (picked != null) setState(() => next = picked);
   }

@@ -1369,6 +1369,18 @@ abstract class S {
   /// **'Investments'**
   String get homeQuickInvestments;
 
+  /// No description provided for @homeQuickMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Show more'**
+  String get homeQuickMore;
+
+  /// No description provided for @homeQuickLess.
+  ///
+  /// In en, this message translates to:
+  /// **'Show less'**
+  String get homeQuickLess;
+
   /// No description provided for @homeSpendOther.
   ///
   /// In en, this message translates to:
@@ -5985,7 +5997,7 @@ abstract class S {
   /// No description provided for @checklistWallet.
   ///
   /// In en, this message translates to:
-  /// **'Add your first wallet'**
+  /// **'Add your wallets'**
   String get checklistWallet;
 
   /// No description provided for @checklistAddWallet.
@@ -6017,6 +6029,36 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Later'**
   String get checklistLater;
+
+  /// No description provided for @checklistDebt.
+  ///
+  /// In en, this message translates to:
+  /// **'Record debts you have'**
+  String get checklistDebt;
+
+  /// No description provided for @checklistAssets.
+  ///
+  /// In en, this message translates to:
+  /// **'Add assets you own'**
+  String get checklistAssets;
+
+  /// No description provided for @checklistBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a monthly budget'**
+  String get checklistBudget;
+
+  /// No description provided for @checklistGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a saving goal'**
+  String get checklistGoal;
+
+  /// No description provided for @checklistNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get checklistNone;
 
   /// No description provided for @checklistHide.
   ///
@@ -8135,6 +8177,60 @@ abstract class S {
   /// In en, this message translates to:
   /// **'{date} · from {wallet}'**
   String debtOutOf(String date, String wallet);
+
+  /// No description provided for @debtExistingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'No wallet changes, not counted in income or spending.'**
+  String get debtExistingHint;
+
+  /// No description provided for @debtRecordOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Record only'**
+  String get debtRecordOnly;
+
+  /// No description provided for @debtRecordOnlyLentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Not added to a wallet'**
+  String get debtRecordOnlyLentHint;
+
+  /// No description provided for @debtRecordOnlyBorrowedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Not taken from a wallet'**
+  String get debtRecordOnlyBorrowedHint;
+
+  /// No description provided for @debtRecordOnlyLentNote.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} paid earlier, not added to a wallet.'**
+  String debtRecordOnlyLentNote(String name);
+
+  /// No description provided for @debtRecordOnlyBorrowedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'You paid {name} earlier, not taken from a wallet.'**
+  String debtRecordOnlyBorrowedNote(String name);
+
+  /// No description provided for @debtHistoryExisting.
+  ///
+  /// In en, this message translates to:
+  /// **'{date} · from before'**
+  String debtHistoryExisting(String date);
+
+  /// No description provided for @debtHistoryRecordOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'{date} · recorded only'**
+  String debtHistoryRecordOnly(String date);
+
+  /// No description provided for @debtCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get debtCurrency;
 
   /// No description provided for @debtRecordReceived.
   ///
@@ -11121,6 +11217,114 @@ abstract class S {
   /// In en, this message translates to:
   /// **'A password reset link works once and for 30 minutes. Request a new one.'**
   String get authLinkExpiredBody;
+
+  /// No description provided for @setupWalletsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your wallets'**
+  String get setupWalletsTitle;
+
+  /// No description provided for @setupWalletsHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up wallets and accounts'**
+  String get setupWalletsHeading;
+
+  /// No description provided for @setupWalletsPickType.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a wallet type'**
+  String get setupWalletsPickType;
+
+  /// No description provided for @setupWalletsAddMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Add another wallet'**
+  String get setupWalletsAddMore;
+
+  /// No description provided for @setupWalletsNeedOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one wallet to continue.'**
+  String get setupWalletsNeedOne;
+
+  /// No description provided for @setupWalletsDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get setupWalletsDone;
+
+  /// No description provided for @setupWalletsTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 wallet} other{{count} wallets}} in total'**
+  String setupWalletsTotal(int count);
+
+  /// No description provided for @importOfferTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring in records from your old app or notes'**
+  String get importOfferTitle;
+
+  /// No description provided for @importOfferBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep your spending history; wallet balances stay as you just entered them.'**
+  String get importOfferBody;
+
+  /// No description provided for @importOfferOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Spreadsheets, other notes'**
+  String get importOfferOther;
+
+  /// No description provided for @importOfferOtherHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as a CSV file'**
+  String get importOfferOtherHint;
+
+  /// No description provided for @importOfferFileHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'The file needs'**
+  String get importOfferFileHeading;
+
+  /// No description provided for @importOfferRuleCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'A CSV file, up to {rows} rows at a time'**
+  String importOfferRuleCsv(String rows);
+
+  /// No description provided for @importOfferRuleColumns.
+  ///
+  /// In en, this message translates to:
+  /// **'A date and an amount on each row'**
+  String get importOfferRuleColumns;
+
+  /// No description provided for @importOfferRuleOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Type, category, wallet: optional'**
+  String get importOfferRuleOptional;
+
+  /// No description provided for @importOfferRuleDuplicates.
+  ///
+  /// In en, this message translates to:
+  /// **'Items already here are skipped'**
+  String get importOfferRuleDuplicates;
+
+  /// No description provided for @importOfferStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Import data'**
+  String get importOfferStart;
+
+  /// No description provided for @importOfferSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get importOfferSkip;
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

@@ -32,8 +32,20 @@ abstract class SettingsViewModel extends ChangeNotifier {
 
   /// The "Bắt đầu nào" card was closed with ✕.
   bool get checklistHidden => false;
+
+  /// The Overview's second row of quick actions is open.
+  bool get quickActionsExpanded => false;
+
+  /// Checklist steps answered "Không có".
+  Set<String> get checklistSkipped => const {};
+
+  /// "Nhập dữ liệu cũ" was already offered on this phone.
+  bool get importOffered => false;
   Future<void> skipPinStep() async {}
+  Future<void> skipChecklistStep(String step) async {}
+  Future<void> markImportOffered() async {}
   Future<void> hideChecklist() async {}
+  Future<void> setQuickActionsExpanded(bool value) async {}
   Future<void> load();
   Future<void> refreshAccount();
   Future<void> setTheme(AppThemePreference value);
@@ -122,6 +134,35 @@ class DefaultSettingsViewModel extends SettingsViewModel {
   Future<void> hideChecklist() async {
     if (checklistHidden) return;
     await _update((p) => p.copyWith(checklistHidden: true));
+  }
+
+  @override
+  bool get quickActionsExpanded => _preferences.quickActionsExpanded;
+
+  @override
+  Set<String> get checklistSkipped => _preferences.checklistSkipped;
+
+  @override
+  bool get importOffered => _preferences.importOffered;
+
+  @override
+  Future<void> skipChecklistStep(String step) async {
+    if (checklistSkipped.contains(step)) return;
+    await _update(
+      (p) => p.copyWith(checklistSkipped: {...p.checklistSkipped, step}),
+    );
+  }
+
+  @override
+  Future<void> markImportOffered() async {
+    if (importOffered) return;
+    await _update((p) => p.copyWith(importOffered: true));
+  }
+
+  @override
+  Future<void> setQuickActionsExpanded(bool value) async {
+    if (quickActionsExpanded == value) return;
+    await _update((p) => p.copyWith(quickActionsExpanded: value));
   }
 
   @override

@@ -121,6 +121,14 @@ class _DebtDetailPageState extends State<DebtDetailPage> {
     final digits = model.digitsOf(debt.currencyCode);
     String money(BigInt value) => formatMoneyText(value, digits, locale);
     String walletName(String id) => model.wallet(id)?.draft.name ?? '—';
+    String movedOn(String day, String? id, {required bool into}) {
+      final date = debtDay(day);
+      if (id == null) return s.debtHistoryRecordOnly(date);
+      return into
+          ? s.debtInto(date, walletName(id))
+          : s.debtOutOf(date, walletName(id));
+    }
+
     final tag = debt.settled
         ? null
         : dueTag(context, model.today, debt.dueDate);
@@ -132,9 +140,7 @@ class _DebtDetailPageState extends State<DebtDetailPage> {
               ? LucideIcons.arrowDownToLine
               : LucideIcons.arrowUpToLine,
           title: debt.lent ? s.debtTheyPaid(debt.counterparty) : s.debtYouPaid,
-          subtitle: debt.lent
-              ? s.debtInto(debtDay(p.paidOn), walletName(p.accountId))
-              : s.debtOutOf(debtDay(p.paidOn), walletName(p.accountId)),
+          subtitle: movedOn(p.paidOn, p.accountId, into: debt.lent),
           amount: '${debt.lent ? '+' : '−'}${money(p.amountMinor)}',
           incoming: debt.lent,
         ),
@@ -144,15 +150,9 @@ class _DebtDetailPageState extends State<DebtDetailPage> {
               ? LucideIcons.arrowUpToLine
               : LucideIcons.arrowDownToLine,
           title: debt.lent ? s.debtLend : s.debtHistoryBorrowed,
-          subtitle: debt.lent
-              ? s.debtOutOf(
-                  debtDay(debt.occurredOn),
-                  walletName(debt.accountId),
-                )
-              : s.debtInto(
-                  debtDay(debt.occurredOn),
-                  walletName(debt.accountId),
-                ),
+          subtitle: debt.accountId == null
+              ? s.debtHistoryExisting(debtDay(debt.occurredOn))
+              : movedOn(debt.occurredOn, debt.accountId, into: !debt.lent),
           amount: '${debt.lent ? '−' : '+'}${money(debt.principalMinor)}',
           incoming: !debt.lent,
         ),
@@ -253,7 +253,9 @@ class _DebtDetailPageState extends State<DebtDetailPage> {
             ),
             DebtInfoRow(
               label: debt.lent ? s.debtFromWalletShort : s.debtToWallet,
-              value: walletName(debt.accountId),
+              value: debt.accountId == null
+                  ? s.investmentExisting
+                  : walletName(debt.accountId!),
             ),
             if (note != null && note.isNotEmpty)
               DebtInfoRow(label: s.debtNote, value: note),

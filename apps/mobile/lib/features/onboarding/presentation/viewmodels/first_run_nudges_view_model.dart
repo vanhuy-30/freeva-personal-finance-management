@@ -11,7 +11,7 @@ import '../../domain/pending_goal_use_cases.dart';
 
 /// Follow-ups of the first run shown on Tổng quan: creates the saving goal
 /// once a wallet exists, offers the monthly budget once (board BudgetAsk)
-/// when there is none, and offers the daily log reminder once after the
+/// to people who picked "Kiểm soát ngân sách" and have none, and offers the daily log reminder once after the
 /// first transaction to people who picked "Quản lý thu nhập và chi tiêu".
 @lazySingleton
 class FirstRunNudgesViewModel extends ChangeNotifier {
@@ -40,6 +40,7 @@ class FirstRunNudgesViewModel extends ChangeNotifier {
   /// currency, null when not shared.
   Future<bool> check({
     required bool trackGoal,
+    required bool budgetGoal,
     required bool hasTransactions,
     BigInt? incomeMidpointMinor,
   }) async {
@@ -49,7 +50,7 @@ class FirstRunNudgesViewModel extends ChangeNotifier {
       final created = await _pending.flush();
       final prefs = (await _settings.load()).fold((_) => null, (p) => p);
       if (prefs == null) return created;
-      if (!prefs.budgetAsked && !_askingBudget && !_askingLog) {
+      if (budgetGoal && !prefs.budgetAsked && !_askingBudget && !_askingLog) {
         final current = await _budgets.current();
         final none = current.fold((_) => false, (c) => c.budget == null);
         if (none) {

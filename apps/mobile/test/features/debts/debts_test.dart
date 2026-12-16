@@ -155,6 +155,49 @@ void main() {
       });
     });
 
+    test('a debt from before the app sends its currency, no wallet', () async {
+      final api = _Api({'personal-debts': _debtJson()});
+      await DebtRepositoryImpl(api).create(
+        DebtDraft(
+          clientId: 'c',
+          direction: DebtDirection.lent,
+          counterparty: 'Tuấn',
+          amountMinor: b(5000000),
+          accountId: null,
+          currencyCode: 'VND',
+          occurredOn: '2026-03-12',
+        ),
+      );
+      expect(api.calls.last.$3, {
+        'clientId': 'c',
+        'direction': 'lent',
+        'counterparty': 'Tuấn',
+        'amountMinor': '5000000',
+        'accountId': null,
+        'currencyCode': 'VND',
+        'occurredOn': '2026-03-12',
+      });
+    });
+
+    test('a payment only recorded sends recordOnly and no wallet', () async {
+      final api = _Api({'personal-debts/tuan/payments': _debtJson()});
+      await DebtRepositoryImpl(api).repay(
+        debt(),
+        DebtRepay(
+          clientId: 'r2',
+          amountMinor: b(1000000),
+          accountId: null,
+          paidOn: '2026-10-15',
+        ),
+      );
+      expect(api.calls.last.$3, {
+        'clientId': 'r2',
+        'amountMinor': '1000000',
+        'recordOnly': true,
+        'paidOn': '2026-10-15',
+      });
+    });
+
     test('loan payment sends both parts and no category', () async {
       final api = _Api({});
       final repo = LoanRepositoryImpl(api);
@@ -210,6 +253,7 @@ void main() {
           counterparty: 'Tuấn',
           amountMinor: b(1000),
           accountId: 'cash',
+          currencyCode: 'VND',
           occurredOn: '2026-10-12',
           dueDate: '2026-10-11',
         ),

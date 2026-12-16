@@ -227,6 +227,50 @@ describe('BE-P3-007 personal debts HTTP + PostgreSQL', () => {
     expect((await request('POST', `/personal-debts/${debt.id}/payments`, { clientId: randomUUID(), amountMinor: '1', paidOn: '2026-11-02' }, stranger.bearer)).status).toBe(404);
   });
 
+  it('records a debt from before using the app without touching any wallet, and payments only recorded', async () => {
+    const source = await wallet();
+    const base = { clientId: randomUUID(), direction: 'lent', counterparty: 'Tuấn', amountMinor: '5000000', occurredOn: '2026-03-12' };
+    expect((await request('POST', '/personal-debts', { ...base, accountId: null })).status).toBe(400);
+    expect((await request('POST', '/personal-debts', { ...base, accountId: null, currencyCode: 'XXZ' })).status).toBe(400);
+    const created = await request('POST', '/personal-debts', { ...base, accountId: null, currencyCode: 'vnd' });
+    expect(created.status).toBe(201);
+    expect(created.body).toMatchObject({ accountId: null, currencyCode: 'VND', outstandingMinor: '5000000' });
+    expect((await request('POST', '/personal-debts', { ...base, accountId: null, currencyCode: 'VND' })).status).toBe(200);
+    expect(await prisma.transaction.count({ where: { userId: owner } })).toBe(0);
+    const net = (await request('GET', '/reports/net-worth')).body.items[0];
+    expect(net).toMatchObject({ currency: 'VND', netWorthMinor: '15000000' });
+
+    const debtId = created.body.id;
+    const needsWallet = await request('POST', `/personal-debts/${debtId}/payments`, { clientId: randomUUID(), amountMinor: '1000000', paidOn: '2026-11-01' });
+    expect(needsWallet.status).toBe(400);
+    const both = { clientId: randomUUID(), amountMinor: '1000000', accountId: source.id, recordOnly: true, paidOn: '2026-11-01' };
+    expect((await request('POST', `/personal-debts/${debtId}/payments`, both)).status).toBe(400);
+    const recorded = await request('POST', `/personal-debts/${debtId}/payments`, { clientId: randomUUID(), amountMinor: '1000000', recordOnly: true, paidOn: '2026-11-01' });
+    expect(recorded.status).toBe(201);
+    expect(recorded.body).toMatchObject({ outstandingMinor: '4000000' });
+    const intoWallet = await request('POST', `/personal-debts/${debtId}/payments`, { clientId: randomUUID(), amountMinor: '1000000', accountId: source.id, paidOn: '2026-11-02' });
+    expect(intoWallet.status).toBe(201);
+    expect(await balance(source.id)).toBe(11_000_000n);
+    const history = (await request('GET', `/personal-debts/${debtId}/payments`)).body.items;
+    expect(history.map((item: { accountId: string | null }) => item.accountId)).toEqual([source.id, null]);
+  });
+
+  it('records a payment only, leaving the wallet of a wallet-backed debt alone', async () => {
+    const source = await wallet();
+    const debt = await lend(source.id);
+    const res = await request('POST', `/personal-debts/${debt.id}/payments`, { clientId: randomUUID(), amountMinor: '1000000', recordOnly: true, paidOn: '2026-11-10' });
+    expect(res.status).toBe(201);
+    expect(await balance(source.id)).toBe(7_000_000n);
+  });
+
+  it('rejects a currency that disagrees with the wallet', async () => {
+    const source = await wallet();
+    const res = await request('POST', '/personal-debts', {
+      clientId: randomUUID(), direction: 'lent', counterparty: 'Minh', amountMinor: '1000', accountId: source.id, currencyCode: 'USD', occurredOn: '2026-11-01',
+    });
+    expect(res.status).toBe(400);
+  });
+
   it('rejects a payment wallet in another currency', async () => {
     const source = await wallet();
     await prisma.currency.upsert({ where: { code: 'USD' }, update: {}, create: { code: 'USD', minorDigits: 2, name: 'US dollar' } });

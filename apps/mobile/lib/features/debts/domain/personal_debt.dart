@@ -38,7 +38,9 @@ class PersonalDebt {
 
   /// Received back (lent) or paid back (borrowed) so far.
   final BigInt paidMinor;
-  final String accountId;
+
+  /// Null when the debt was there before using the app: no wallet moved.
+  final String? accountId;
 
   /// `YYYY-MM-DD`.
   final String occurredOn;
@@ -88,7 +90,9 @@ class DebtPayment {
   });
 
   final String id;
-  final String accountId;
+
+  /// Null when the payment was only recorded.
+  final String? accountId;
   final BigInt amountMinor;
   final String paidOn;
 }
@@ -100,6 +104,7 @@ class DebtDraft {
     required this.counterparty,
     required this.amountMinor,
     required this.accountId,
+    required this.currencyCode,
     required this.occurredOn,
     this.dueDate,
     this.note,
@@ -110,7 +115,12 @@ class DebtDraft {
   final DebtDirection direction;
   final String counterparty;
   final BigInt amountMinor;
-  final String accountId;
+
+  /// Null = already owed before using the app ("Đã có từ trước").
+  final String? accountId;
+
+  /// Sent only without a wallet; a wallet sets the currency.
+  final String currencyCode;
   final String occurredOn;
   final String? dueDate;
   final String? note;
@@ -126,8 +136,12 @@ class DebtRepay {
 
   final String clientId;
   final BigInt amountMinor;
-  final String accountId;
+
+  /// Null = "Chỉ ghi nhận": settled outside the app, no wallet moves.
+  final String? accountId;
   final String paidOn;
+
+  bool get recordOnly => accountId == null;
 }
 
 /// Half of [outstanding] rounded down to a whole unit of the currency

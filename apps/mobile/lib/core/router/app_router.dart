@@ -14,6 +14,8 @@ import '../../features/transactions/domain/transaction.dart';
 import '../../features/profile/presentation/pages/data_export_page.dart';
 import '../../features/settings/presentation/pages/money_settings_page.dart';
 import '../../features/transaction_import/presentation/pages/import_page.dart';
+import '../../features/onboarding/presentation/pages/import_offer_page.dart';
+import '../../features/onboarding/presentation/pages/setup_wallets_page.dart';
 import '../../features/profile/presentation/pages/profile_page.dart';
 import '../../features/reports/domain/category_detail.dart';
 import '../../features/investments/domain/investment.dart';
@@ -61,6 +63,8 @@ import '../../features/settings/presentation/pages/security_page.dart';
 import '../../features/settings/presentation/pages/sessions_page.dart';
 import '../../features/settings/presentation/pages/settings_page.dart';
 import '../../features/settings/presentation/viewmodels/settings_view_model.dart';
+import '../../features/server_config/domain/app_limits.dart';
+import '../../features/wallets/presentation/viewmodels/wallet_view_model.dart';
 import '../../features/splash/presentation/pages/splash_page.dart';
 import '../../features/transactions/presentation/pages/deleted_transactions_page.dart';
 import '../../features/transactions/presentation/pages/record_transaction_page.dart';
@@ -384,6 +388,24 @@ GoRouter _createAppRouter(Listenable refresh, AppLogger logger) {
       GoRoute(
         path: '/me/money',
         builder: (context, state) => const AuthGate(child: MoneySettingsPage()),
+      ),
+      GoRoute(
+        path: '/setup/wallets',
+        builder: (context, state) => AuthGate(
+          child: SetupWalletsPage(
+            wallets: getIt<WalletViewModel>(),
+            settings: getIt<SettingsViewModel>(),
+          ),
+        ),
+      ),
+      GoRoute(
+        path: '/setup/import',
+        builder: (context, state) => AuthGate(
+          child: ImportOfferPage(
+            settings: getIt<SettingsViewModel>(),
+            maxRows: getIt<AppLimitsSource>().requireLimits.importMaxRows,
+          ),
+        ),
       ),
       GoRoute(
         path: '/me/import',

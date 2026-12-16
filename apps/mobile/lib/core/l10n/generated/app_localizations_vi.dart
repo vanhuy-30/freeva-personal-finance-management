@@ -698,6 +698,12 @@ class SVi extends S {
   String get homeQuickInvestments => 'Đầu tư';
 
   @override
+  String get homeQuickMore => 'Xem thêm';
+
+  @override
+  String get homeQuickLess => 'Thu gọn';
+
+  @override
   String get homeSpendOther => 'Khác';
 
   @override
@@ -3299,7 +3305,7 @@ class SVi extends S {
   String get checklistTitle => 'Bắt đầu nào';
 
   @override
-  String get checklistWallet => 'Thêm ví đầu tiên';
+  String get checklistWallet => 'Thêm các ví của bạn';
 
   @override
   String get checklistAddWallet => 'Thêm ví';
@@ -3315,6 +3321,21 @@ class SVi extends S {
 
   @override
   String get checklistLater => 'Để sau';
+
+  @override
+  String get checklistDebt => 'Ghi khoản nợ đang có';
+
+  @override
+  String get checklistAssets => 'Thêm tài sản đang có';
+
+  @override
+  String get checklistBudget => 'Đặt ngân sách tháng';
+
+  @override
+  String get checklistGoal => 'Đặt mục tiêu tiết kiệm';
+
+  @override
+  String get checklistNone => 'Không có';
 
   @override
   String get checklistHide => 'Ẩn thẻ Bắt đầu nào';
@@ -4552,6 +4573,41 @@ class SVi extends S {
   String debtOutOf(String date, String wallet) {
     return '$date · từ $wallet';
   }
+
+  @override
+  String get debtExistingHint => 'Không trừ ví, không tính vào thu chi.';
+
+  @override
+  String get debtRecordOnly => 'Chỉ ghi nhận';
+
+  @override
+  String get debtRecordOnlyLentHint => 'Không cộng vào ví';
+
+  @override
+  String get debtRecordOnlyBorrowedHint => 'Không trừ ví';
+
+  @override
+  String debtRecordOnlyLentNote(String name) {
+    return '$name đã trả từ trước, không cộng vào ví.';
+  }
+
+  @override
+  String debtRecordOnlyBorrowedNote(String name) {
+    return 'Bạn đã trả $name từ trước, không trừ ví.';
+  }
+
+  @override
+  String debtHistoryExisting(String date) {
+    return '$date · đã có từ trước';
+  }
+
+  @override
+  String debtHistoryRecordOnly(String date) {
+    return '$date · chỉ ghi nhận';
+  }
+
+  @override
+  String get debtCurrency => 'Tiền tệ';
 
   @override
   String get debtRecordReceived => 'Ghi tiền nhận lại';
@@ -6540,4 +6596,64 @@ class SVi extends S {
   @override
   String get authLinkExpiredBody =>
       'Link đặt lại mật khẩu chỉ dùng được một lần trong 30 phút. Hãy yêu cầu link mới.';
+
+  @override
+  String get setupWalletsTitle => 'Ví của bạn';
+
+  @override
+  String get setupWalletsHeading => 'Thiết lập ví và tài khoản';
+
+  @override
+  String get setupWalletsPickType => 'Chọn loại ví';
+
+  @override
+  String get setupWalletsAddMore => 'Thêm ví khác';
+
+  @override
+  String get setupWalletsNeedOne => 'Thêm ít nhất một ví để tiếp tục.';
+
+  @override
+  String get setupWalletsDone => 'Xong';
+
+  @override
+  String setupWalletsTotal(int count) {
+    return 'Tổng $count ví';
+  }
+
+  @override
+  String get importOfferTitle =>
+      'Nhập dữ liệu từ ứng dụng cũ hoặc nguồn ghi chép hiện có';
+
+  @override
+  String get importOfferBody =>
+      'Giữ lại lịch sử chi tiêu, số dư ví vẫn như bạn vừa nhập.';
+
+  @override
+  String get importOfferOther => 'Bảng tính, ghi chép khác';
+
+  @override
+  String get importOfferOtherHint => 'Lưu thành file CSV';
+
+  @override
+  String get importOfferFileHeading => 'File cần có';
+
+  @override
+  String importOfferRuleCsv(String rows) {
+    return 'File CSV, tối đa $rows dòng mỗi lần';
+  }
+
+  @override
+  String get importOfferRuleColumns => 'Mỗi dòng có ngày và số tiền';
+
+  @override
+  String get importOfferRuleOptional => 'Thu chi, danh mục, ví: không bắt buộc';
+
+  @override
+  String get importOfferRuleDuplicates => 'Khoản đã có sẽ tự bỏ qua';
+
+  @override
+  String get importOfferStart => 'Nhập dữ liệu';
+
+  @override
+  String get importOfferSkip => 'Bỏ qua';
 }

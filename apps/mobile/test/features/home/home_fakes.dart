@@ -123,6 +123,7 @@ class StubHomeViewModel extends HomeViewModel {
     this.pending = const [],
     this.hasPin = true,
     this.trackGoal = false,
+    this.onboardingGoals = const {},
   });
 
   @override
@@ -170,6 +171,23 @@ class StubHomeViewModel extends HomeViewModel {
   bool pinStepSkipped = false;
   @override
   bool checklistHidden = false;
+  @override
+  bool quickActionsExpanded = false;
+  @override
+  Set<String> onboardingGoals;
+  @override
+  Set<String> checklistSkipped = {};
+
+  @override
+  Future<void> skipChecklistStep(String step) async {
+    checklistSkipped = {...checklistSkipped, step};
+    notifyListeners();
+  }
+
+  @override
+  Future<void> setQuickActionsExpanded(bool value) async {
+    quickActionsExpanded = value;
+  }
 
   @override
   Future<void> skipPinStep() async {

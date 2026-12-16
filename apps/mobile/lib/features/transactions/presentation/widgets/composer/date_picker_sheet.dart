@@ -6,11 +6,12 @@ import '../../../../../core/widgets/freeva_chip.dart';
 import '../../../../../core/widgets/freeva_sheet.dart';
 
 /// Freeva date sheet: "Hôm nay" / "Hôm qua" chips and a month calendar.
-/// Returns `yyyy-MM-dd`.
+/// Returns `yyyy-MM-dd`. [fromToday] drops "Hôm qua" and past days.
 Future<String?> showDatePickerSheet(
   BuildContext context, {
   required String value,
   required String today,
+  bool fromToday = false,
 }) {
   final s = S.of(context);
   DateTime parse(String d) => DateTime(
@@ -37,17 +38,21 @@ Future<String?> showDatePickerSheet(
               selected: value == today,
               onTap: () => Navigator.of(context).pop(today),
             ),
-            FreevaChip(
-              label: s.txYesterday,
-              selected: value == yesterday,
-              onTap: () => Navigator.of(context).pop(yesterday),
-            ),
+            if (!fromToday)
+              FreevaChip(
+                label: s.txYesterday,
+                selected: value == yesterday,
+                onTap: () => Navigator.of(context).pop(yesterday),
+              ),
           ],
         ),
         const SizedBox(height: FreevaSpace.s2),
         CalendarDatePicker(
-          initialDate: parse(value.isEmpty ? today : value),
-          firstDate: DateTime(1900),
+          initialDate:
+              value.isEmpty || (fromToday && value.compareTo(today) < 0)
+              ? now
+              : parse(value),
+          firstDate: fromToday ? now : DateTime(1900),
           lastDate: DateTime(2100, 12, 31),
           onDateChanged: (d) => Navigator.of(context).pop(fmt(d)),
         ),

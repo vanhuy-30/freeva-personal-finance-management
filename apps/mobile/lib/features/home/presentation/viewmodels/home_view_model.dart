@@ -47,8 +47,19 @@ abstract class HomeViewModel extends ChangeNotifier {
 
   /// ✕ on the "Bắt đầu nào" card, kept on this phone.
   bool get checklistHidden => false;
+
+  /// The second row of quick actions is open, kept on this phone.
+  bool get quickActionsExpanded => false;
+
+  /// Goals picked at onboarding (`OnboardingGoal` names).
+  Set<String> get onboardingGoals => const {};
+
+  /// Checklist steps answered "Không có", kept on this phone.
+  Set<String> get checklistSkipped => const {};
   Future<void> skipPinStep() async {}
+  Future<void> skipChecklistStep(String step) async {}
   Future<void> hideChecklist() async {}
+  Future<void> setQuickActionsExpanded(bool value) async {}
 
   /// Whether the user picked "Quản lý thu nhập và chi tiêu": the daily log
   /// reminder is offered after the first transaction.
@@ -144,6 +155,18 @@ class DefaultHomeViewModel extends HomeViewModel {
   Future<void> skipPinStep() => _settings.skipPinStep();
   @override
   Future<void> hideChecklist() => _settings.hideChecklist();
+  @override
+  bool get quickActionsExpanded => _settings.quickActionsExpanded;
+  @override
+  Set<String> get onboardingGoals => {...?_profile.saved?.goals};
+  @override
+  Set<String> get checklistSkipped => _settings.checklistSkipped;
+  @override
+  Future<void> skipChecklistStep(String step) =>
+      _settings.skipChecklistStep(step);
+  @override
+  Future<void> setQuickActionsExpanded(bool value) =>
+      _settings.setQuickActionsExpanded(value);
   @override
   DateTime get today => _clock();
   @override
