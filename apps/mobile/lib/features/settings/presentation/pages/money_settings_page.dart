@@ -107,7 +107,6 @@ class _MoneySettingsPageState extends State<MoneySettingsPage> {
             SettingsGroup(
               children: [
                 SettingsRow(
-                  tint: (c.tintGreen, c.tintGreenFg),
                   minHeight: rowHeight,
                   icon: LucideIcons.arrowDownToLine,
                   title: s.meIncome,
@@ -134,7 +133,6 @@ class _MoneySettingsPageState extends State<MoneySettingsPage> {
                       : () => showIncomeSheet(context, profile),
                 ),
                 SettingsRow(
-                  tint: (c.tintGreen, c.tintGreenFg),
                   minHeight: rowHeight,
                   icon: LucideIcons.banknote,
                   title: s.meCurrency,
@@ -144,7 +142,6 @@ class _MoneySettingsPageState extends State<MoneySettingsPage> {
                       : _pickCurrency,
                 ),
                 SettingsRow(
-                  tint: (c.tintBlue, c.tintBlueFg),
                   minHeight: rowHeight,
                   icon: LucideIcons.calendar,
                   title: s.meFiscal,

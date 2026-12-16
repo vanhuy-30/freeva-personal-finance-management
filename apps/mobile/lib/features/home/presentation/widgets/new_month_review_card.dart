@@ -77,13 +77,13 @@ class NewMonthReviewCard extends StatelessWidget {
           width: 40,
           height: 40,
           decoration: BoxDecoration(
-            color: c.tintBlue,
+            color: c.rolePlanBg,
             borderRadius: BorderRadius.circular(FreevaRadius.sm),
           ),
           child: Icon(
             LucideIcons.chartPie,
             size: FreevaSize.iconInline,
-            color: c.tintBlueFg,
+            color: c.rolePlan,
           ),
         ),
         const SizedBox(width: FreevaSpace.s3),

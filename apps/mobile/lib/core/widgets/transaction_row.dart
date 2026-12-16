@@ -64,8 +64,7 @@ class TransactionRow extends StatelessWidget {
     final (toneBg, toneFg) = muted
         ? (c.bgSubtle, c.textSecondary)
         : switch (tone) {
-            MoneyTone.income => (c.tintGreen, c.tintGreenFg),
-            MoneyTone.transfer => (c.tintBlue, c.tintBlueFg),
+            MoneyTone.transfer => (c.roleMoneyBg, c.roleMoney),
             _ => (c.bgSubtle, c.textPrimary),
           };
     return Semantics(

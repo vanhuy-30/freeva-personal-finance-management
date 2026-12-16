@@ -212,8 +212,8 @@ class _RepaySheetState extends State<_RepaySheet> {
               leading: w == null
                   ? FieldIconTile(
                       icon: LucideIcons.wallet,
-                      background: c.tintCyan,
-                      foreground: c.tintCyanFg,
+                      background: c.roleMoneyBg,
+                      foreground: c.roleMoney,
                     )
                   : WalletTypeIcon(type: w.draft.type, size: 32),
               onTap: () => _pickWallet(s, hidden),

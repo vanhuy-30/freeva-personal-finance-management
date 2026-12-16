@@ -232,8 +232,8 @@ class _RefundSheetState extends State<_RefundSheet> {
             placeholder: w == null,
             leading: FieldIconTile(
               icon: LucideIcons.creditCard,
-              background: c.tintCyan,
-              foreground: c.tintCyanFg,
+              background: c.roleMoneyBg,
+              foreground: c.roleMoney,
             ),
             onTap: () => _pickWallet(s, hidden),
           ),

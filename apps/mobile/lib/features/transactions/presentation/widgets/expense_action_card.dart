@@ -36,8 +36,8 @@ class ExpenseActionCard extends StatelessWidget {
       if (refund != null)
         _ActionRow(
           icon: LucideIcons.rotateCcw,
-          background: c.tintGreen,
-          foreground: c.tintGreenFg,
+          background: c.roleMoneyBg,
+          foreground: c.roleMoney,
           title: s.refundAction,
           subtitle: s.refundActionSub,
           onTap: refund,
@@ -45,8 +45,8 @@ class ExpenseActionCard extends StatelessWidget {
       if (installment != null)
         _ActionRow(
           icon: LucideIcons.layers,
-          background: c.tintViolet,
-          foreground: c.tintVioletFg,
+          background: c.roleMoneyBg,
+          foreground: c.roleMoney,
           title: s.installmentAction,
           subtitle: s.installmentActionSub,
           onTap: installment,
@@ -54,8 +54,8 @@ class ExpenseActionCard extends StatelessWidget {
       if (schedule != null)
         _ActionRow(
           icon: LucideIcons.calendarClock,
-          background: c.tintViolet,
-          foreground: c.tintVioletFg,
+          background: c.roleMoneyBg,
+          foreground: c.roleMoney,
           title: s.installmentView,
           subtitle: s.installmentViewSub,
           onTap: schedule,

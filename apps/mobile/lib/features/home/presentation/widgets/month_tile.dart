@@ -68,7 +68,9 @@ class MonthTile extends StatelessWidget {
             size: context.isCompactScreen ? 72 : 88,
             stroke: context.isCompactScreen ? 8 : 9,
             value: b?.ratio ?? 0,
-            color: b == null ? c.data1 : budgetStatusColor(context, b.status),
+            color: b == null
+                ? c.roleProgress
+                : budgetStatusColor(context, b.status),
             track: c.bgTrack,
             marker: b == null ? null : (passed / total).clamp(0, 1).toDouble(),
             markerColor: c.textPrimary,

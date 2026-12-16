@@ -3,7 +3,6 @@ import 'package:go_router/go_router.dart';
 import 'package:mobile/core/theme/lucide_icons.g.dart';
 
 import '../../../../core/l10n/generated/app_localizations.dart';
-import '../../../../core/theme/theme_context.dart';
 import '../../../../core/widgets/settings_group.dart';
 import '../../../../core/widgets/settings_row.dart';
 import '../../../auto_suggest/presentation/viewmodels/auto_suggest_view_model.dart';
@@ -30,21 +29,18 @@ class MoneySetupGroup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = S.of(context);
-    final c = context.colors;
     final saved = profile.saved;
     const rowHeight = 54.0;
     return SettingsGroup(
       title: s.meGroupSetup,
       children: [
         SettingsRow(
-          tint: (c.tintCyan, c.tintCyanFg),
           minHeight: rowHeight,
           icon: LucideIcons.layoutGrid,
           title: s.meCategories,
           onTap: () => context.push('/categories'),
         ),
         SettingsRow(
-          tint: (c.tintBlue, c.tintBlueFg),
           minHeight: rowHeight,
           icon: LucideIcons.tag,
           title: s.meTags,
@@ -52,7 +48,6 @@ class MoneySetupGroup extends StatelessWidget {
           onTap: () => context.push('/me/tags'),
         ),
         SettingsRow(
-          tint: (c.tintGreen, c.tintGreenFg),
           minHeight: rowHeight,
           icon: LucideIcons.banknote,
           title: s.meMoneyTitle,
@@ -63,7 +58,6 @@ class MoneySetupGroup extends StatelessWidget {
         ),
         if (autoSuggest case final auto? when auto.available)
           SettingsRow(
-            tint: (c.tintViolet, c.tintVioletFg),
             minHeight: rowHeight,
             icon: LucideIcons.sparkles,
             title: s.autoSuggestTitle,

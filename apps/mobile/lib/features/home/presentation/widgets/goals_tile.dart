@@ -6,7 +6,6 @@ import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/theme/tokens.g.dart';
 import '../../../goals/domain/goal.dart';
-import '../../../goals/presentation/widgets/goal_look.dart';
 import 'glance_painters.dart';
 import 'glance_tile.dart';
 
@@ -37,8 +36,8 @@ class GoalsTile extends StatelessWidget {
           GlanceHeader(
             icon: LucideIcons.target,
             label: s.homeGoalsTile,
-            bg: c.tintCyan,
-            fg: c.tintCyanFg,
+            bg: c.rolePlanBg,
+            fg: c.rolePlan,
           ),
           const SizedBox(height: 10),
           Row(
@@ -51,7 +50,9 @@ class GoalsTile extends StatelessWidget {
                         size: 52,
                         stroke: 6,
                         value: goal.percentBps / 10000,
-                        color: goalBarColor(context, goal),
+                        color: goal.status == GoalStatus.reached
+                            ? c.statusSuccess
+                            : c.roleProgress,
                         track: c.bgTrack,
                         child: Text(
                           percent(goal),

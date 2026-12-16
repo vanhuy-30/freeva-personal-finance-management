@@ -20,25 +20,21 @@ class GoalLook {
 GoalLook goalLook(BuildContext context, String kind) {
   final c = context.colors;
   return switch (kind) {
-    'emergency' => GoalLook(LucideIcons.shield, c.tintGreen, c.tintGreenFg),
-    'home' => GoalLook(LucideIcons.house, c.tintBlue, c.tintBlueFg),
-    'car' => GoalLook(LucideIcons.carFront, c.tintViolet, c.tintVioletFg),
-    'travel' => GoalLook(LucideIcons.send, c.tintCyan, c.tintCyanFg),
+    'emergency' => GoalLook(LucideIcons.shield, c.rolePlanBg, c.rolePlan),
+    'home' => GoalLook(LucideIcons.house, c.rolePlanBg, c.rolePlan),
+    'car' => GoalLook(LucideIcons.carFront, c.rolePlanBg, c.rolePlan),
+    'travel' => GoalLook(LucideIcons.send, c.rolePlanBg, c.rolePlan),
     'education' => GoalLook(
       LucideIcons.graduationCap,
-      c.statusWarningBg,
-      c.statusWarning,
+      c.rolePlanBg,
+      c.rolePlan,
     ),
-    'wedding' => GoalLook(LucideIcons.heart, c.statusDangerBg, c.statusDanger),
-    'retirement' => GoalLook(LucideIcons.armchair, c.bgSubtle, c.textOnWash),
-    'children' => GoalLook(LucideIcons.baby, c.tintBlue, c.tintBlueFg),
-    'business' => GoalLook(LucideIcons.briefcase, c.tintGreen, c.tintGreenFg),
-    'health' => GoalLook(
-      LucideIcons.heartPulse,
-      c.statusDangerBg,
-      c.statusDanger,
-    ),
-    _ => GoalLook(LucideIcons.star, c.bgSubtle, c.textOnWash),
+    'wedding' => GoalLook(LucideIcons.heart, c.rolePlanBg, c.rolePlan),
+    'retirement' => GoalLook(LucideIcons.armchair, c.rolePlanBg, c.rolePlan),
+    'children' => GoalLook(LucideIcons.baby, c.rolePlanBg, c.rolePlan),
+    'business' => GoalLook(LucideIcons.briefcase, c.rolePlanBg, c.rolePlan),
+    'health' => GoalLook(LucideIcons.heartPulse, c.rolePlanBg, c.rolePlan),
+    _ => GoalLook(LucideIcons.star, c.rolePlanBg, c.rolePlan),
   };
 }
 
@@ -97,11 +93,11 @@ class GoalIconTile extends StatelessWidget {
   }
 }
 
-/// Bar colour of a goal: its kind's stroke, green once reached.
+/// Bar colour of a goal: progress blue, green once reached.
 Color goalBarColor(BuildContext context, Goal goal) =>
     goal.status == GoalStatus.reached
     ? context.colors.statusSuccess
-    : goalLook(context, goal.kind).stroke;
+    : context.colors.roleProgress;
 
 String _day(DateTime date, String pattern, String locale) =>
     DateFormat(pattern, locale).format(date);

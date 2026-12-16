@@ -28,9 +28,7 @@ IconData loanKindIcon(LoanKind kind) => switch (kind) {
 (Color, Color) loanKindTint(BuildContext context, LoanKind kind) {
   final c = context.colors;
   return switch (kind) {
-    LoanKind.mortgage => (c.tintBlue, c.tintBlueFg),
-    LoanKind.personal => (c.tintViolet, c.tintVioletFg),
-    LoanKind.other || LoanKind.card => (c.bgSubtle, c.textOnWash),
+    _ => (c.roleMoneyBg, c.roleMoney),
   };
 }
 

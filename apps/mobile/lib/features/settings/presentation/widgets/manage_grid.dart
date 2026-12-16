@@ -35,25 +35,25 @@ class ManageGrid extends StatelessWidget {
       ManageCell(
         icon: LucideIcons.walletMinimal,
         title: s.meWallets,
-        tint: (c.tintViolet, c.tintVioletFg),
+        tint: (c.roleMoneyBg, c.roleMoney),
         route: '/wallets',
       ),
       ManageCell(
         icon: LucideIcons.chartLine,
         title: s.meNetWorth,
-        tint: (c.tintGreen, c.tintGreenFg),
+        tint: (c.roleMoneyBg, c.roleMoney),
         route: '/me/net-worth',
       ),
       ManageCell(
         icon: LucideIcons.trendingUp,
         title: s.meInvestments,
-        tint: (c.tintBlue, c.tintBlueFg),
+        tint: (c.roleInvestBg, c.roleInvest),
         route: '/me/investments',
       ),
       ManageCell(
         icon: LucideIcons.handHelping,
         title: s.meDebts,
-        tint: (c.tintGreen, c.tintGreenFg),
+        tint: (c.roleMoneyBg, c.roleMoney),
         route: '/me/debts',
       ),
     ];
@@ -61,25 +61,25 @@ class ManageGrid extends StatelessWidget {
       ManageCell(
         icon: LucideIcons.chartPie,
         title: s.meBudgetShort,
-        tint: (c.statusWarningBg, c.statusWarning),
+        tint: (c.rolePlanBg, c.rolePlan),
         route: '/budgets',
       ),
       ManageCell(
         icon: LucideIcons.target,
         title: s.meGoals,
-        tint: (c.tintViolet, c.tintVioletFg),
+        tint: (c.rolePlanBg, c.rolePlan),
         route: '/me/goals',
       ),
       ManageCell(
         icon: LucideIcons.refreshCw,
         title: s.meRecurring,
-        tint: (c.statusWarningBg, c.statusWarning),
+        tint: (c.rolePlanBg, c.rolePlan),
         route: '/me/recurring',
       ),
       ManageCell(
         icon: LucideIcons.calendarDays,
         title: s.meCalendarShort,
-        tint: (c.tintBlue, c.tintBlueFg),
+        tint: (c.rolePlanBg, c.rolePlan),
         route: '/me/calendar',
       ),
     ];

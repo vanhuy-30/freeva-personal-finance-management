@@ -56,10 +56,10 @@ class NetWorthSplit extends StatelessWidget {
                 : s.homeAssetsInvestShare(investShare),
             bar: [
               if (investShare == null)
-                (positive ? 1.0 : 0.0, c.data3)
+                (positive ? 1.0 : 0.0, c.roleProgress)
               else ...[
-                ((100 - investShare) / 100, c.data3),
-                (investShare / 100, c.data1),
+                ((100 - investShare) / 100, c.roleProgressSoft),
+                (investShare / 100, c.roleProgress),
               ],
             ],
             onTap: onOpenAssets,
@@ -83,7 +83,7 @@ class NetWorthSplit extends StatelessWidget {
                 debtShare == null
                     ? (debts > BigInt.zero ? 1.0 : 0.0)
                     : (debtShare / 100).clamp(0, 1).toDouble(),
-                c.data2,
+                c.roleNeutral,
               ),
             ],
             onTap: onOpenDebts,

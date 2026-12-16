@@ -26,6 +26,8 @@ const pairs = [
     [`status.${s}`, 'bg.surface', TEXT],
   ]),
   ...['blue', 'violet', 'cyan', 'green'].map((t) => [`tint.${t}Fg`, `tint.${t}`, UI]),
+  ...['money', 'plan', 'invest', 'neutral'].map((r) => [`role.${r}`, `role.${r}Bg`, UI]),
+  ['role.progress', 'bg.surface', UI],
   ['border.focus', 'bg.surface', UI],
   ['border.selected', 'bg.surface', UI],
   ['data.1', 'bg.surface', UI],

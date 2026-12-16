@@ -42,9 +42,9 @@ Nền trung tính chiếm khoảng 75% diện tích. Màu brand để nhấn:
 
 | Màu | Hex | Tỷ lệ | Dùng cho |
 |---|---|---|---|
-| Primary | `#5680E9` | 10–15% | Nút +, tab đang chọn, chuỗi dữ liệu chính |
-| Accent | `#8860D0` | 3–5% | Điểm nhấn phụ, nhãn, nhóm dữ liệu thứ hai |
-| Secondary | `#5AB9EA` | 5–10% | Biểu đồ, trạng thái thông tin |
+| Primary | `#5680E9` | 10–15% | Tiền và tài khoản, nút +, tab đang chọn, thanh tiến độ, chuỗi dữ liệu chính |
+| Accent | `#8860D0` | 3–5% | Kế hoạch (ngân sách, mục tiêu, định kỳ, lịch), nhóm dữ liệu thứ hai |
+| Secondary | `#5AB9EA` | 5–10% | Đầu tư, biểu đồ, thông tin |
 | Highlight | `#84CEEB` | có chọn lọc | Lớp màu mờ thẻ số dư. **Không làm chữ** |
 | Muted | `#C1C8E4` | có chọn lọc | Nhóm "Khác" trong biểu đồ. **Không làm chữ** |
 
@@ -53,7 +53,13 @@ làm chữ trên nền trắng (primary 3.7:1), nên **chữ và nền nút dùn
 nút và link `#3F67D1`, chữ số tiền thu `#23795A`, chữ lỗi `#B83434`. Chi tiết ở
 [palette.md](palette.md).
 
-**Lớp màu mờ (wash):** nền `#ECEFFA`, highlight 50% ở góc trên phải, accent 22% ở
+**Màu theo nhóm chức năng:** mỗi màu brand mang một nghĩa cố định trong cả app, dùng token
+`role.*`: tiền và tài khoản xanh dương, kế hoạch tím, đầu tư xanh ngọc, cài đặt và dữ liệu
+xám. Thanh và vòng tiến độ luôn `role.progress`, chỉ đổi vàng/đỏ khi gần chạm hoặc vượt
+ngưỡng. Xanh lá, vàng, đỏ chỉ báo trạng thái. Một màn tối đa ba tông brand. Bảng đầy đủ ở
+[palette.md](palette.md#màu-theo-nhóm-chức-năng).
+
+**Lớp màu mờ (wash):** nền `#ECEFFA`, highlight 36% ở góc trên phải, accent 14% ở
 góc dưới trái. Chỉ dùng cho thẻ số dư, trên màn Tổng quan và chi tiết ví.
 
 **Thẻ tổng phẳng (PA1):** thẻ tổng của nhóm Đầu tư và của Báo cáo dùng nền `bg.surface`, viền `border.default`, elevation 1, không wash và không gradient, để khác thẻ số dư ở Tổng quan. Đầu thẻ: ô icon tint 36, nhãn, pill thay đổi. Giữa: con số lớn, rồi (khi có lịch sử) đường giá trị `blue.500` với vùng tô `blue.100` trải hết chiều rộng. Cuối: đường kẻ `border.divider` và hai cột số liệu. Ô con trong thẻ Báo cáo dùng `bg.subtle`.

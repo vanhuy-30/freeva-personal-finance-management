@@ -22,28 +22,28 @@ class QuickActions extends StatelessWidget {
       children: [
         _Action(
           icon: LucideIcons.arrowDownToLine,
-          color: c.tintGreenFg,
+          color: c.roleMoney,
           label: s.homeQuickIncome,
           onTap: () => context.push('/record?type=income'),
         ),
         gap,
         _Action(
           icon: LucideIcons.arrowRightLeft,
-          color: c.tintBlueFg,
+          color: c.roleMoney,
           label: s.homeQuickTransfer,
           onTap: () => context.push('/record?type=transfer'),
         ),
         gap,
         _Action(
           icon: LucideIcons.walletMinimal,
-          color: c.tintVioletFg,
+          color: c.roleMoney,
           label: s.homeQuickWallets,
           onTap: () => context.push('/wallets'),
         ),
         gap,
         _Action(
           icon: LucideIcons.trendingUp,
-          color: c.tintCyanFg,
+          color: c.roleInvest,
           label: s.homeQuickInvestments,
           onTap: () => context.push('/me/investments'),
         ),
