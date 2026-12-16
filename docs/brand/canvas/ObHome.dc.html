@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<title>Trang chính lần đầu</title>
+<title>Trang chính lần đầu · checklist theo mục tiêu</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -13,42 +13,84 @@
 <style>
 body{margin:0}
 .num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1,"cv11" 1}
-.wash{background:radial-gradient(120% 90% at 100% 0%, rgba(132,206,235,.50) 0%, rgba(132,206,235,0) 55%), radial-gradient(90% 80% at 0% 100%, rgba(136,96,208,.22) 0%, rgba(136,96,208,0) 60%), #ECEFFA}
 a,button{font-family:inherit}
+.ib{width:44px;height:44px;border-radius:999px;border:1px solid #EEF0F5;background:#FFFFFF;color:#22283A;display:flex;align-items:center;justify-content:center;box-sizing:border-box;text-decoration:none;flex:0 0 44px}
+.card{background:#FFFFFF;border-radius:24px;padding:18px;box-shadow:0 1px 2px rgba(34,40,58,.04),0 8px 24px rgba(34,40,58,.05)}
+.grp{background:#FFFFFF;border-radius:20px;overflow:hidden;box-shadow:0 1px 2px rgba(34,40,58,.04),0 8px 24px rgba(34,40,58,.05)}
+.row{display:flex;align-items:center;gap:12px;min-height:54px;padding:8px 16px;font-size:15px;color:#22283A;text-decoration:none;box-sizing:border-box}
+.row+.row{border-top:1px solid #EEF0F5}
+.ri{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:0 0 32px;background:#F4F6FB;color:#3D4460}
+.ti{width:40px;height:40px;border-radius:999px;display:flex;align-items:center;justify-content:center;flex:0 0 40px;background:#F4F6FB;color:#22283A}
+.tx{display:flex;flex-direction:column;flex:1 1 0;min-width:0;gap:2px}
+.t1{font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t2{font-size:12px;color:#5C6378;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v{font-size:14px;color:#5C6378;white-space:nowrap}
+.amt{font-size:15px;font-weight:600;white-space:nowrap}
+.gh{font-size:12px;letter-spacing:1.4px;font-weight:600;color:#5C6378;padding:0 4px}
+.k{font-size:12px;color:#5C6378}
+.h2{margin:0;font-size:15px;font-weight:600}
+.fld{border-radius:16px;border:1px solid #E4E7F0;background:#FFFFFF;padding:8px 14px;display:flex;align-items:center;gap:10px;box-sizing:border-box;min-height:60px;text-decoration:none;color:#22283A;min-width:0}
+.fl{font-size:12px;color:#5C6378}
+.fv{font-size:16px;color:#22283A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fi{width:32px;height:32px;border-radius:10px;background:#F4F6FB;color:#3D4460;display:flex;align-items:center;justify-content:center;flex:0 0 32px}
+.btn{height:56px;border-radius:999px;background:#3F67D1;color:#FFFFFF;font-size:16px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;box-sizing:border-box;flex:0 0 auto}
+.btn2{height:56px;border-radius:999px;border:1px solid #E4E7F0;background:#FFFFFF;color:#22283A;font-size:16px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;box-sizing:border-box}
+.sbtn{height:48px;border-radius:999px;font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;box-sizing:border-box}
+.chip{height:40px;padding:0 14px;border-radius:999px;border:1px solid #E4E7F0;background:#FFFFFF;color:#22283A;font-size:14px;font-weight:500;white-space:nowrap;display:flex;align-items:center;gap:6px;box-sizing:border-box;text-decoration:none}
+.chip.on{border:1.5px solid #22283A;font-weight:600}
+.seg{flex:1 1 0;height:36px;padding:0 12px;border:none;border-radius:999px;background:transparent;color:#5C6378;font-size:14px;font-weight:500;display:flex;align-items:center;justify-content:center;text-decoration:none;white-space:nowrap}
+.seg.on{background:#22283A;color:#FFFFFF;font-weight:600}
+.tc{height:52px;border-radius:16px;border:1px solid #E4E7F0;background:#FFFFFF;display:flex;align-items:center;gap:10px;padding:0 12px;font-size:15px;font-weight:500;color:#22283A;text-decoration:none;position:relative;box-sizing:border-box;white-space:nowrap}
+.tc.on{background:#EEF2FD;border:1.5px solid #3F67D1;font-weight:600}
+.wi{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:0 0 32px}
+.ck{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:999px;background:#3F67D1;color:#FFFFFF;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px #FCFDFF}
+.tag{height:24px;padding:0 8px;border-radius:999px;font-size:12px;font-weight:500;display:inline-flex;align-items:center;white-space:nowrap}
+.bar{height:8px;border-radius:999px;background:#EEF0F5;overflow:hidden;display:flex}
+.bar>span{border-radius:999px}
+.sw{width:48px;height:28px;border-radius:999px;border:none;padding:3px;display:flex;flex:0 0 48px}
+.kn{width:22px;height:22px;border-radius:999px;background:#FFFFFF;box-shadow:0 1px 3px rgba(34,40,58,.25)}
+.lnk{color:#3F67D1;font-weight:600;text-decoration:none;white-space:nowrap}
+.ni{width:48px;height:48px;border-radius:999px;color:#5C6378;display:flex;align-items:center;justify-content:center}
+.mini{background:#F4F6FB;border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.rad{width:22px;height:22px;border-radius:999px;border:1.5px solid #C9CEDD;box-sizing:border-box;flex:0 0 22px;display:flex;align-items:center;justify-content:center}
+.rad.on{border:6px solid #3F67D1}
+.hint{font-size:13px;color:#5C6378;padding-left:4px;line-height:18px}
+
 .task{display:flex;align-items:center;gap:12px;padding:12px 0}
+.task+.task{border-top:1px solid #EEF0F5}
 .done{width:26px;height:26px;border-radius:999px;background:#E9F5F0;color:#23795A;display:flex;align-items:center;justify-content:center;flex:0 0 26px}
 .todo{width:26px;height:26px;border-radius:999px;border:1.5px solid #C9CEDD;box-sizing:border-box;flex:0 0 26px}
-.ni{width:48px;height:48px;border-radius:999px;color:#5C6378;display:flex;align-items:center;justify-content:center}
+.pill{height:36px;padding:0 14px;border-radius:999px;background:#3F67D1;color:#FFFFFF;font-size:13px;font-weight:600;text-decoration:none;display:flex;align-items:center;white-space:nowrap;border:none}
+.later{height:36px;padding:0 12px;border:none;border-radius:999px;background:transparent;color:#5C6378;font-size:13px;font-weight:600;white-space:nowrap}
+.wash{background:radial-gradient(120% 90% at 100% 0%, rgba(132,206,235,.36) 0%, rgba(132,206,235,0) 55%), radial-gradient(90% 80% at 0% 100%, rgba(136,96,208,.14) 0%, rgba(136,96,208,0) 60%), #ECEFFA}
+.add{height:72px;border-radius:20px;border:1px solid #E4E7F0;background:#FFFFFF;display:flex;align-items:center;gap:10px;padding:0 14px;font-size:14px;font-weight:600;color:#22283A;text-decoration:none;box-sizing:border-box}
+.ok{width:22px;height:22px;border-radius:999px;background:#E9F5F0;color:#23795A;display:flex;align-items:center;justify-content:center;flex:0 0 22px}
+.btn.off{background:#C9D5F3;color:#FFFFFF}
 </style>
 </helmet>
-<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: #FCFDFF; color: #22283A; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; padding: 56px 20px 0 20px; gap: 20px">
-
-  <div style="display: flex; flex-direction: column">
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: #FCFDFF; color: #22283A; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; padding: 56px 20px 28px 20px; gap: 14px">
+  <div style="display: flex; flex-direction: column; margin-top: -14px">
     <span style="font-size: 13px; color: #5C6378">Thứ Ba, 21/10</span>
     <span style="font-size: 24px; line-height: 30px; font-weight: 600; letter-spacing: -0.4px">Chào Minh</span>
   </div>
-
-  <div class="wash" style="border-radius: 24px; padding: 20px; display: flex; flex-direction: column; gap: 4px">
+  <div class="wash" style="border-radius: 24px; padding: 20px; display: flex; flex-direction: column; gap: 4px; margin-top: 6px">
     <span style="font-size: 13px; font-weight: 500; color: #3D4460">Tổng số dư</span>
     <span class="num" style="font-size: 40px; line-height: 44px; font-weight: 600; letter-spacing: -1.2px">0 <span style="font-size: 20px; font-weight: 500; color: #3D4460">₫</span></span>
   </div>
-
+  <div style="margin-top: 6px">
   <div style="background: #FFFFFF; border-radius: 24px; padding: 18px 18px 8px 18px; box-shadow: 0 1px 2px rgba(34,40,58,.04), 0 10px 28px rgba(34,40,58,.06)">
     <div style="display: flex; justify-content: space-between; align-items: center">
       <span style="font-size: 17px; font-weight: 600">Bắt đầu nào</span>
-      <div style="display: flex; align-items: center; gap: 4px"><span class="num" style="font-size: 13px; font-weight: 600; color: #5C6378">0/3</span><button aria-label="Ẩn thẻ Bắt đầu nào" style="width: 32px; height: 32px; border: none; border-radius: 999px; background: transparent; color: #5C6378; display: flex; align-items: center; justify-content: center; margin-right: -6px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+      <div style="display: flex; align-items: center; gap: 4px"><span class="num" style="font-size: 13px; font-weight: 600; color: #5C6378">0/5</span><button aria-label="Ẩn thẻ Bắt đầu nào" style="width: 32px; height: 32px; border: none; border-radius: 999px; background: transparent; color: #5C6378; display: flex; align-items: center; justify-content: center; margin-right: -6px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
     </div>
-    <div style="height: 6px; border-radius: 999px; background: #EEF0F5; display: flex; margin: 12px 0 6px 0"></div>
-    <div class="task" style="border-bottom: 1px solid #EEF0F5"><span class="todo"></span><span style="font-size: 15px; font-weight: 600; flex-grow: 1">Thêm ví đầu tiên</span><a href="WAdd.dc.html" style="height: 36px; padding: 0 14px; border-radius: 999px; background: #3F67D1; color: #FFFFFF; font-size: 13px; font-weight: 600; text-decoration: none; display: flex; align-items: center">Thêm ví</a></div>
-    <a href="RecordScreen.dc.html" class="task" style="border-bottom: 1px solid #EEF0F5; text-decoration: none; color: #22283A"><span class="todo"></span><span style="font-size: 15px; font-weight: 500; flex-grow: 1">Ghi khoản chi đầu tiên</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5C6378" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></a>
-    <div class="task"><span class="todo"></span><a href="ObPin.dc.html" style="font-size: 15px; font-weight: 500; flex-grow: 1; color: #22283A; text-decoration: none">Khoá app bằng PIN</a><button style="height: 36px; padding: 0 12px; border: none; border-radius: 999px; background: transparent; color: #5C6378; font-size: 13px; font-weight: 600">Để sau</button></div>
+    <div style="height: 6px; border-radius: 999px; background: #EEF0F5; display: flex; margin: 12px 0 6px 0"><span style="width: 0%; border-radius: 999px; background: #3F67D1"></span></div>
+    <div class="task"><span class="todo"></span><span style="font-size: 15px; font-weight: 600; flex-grow: 1; color: #22283A; ">Thêm các ví của bạn</span><a href="ObWallets.dc.html" class="pill">Thêm ví</a></div>
+    <div class="task"><span class="todo"></span><span style="font-size: 15px; font-weight: 500; flex-grow: 1; color: #22283A; ">Ghi khoản chi đầu tiên</span><span style="color: #5C6378; display: flex"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></div>
+    <div class="task"><span class="todo"></span><a href="DebtList.dc.html" style="font-size: 15px; font-weight: 500; flex-grow: 1; color: #22283A; text-decoration: none">Ghi khoản nợ đang có</a><button class="later">Không có</button></div>
+    <div class="task"><span class="todo"></span><a href="PList.dc.html" style="font-size: 15px; font-weight: 500; flex-grow: 1; color: #22283A; text-decoration: none">Thêm tài sản đang có</a><button class="later">Không có</button></div>
+    <div class="task"><span class="todo"></span><a href="ObPin.dc.html" style="font-size: 15px; font-weight: 500; flex-grow: 1; color: #22283A; text-decoration: none">Khoá app bằng PIN</a><button class="later">Để sau</button></div>
   </div>
-
-  <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 0; text-align: center">
-    <span style="width: 48px; height: 48px; border-radius: 16px; background: #F4F6FB; color: #5C6378; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h13M7 12h13M7 20h13M3 4h.01M3 12h.01M3 20h.01"></path></svg></span>
-    <span style="font-size: 14px; color: #5C6378">Giao dịch sẽ hiện ở đây</span>
   </div>
-
   <nav aria-label="Điều hướng chính" style="position: absolute; left: 20px; right: 20px; bottom: 28px; height: 64px; border-radius: 999px; background: #FFFFFF; display: flex; align-items: center; justify-content: space-between; padding: 0 8px; box-shadow: 0 1px 2px rgba(34,40,58,.05), 0 12px 32px rgba(34,40,58,.12)">
     <a href="#" aria-label="Tổng quan" aria-current="page" class="ni" style="background: #22283A; color: #FFFFFF"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"></path></svg></a>
     <a href="#" aria-label="Giao dịch" class="ni"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h13M7 12h13M7 20h13M3 4h.01M3 12h.01M3 20h.01"></path></svg></a>

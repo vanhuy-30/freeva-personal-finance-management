@@ -395,8 +395,8 @@ class _TradeEditPageState extends State<TradeEditPage> {
         value: walletName,
         leading: FieldIconTile(
           icon: LucideIcons.wallet,
-          background: c.tintCyan,
-          foreground: c.tintCyanFg,
+          background: c.roleMoneyBg,
+          foreground: c.roleMoney,
         ),
         onTap: () => _pickWallet(hidden),
       ),

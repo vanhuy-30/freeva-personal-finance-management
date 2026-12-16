@@ -205,13 +205,13 @@ class _Empty extends StatelessWidget {
                       width: 72,
                       height: 72,
                       decoration: BoxDecoration(
-                        color: c.tintViolet,
+                        color: c.rolePlanBg,
                         borderRadius: BorderRadius.circular(FreevaRadius.xl),
                       ),
                       child: Icon(
                         LucideIcons.target,
                         size: 32,
-                        color: c.tintVioletFg,
+                        color: c.rolePlan,
                       ),
                     ),
                     const SizedBox(height: 22),

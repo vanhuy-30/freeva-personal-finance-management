@@ -14,6 +14,8 @@ Owner chọn PA 3 trong 5 phương án làm lại; các phương án còn lại 
 
 Thứ tự: lời chào + tìm + chuông → thẻ **Tài sản ròng** (wash) → 4 nút nhanh (Ghi thu · Chuyển ví · Ví của tôi · Đầu tư) → lưới ô → Xem lại tháng trước (chỉ đầu tháng) → Đáng chú ý → Gần đây.
 
+Màu theo nhóm ([palette](../palette.md#màu-theo-nhóm-chức-năng)): nút nhanh xanh dương, Đầu tư xanh ngọc; ô Sắp phải trả và Mục tiêu tím, Thẻ tín dụng xanh dương, Đầu tư xanh ngọc. Thanh Có: ví `role.progressSoft` + đầu tư `role.progress`; thanh Nợ `role.neutral`. Vòng ngân sách, vòng mục tiêu, thanh thẻ dùng `role.progress` khi chưa tới ngưỡng.
+
 | Khối | Nội dung | Ghi chú |
 |---|---|---|
 | Thẻ Tài sản ròng | "Tài sản ròng", nút mắt, số `moneyDisplay`, tag "▲ 1,8% tháng này", hai ô **Có** / **Nợ** (số 17/600, thanh 6, dòng phụ "Đầu tư chiếm 92%" hoặc "Trong N ví" / "Bằng 27% tài sản" hoặc "Chưa có khoản nợ") | Có = tài sản, Nợ = thẻ tín dụng + đi mượn + khoản vay chưa lưu trữ. Tag so với ngày cuối trước kỳ (lịch sử 30 ngày, tiền tệ hồ sơ); ẩn khi số đó ≤ 0, khi đang quy đổi sang tiền tệ khác, hoặc khi thiếu dữ liệu. Ẩn số dư che số lớn và hai ô, tag % vẫn hiện. Viên tiền tệ khác, dòng chưa quy đổi, "Xem tổng theo …" giữ như B3. Có mở Ví, Nợ mở Vay và nợ |

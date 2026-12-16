@@ -165,15 +165,15 @@ class _CalendarPageState extends State<CalendarPage> {
                         runSpacing: FreevaSpace.s2,
                         children: [
                           _LegendDot(
-                            color: c.tintBlueFg,
+                            color: c.data1,
                             label: s.calendarSectionTransactions,
                           ),
                           _LegendDot(
-                            color: c.statusWarning,
+                            color: c.data2,
                             label: s.calendarSectionRecurring,
                           ),
                           _LegendDot(
-                            color: c.tintCyanFg,
+                            color: c.data3,
                             label: s.calendarSectionBills,
                           ),
                         ],
@@ -307,11 +307,9 @@ class _DayCell extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  if (entry?.hasTransactions == true)
-                    _Dot(color: colors.tintBlueFg),
-                  if (entry?.hasRecurring == true)
-                    _Dot(color: colors.statusWarning),
-                  if (entry?.hasBills == true) _Dot(color: colors.tintCyanFg),
+                  if (entry?.hasTransactions == true) _Dot(color: colors.data1),
+                  if (entry?.hasRecurring == true) _Dot(color: colors.data2),
+                  if (entry?.hasBills == true) _Dot(color: colors.data3),
                 ],
               ),
             ],

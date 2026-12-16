@@ -84,8 +84,8 @@ class InvestTile extends StatelessWidget {
           GlanceHeader(
             icon: LucideIcons.trendingUp,
             label: s.homeInvestTile,
-            bg: c.tintGreen,
-            fg: c.tintGreenFg,
+            bg: c.roleInvestBg,
+            fg: c.roleInvest,
           ),
           const SizedBox(height: 8),
           if (!wide)
@@ -122,7 +122,7 @@ class InvestTile extends StatelessWidget {
                 children: [
                   for (final k in kinds)
                     _KindShare(
-                      color: investmentKindTint(c, k.kind!).$2,
+                      color: investmentKindColor(c, k.kind!),
                       name: investmentKindName(s, k.kind!),
                       share: k.shareBps,
                       locale: locale,

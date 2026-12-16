@@ -46,12 +46,12 @@ class GoalsStep extends StatelessWidget {
   /// a white box.
   static (Color, Color) tint(FreevaColors c, OnboardingGoal goal) =>
       switch (goal) {
-        OnboardingGoal.track => (c.tintBlue, c.tintBlueFg),
-        OnboardingGoal.budget => (c.statusWarningBg, c.statusWarning),
-        OnboardingGoal.save => (c.tintGreen, c.tintGreenFg),
-        OnboardingGoal.debt => (c.statusDangerBg, c.statusDanger),
-        OnboardingGoal.assets => (c.tintCyan, c.tintCyanFg),
-        OnboardingGoal.habits => (c.tintViolet, c.tintVioletFg),
+        OnboardingGoal.track => (c.roleMoneyBg, c.roleMoney),
+        OnboardingGoal.budget => (c.rolePlanBg, c.rolePlan),
+        OnboardingGoal.save => (c.rolePlanBg, c.rolePlan),
+        OnboardingGoal.debt => (c.roleMoneyBg, c.roleMoney),
+        OnboardingGoal.assets => (c.roleInvestBg, c.roleInvest),
+        OnboardingGoal.habits => (c.rolePlanBg, c.rolePlan),
       };
 
   @override

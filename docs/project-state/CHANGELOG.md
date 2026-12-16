@@ -2,6 +2,11 @@
 
 Nhật ký repo/process — không phải App Store release notes.
 
+## 2026-12-16
+
+- Màu theo nhóm áp cho mọi màn còn lại (ví, thẻ, vay nợ, mục tiêu, định kỳ, lịch, đầu tư, tài sản ròng, onboarding, nhập dữ liệu, góp ý). Canvas: board A4 đã chốt vào đúng nhóm (ObHome và BHome được thay, thêm A1·7b/8/8b/9, B·1d, K·3b/3c/5b), mọi board Tổng quan có nút mở rộng ô nhanh, bỏ ghi chú đề xuất.
+- Màu theo nhóm chức năng: token mới `role.*` (tiền và tài khoản xanh dương, kế hoạch tím, đầu tư xanh ngọc, cài đặt và dữ liệu xám, tiến độ xanh dương 600). Lớp màu mờ thẻ số dư nhạt hơn (highlight 36%, accent 14%). App áp cho Tổng quan, Cá nhân, dòng giao dịch (icon khoản thu xám, chuyển ví xanh dương), dòng cài đặt (icon xám) và vòng ngân sách. Canvas: board Color có phần "Màu theo nhóm chức năng", board B và G vẽ lại; tài liệu [palette](../brand/palette.md#màu-theo-nhóm-chức-năng), design-system, pattern B và G.
+
 ## 2026-12-15
 
 - `MOB-P6-008`: đăng nhập Google trên iPhone và Android (gói `google_sign_in`, nonce từ server, cùng luồng với Apple). Nút Google chỉ đăng nhập thật khi cờ `google_sign_in` bật 100% và server có `GOOGLE_OAUTH_CLIENT_IDS`. Xoá tài khoản huỷ quyền Google như Apple (server đổi server auth code lấy refresh token, cần `GOOGLE_OAUTH_SERVER_CLIENT_ID` + `GOOGLE_OAUTH_CLIENT_SECRET`). Câu lỗi "email đã có tài khoản / chưa có tài khoản" dùng chung cho hai nhà cung cấp.

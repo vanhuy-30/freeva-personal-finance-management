@@ -28,12 +28,7 @@ class WalletTypeIcon extends StatelessWidget {
     final c = context.colors;
     final (bg, fg) = muted
         ? (c.bgSubtle, c.textSecondary)
-        : switch (type) {
-            WalletType.bank => (c.tintBlue, c.tintBlueFg),
-            WalletType.cash => (c.tintCyan, c.tintCyanFg),
-            WalletType.ewallet => (c.tintViolet, c.tintVioletFg),
-            WalletType.credit => (c.bgSubtle, c.textPrimary),
-          };
+        : (c.roleMoneyBg, c.roleMoney);
     return ExcludeSemantics(
       child: Container(
         width: size,

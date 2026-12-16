@@ -7,7 +7,6 @@ import '../../../../../core/theme/tokens.g.dart';
 import '../../../../../core/widgets/dashed_outline_button.dart';
 import '../../../../../core/widgets/freeva_chip.dart';
 import '../../../../categories/presentation/widgets/category_badge.dart';
-import '../../../../wallets/domain/wallet.dart';
 import '../../../../wallets/presentation/widgets/wallet_type_glyph.dart';
 import '../../viewmodels/transaction_composer.dart';
 import '../transaction_day_header.dart';
@@ -30,13 +29,7 @@ class QuickFields extends StatelessWidget {
     final locale = Localizations.localeOf(context).toString();
     final today = composer.model.today() ?? '';
     final source = composer.source;
-    // Wallet type two-tone, as on the wallet list (cash cyan on the board).
-    final (bg, fg) = switch (source?.draft.type) {
-      WalletType.bank => (c.tintBlue, c.tintBlueFg),
-      WalletType.ewallet => (c.tintViolet, c.tintVioletFg),
-      WalletType.credit => (c.bgSubtle, c.textPrimary),
-      _ => (c.tintCyan, c.tintCyanFg),
-    };
+    final (bg, fg) = (c.roleMoneyBg, c.roleMoney);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

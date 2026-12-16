@@ -55,12 +55,12 @@ class InstallmentPlansGroup extends StatelessWidget {
                         height: 36,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: c.tintViolet,
+                          color: c.roleMoneyBg,
                         ),
                         child: Icon(
                           installmentIcon(naming, plan),
                           size: 18,
-                          color: c.tintVioletFg,
+                          color: c.roleMoney,
                         ),
                       ),
                       const SizedBox(width: 12),

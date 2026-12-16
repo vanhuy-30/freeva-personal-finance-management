@@ -75,6 +75,16 @@
   --color-tint-cyan-fg: #2a7fae;
   --color-tint-green: #e9f5f0;
   --color-tint-green-fg: #23795a;
+  --color-role-money: #3f67d1;
+  --color-role-money-bg: #eef2fd;
+  --color-role-plan: #7048b8;
+  --color-role-plan-bg: #f4f0fb;
+  --color-role-invest: #2a7fae;
+  --color-role-invest-bg: #edf7fd;
+  --color-role-neutral: #3d4460;
+  --color-role-neutral-bg: #f4f6fb;
+  --color-role-progress: #3f67d1;
+  --color-role-progress-soft: #99b2f2;
 
   /* Primitive palette (public website). */
   --blue-50: #eef2fd;
@@ -230,4 +240,14 @@
   --color-tint-cyan-fg: #84ceeb;
   --color-tint-green: #1d3a33;
   --color-tint-green-fg: #7fd8b4;
+  --color-role-money: #99b2f2;
+  --color-role-money-bg: #232842;
+  --color-role-plan: #b59be2;
+  --color-role-plan-bg: #232842;
+  --color-role-invest: #84ceeb;
+  --color-role-invest-bg: #232842;
+  --color-role-neutral: #c9cedd;
+  --color-role-neutral-bg: #232842;
+  --color-role-progress: #99b2f2;
+  --color-role-progress-soft: #3352aa;
 }

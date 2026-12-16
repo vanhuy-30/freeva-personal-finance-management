@@ -28,17 +28,17 @@ class FeedbackForm extends StatelessWidget {
       FeedbackKind.bug: (
         s.fbKindBug,
         LucideIcons.circleAlert,
-        (c.statusDangerBg, c.statusDanger),
+        (c.roleNeutralBg, c.roleNeutral),
       ),
       FeedbackKind.idea: (
         s.fbKindIdea,
         LucideIcons.lightbulb,
-        (c.statusWarningBg, c.statusWarning),
+        (c.roleNeutralBg, c.roleNeutral),
       ),
       FeedbackKind.praise: (
         s.fbKindPraise,
         LucideIcons.heart,
-        (c.tintViolet, c.tintVioletFg),
+        (c.roleNeutralBg, c.roleNeutral),
       ),
     };
     final topics = {
