@@ -180,10 +180,25 @@ StubHomeViewModel homeState(String name) => switch (name) {
   'error' => StubHomeViewModel(status: HomeStatus.error),
   'firstRun' => StubHomeViewModel(
     hasPin: false,
-    // Board ObHome: wallets are added in the app now, so none yet.
+    // Board ObHome: picked "Trả nợ" and "Theo dõi tài sản", no wallet yet.
+    onboardingGoals: {'debt', 'assets'},
     data: overview(
       net: [worth('VND', 0)],
       wallets: const [],
+      flow: month(income: 0, expense: 0, rows: const []),
+      rows: const [],
+    ),
+  ),
+  // Board ObHomeBudget: picked "Kiểm soát ngân sách", 3 wallets, PIN set.
+  'firstRunBudget' => StubHomeViewModel(
+    onboardingGoals: {'budget'},
+    data: overview(
+      net: [worth('VND', 38450000)],
+      wallets: [
+        wallet('cash', 'Ví tiền mặt'),
+        wallet('vcb', 'Vietcombank'),
+        wallet('momo', 'MoMo'),
+      ],
       flow: month(income: 0, expense: 0, rows: const []),
       rows: const [],
     ),

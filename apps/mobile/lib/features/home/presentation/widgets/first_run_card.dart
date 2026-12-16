@@ -2,26 +2,25 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mobile/core/theme/lucide_icons.g.dart';
 
-import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/theme/tokens.g.dart';
 import '../../../../core/widgets/check_mark.dart';
 import '../../../../core/widgets/freeva_button.dart';
 import '../../../../core/widgets/progress_bar.dart';
-import '../../../wallets/presentation/pages/wallet_editor_page.dart';
-import '../../../wallets/presentation/viewmodels/wallet_view_model.dart';
 import '../../domain/first_run_checklist.dart';
 
-/// "Bắt đầu nào n/3" with a progress bar: what is left to set up (board
-/// ObHome). The first row not done carries the button ("Thêm ví", then
-/// "Ghi ngay"); the others open where to do them. The PIN row has "Để sau",
-/// and ✕ hides the card for good.
+/// "Bắt đầu nào n/total" with a progress bar: what is left to set up (boards
+/// ObHome, ObHomeBudget). The first of wallet and expense not done carries
+/// the button ("Thêm ví" opens "Ví của bạn", then "Ghi ngay"); the other rows
+/// open where to do them. Debt and assets rows have "Không có", the PIN row
+/// "Để sau", and ✕ hides the card for good.
 class FirstRunCard extends StatelessWidget {
   const FirstRunCard({
     required this.checklist,
     this.onWalletAdded,
     this.onSkipPin,
+    this.onSkipStep,
     this.onHide,
     super.key,
   });
@@ -34,43 +33,41 @@ class FirstRunCard extends StatelessWidget {
   /// "Để sau" on the PIN row.
   final VoidCallback? onSkipPin;
 
+  /// "Không có" on the debt or assets row.
+  final ValueChanged<ChecklistStep>? onSkipStep;
+
   /// ✕ in the corner.
   final VoidCallback? onHide;
 
-  Future<void> _addWallet(BuildContext context) async {
-    final wallets = getIt<WalletViewModel>();
-    if (wallets.currencies.isEmpty || wallets.needsReload) {
-      await wallets.load();
-    }
-    if (!context.mounted) return;
-    final result = await openWalletEditor(context, wallets);
-    if (result != null) onWalletAdded?.call();
+  Future<void> _addWallets(BuildContext context) async {
+    await context.push('/setup/wallets');
+    onWalletAdded?.call();
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final s = S.of(context);
-    final c = context.colors;
-    final items = <Widget>[
-      _Item(
+  Widget _row(BuildContext context, S s, ChecklistStep step) {
+    final done = checklist.isDone(step);
+    Widget none(VoidCallback? onPressed) =>
+        _LaterButton(label: s.checklistNone, onPressed: onPressed);
+    return switch (step) {
+      ChecklistStep.wallet => _Item(
         label: s.checklistWallet,
-        done: checklist.walletDone,
+        done: done,
         weight: FontWeight.w600,
-        action: checklist.walletDone
+        action: done
             ? null
             : FreevaButton(
                 label: s.checklistAddWallet,
                 size: FreevaButtonSize.compact,
-                onPressed: () => _addWallet(context),
+                onPressed: () => _addWallets(context),
               ),
       ),
-      _Item(
+      ChecklistStep.expense => _Item(
         label: s.checklistExpense,
-        done: checklist.expenseDone,
+        done: done,
         weight: checklist.walletDone ? FontWeight.w600 : FontWeight.w500,
         onTap: () => context.push('/record'),
-        chevron: !checklist.walletDone && !checklist.expenseDone,
-        action: checklist.expenseDone || !checklist.walletDone
+        chevron: !checklist.walletDone && !done,
+        action: done || !checklist.walletDone
             ? null
             : FreevaButton(
                 label: s.checklistRecordNow,
@@ -78,16 +75,51 @@ class FirstRunCard extends StatelessWidget {
                 onPressed: () => context.push('/record'),
               ),
       ),
-      _Item(
+      ChecklistStep.debt => _Item(
+        label: s.checklistDebt,
+        done: done,
+        weight: FontWeight.w500,
+        onTap: () => context.push('/me/debts/new'),
+        action: done ? null : none(() => onSkipStep?.call(step)),
+      ),
+      ChecklistStep.assets => _Item(
+        label: s.checklistAssets,
+        done: done,
+        weight: FontWeight.w500,
+        onTap: () => context.push('/me/investments/new'),
+        action: done ? null : none(() => onSkipStep?.call(step)),
+      ),
+      ChecklistStep.budget => _Item(
+        label: s.checklistBudget,
+        done: done,
+        weight: FontWeight.w500,
+        onTap: () => context.push('/budgets'),
+        chevron: !done,
+      ),
+      ChecklistStep.goal => _Item(
+        label: s.checklistGoal,
+        done: done,
+        weight: FontWeight.w500,
+        onTap: () => context.push('/me/goals/new'),
+        chevron: !done,
+      ),
+      ChecklistStep.pin => _Item(
         label: s.checklistPin,
-        done: checklist.pinDone,
+        done: done,
         weight: FontWeight.w500,
         onTap: () => context.push('/me/security/pin-setup'),
-        action: checklist.pinDone
+        action: done
             ? null
             : _LaterButton(label: s.checklistLater, onPressed: onSkipPin),
       ),
-    ];
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = S.of(context);
+    final c = context.colors;
+    final items = [for (final step in checklist.steps) _row(context, s, step)];
     return Container(
       padding: const EdgeInsets.fromLTRB(18, 18, 18, FreevaSpace.s2),
       decoration: BoxDecoration(
@@ -128,7 +160,7 @@ class FirstRunCard extends StatelessWidget {
           FreevaProgressBar(
             value: checklist.done / checklist.total,
             height: 6,
-            color: c.statusSuccess,
+            color: c.roleProgress,
             trackColor: c.borderDivider,
           ),
           const SizedBox(height: 6),

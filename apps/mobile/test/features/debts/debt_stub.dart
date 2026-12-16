@@ -40,7 +40,7 @@ PersonalDebt debt({
   String? dueDate = '2026-10-30',
   String? note = 'Mượn sửa xe',
   DebtStatus? status,
-  String accountId = 'cash',
+  String? accountId = 'cash',
 }) => PersonalDebt(
   id: id,
   clientId: 'client-$id',

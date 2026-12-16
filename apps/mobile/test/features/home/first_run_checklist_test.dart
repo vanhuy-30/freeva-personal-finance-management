@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/features/home/domain/first_run_checklist.dart';
+import 'package:mobile/features/home/domain/overview.dart';
 
 import 'fixtures.dart';
 
@@ -11,12 +12,21 @@ void main() {
     bool hasPin = true,
     bool pinSkipped = false,
     bool hidden = false,
+    Set<String> goals = const {},
+    Set<String> skipped = const {},
+    bool hasDebt = false,
+    bool hasGoal = false,
+    OverviewData? data,
   }) => FirstRunChecklist.of(
-    overview(wallets: wallets ? null : [], rows: rows ? null : []),
+    data ?? overview(wallets: wallets ? null : [], rows: rows ? null : []),
     pending: pending,
     hasPin: hasPin,
     pinSkipped: pinSkipped,
     hidden: hidden,
+    goals: goals,
+    skipped: skipped,
+    hasDebt: hasDebt,
+    hasGoal: hasGoal,
   );
 
   test('a set-up account with a PIN shows nothing', () {
@@ -62,5 +72,43 @@ void main() {
       of(wallets: false, rows: false, hasPin: false, hidden: true).visible,
       isFalse,
     );
+  });
+
+  test('onboarding goals add their rows between the expense and the PIN', () {
+    final list = of(
+      wallets: false,
+      rows: false,
+      hasPin: false,
+      goals: {'debt', 'assets', 'track'},
+    );
+    expect(list.steps, [
+      ChecklistStep.wallet,
+      ChecklistStep.expense,
+      ChecklistStep.debt,
+      ChecklistStep.assets,
+      ChecklistStep.pin,
+    ]);
+    expect((list.done, list.total), (0, 5));
+  });
+
+  test('"Không có" or a real debt completes the debt row', () {
+    expect(of(goals: {'debt'}).visible, isTrue);
+    expect(of(goals: {'debt'}, skipped: {'debt'}).visible, isFalse);
+    expect(of(goals: {'debt'}, hasDebt: true).visible, isFalse);
+    expect(of(goals: {'assets'}, skipped: {'assets'}).visible, isFalse);
+  });
+
+  test('budget and saving rows follow what exists', () {
+    final budget = of(goals: {'budget'});
+    expect(budget.isDone(ChecklistStep.budget), isFalse);
+    expect(
+      of(
+        goals: {'budget'},
+        data: overview(budget: budgetOf(15000000, 0)),
+      ).visible,
+      isFalse,
+    );
+    expect(of(goals: {'save'}).visible, isTrue);
+    expect(of(goals: {'save'}, hasGoal: true).visible, isFalse);
   });
 }

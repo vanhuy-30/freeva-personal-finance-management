@@ -21,6 +21,7 @@ Future<WalletEditResult?> openWalletEditor(
   BuildContext context,
   WalletViewModel model, {
   Wallet? wallet,
+  WalletType? type,
 }) {
   if (model.busy || model.needsReload || model.currencies.isEmpty) {
     return Future.value();
@@ -29,7 +30,8 @@ Future<WalletEditResult?> openWalletEditor(
   return Navigator.of(context, rootNavigator: true).push<WalletEditResult>(
     MaterialPageRoute(
       fullscreenDialog: true,
-      builder: (_) => WalletEditorPage(model: model, wallet: wallet),
+      builder: (_) =>
+          WalletEditorPage(model: model, wallet: wallet, type: type),
     ),
   );
 }
@@ -37,10 +39,18 @@ Future<WalletEditResult?> openWalletEditor(
 /// Thêm ví / Sửa ví (D, màn 5, 6, 8). Locking or signing out closes it and
 /// drops the draft.
 class WalletEditorPage extends StatefulWidget {
-  const WalletEditorPage({required this.model, this.wallet, super.key});
+  const WalletEditorPage({
+    required this.model,
+    this.wallet,
+    this.type,
+    super.key,
+  });
 
   final WalletViewModel model;
   final Wallet? wallet;
+
+  /// Type picked before opening ("Ví của bạn"); the form can still change it.
+  final WalletType? type;
 
   @override
   State<WalletEditorPage> createState() => _WalletEditorPageState();
@@ -53,6 +63,7 @@ class _WalletEditorPageState extends State<WalletEditorPage> {
     clientId: model.newClientId(),
     mainCurrency: model.mainCurrency,
     wallet: widget.wallet,
+    initialType: widget.type,
   );
   final name = TextEditingController();
   final amount = TextEditingController();

@@ -128,4 +128,16 @@ void main() {
     expect(find.text('Xoá định kỳ'), findsOneWidget);
     expect(find.text('Nhắc trước'), findsNothing);
   });
+
+  testWidgets('the first due day cannot be in the past', (t) async {
+    await open(t, const RecurringEditorPage());
+    await t.tap(find.text('Hạn đầu tiên'));
+    await settle(t);
+    expect(find.text('Hôm nay'), findsOneWidget);
+    expect(find.text('Hôm qua'), findsNothing);
+    final calendar = t.widget<CalendarDatePicker>(
+      find.byType(CalendarDatePicker),
+    );
+    expect(calendar.firstDate, DateTime(2026, 11, 3));
+  });
 }

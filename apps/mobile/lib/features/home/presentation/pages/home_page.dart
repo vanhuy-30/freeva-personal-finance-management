@@ -10,6 +10,7 @@ import '../../../../core/theme/theme_context.dart';
 import '../../../../core/theme/tokens.g.dart';
 import '../../../../core/widgets/freeva_banner.dart';
 import '../../../auth/presentation/widgets/session_alert_banner.dart';
+import '../../../debts/presentation/viewmodels/debt_view_model.dart';
 import '../../../goals/presentation/viewmodels/goal_view_model.dart';
 import '../../../wallets/domain/wallet.dart';
 import '../../../wallets/presentation/viewmodels/wallet_view_model.dart';
@@ -59,6 +60,15 @@ class _HomePageState extends State<HomePage> {
   final WalletViewModel? _walletModel = getIt.isRegistered<WalletViewModel>()
       ? getIt<WalletViewModel>()
       : null;
+
+  /// The checklist's debt and saving rows read these; not registered in some
+  /// widget tests.
+  final DebtViewModel? _debts = getIt.isRegistered<DebtViewModel>()
+      ? getIt<DebtViewModel>()
+      : null;
+  final GoalViewModel? _goals = getIt.isRegistered<GoalViewModel>()
+      ? getIt<GoalViewModel>()
+      : null;
   List<Wallet>? _walletsSeen;
   OverviewData? _checked;
   OverviewData? _insightsFor;
@@ -92,14 +102,30 @@ class _HomePageState extends State<HomePage> {
   Future<void> _modelChanged() async {
     final data = model.data;
     final nudges = _nudges;
-    if (nudges == null || data == null || identical(data, _checked)) return;
+    if (data == null || identical(data, _checked)) return;
+    _loadChecklistParts();
+    if (nudges == null) return;
     _checked = data;
     final created = await nudges.check(
       trackGoal: model.trackGoal,
+      budgetGoal: model.onboardingGoals.contains('budget'),
       hasTransactions: data.recent.isNotEmpty,
       incomeMidpointMinor: model.incomeMidpointMinor,
     );
     if (created && model.saveGoal) getIt<GoalViewModel>().load();
+  }
+
+  /// Debts are not part of Overview; load them only while the checklist
+  /// still asks about them. Saving goals load with the goals block.
+  void _loadChecklistParts() {
+    final debts = _debts;
+    if (debts == null || debts.loading || debts.all.isNotEmpty) return;
+    if (model.checklistHidden ||
+        !model.onboardingGoals.contains('debt') ||
+        model.checklistSkipped.contains('debt')) {
+      return;
+    }
+    debts.load();
   }
 
   void _walletsChanged() {
@@ -170,7 +196,7 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: model,
+    listenable: Listenable.merge([model, ?_debts, ?_goals]),
     builder: (context, _) {
       final s = S.of(context);
       final data = model.data;
@@ -183,6 +209,10 @@ class _HomePageState extends State<HomePage> {
               hasPin: model.hasPin,
               pinSkipped: model.pinStepSkipped,
               hidden: model.checklistHidden,
+              goals: model.onboardingGoals,
+              skipped: model.checklistSkipped,
+              hasDebt: _debts?.all.isNotEmpty ?? false,
+              hasGoal: _goals?.active.isNotEmpty ?? false,
             );
       // First run (ObHome): greeting, compact balance, checklist and the
       // empty "Gần đây" hint only.
@@ -193,6 +223,7 @@ class _HomePageState extends State<HomePage> {
               checklist: checklist,
               onWalletAdded: model.load,
               onSkipPin: model.skipPinStep,
+              onSkipStep: (step) => model.skipChecklistStep(step.name),
               onHide: model.hideChecklist,
             );
       final gap = SizedBox(height: firstRun ? FreevaSpace.s5 : 22);
@@ -236,8 +267,11 @@ class _HomePageState extends State<HomePage> {
                   const RecentEmptyHint(),
                 ] else ...[
                   if (card != null) ...[card, gap],
-                  const QuickActions(),
-                  gap,
+                  QuickActions(
+                    expanded: model.quickActionsExpanded,
+                    onExpandedChanged: model.setQuickActionsExpanded,
+                  ),
+                  const SizedBox(height: FreevaSpace.s4),
                   if (data != null)
                     OverviewBlocks(model: model, data: data)
                   else if (model.status == HomeStatus.loading)

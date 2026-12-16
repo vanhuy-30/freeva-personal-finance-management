@@ -4,6 +4,7 @@ Nhật ký repo/process — không phải App Store release notes.
 
 ## 2026-12-16
 
+- `MOB-P6-009` (A4): người dùng mới đưa tài chính hiện có vào app. "Bắt đầu nào" thêm dòng theo mục tiêu onboarding (nợ, tài sản, ngân sách, tiết kiệm; "Không có" cho nợ và tài sản); "Thêm ví" mở "Ví của bạn" để thêm nhiều ví đến khi bấm "Xong", rồi mời nhập dữ liệu cũ một lần. Sheet ngân sách tự mở chỉ cho người chọn mục tiêu ngân sách. Vay nợ có từ trước không cần ví (migration `20261216090000_personal_debt_without_wallet`, `recordOnly` khi trả). Tổng quan có hàng ô nhanh thứ hai thu gọn được. Định kỳ không chọn ngày hạn đầu tiên trong quá khứ. Canvas: board nợ, ObHome, ObImport, ObWallets sửa theo app.
 - Màu theo nhóm áp cho mọi màn còn lại (ví, thẻ, vay nợ, mục tiêu, định kỳ, lịch, đầu tư, tài sản ròng, onboarding, nhập dữ liệu, góp ý). Canvas: board A4 đã chốt vào đúng nhóm (ObHome và BHome được thay, thêm A1·7b/8/8b/9, B·1d, K·3b/3c/5b), mọi board Tổng quan có nút mở rộng ô nhanh, bỏ ghi chú đề xuất.
 - Màu theo nhóm chức năng: token mới `role.*` (tiền và tài khoản xanh dương, kế hoạch tím, đầu tư xanh ngọc, cài đặt và dữ liệu xám, tiến độ xanh dương 600). Lớp màu mờ thẻ số dư nhạt hơn (highlight 36%, accent 14%). App áp cho Tổng quan, Cá nhân, dòng giao dịch (icon khoản thu xám, chuyển ví xanh dương), dòng cài đặt (icon xám) và vòng ngân sách. Canvas: board Color có phần "Màu theo nhóm chức năng", board B và G vẽ lại; tài liệu [palette](../brand/palette.md#màu-theo-nhóm-chức-năng), design-system, pattern B và G.
 

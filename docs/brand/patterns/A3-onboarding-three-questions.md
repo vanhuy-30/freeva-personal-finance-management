@@ -43,3 +43,13 @@ Dòng hiện khoảng theo tiền tệ lúc khai ("10 – 20 triệu", "1.000 �
 ## Cá nhân → Tiền tệ mặc định
 
 Sheet dùng cùng danh sách với màn 2 (ô ký hiệu · tên · mã · radio), theo thứ tự server. Chạm một dòng là lưu.
+
+## A4 · Sau onboarding: đưa tài chính hiện có vào app (2026-12-16, `MOB-P6-009`)
+
+Board: ObHome, ObHomeBudget (A1·7, 7b), ObWallets, ObWalletsFilled (A1·8, 8b), ObImport (A1·9).
+
+- **Bắt đầu nào n/tổng**: Thêm các ví của bạn → Ghi khoản chi đầu tiên → các dòng theo mục tiêu đã chọn → Khoá app bằng PIN. Trả nợ: "Ghi khoản nợ đang có" (Không có). Theo dõi tài sản: "Thêm tài sản đang có" (Không có). Kiểm soát ngân sách: "Đặt ngân sách tháng". Tiết kiệm: "Đặt mục tiêu tiết kiệm". Xong khi có dữ liệu thật hoặc bấm "Không có".
+- **Sheet ngân sách** chỉ tự mở cho người chọn Kiểm soát ngân sách; người khác đặt từ trang Ngân sách.
+- **Ví của bạn**: tiêu đề "Thiết lập ví và tài khoản", bốn ô loại ví, danh sách ví đã thêm và "Tổng n ví" (khi cùng tiền tệ). "Xong" khoá đến khi có một ví.
+- **Nhập dữ liệu cũ**: mời một lần sau "Xong" đầu tiên. Nguồn dữ liệu: Money Lover, Sổ thu chi MISA, Bảng tính/ghi chép khác. File cần có: CSV, tối đa số dòng theo server, mỗi dòng có ngày và số tiền, cột khác không bắt buộc, khoản đã có tự bỏ qua. "Bỏ qua" về Tổng quan.
+

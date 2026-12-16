@@ -21,6 +21,8 @@ class InvestmentWalletList extends StatelessWidget {
     required this.digitsOf,
     required this.hidden,
     this.allowExisting = true,
+    this.existingTitle,
+    this.existingSubtitle,
     super.key,
   });
 
@@ -32,6 +34,10 @@ class InvestmentWalletList extends StatelessWidget {
   final int Function(String currency) digitsOf;
   final bool hidden;
   final bool allowExisting;
+
+  /// Words of the no-wallet row; "Đã có từ trước · Không trừ ví" by default.
+  final String? existingTitle;
+  final String? existingSubtitle;
 
   /// A credit card shows what can still be used (the owed part when it has
   /// no limit); other wallets show their balance.
@@ -138,8 +144,8 @@ class InvestmentWalletList extends StatelessWidget {
               child: Icon(LucideIcons.history, size: 16, color: c.textOnWash),
             ),
           ),
-          title: s.investmentExisting,
-          subtitle: s.investmentExistingHint,
+          title: existingTitle ?? s.investmentExisting,
+          subtitle: existingSubtitle ?? s.investmentExistingHint,
           on: selected == null,
           onTap: () => onChanged(null),
         ),

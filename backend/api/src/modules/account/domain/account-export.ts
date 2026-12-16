@@ -229,8 +229,8 @@ export interface AccountExportPersonalDebt extends Omit<SyncRow, 'createdAt' | '
   currencyCode: string;
   principalMinor: string;
   outstandingMinor: string;
-  accountId: string;
-  transactionClientId: string;
+  accountId: string | null;
+  transactionClientId: string | null;
   occurredOn: string;
   dueDate: string | null;
   note: string | null;
@@ -243,9 +243,9 @@ export interface AccountExportPersonalDebtPayment {
   id: string;
   debtId: string;
   clientId: string;
-  accountId: string;
+  accountId: string | null;
   amountMinor: string;
-  transactionClientId: string;
+  transactionClientId: string | null;
   paidOn: string;
   createdAt: string;
 }
@@ -513,8 +513,8 @@ export interface ExportSource {
     currencyCode: string;
     principalMinor: bigint;
     outstandingMinor: bigint;
-    accountId: string;
-    transactionClientId: string;
+    accountId: string | null;
+    transactionClientId: string | null;
     occurredOn: Date;
     dueDate: Date | null;
     note: string | null;
@@ -527,9 +527,9 @@ export interface ExportSource {
     id: string;
     debtId: string;
     clientId: string;
-    accountId: string;
+    accountId: string | null;
     amountMinor: bigint;
-    transactionClientId: string;
+    transactionClientId: string | null;
     paidOn: Date;
     createdAt: Date;
   }>;

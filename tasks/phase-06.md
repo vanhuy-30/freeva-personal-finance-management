@@ -165,6 +165,20 @@
   - Ký iOS: đổi `DEVELOPMENT_TEAM` từ `K6PQF8DYGA` (team công ty) sang `2JR7MV87X6`, team chứa app Freeva trên App Store Connect (Apple ID app `6843268646`); Universal Links (`apple-app-site-association` trên web) đổi tiền tố theo.
   - TestFlight (2026-12-13): ký bằng App Store Connect API key (chứng chỉ phân phối cloud). Bản 0.0.1 (1) trỏ nhầm `freeva-api-staging` (đang bị tạm ngưng); bản 0.0.1 (2) trỏ `https://freeva-api.onrender.com`. Đăng nhập Apple cần `freeva-api` đã deploy PR #181 và có ba biến `APPLE_SIGN_IN_*`.
 
+### MOB-P6-009 — Người dùng mới đưa tài chính hiện có vào app dễ hơn (A4)
+- Status: in review — 2026-12-16 (nhánh `feat/MOB-P6-009-first-run-setup`, cắt từ `refactor/color-roles` vì cần token màu theo nhóm).
+- Module: 01, 02, 04, 12
+- Gate: v1
+- Depends: MOB-P6-003
+- DoD: board A4 owner duyệt 2026-12-16 (ObHome, ObHomeBudget, ObWallets, ObWalletsFilled, ObImport, BHomeQuickOpen, DebtWalletPick, DebtAddExisting, DebtPayRecordOnly). App và board khớp.
+- Làm:
+  - "Bắt đầu nào" theo mục tiêu onboarding: ai cũng có Thêm các ví, Ghi khoản chi đầu tiên, Khoá app bằng PIN; mục tiêu Trả nợ thêm "Ghi khoản nợ đang có", Theo dõi tài sản thêm "Thêm tài sản đang có" (hai dòng có "Không có", lưu trên máy), Kiểm soát ngân sách thêm "Đặt ngân sách tháng", Tiết kiệm thêm "Đặt mục tiêu tiết kiệm". Sheet ngân sách tự mở chỉ cho người chọn Kiểm soát ngân sách.
+  - "Thêm ví" mở "Ví của bạn" (`/setup/wallets`): thêm nhiều ví theo loại, "Xong" mới về. Lần "Xong" đầu mời nhập dữ liệu cũ một lần (`/setup/import`: nguồn dữ liệu, file cần có, "Nhập dữ liệu" hoặc "Bỏ qua").
+  - Vay nợ cá nhân có từ trước không cần ví: `PersonalDebt.accountId`, `transactionClientId` và của khoản trả được để trống (migration `20261216090000_personal_debt_without_wallet`); tạo không ví bắt buộc `currencyCode`; trả nợ có `recordOnly` ("Chỉ ghi nhận", không cộng trừ ví). OpenAPI cập nhật.
+  - Tổng quan: hàng ô nhanh thứ hai (Vay và nợ, Mục tiêu, Ngân sách, Tài sản ròng), mặc định thu gọn, nút "Xem thêm"/"Thu gọn" nhớ trên máy.
+  - Khoản định kỳ: ngày hạn đầu tiên không chọn được ngày đã qua (tránh ghi bù nhiều giao dịch một lúc).
+- Verification 2026-12-16: backend 690 unit + 300 integration pass, tsc và lint sạch; `flutter analyze` sạch, 1348 test pass; golden mới (ví của bạn, mời nhập dữ liệu, Bắt đầu nào theo mục tiêu, nợ không ví, ô nhanh mở) đối chiếu board: khớp. Chưa chạy trên máy thật với backend thật.
+
 ### MOB-P6-008 — Đăng nhập Google trên iPhone và Android
 - Status: in review — 2026-12-15 (nhánh `feat/google-sign-in`). Chưa đăng nhập thử bằng tài khoản Google thật trên máy.
 - Module: 01, 22

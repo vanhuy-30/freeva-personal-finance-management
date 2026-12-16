@@ -134,14 +134,11 @@ export class PrismaPersonalDebtRepository implements PersonalDebtRepository {
         if (!same) throw new PersonalDebtError('DEBT_CONFLICT');
         return { debt: map(existing), created: false };
       }
-      const account = await tx.financialAccount.findFirst({
-        where: { id: input.accountId, userId, archivedAt: null },
-        select: { currencyCode: true },
-      });
-      if (!account) throw new PersonalDebtError('VALIDATION_ERROR');
-      const currencyCode = account.currencyCode.trim();
-      const legId = legClientId(input.clientId, 'open');
-      await this.book(tx, userId, legId, input.accountId, currencyCode, openingLegMinor(input.direction, input.amountMinor), input.occurredOn);
+      const currencyCode = await this.debtCurrency(tx, userId, input.accountId, input.currencyCode);
+      const legId = input.accountId === null ? null : legClientId(input.clientId, 'open');
+      if (legId !== null && input.accountId !== null) {
+        await this.book(tx, userId, legId, input.accountId, currencyCode, openingLegMinor(input.direction, input.amountMinor), input.occurredOn);
+      }
       const row = await tx.personalDebt.create({
         data: {
           userId,
@@ -218,14 +215,14 @@ export class PrismaPersonalDebtRepository implements PersonalDebtRepository {
         return { debt: map(row), created: false };
       }
       const outstanding = outstandingAfter(row.outstandingMinor, input.amountMinor);
-      const accountId = input.accountId ?? row.accountId;
-      const account = await tx.financialAccount.findFirst({
-        where: { id: accountId, userId, archivedAt: null },
-        select: { currencyCode: true },
-      });
-      if (!account || account.currencyCode.trim() !== row.currencyCode.trim()) throw new PersonalDebtError('VALIDATION_ERROR');
-      const legId = legClientId(input.clientId, 'payment');
-      await this.book(tx, userId, legId, accountId, row.currencyCode.trim(), paymentLegMinor(row.direction, input.amountMinor), input.paidOn);
+      if (input.recordOnly && input.accountId !== null) throw new PersonalDebtError('VALIDATION_ERROR');
+      const accountId = input.recordOnly ? null : (input.accountId ?? row.accountId);
+      if (!input.recordOnly && accountId === null) throw new PersonalDebtError('VALIDATION_ERROR');
+      const legId = accountId === null ? null : legClientId(input.clientId, 'payment');
+      if (legId !== null && accountId !== null) {
+        await this.debtCurrency(tx, userId, accountId, row.currencyCode.trim());
+        await this.book(tx, userId, legId, accountId, row.currencyCode.trim(), paymentLegMinor(row.direction, input.amountMinor), input.paidOn);
+      }
       await tx.personalDebtPayment.create({
         data: {
           debtId: id,
@@ -243,6 +240,23 @@ export class PrismaPersonalDebtRepository implements PersonalDebtRepository {
       });
       return { debt: map(updated), created: true };
     });
+  }
+
+  /** The wallet's currency when there is one (a given code must agree with it), else the given code, which must exist. */
+  private async debtCurrency(
+    tx: Prisma.TransactionClient, userId: string, accountId: string | null, currencyCode: string | null,
+  ): Promise<string> {
+    if (accountId === null) {
+      if (currencyCode === null) throw new PersonalDebtError('VALIDATION_ERROR');
+      const currency = await tx.currency.findUnique({ where: { code: currencyCode }, select: { code: true } });
+      if (!currency) throw new PersonalDebtError('VALIDATION_ERROR');
+      return currencyCode;
+    }
+    const account = await tx.financialAccount.findFirst({ where: { id: accountId, userId, archivedAt: null }, select: { currencyCode: true } });
+    if (!account) throw new PersonalDebtError('VALIDATION_ERROR');
+    const walletCurrency = account.currencyCode.trim();
+    if (currencyCode !== null && currencyCode !== walletCurrency) throw new PersonalDebtError('VALIDATION_ERROR');
+    return walletCurrency;
   }
 
   private async book(

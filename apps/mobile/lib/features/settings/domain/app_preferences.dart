@@ -24,6 +24,9 @@ class AppPreferences {
     this.budgetAsked = false,
     this.pinStepSkipped = false,
     this.checklistHidden = false,
+    this.quickActionsExpanded = false,
+    this.checklistSkipped = const {},
+    this.importOffered = false,
   });
 
   final AppThemePreference theme;
@@ -55,6 +58,15 @@ class AppPreferences {
 
   /// ✕ on the "Bắt đầu nào" card: it never shows again on this phone.
   final bool checklistHidden;
+
+  /// The Overview shows the second row of quick actions.
+  final bool quickActionsExpanded;
+
+  /// Checklist steps answered "Không có" (`debt`, `assets`).
+  final Set<String> checklistSkipped;
+
+  /// "Nhập dữ liệu cũ" was offered after the first wallets were set up.
+  final bool importOffered;
   static const _keep = Object();
 
   AppPreferences copyWith({
@@ -71,6 +83,9 @@ class AppPreferences {
     bool? budgetAsked,
     bool? pinStepSkipped,
     bool? checklistHidden,
+    bool? quickActionsExpanded,
+    Set<String>? checklistSkipped,
+    bool? importOffered,
   }) => AppPreferences(
     theme: theme ?? this.theme,
     onboardingCompleted: onboardingCompleted ?? this.onboardingCompleted,
@@ -90,5 +105,8 @@ class AppPreferences {
     budgetAsked: budgetAsked ?? this.budgetAsked,
     pinStepSkipped: pinStepSkipped ?? this.pinStepSkipped,
     checklistHidden: checklistHidden ?? this.checklistHidden,
+    quickActionsExpanded: quickActionsExpanded ?? this.quickActionsExpanded,
+    checklistSkipped: checklistSkipped ?? this.checklistSkipped,
+    importOffered: importOffered ?? this.importOffered,
   );
 }

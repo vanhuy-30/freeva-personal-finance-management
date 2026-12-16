@@ -79,7 +79,13 @@ class DebtViewModel extends ChangeNotifier {
 
   List<Wallet> get wallets => _wallets.active;
 
-  Wallet? wallet(String id) =>
+  List<WalletCurrency> get currencies => _wallets.currencies;
+
+  /// The profile currency, for a debt that has no wallet to take it from.
+  String get mainCurrency =>
+      _profile.saved?.currency ?? CurrencyCatalog.current.defaultCode;
+
+  Wallet? wallet(String? id) =>
       _wallets.wallets.where((w) => w.id == id).firstOrNull;
 
   /// Wallets a repayment can use: same currency as the debt.
