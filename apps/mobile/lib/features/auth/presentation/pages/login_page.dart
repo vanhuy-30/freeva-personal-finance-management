@@ -8,6 +8,9 @@ import '../../../../core/widgets/freeva_button.dart';
 import '../../../../core/widgets/freeva_pill_field.dart';
 import '../../../../core/widgets/freeva_toast.dart';
 import '../../../../core/widgets/social_sign_in_button.dart';
+import '../../../../core/di/injection.dart';
+import '../../../sync/presentation/viewmodels/sync_view_model.dart';
+import '../../../sync/presentation/widgets/retained_changes_note.dart';
 import '../viewmodels/auth_view_model.dart';
 import '../widgets/auth_message.dart';
 import '../widgets/auth_scaffold.dart';
@@ -110,6 +113,8 @@ class _LoginPageState extends State<LoginPage> {
           ),
         ),
         AuthMessage(model: model),
+        if (getIt.isRegistered<SyncViewModel>())
+          RetainedChangesNote(sync: getIt<SyncViewModel>()),
         const SizedBox(height: FreevaSpace.s2),
         FreevaButton(
           label: s.authLogin,

@@ -77,6 +77,9 @@ abstract class HomeViewModel extends ChangeNotifier {
 
   /// Transactions recorded on this device that are still waiting to sync.
   List<SyncQueueItem> get pending;
+
+  /// The last load failed for lack of network (not another error).
+  bool get loadFailedOffline => false;
   Future<void> load();
   Future<void> toggleBalances();
 
@@ -123,6 +126,8 @@ class DefaultHomeViewModel extends HomeViewModel {
 
   @override
   HomeStatus status = HomeStatus.loading;
+  @override
+  bool loadFailedOffline = false;
   @override
   OverviewData? data;
 
@@ -220,10 +225,12 @@ class DefaultHomeViewModel extends HomeViewModel {
     result.fold(
       (failure) {
         if (failure.code == AuthError.expired) _auth.sessionExpired();
+        loadFailedOffline = failure.code == AuthError.network;
         status = data == null ? HomeStatus.error : HomeStatus.offline;
       },
       (value) {
         data = value;
+        loadFailedOffline = false;
         status = HomeStatus.ready;
       },
     );

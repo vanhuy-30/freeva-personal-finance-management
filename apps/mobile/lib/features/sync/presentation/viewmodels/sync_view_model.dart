@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
 
@@ -6,6 +8,7 @@ import '../../../../core/analytics/analytics_service.dart';
 import '../../../auth/domain/auth_repository.dart';
 import '../../../auth/presentation/viewmodels/auth_view_model.dart';
 import '../../domain/sync_item.dart';
+import '../../domain/sync_repository.dart';
 import '../../domain/sync_use_cases.dart';
 
 /// How the last attempt to reach the server went.
@@ -19,6 +22,10 @@ abstract class SyncViewModel extends ChangeNotifier {
   List<SyncQueueItem> get attention;
   List<SyncQueueItem> get waiting;
   SyncLink get link;
+
+  /// Changes kept after the session ran out, waiting for the same account to
+  /// sign in again; 0 when none.
+  int get retainedCount => 0;
 
   /// Last time the server accepted changes; null until the first time.
   DateTime? get lastSyncedAt;
@@ -50,7 +57,12 @@ class DefaultSyncViewModel extends SyncViewModel {
     _stage = _auth.stage;
     _auth.addListener(_authChanged);
     _bootChecked = _auth.ready && _stage != AuthStage.signedOut;
-    if (_stage == AuthStage.unlocked) Future.microtask(flush);
+    if (_stage == AuthStage.unlocked) {
+      Future.microtask(() async {
+        await _signedIn();
+        if (!_disposed) await flush();
+      });
+    }
   }
 
   final SyncUseCases _cases;
@@ -58,7 +70,25 @@ class DefaultSyncViewModel extends SyncViewModel {
   final AnalyticsService _analytics;
   late AuthStage _stage;
   bool _bootChecked = false;
+  bool _disposed = false;
+  bool _retained = false;
   int _applied = 0;
+
+  @override
+  int get retainedCount => _retained ? items.length : 0;
+
+  // Work started by a sign-in can finish after the screen is gone.
+  @override
+  void notifyListeners() {
+    if (!_disposed) super.notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    _auth.removeListener(_authChanged);
+    super.dispose();
+  }
 
   @override
   List<SyncQueueItem> items = const [];
@@ -88,19 +118,70 @@ class DefaultSyncViewModel extends SyncViewModel {
 
   void _authChanged() {
     // A queue left on disk while signed out (app killed mid sign-out) must not
-    // be sent into the next account. Wait until auth has read the session.
+    // be sent into the next account. Wait until auth has read the session. One
+    // that was kept for the same account to sign in again stays.
     if (!_bootChecked && _auth.ready) {
       _bootChecked = true;
-      if (_auth.stage == AuthStage.signedOut) clear();
+      if (_auth.stage == AuthStage.signedOut) unawaited(_signedOut(boot: true));
     }
     if (_auth.stage == _stage) return;
     final previous = _stage;
     _stage = _auth.stage;
     if (_stage == AuthStage.signedOut && previous != AuthStage.signedOut) {
-      clear();
+      unawaited(_signedOut());
       return;
     }
-    if (_stage == AuthStage.unlocked) flush();
+    if (_stage == AuthStage.unlocked) {
+      unawaited(
+        _signedIn().then((_) {
+          if (!_disposed) return flush();
+        }),
+      );
+    }
+  }
+
+  /// The session ended. Natural expiry keeps what is unsent for that account;
+  /// every other way out (sign-out, revoked, PIN lockout, forget, delete)
+  /// drops it. At start-up ([boot]) a queue already marked as waiting also
+  /// stays, and so does one whose session ran out while the app was closed.
+  Future<void> _signedOut({bool boot = false}) async {
+    final retention = await _cases.retention();
+    final queued = await _cases.load();
+    final keep = _auth.keepsSyncQueue || (boot && retention.waiting);
+    if (queued.isNotEmpty && keep && retention.owner != null) {
+      if (!retention.waiting) {
+        await _cases.setRetention(retention.copyWith(waiting: true));
+      }
+      // After a restart nothing was loaded yet: the sign-in note needs it.
+      items = queued;
+      _retained = true;
+      notifyListeners();
+      return;
+    }
+    await clear();
+  }
+
+  /// Signed in again (or first time): a kept queue goes on only for the
+  /// account that made it, anyone else's is dropped; the account is recorded
+  /// once, so unlocking never writes.
+  Future<void> _signedIn() async {
+    _retained = false;
+    final email = _normalise(await _auth.accountEmail());
+    final retention = await _cases.retention();
+    if (retention.owner != null && retention.owner != email) {
+      await clear();
+    } else if (retention.waiting) {
+      await _cases.setRetention(SyncRetention(owner: email));
+      return;
+    }
+    if (email != null && (await _cases.retention()).owner != email) {
+      await _cases.setRetention(SyncRetention(owner: email));
+    }
+  }
+
+  static String? _normalise(String? email) {
+    final value = email?.trim().toLowerCase();
+    return value == null || value.isEmpty ? null : value;
   }
 
   void _replaced(List<SyncQueueItem> next) {
@@ -174,6 +255,7 @@ class DefaultSyncViewModel extends SyncViewModel {
   @override
   Future<void> clear() async {
     await _cases.clear();
+    _retained = false;
     items = const [];
     lastSyncedAt = null;
     link = SyncLink.ok;
@@ -187,11 +269,5 @@ class DefaultSyncViewModel extends SyncViewModel {
   @override
   void onResume() {
     if (_stage == AuthStage.unlocked) flush();
-  }
-
-  @override
-  void dispose() {
-    _auth.removeListener(_authChanged);
-    super.dispose();
   }
 }

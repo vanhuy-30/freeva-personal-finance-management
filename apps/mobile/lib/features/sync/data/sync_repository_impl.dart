@@ -19,6 +19,14 @@ class SyncRepositoryImpl implements SyncRepository {
   final SyncQueueVault _vault;
   final AppLogger _logger;
 
+  // The parsed queue lives in memory after the first read: every later read
+  // or write skips the secure-storage read and the JSON decode, and a write
+  // costs one encode and one storage write.
+  bool _loaded = false;
+  List<SyncQueueItem> _items = const [];
+  DateTime? _stamp;
+  SyncRetention _retention = const SyncRetention();
+
   Future<Map<String, dynamic>?> _readMap() async {
     final raw = await _vault.read();
     if (raw == null || raw.isEmpty) return null;
@@ -31,47 +39,92 @@ class SyncRepositoryImpl implements SyncRepository {
     }
   }
 
-  @override
-  Future<List<SyncQueueItem>> read() async {
+  Future<void> _load() async {
+    if (_loaded) return;
     final map = await _readMap();
     final items = map?['items'];
-    if (items is! List) return const [];
-    try {
-      return [for (final item in items) _item(item as Map<String, dynamic>)];
-    } catch (_) {
-      _logger.error('sync queue unreadable');
-      return const [];
+    if (items is List) {
+      try {
+        _items = [
+          for (final item in items) _item(item as Map<String, dynamic>),
+        ];
+      } catch (_) {
+        _logger.error('sync queue unreadable');
+        _items = const [];
+      }
     }
+    final stamp = map?['lastSyncedAt'];
+    _stamp = stamp is String ? DateTime.tryParse(stamp)?.toUtc() : null;
+    final owner = map?['owner'];
+    _retention = SyncRetention(
+      owner: owner is String ? owner : null,
+      waiting: map?['waiting'] == true,
+    );
+    _loaded = true;
+  }
+
+  @override
+  Future<List<SyncQueueItem>> read() async {
+    await _load();
+    return List.of(_items);
   }
 
   @override
   Future<DateTime?> lastSyncedAt() async {
-    final stamp = (await _readMap())?['lastSyncedAt'];
-    return stamp is String ? DateTime.tryParse(stamp)?.toUtc() : null;
+    await _load();
+    return _stamp;
   }
 
-  Future<void> _store(List<SyncQueueItem> items, DateTime? stamp) async {
-    if (items.isEmpty && stamp == null) {
+  @override
+  Future<SyncRetention> readRetention() async {
+    await _load();
+    return _retention;
+  }
+
+  @override
+  Future<void> writeRetention(SyncRetention value) async {
+    await _load();
+    _retention = value;
+    await _persist();
+  }
+
+  Future<void> _persist() async {
+    if (_items.isEmpty && _stamp == null && _retention.isEmpty) {
       await _vault.delete();
       return;
     }
     await _vault.write(
       jsonEncode({
-        'items': [for (final item in items) _json(item)],
-        if (stamp != null) 'lastSyncedAt': stamp.toUtc().toIso8601String(),
+        'items': [for (final item in _items) _json(item)],
+        if (_stamp != null) 'lastSyncedAt': _stamp!.toUtc().toIso8601String(),
+        if (_retention.owner != null) 'owner': _retention.owner,
+        if (_retention.waiting) 'waiting': true,
       }),
     );
   }
 
   @override
-  Future<void> write(List<SyncQueueItem> items) async =>
-      _store(items, await lastSyncedAt());
+  Future<void> write(List<SyncQueueItem> items) async {
+    await _load();
+    _items = List.of(items);
+    await _persist();
+  }
 
   @override
-  Future<void> markSynced(DateTime at) async => _store(await read(), at);
+  Future<void> markSynced(DateTime at) async {
+    await _load();
+    _stamp = at;
+    await _persist();
+  }
 
   @override
-  Future<void> clear() => _vault.delete();
+  Future<void> clear() async {
+    _items = const [];
+    _stamp = null;
+    _retention = const SyncRetention();
+    _loaded = true;
+    await _vault.delete();
+  }
 
   @override
   Future<Either<AuthFailure, List<SyncItemResult>>> submit(

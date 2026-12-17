@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/core/di/injection.dart';
+import 'package:mobile/features/auth/domain/auth_repository.dart';
 import 'package:mobile/features/transactions/domain/transaction_filter.dart';
 import 'package:mobile/features/transactions/presentation/pages/deleted_transactions_page.dart';
 import 'package:mobile/features/transactions/presentation/pages/transaction_page.dart';
@@ -34,6 +35,32 @@ void main() {
     expect(find.text('Nạp MoMo'), findsOneWidget);
     expect(find.text('Vietcombank → MoMo'), findsOneWidget);
     expect(find.text('#Đi làm'.substring(1)), findsOneWidget);
+  });
+
+  testWidgets('list load fails offline: calm offline card, not an error', (
+    tester,
+  ) async {
+    final model = StubTransactionViewModel(rows: const [])
+      ..failure = const AuthFailure(AuthError.network);
+    await tester.pumpWidget(await c1App(const TransactionPage(), model: model));
+    await tester.pump();
+    expect(find.text('Không có mạng'), findsOneWidget);
+    expect(
+      find.text('Bạn vẫn có thể ghi giao dịch. Freeva sẽ gửi lại khi có mạng.'),
+      findsOneWidget,
+    );
+    expect(find.text('Chưa tải được giao dịch'), findsNothing);
+  });
+
+  testWidgets('list load fails for another reason: the error card stays', (
+    tester,
+  ) async {
+    final model = StubTransactionViewModel(rows: const [])
+      ..failure = const AuthFailure(AuthError.unavailable);
+    await tester.pumpWidget(await c1App(const TransactionPage(), model: model));
+    await tester.pump();
+    expect(find.text('Chưa tải được giao dịch'), findsOneWidget);
+    expect(find.text('Không có mạng'), findsNothing);
   });
 
   testWidgets('type chip applies a filter', (tester) async {

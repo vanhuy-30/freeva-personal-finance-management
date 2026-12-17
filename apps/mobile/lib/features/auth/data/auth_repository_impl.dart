@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 import 'dart:isolate';
@@ -28,10 +29,43 @@ class AuthRepositoryImpl implements AuthRepository, AuthorizedApi {
     @ignoreParam AppleIdentity? apple,
     @ignoreParam GoogleIdentity? google,
     @ignoreParam String Function()? language,
-  }) : _device = device ?? const PlatformDeviceIdentity(),
+    @ignoreParam DateTime Function()? clock,
+    @ignoreParam Duration? probeTimeout,
+  }) : _clock = clock ?? DateTime.now,
+       _probeTimeout = probeTimeout ?? offlineProbeTimeout,
+       _device = device ?? const PlatformDeviceIdentity(),
        _apple = apple ?? const PlatformAppleIdentity(),
        _google = google ?? const PlatformGoogleIdentity(),
        _language = language ?? systemLanguage;
+
+  /// How long a phone may unlock without reaching the server, counted from
+  /// the last time the server confirmed the session.
+  static const offlineUnlockWindow = Duration(days: 3);
+
+  /// A clock this far behind the latest time seen is treated as set back.
+  static const clockSkewTolerance = Duration(minutes: 5);
+
+  /// How long the unlock check waits before falling back to offline unlock
+  /// (only when that is allowed; otherwise the normal 45 s applies).
+  static const offlineProbeTimeout = Duration(seconds: 4);
+
+  static const _markPersistGap = Duration(minutes: 15);
+
+  final DateTime Function() _clock;
+  final Duration _probeTimeout;
+
+  /// Last time the server confirmed this session (epoch ms). Memory first:
+  /// it reaches the vault with the next save that happens anyway, so unlock
+  /// and foreground add no storage writes.
+  int? _verifiedAtMs;
+
+  bool _endedNaturally = false;
+  @override
+  bool get sessionEndedNaturally => _endedNaturally;
+
+  /// Latest clock reading seen (epoch ms); never goes down except after a
+  /// server-confirmed check heals it.
+  int _maxSeenMs = 0;
 
   final AppleIdentity _apple;
   final GoogleIdentity _google;
@@ -61,23 +95,69 @@ class AuthRepositoryImpl implements AuthRepository, AuthorizedApi {
     }
   }
 
-  Future<void> _save(Map<String, dynamic> record) async {
-    await _vault.write(jsonEncode(record));
-    _record = record;
+  int get _nowMs => _clock().millisecondsSinceEpoch;
+
+  /// Reads the marks from a stored record (restore) into memory.
+  void _adopt(Map<String, dynamic> record) {
+    _verifiedAtMs = record['verifiedAt'] as int?;
+    _maxSeenMs = record['maxSeenAt'] as int? ?? 0;
   }
 
-  Future<void> _clear() async {
+  void _touchClock() {
+    final now = _nowMs;
+    if (now > _maxSeenMs) _maxSeenMs = now;
+  }
+
+  /// The server just confirmed the session: start a fresh window and heal a
+  /// clock that was once set ahead.
+  void _confirmed() {
+    _endedNaturally = false;
+    _verifiedAtMs = _maxSeenMs = _nowMs;
+  }
+
+  /// Offline unlock is allowed only with a recent server check, a live
+  /// session and a clock that did not go back. Memory only, no I/O.
+  bool _offlineUnlockAllowed() {
+    final verified = _verifiedAtMs;
+    final expiresAt = _record?['expiresAt'] as String?;
+    if (verified == null || expiresAt == null) return false;
+    final now = _nowMs;
+    if (now < _maxSeenMs - clockSkewTolerance.inMilliseconds) return false;
+    final effective = now > _maxSeenMs ? now : _maxSeenMs;
+    return effective < DateTime.parse(expiresAt).millisecondsSinceEpoch &&
+        effective - verified <= offlineUnlockWindow.inMilliseconds;
+  }
+
+  Future<void> _save(Map<String, dynamic> record) async {
+    _touchClock();
+    final stamped = {
+      ...record,
+      if (_verifiedAtMs != null) 'verifiedAt': _verifiedAtMs,
+      'maxSeenAt': _maxSeenMs,
+    };
+    await _vault.write(jsonEncode(stamped));
+    _record = stamped;
+  }
+
+  /// Drops the session. [natural] marks one that simply reached its end date;
+  /// [keepFlag] leaves that mark alone (a second call finding nothing left).
+  Future<void> _clear({bool natural = false, bool keepFlag = false}) async {
+    if (!keepFlag) _endedNaturally = natural;
     await _vault.clearSeenSessions();
     _record = null;
+    _verifiedAtMs = null;
+    _maxSeenMs = 0;
     await _vault.clear();
   }
 
   Future<String> _token() async {
     final record = _record;
-    if (record == null ||
-        !DateTime.parse(record['expiresAt'] as String)
-            .isAfter(DateTime.now())) {
-      await _clear();
+    if (record == null) {
+      await _clear(keepFlag: true);
+      throw const AuthFailure(AuthError.expired);
+    }
+    if (!DateTime.parse(record['expiresAt'] as String).isAfter(_clock())) {
+      await _clear(natural: true);
       throw const AuthFailure(AuthError.expired);
     }
     return record['accessToken'] as String;
@@ -88,22 +168,60 @@ class AuthRepositoryImpl implements AuthRepository, AuthorizedApi {
     String path, {
     Map<String, dynamic>? body,
     Map<String, String>? headers,
+    Duration? timeout,
   }) async {
     final token = await _token();
     try {
-      return await _api.request(
+      final call = _api.request(
         method,
         path,
         token: token,
         body: body,
         headers: headers,
       );
+      final result = await (timeout == null
+          ? call
+          : call.timeout(
+              timeout,
+              onTimeout: () => throw const AuthFailure(AuthError.network),
+            ));
+      // Any good answer proves the session is alive; remembered in memory.
+      _verifiedAtMs = _nowMs;
+      return result;
     } on AuthFailure catch (failure) {
       if (failure.code == AuthError.expired &&
           _record?['accessToken'] == token) {
-        await _clear();
+        // A 401 on or after the end date is the session simply running out.
+        final natural = !DateTime.parse(_record!['expiresAt'] as String)
+            .isAfter(_clock());
+        await _clear(natural: natural);
       }
       rethrow;
+    }
+  }
+
+  /// The unlock-time check of the session. A refused (revoked) session still
+  /// signs out. With no network it unlocks only inside the offline window.
+  Future<void> _confirmSession() async {
+    _touchClock();
+    final offlineOk = _offlineUnlockAllowed();
+    try {
+      await _authorized(
+        'GET',
+        'sessions',
+        timeout: offlineOk ? _probeTimeout : null,
+      );
+      final stored = _record?['verifiedAt'] as int?;
+      _confirmed();
+      // Skip the storage write when the stored mark is already about right;
+      // a stale stored mark only shortens the offline window.
+      if (stored == null ||
+          (_verifiedAtMs! - stored).abs() > _markPersistGap.inMilliseconds) {
+        await _save(_record!);
+      }
+    } on AuthFailure catch (failure) {
+      if (failure.code != AuthError.network) rethrow;
+      if (!offlineOk) throw const AuthFailure(AuthError.offlineRequired);
     }
   }
 
@@ -120,6 +238,8 @@ class AuthRepositoryImpl implements AuthRepository, AuthorizedApi {
     final stored = await _vault.read();
     if (stored == null) return AuthStage.signedOut;
     _record = jsonDecode(stored) as Map<String, dynamic>;
+    _adopt(_record!);
+    _touchClock();
     await _token();
     return _record!['pinHash'] == null ? AuthStage.unlocked : AuthStage.locked;
   });
@@ -179,6 +299,7 @@ class AuthRepositoryImpl implements AuthRepository, AuthorizedApi {
       },
     );
     _checkSession(result);
+    _confirmed();
     await _save({
       'accessToken': result['accessToken'],
       'tokenType': result['tokenType'],
@@ -229,6 +350,7 @@ class AuthRepositoryImpl implements AuthRepository, AuthorizedApi {
     final result = await _api.request('POST', 'auth/$path', body: body);
     if (action == AuthAction.login) {
       _checkSession(result);
+      _confirmed();
       await _save({
         ...result,
         'attempts': 0,
@@ -276,7 +398,7 @@ class AuthRepositoryImpl implements AuthRepository, AuthorizedApi {
   Future<Either<AuthFailure, Unit>> unlockPin(String pin) => _guard(() async {
     await _token();
     await _checkPin(pin);
-    await _authorized('GET', 'sessions');
+    await _confirmSession();
     return unit;
   });
 
@@ -360,7 +482,7 @@ class AuthRepositoryImpl implements AuthRepository, AuthorizedApi {
             !await _biometrics.authenticate(reason)) {
           throw const AuthFailure(AuthError.unavailable);
         }
-        await _authorized('GET', 'sessions');
+        await _confirmSession();
         return unit;
       });
   @override

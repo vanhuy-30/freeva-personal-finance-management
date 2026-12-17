@@ -137,6 +137,13 @@ abstract class AuthViewModel extends ChangeNotifier {
   void lock();
   void sessionExpired();
   void clearMessage();
+
+  /// Signed out because the session reached its end date: the sync queue may
+  /// wait for the same account to sign in again. False for every other way out.
+  bool get keepsSyncQueue;
+
+  /// Email of the signed-in account (as typed at sign-in); null when unknown.
+  Future<String?> accountEmail();
 }
 
 class DefaultAuthViewModel extends AuthViewModel {
@@ -393,6 +400,7 @@ class DefaultAuthViewModel extends AuthViewModel {
   }
 
   void _resetFlow() {
+    keepsSyncQueue = false;
     step = AuthStep.login;
     registerDraft.clear();
     email = '';
@@ -407,6 +415,11 @@ class DefaultAuthViewModel extends AuthViewModel {
 
   @override
   AuthStage stage = AuthStage.signedOut;
+  @override
+  bool keepsSyncQueue = false;
+  @override
+  Future<String?> accountEmail() async =>
+      (await _useCases.accountEmail()).fold((_) => null, (email) => email);
   @override
   bool loading = false;
   @override
@@ -450,6 +463,7 @@ class DefaultAuthViewModel extends AuthViewModel {
           stage = AuthStage.signedOut;
           _resetFlow();
           sessions = [];
+          keepsSyncQueue = _useCases.sessionEndedNaturally;
         }
       },
       (value) {
@@ -628,6 +642,7 @@ class DefaultAuthViewModel extends AuthViewModel {
     stage = AuthStage.signedOut;
     sessions = [];
     _resetFlow();
+    keepsSyncQueue = _useCases.sessionEndedNaturally;
     failure = const AuthFailure(AuthError.expired);
     succeeded = false;
     notifyListeners();

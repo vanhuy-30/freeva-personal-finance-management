@@ -65,6 +65,11 @@ enum AuthError {
   /// MOB-P6-006: no Freeva account for this Apple or Google account yet, and the sign-in
   /// came from a screen without the terms note.
   termsRequired,
+
+  /// Unlock needs the network: the 3-day offline window passed, this record
+  /// was never checked against the server, or the phone clock went back.
+  /// Not a wrong PIN and not counted as an attempt.
+  offlineRequired,
 }
 
 class AuthFailure {
@@ -107,6 +112,11 @@ class AuthSession {
 
 abstract class AuthRepository {
   Future<Either<AuthFailure, AuthStage>> restore();
+
+  /// The session that just ended reached its end date: not revoked, not a
+  /// PIN lockout, not a sign-out. Unsent changes may wait for the next
+  /// sign-in. Meaningful right after a failure with [AuthError.expired].
+  bool get sessionEndedNaturally;
 
   /// MOB-P6-006: signs in with Apple; right(true) when this created the
   /// account. [termsAccepted] is sent only from Tạo tài khoản, where the terms

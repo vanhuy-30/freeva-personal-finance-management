@@ -54,6 +54,20 @@ class SEn extends S {
       'Unable to connect. Check your connection and retry.';
 
   @override
+  String get authOfflineRequired => 'Connect to the internet to unlock';
+
+  @override
+  String authPendingChanges(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes haven\'t been sent. Sign in again to send them.',
+      one: '1 change hasn\'t been sent. Sign in again to send it.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get authStorageError => 'Secure storage is unavailable. Please retry.';
 
   @override
@@ -3808,6 +3822,24 @@ class SEn extends S {
   @override
   String homeOfflineDetail(Object time) {
     return 'Figures as of $time. You can still record spending.';
+  }
+
+  @override
+  String get offlineNoticeTitle => 'No connection';
+
+  @override
+  String get offlineNoticeBody =>
+      'You can still record transactions. Freeva will send them when you\'re back online.';
+
+  @override
+  String offlinePendingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes waiting to send',
+      one: '1 change waiting to send',
+    );
+    return '$_temp0';
   }
 
   @override

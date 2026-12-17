@@ -8,6 +8,7 @@ import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/error_retry.dart';
 import '../../../../core/widgets/freeva_card.dart';
 import '../../../../core/widgets/skeleton.dart';
+import '../../../auth/domain/auth_repository.dart';
 import '../../../sync/presentation/widgets/sync_mark_chip.dart';
 import '../../domain/transaction.dart';
 import '../viewmodels/transaction_view_model.dart';
@@ -57,9 +58,13 @@ class TransactionListBody extends StatelessWidget {
     if (firstLoad) {
       content = const FreevaCard(list: true, child: SkeletonRows(count: 5));
     } else if (rows.isEmpty && model.failure != null) {
+      final offline = model.failure!.code == AuthError.network;
       content = ErrorRetry(
-        title: s.txLoadFailed,
-        message: transactionError(s, model.failure!),
+        title: offline ? s.offlineNoticeTitle : s.txLoadFailed,
+        message: offline
+            ? s.offlineNoticeBody
+            : transactionError(s, model.failure!),
+        calm: offline,
         onRetry: model.load,
       );
     } else if (rows.isEmpty && (filter.narrowed || filter.type != null)) {

@@ -147,6 +147,8 @@ class StubHomeViewModel extends HomeViewModel {
   @override
   List<SyncQueueItem> pending;
   @override
+  bool loadFailedOffline = false;
+  @override
   bool trackGoal;
   @override
   DateTime today = DateTime(2026, 10, 21, 9, 30);

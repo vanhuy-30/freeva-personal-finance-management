@@ -8,6 +8,9 @@ import '../../server_config/domain/app_limits.dart';
 abstract class AuthUseCases {
   Future<Either<AuthFailure, AuthStage>> restore();
 
+  /// See [AuthRepository.sessionEndedNaturally].
+  bool get sessionEndedNaturally;
+
   /// MOB-P6-006: see [AuthRepository.signInWithApple].
   Future<Either<AuthFailure, bool>> signInWithApple({
     required bool termsAccepted,
@@ -66,6 +69,9 @@ class DefaultAuthUseCases implements AuthUseCases {
 
   /// Password and email rules from server config (MOB-P5-001).
   final AppLimitsSource _limits;
+
+  @override
+  bool get sessionEndedNaturally => _repository.sessionEndedNaturally;
 
   @override
   Future<Either<AuthFailure, AuthStage>> restore() => _repository.restore();

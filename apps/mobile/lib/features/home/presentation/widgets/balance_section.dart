@@ -30,7 +30,11 @@ class BalanceSection extends StatelessWidget {
     final data = model.data;
     if (model.status == HomeStatus.loading || data == null) {
       return model.status == HomeStatus.error
-          ? BalanceErrorCard(onRetry: model.load)
+          ? BalanceErrorCard(
+              onRetry: model.load,
+              offline: model.loadFailedOffline,
+              pending: model.pending.length,
+            )
           : const BalanceSkeleton();
     }
     final summary = balanceSummary(data, model.displayCurrency);
