@@ -47,6 +47,8 @@ abstract class SyncUseCases {
   Future<List<SyncQueueItem>> acknowledge({String? clientId, String? serverId});
   Future<SyncFlushOutcome> flush();
   Future<void> clear();
+  Future<SyncRetention> retention();
+  Future<void> setRetention(SyncRetention value);
 }
 
 @LazySingleton(as: SyncUseCases)
@@ -210,6 +212,16 @@ class DefaultSyncUseCases implements SyncUseCases {
   @override
   Future<void> clear() {
     return _serialized(_repository.clear);
+  }
+
+  @override
+  Future<SyncRetention> retention() {
+    return _serialized(_repository.readRetention);
+  }
+
+  @override
+  Future<void> setRetention(SyncRetention value) {
+    return _serialized(() => _repository.writeRetention(value));
   }
 
   SyncQueueItem _item(SyncMutation mutation) {

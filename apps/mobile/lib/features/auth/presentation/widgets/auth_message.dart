@@ -58,6 +58,7 @@ String authFailureText(S s, AuthFailure failure) => switch (failure.code) {
   AuthError.invalidToken => s.authInvalidToken,
   AuthError.rateLimited => s.authRateLimited(failure.retryAfter ?? 900),
   AuthError.network => s.authNetworkError,
+  AuthError.offlineRequired => s.authOfflineRequired,
   AuthError.storage => s.authStorageError,
   AuthError.unavailable => s.authUnavailable,
   AuthError.wrongPin => s.authWrongPin(

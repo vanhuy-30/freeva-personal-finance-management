@@ -9,11 +9,20 @@ import '../../../../core/widgets/freeva_card.dart';
 import '../../../../core/widgets/press_scale.dart';
 
 /// Load failed and nothing is saved yet: replaces the balance card. Centred
-/// alert tile, title, reassurance and "Thử lại".
+/// alert tile, title, reassurance and "Thử lại". With no network ([offline])
+/// it is calm instead of an alert and says recording still works, with how
+/// many changes ([pending]) wait to be sent.
 class BalanceErrorCard extends StatelessWidget {
-  const BalanceErrorCard({required this.onRetry, super.key});
+  const BalanceErrorCard({
+    required this.onRetry,
+    this.offline = false,
+    this.pending = 0,
+    super.key,
+  });
 
   final VoidCallback onRetry;
+  final bool offline;
+  final int pending;
 
   @override
   Widget build(BuildContext context) {
@@ -32,18 +41,18 @@ class BalanceErrorCard extends StatelessWidget {
               width: 48,
               height: 48,
               decoration: BoxDecoration(
-                color: c.statusDangerBg,
+                color: offline ? c.statusInfoBg : c.statusDangerBg,
                 borderRadius: BorderRadius.circular(FreevaRadius.md),
               ),
               child: Icon(
-                LucideIcons.circleAlert,
+                offline ? LucideIcons.cloudOff : LucideIcons.circleAlert,
                 size: 24,
-                color: c.statusDanger,
+                color: offline ? c.statusInfo : c.statusDanger,
               ),
             ),
             const SizedBox(height: FreevaSpace.s3),
             Text(
-              s.homeErrorTitle,
+              offline ? s.offlineNoticeTitle : s.homeErrorTitle,
               textAlign: TextAlign.center,
               style: FreevaTypography.titleL.copyWith(
                 height: 1.2,
@@ -52,13 +61,21 @@ class BalanceErrorCard extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              s.homeErrorBody,
+              offline ? s.offlineNoticeBody : s.homeErrorBody,
               textAlign: TextAlign.center,
               style: FreevaTypography.bodyM.copyWith(
                 height: 1.2,
                 color: c.textSecondary,
               ),
             ),
+            if (offline && pending > 0) ...[
+              const SizedBox(height: 6),
+              Text(
+                s.offlinePendingCount(pending),
+                textAlign: TextAlign.center,
+                style: FreevaTypography.label.copyWith(color: c.textSecondary),
+              ),
+            ],
             const SizedBox(height: FreevaSpace.s4),
             // Secondary, 44 high, padding 20, 15/600 (as in EmptyState).
             PressScale(

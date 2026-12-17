@@ -53,6 +53,19 @@ class SVi extends S {
       'Không thể kết nối. Kiểm tra mạng rồi thử lại.';
 
   @override
+  String get authOfflineRequired => 'Cần kết nối mạng để mở khóa';
+
+  @override
+  String authPendingChanges(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Còn $count thay đổi chưa gửi. Đăng nhập lại để gửi.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get authStorageError =>
       'Không thể truy cập bộ nhớ bảo mật. Vui lòng thử lại.';
 
@@ -3756,6 +3769,23 @@ class SVi extends S {
   @override
   String homeOfflineDetail(Object time) {
     return 'Số liệu lúc $time. Vẫn ghi chi được.';
+  }
+
+  @override
+  String get offlineNoticeTitle => 'Không có mạng';
+
+  @override
+  String get offlineNoticeBody =>
+      'Bạn vẫn có thể ghi giao dịch. Freeva sẽ gửi lại khi có mạng.';
+
+  @override
+  String offlinePendingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count thay đổi đang chờ gửi',
+    );
+    return '$_temp0';
   }
 
   @override

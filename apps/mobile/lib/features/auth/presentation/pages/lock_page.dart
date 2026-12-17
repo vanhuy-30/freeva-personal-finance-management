@@ -164,7 +164,12 @@ class _LockPageState extends State<LockPage> {
                         // message appears.
                         ConstrainedBox(
                           constraints: const BoxConstraints(minHeight: 64),
-                          child: _quiet
+                          // A closed Face ID prompt stays quiet; "needs the
+                          // network" never does.
+                          child:
+                              _quiet &&
+                                  model.failure?.code !=
+                                      AuthError.offlineRequired
                               ? const SizedBox.shrink()
                               : AuthMessage(model: model),
                         ),

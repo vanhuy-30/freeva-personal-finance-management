@@ -30,7 +30,37 @@ Bộ đếm được ghi **trước** kiểm tra PIN, không reset bằng restar
 xóa credential local và yêu cầu email/password. PIN đúng reset counter; lỗi mạng kiểm tra
 phiên không bị tính như PIN sai. Bộ nhớ lỗi không cho mở khóa. Cold start không truy cập
 server trước PIN; thiết lập PIN và mọi lần mở khóa đều kiểm tra phiên bằng `GET /sessions`.
-Vì vậy phiên bị revoke không mở được bằng PIN/biometric, nhưng mở khóa hiện cần mạng.
+Vì vậy phiên bị revoke không mở được bằng PIN/biometric.
+
+### Mở khóa khi mất mạng (3 ngày)
+
+Sau khi PIN/biometric đúng, nếu `GET /sessions` lỗi **mạng** thì app vẫn mở khóa khi đủ cả
+ba điều kiện (`AuthRepositoryImpl._offlineUnlockAllowed`, chỉ đọc bộ nhớ, không I/O):
+
+1. Lần server xác nhận phiên gần nhất (`verifiedAt`) cách hiện tại **không quá 3 ngày**.
+2. Hạn tuyệt đối của phiên (`expiresAt`) chưa qua.
+3. Đồng hồ máy không chạy lùi: giờ máy không thấp hơn mốc lớn nhất từng thấy (`maxSeenAt`)
+   quá **5 phút**.
+
+Không đủ điều kiện thì không mở khóa và báo **"Cần kết nối mạng để mở khóa"**
+(`AuthError.offlineRequired`): không tính là sai PIN, không tăng bộ đếm, không xóa gì, bàn
+phím mở lại (nhập lại PIN sau khi có mạng). Face ID bị hủy vẫn im lặng, nhưng lỗi này luôn hiện.
+Record cũ chưa có hai mốc cần mạng một lần, rồi được ghi mốc, không bị đăng xuất.
+
+- `verifiedAt`, `maxSeenAt` nằm trong record phiên (Keychain/Keystore). Chúng đi kèm các lần
+  `_save` sẵn có (mỗi lần thử PIN đã ghi bộ đếm), nên không thêm lần ghi nào ở đường mở khóa; sau
+  mỗi 2xx của API app chỉ nâng `verifiedAt` trong bộ nhớ. Khi kiểm tra mạng thành công, hai mốc
+  đặt lại bằng giờ máy (chữa đồng hồ từng bị chỉnh tiến).
+- Chỉ khi đủ điều kiện offline, kiểm tra phiên dùng timeout **4 giây** rồi mở khóa offline, để
+  mạng chập chờn không treo màn khóa gần 45 giây. Ngoài cửa sổ vẫn dùng timeout 45 giây như cũ.
+- Hết hạn cứng (`_token()` xóa vault) vẫn dùng đồng hồ máy thô như trước. Chỉ điều kiện offline
+  dùng `maxSeenAt`, nên đồng hồ lệch không đăng xuất ai.
+- Sau mở khóa offline, request có mạng đầu tiên nhận 401 nếu phiên đã bị thu hồi và đi theo
+  luồng `sessionExpired` hiện có (đăng xuất, xóa hàng đợi vì không phải hết hạn tự nhiên).
+- Giới hạn: người kiểm soát hoàn toàn đồng hồ (đóng băng giờ máy từ đầu) không bị phát hiện nếu
+  chưa có server làm mốc giờ; cần biết PIN và chỉ thấy hàng đợi chưa gửi vì app chưa lưu dữ liệu
+  tài chính trên máy. `maxSeenAt` chỉ nâng ở lần mở khóa/lưu, không ở mỗi lần vào foreground
+  (tránh ghi Keychain thường xuyên). Cache đọc nếu có sau này phải xem lại ngưỡng 3 ngày.
 
 Biometric là lựa chọn sau khi có PIN; chỉ hiển thị khi phần cứng có enrollment và đã bật
 cho credential đó. Bật cần xác thực hệ điều hành thành công. Dùng `biometricOnly`, không

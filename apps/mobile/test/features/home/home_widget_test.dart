@@ -214,6 +214,35 @@ void main() {
     expect(find.text('Ghi thu'), findsOneWidget);
   });
 
+  testWidgets('first load with no network: calm offline card, can still log', (
+    tester,
+  ) async {
+    final model = homeState('error')
+      ..loadFailedOffline = true
+      ..pending = [highlands(), highlands()];
+    await tester.pumpWidget(await homeApp(model));
+    await tester.pump();
+    expect(find.text('Không có mạng'), findsOneWidget);
+    expect(
+      find.text('Bạn vẫn có thể ghi giao dịch. Freeva sẽ gửi lại khi có mạng.'),
+      findsOneWidget,
+    );
+    expect(find.text('2 thay đổi đang chờ gửi'), findsOneWidget);
+    expect(find.text('Chưa tải được số dư'), findsNothing);
+    final before = model.loads;
+    await tester.tap(find.text('Thử lại'));
+    expect(model.loads, before + 1);
+    expect(find.text('Ghi thu'), findsOneWidget);
+  });
+
+  testWidgets('offline card shows no count when nothing waits', (tester) async {
+    final model = homeState('error')..loadFailedOffline = true;
+    await tester.pumpWidget(await homeApp(model));
+    await tester.pump();
+    expect(find.text('Không có mạng'), findsOneWidget);
+    expect(find.textContaining('đang chờ gửi'), findsNothing);
+  });
+
   testWidgets('the eye toggles hiding', (tester) async {
     await pump(tester, 'ready');
     await tester.tap(find.byTooltip('Ẩn số dư'));

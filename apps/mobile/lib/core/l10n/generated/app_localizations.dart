@@ -175,6 +175,18 @@ abstract class S {
   /// **'Unable to connect. Check your connection and retry.'**
   String get authNetworkError;
 
+  /// No description provided for @authOfflineRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to the internet to unlock'**
+  String get authOfflineRequired;
+
+  /// No description provided for @authPendingChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 change hasn\'t been sent. Sign in again to send it.} other{{count} changes haven\'t been sent. Sign in again to send them.}}'**
+  String authPendingChanges(int count);
+
   /// No description provided for @authStorageError.
   ///
   /// In en, this message translates to:
@@ -6791,6 +6803,24 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Figures as of {time}. You can still record spending.'**
   String homeOfflineDetail(Object time);
+
+  /// No description provided for @offlineNoticeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection'**
+  String get offlineNoticeTitle;
+
+  /// No description provided for @offlineNoticeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You can still record transactions. Freeva will send them when you\'re back online.'**
+  String get offlineNoticeBody;
+
+  /// No description provided for @offlinePendingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 change waiting to send} other{{count} changes waiting to send}}'**
+  String offlinePendingCount(int count);
 
   /// No description provided for @homeCreditUsedLabel.
   ///
