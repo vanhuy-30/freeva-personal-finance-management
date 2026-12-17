@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
 
+import '../../../../core/l10n/system_language.dart';
 import '../../../../core/time/device_time_zone.dart';
 import '../../../auth/domain/auth_repository.dart';
 import '../../../auth/presentation/viewmodels/auth_view_model.dart';
@@ -16,6 +17,10 @@ abstract class ProfileViewModel extends ChangeNotifier {
   Profile? get draft;
   ProfileOptions? get options;
   String get locale;
+
+  /// The phone's language changed: while no profile is loaded (signed out,
+  /// locked), the app follows it. A loaded profile keeps its own choice.
+  void followSystemLanguage();
   bool get loading;
   bool get succeeded;
   bool get dirty;
@@ -44,7 +49,10 @@ class DefaultProfileViewModel extends ProfileViewModel {
     this._auth,
     this._export, {
     @ignoreParam DeviceTimeZone? deviceZone,
-  }) : _deviceZone = deviceZone ?? const SystemTimeZone() {
+    @ignoreParam String Function()? language,
+  }) : _deviceZone = deviceZone ?? const SystemTimeZone(),
+       _language = language ?? systemLanguage {
+    locale = _language();
     _stage = _auth.stage;
     _auth.addListener(_authChanged);
     if (_stage == AuthStage.unlocked) Future.microtask(load);
@@ -53,6 +61,7 @@ class DefaultProfileViewModel extends ProfileViewModel {
   final AuthViewModel _auth;
   final AccountExportUseCase _export;
   final DeviceTimeZone _deviceZone;
+  final String Function() _language;
   late AuthStage _stage;
   int _epoch = 0;
   @override
@@ -62,7 +71,7 @@ class DefaultProfileViewModel extends ProfileViewModel {
   @override
   ProfileOptions? options;
   @override
-  String locale = 'vi';
+  late String locale;
   @override
   bool loading = false;
   @override
@@ -82,7 +91,7 @@ class DefaultProfileViewModel extends ProfileViewModel {
     failure = null;
     loading = false;
     succeeded = false;
-    if (_stage == AuthStage.signedOut) locale = 'vi';
+    if (_stage == AuthStage.signedOut) locale = _language();
     if (_stage == AuthStage.unlocked) {
       load();
     } else {
@@ -93,6 +102,15 @@ class DefaultProfileViewModel extends ProfileViewModel {
   Future<void> _fail(AuthFailure error) async {
     failure = error;
     if (error.code == AuthError.expired) _auth.sessionExpired();
+  }
+
+  @override
+  void followSystemLanguage() {
+    if (saved != null) return;
+    final next = _language();
+    if (next == locale) return;
+    locale = next;
+    notifyListeners();
   }
 
   @override

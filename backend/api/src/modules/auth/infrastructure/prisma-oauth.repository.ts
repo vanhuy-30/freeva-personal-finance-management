@@ -40,7 +40,7 @@ export class PrismaOAuthRepository implements OAuthRepository {
     expiresAt: Date,
     options: OAuthLoginOptions = {},
   ): Promise<OAuthLoginResult> {
-    const { device, terms } = options;
+    const { device, terms, locale } = options;
     // Retry unique collisions from concurrent first sign-ins; never merge by email.
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
@@ -79,6 +79,7 @@ export class PrismaOAuthRepository implements OAuthRepository {
                 emailVerifiedAt: new Date(),
                 termsAcceptedAt: terms.acceptedAt,
                 termsVersion: terms.version,
+                ...(locale ? { locale } : {}),
                 defaultCurrencyCode: NEW_USER_CURRENCY_CODE,
                 oauthIdentities: { create: key },
               },

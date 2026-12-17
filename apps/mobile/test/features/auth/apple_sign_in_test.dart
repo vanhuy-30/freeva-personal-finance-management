@@ -1,3 +1,5 @@
+import 'package:mobile/core/l10n/system_language.dart';
+
 import 'dart:convert';
 
 import 'package:dartz/dartz.dart';
@@ -56,6 +58,7 @@ void main() {
           'challengeToken': 'c' * 64,
           'idToken': apple.idTokenValue,
           'termsAccepted': true,
+          'locale': systemLanguage(),
           'device': device,
           'authorizationCode': 'apple-code',
         });

@@ -83,7 +83,7 @@ export class AuthService {
     return { nextStep: user ? 'login' : 'register' };
   }
 
-  async register(email: string, password: string) {
+  async register(email: string, password: string, locale?: 'vi' | 'en') {
     await this.checkNewPassword(password);
     const passwordHash = await this.crypto.hashPassword(password);
     const result = await this.repository.register(
@@ -91,6 +91,7 @@ export class AuthService {
       passwordHash,
       this.challenge('verify_email'),
       { acceptedAt: new Date(), version: TERMS_VERSION },
+      locale,
     );
     if (result === 'exists')
       throw new ConflictException({

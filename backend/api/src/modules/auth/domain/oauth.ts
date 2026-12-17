@@ -48,6 +48,8 @@ export interface OAuthRepository {
 
 export interface OAuthLoginOptions {
   device?: SessionDevice;
+  /** Language of a new account; missing keeps the default. */
+  locale?: 'vi' | 'en';
   /** Recorded on the account only when this sign-in creates it. */
   terms?: { acceptedAt: Date; version: string };
 }

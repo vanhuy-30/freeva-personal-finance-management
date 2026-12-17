@@ -33,6 +33,11 @@ export class OAuthLoginDto extends OAuthChallengeDto {
   @IsBoolean()
   termsAccepted?: boolean;
 
+  /** The phone's language, used only when this sign-in creates the account. */
+  @IsOptional()
+  @IsIn(['vi', 'en'])
+  locale?: 'vi' | 'en';
+
   @IsOptional()
   @ValidateNested()
   @Type(() => SessionDeviceDto)

@@ -29,6 +29,7 @@ export class PrismaAuthRepository implements AuthRepository {
     passwordHash: string,
     challenge: EmailChallenge,
     terms: TermsConsent,
+    locale?: 'vi' | 'en',
   ): Promise<'created' | 'exists'> {
     try {
       await this.prisma.$transaction(async (tx) => {
@@ -39,6 +40,7 @@ export class PrismaAuthRepository implements AuthRepository {
             defaultCurrencyCode: NEW_USER_CURRENCY_CODE,
             termsAcceptedAt: terms.acceptedAt,
             termsVersion: terms.version,
+            ...(locale ? { locale } : {}),
           },
         });
         await this.saveChallenge(tx, user.id, 'verify_email', challenge);

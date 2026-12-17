@@ -11830,6 +11830,10 @@ components:
         termsAccepted:
           type: boolean
           description: The person saw the terms note. Recorded only when this sign-in creates the account.
+        locale:
+          type: string
+          enum: [vi, en]
+          description: The phone's language, saved on the new account. Missing means vi. Ignored for an existing account.
         device:
           $ref: '#/components/schemas/AuthSessionDevice'
         authorizationCode:
@@ -13215,6 +13219,10 @@ components:
           - true
           description: The person ticked the Terms and Privacy policy checkbox. The server records the time and the
             policy version on the user. Otherwise 400 VALIDATION_ERROR.
+        locale:
+          type: string
+          enum: [vi, en]
+          description: The phone's language, saved on the new account. Missing means vi. Ignored for an existing account.
     AuthTokenRequest:
       type: object
       additionalProperties: false

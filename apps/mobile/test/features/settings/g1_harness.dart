@@ -106,6 +106,7 @@ class G1 {
           testServerConfigModel(),
         ),
       ),
+      language: () => 'vi',
     );
     await g.profile.load();
     g.avatar = avatarViewModel(
