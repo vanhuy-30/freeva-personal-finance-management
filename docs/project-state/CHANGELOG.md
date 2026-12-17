@@ -2,6 +2,10 @@
 
 Nhật ký repo/process — không phải App Store release notes.
 
+## 2026-12-17
+
+- Chốt hạ tầng production giai đoạn đầu: Fly.io + Neon + Cloudflare Pages (~5–12 USD/tháng); mở rộng sang VPS hoặc cloud lớn khi cần. Ghi ở [production-options.md](../infrastructure/production-options.md), DECISIONS-OPEN #4. Chưa triển khai.
+
 ## 2026-12-16
 
 - `MOB-P6-009` (A4): người dùng mới đưa tài chính hiện có vào app. "Bắt đầu nào" thêm dòng theo mục tiêu onboarding (nợ, tài sản, ngân sách, tiết kiệm; "Không có" cho nợ và tài sản); "Thêm ví" mở "Ví của bạn" để thêm nhiều ví đến khi bấm "Xong", rồi mời nhập dữ liệu cũ một lần. Sheet ngân sách tự mở chỉ cho người chọn mục tiêu ngân sách. Vay nợ có từ trước không cần ví (migration `20261216090000_personal_debt_without_wallet`, `recordOnly` khi trả). Tổng quan có hàng ô nhanh thứ hai thu gọn được. Định kỳ không chọn ngày hạn đầu tiên trong quá khứ. Canvas: board nợ, ObHome, ObImport, ObWallets sửa theo app.
