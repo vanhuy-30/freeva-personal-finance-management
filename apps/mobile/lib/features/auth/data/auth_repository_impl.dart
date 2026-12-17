@@ -6,6 +6,7 @@ import 'package:cryptography/cryptography.dart';
 import 'package:dartz/dartz.dart';
 import 'package:injectable/injectable.dart';
 
+import '../../../core/l10n/system_language.dart';
 import '../domain/auth_repository.dart';
 import '../domain/session_notice.dart';
 import 'apple_identity.dart';
@@ -26,12 +27,17 @@ class AuthRepositoryImpl implements AuthRepository, AuthorizedApi {
     @ignoreParam DeviceIdentity? device,
     @ignoreParam AppleIdentity? apple,
     @ignoreParam GoogleIdentity? google,
+    @ignoreParam String Function()? language,
   }) : _device = device ?? const PlatformDeviceIdentity(),
        _apple = apple ?? const PlatformAppleIdentity(),
-       _google = google ?? const PlatformGoogleIdentity();
+       _google = google ?? const PlatformGoogleIdentity(),
+       _language = language ?? systemLanguage;
 
   final AppleIdentity _apple;
   final GoogleIdentity _google;
+
+  /// The phone's language, sent when an account is created.
+  final String Function() _language;
 
   /// Sent with a sign-in so the server keeps one session per phone.
   final DeviceIdentity _device;
@@ -167,6 +173,7 @@ class AuthRepositoryImpl implements AuthRepository, AuthorizedApi {
         'challengeToken': challengeToken,
         'idToken': idToken,
         if (termsAccepted) 'termsAccepted': true,
+        'locale': _language(),
         if (device != null) 'device': device,
         ...extra,
       },
@@ -211,7 +218,10 @@ class AuthRepositoryImpl implements AuthRepository, AuthorizedApi {
       AuthAction.resetPassword => 'reset-password',
     };
     final body = <String, dynamic>{...fields};
-    if (action == AuthAction.register) body['termsAccepted'] = true;
+    if (action == AuthAction.register) {
+      body['termsAccepted'] = true;
+      body['locale'] = _language();
+    }
     if (action == AuthAction.login) {
       final device = await _device.describe();
       if (device != null) body['device'] = device;

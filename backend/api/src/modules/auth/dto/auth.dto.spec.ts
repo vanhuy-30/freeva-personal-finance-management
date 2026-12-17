@@ -52,4 +52,10 @@ describe('DS-P2-004 terms consent', () => {
       expect((await validate(plainToInstance(RegisterDto, { email, password, termsAccepted }))).length).toBeGreaterThan(0);
     }
   });
+  it('register takes an optional vi/en locale', async () => {
+    for (const locale of ['vi', 'en', undefined]) {
+      expect(await validate(plainToInstance(RegisterDto, { email, password, termsAccepted: true, locale }))).toHaveLength(0);
+    }
+    expect((await validate(plainToInstance(RegisterDto, { email, password, termsAccepted: true, locale: 'fr' }))).length).toBeGreaterThan(0);
+  });
 });

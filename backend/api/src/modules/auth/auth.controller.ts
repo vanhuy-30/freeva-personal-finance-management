@@ -51,6 +51,7 @@ export class AuthController {
   oauthLogin(@Body() body: OAuthLoginDto) {
     return this.oauth.login(body.provider, body.idToken, body.challengeToken, {
       termsAccepted: body.termsAccepted,
+      locale: body.locale,
       authorizationCode: body.authorizationCode,
       device: body.device && {
         id: body.device.id,
@@ -71,7 +72,7 @@ export class AuthController {
   @Post('register')
   @HttpCode(202)
   register(@Body() body: RegisterDto) {
-    return this.auth.register(body.email, body.password);
+    return this.auth.register(body.email, body.password, body.locale);
   }
 
   @Post('login')

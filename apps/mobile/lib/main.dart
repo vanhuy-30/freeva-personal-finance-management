@@ -80,8 +80,29 @@ Future<void> _boot() async {
   runApp(const FreevaApp());
 }
 
-class FreevaApp extends StatelessWidget {
+class FreevaApp extends StatefulWidget {
   const FreevaApp({super.key});
+
+  @override
+  State<FreevaApp> createState() => _FreevaAppState();
+}
+
+class _FreevaAppState extends State<FreevaApp> with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeLocales(List<Locale>? locales) =>
+      getIt<ProfileViewModel>().followSystemLanguage();
 
   @override
   Widget build(BuildContext context) {

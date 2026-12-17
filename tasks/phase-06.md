@@ -180,6 +180,15 @@
 - Depends: PRD-P6-010
 - DoD: màn "Trước khi bắt đầu" cho người mới và cho người cũ một lần, mỗi khi tăng phiên bản đồng ý; một phần cần thiết (thông báo) và hai công tắc tuỳ chọn mặc định tắt: Gợi ý thông minh, Cải thiện app. Cá nhân → Quyền riêng tư: bật/tắt có hiệu lực ngay, ngày đồng ý, nút "Ngừng cho phép xử lý dữ liệu" (khóa dữ liệu, không xóa tài khoản; màn "Freeva đang tạm dừng" có Cho phép lại, Xuất dữ liệu, Đăng xuất, Xóa tài khoản), xuất dữ liệu, xoá tài khoản. Lịch sử đồng ý chỉ ghi thêm, có trong xuất dữ liệu. Tắt "Cải thiện app" dừng báo lỗi và số liệu sử dụng trên máy. OpenAPI, migration, test BE, widget và golden. Board và pattern duyệt trước khi code.
 
+### MOB-P6-011 / BE-P6-006 — Ngôn ngữ mặc định theo hệ thống
+- Status: in review — 2026-12-17 (nhánh `feat/MOB-P6-011-system-language`, cắt từ `develop`).
+- Module: 01, 02
+- Gate: v1
+- Depends: MOB-P1-007
+- DoD: màn chưa đăng nhập dùng ngôn ngữ máy (tiếng Việt thì vi, còn lại en), đổi ngôn ngữ máy thì app đổi theo khi chưa có hồ sơ; tài khoản mới (email hoặc Google/Apple) lưu ngôn ngữ máy lúc tạo; tài khoản cũ và lựa chọn ở Cài đặt → Ngôn ngữ giữ nguyên.
+- Làm: `resolveSystemLanguage`/`systemLanguage` (`core/l10n/system_language.dart`); `ProfileViewModel.followSystemLanguage`; đăng ký và OAuth gửi `locale` tùy chọn (`vi`|`en`, thiếu = vi); OpenAPI cập nhật.
+- Verification 2026-12-17: backend auth 106 test pass, tsc sạch; `flutter analyze` sạch, test mobile pass. Chưa chạy trên máy thật hay simulator.
+
 ### MOB-P6-009 — Người dùng mới đưa tài chính hiện có vào app dễ hơn (A4)
 - Status: in review — 2026-12-16 (nhánh `feat/MOB-P6-009-first-run-setup`, cắt từ `refactor/color-roles` vì cần token màu theo nhóm).
 - Module: 01, 02, 04, 12

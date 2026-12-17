@@ -374,6 +374,7 @@ void main() {
         ProfileUseCases(repo, testServerConfigModel()),
         auth,
         exportCase(authRepo, sharer),
+        language: () => 'vi',
       );
       await Future<void>.delayed(Duration.zero);
     });
@@ -561,6 +562,7 @@ void main() {
         ProfileUseCases(MemoryProfiles(), testServerConfigModel()),
         auth,
         exportCase(authRepo, sharer),
+        language: () => 'vi',
       );
       await Future<void>.delayed(Duration.zero);
     });

@@ -44,6 +44,7 @@ export class OAuthService {
     challengeToken: string,
     options: {
       termsAccepted?: boolean;
+      locale?: 'vi' | 'en';
       device?: SessionDevice;
       /** The provider's one-time code, traded for the refresh token deletion revokes. */
       authorizationCode?: string;
@@ -62,6 +63,7 @@ export class OAuthService {
       new Date(Date.now() + 7 * 24 * 60 * 60_000),
       {
         device: options.device,
+        locale: options.locale,
         terms: options.termsAccepted
           ? { acceptedAt: new Date(), version: TERMS_VERSION }
           : undefined,

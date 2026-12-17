@@ -1,3 +1,5 @@
+import 'package:mobile/core/l10n/system_language.dart';
+
 import 'dart:convert';
 
 import 'package:dartz/dartz.dart';
@@ -53,6 +55,7 @@ void main() {
           'challengeToken': 'c' * 64,
           'idToken': google.idTokenValue,
           'termsAccepted': true,
+          'locale': systemLanguage(),
           'authorizationCode': 'google-code',
         });
         final saved = jsonDecode(vault.value!) as Map<String, dynamic>;

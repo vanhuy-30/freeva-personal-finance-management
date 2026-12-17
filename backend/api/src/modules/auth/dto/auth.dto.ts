@@ -80,6 +80,11 @@ export class NewCredentialsDto extends EmailDto {
 export class RegisterDto extends NewCredentialsDto {
   @Equals(true)
   termsAccepted!: true;
+
+  /** The phone's language, for the new account. Missing: Vietnamese. */
+  @IsOptional()
+  @IsIn(['vi', 'en'])
+  locale?: 'vi' | 'en';
 }
 
 export class TokenDto {
