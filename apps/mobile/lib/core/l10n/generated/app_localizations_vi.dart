@@ -53,6 +53,19 @@ class SVi extends S {
       'Không thể kết nối. Kiểm tra mạng rồi thử lại.';
 
   @override
+  String get authOfflineRequired => 'Cần kết nối mạng để mở khóa';
+
+  @override
+  String authPendingChanges(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Còn $count thay đổi chưa gửi. Đăng nhập lại để gửi.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get authStorageError =>
       'Không thể truy cập bộ nhớ bảo mật. Vui lòng thử lại.';
 
@@ -554,7 +567,7 @@ class SVi extends S {
   String get tosTitle => 'Điều khoản sử dụng';
 
   @override
-  String get privacyTitle => 'Chính sách bảo mật';
+  String get privacyTitle => 'Quyền riêng tư';
 
   @override
   String get legalLoadFailed => 'Không tải được nội dung. Thử lại sau.';
@@ -696,6 +709,12 @@ class SVi extends S {
 
   @override
   String get homeQuickInvestments => 'Đầu tư';
+
+  @override
+  String get homeQuickMore => 'Xem thêm';
+
+  @override
+  String get homeQuickLess => 'Thu gọn';
 
   @override
   String get homeSpendOther => 'Khác';
@@ -1326,7 +1345,7 @@ class SVi extends S {
 
   @override
   String get creditDebtHelp =>
-      'Nhập tổng số tiền đang nợ trên thẻ. Nếu có kỳ đã chốt mà chưa trả, nhập riêng ở ô dưới để Freeva hiện đúng số cần thanh toán và trừ dần khi bạn trả thẻ.';
+      'Nhập tổng số tiền đang nợ trên thẻ. Nếu có kỳ đã chốt mà chưa trả, nhập số đó ở ô trên để Freeva hiện đúng số cần thanh toán và trừ dần khi bạn trả thẻ.';
 
   @override
   String get creditStatementDue => 'Đã chốt kỳ trước, còn phải trả';
@@ -2989,12 +3008,12 @@ class SVi extends S {
   String get authSocialSoon => 'Sắp có';
 
   @override
-  String get authAppleEmailInUse =>
+  String get authSocialEmailInUse =>
       'Email này đã có tài khoản Freeva. Hãy đăng nhập bằng email và mật khẩu.';
 
   @override
-  String get authAppleNoAccount =>
-      'Apple ID này chưa có tài khoản Freeva. Bấm Tiếp tục với Apple để tạo.';
+  String get authSocialNoAccount =>
+      'Chưa có tài khoản Freeva cho lựa chọn này. Bấm lại đúng nút vừa chọn để tạo.';
 
   @override
   String get passwordWeak => 'Chưa đủ';
@@ -3299,7 +3318,7 @@ class SVi extends S {
   String get checklistTitle => 'Bắt đầu nào';
 
   @override
-  String get checklistWallet => 'Thêm ví đầu tiên';
+  String get checklistWallet => 'Thêm các ví của bạn';
 
   @override
   String get checklistAddWallet => 'Thêm ví';
@@ -3315,6 +3334,21 @@ class SVi extends S {
 
   @override
   String get checklistLater => 'Để sau';
+
+  @override
+  String get checklistDebt => 'Ghi khoản nợ đang có';
+
+  @override
+  String get checklistAssets => 'Thêm tài sản đang có';
+
+  @override
+  String get checklistBudget => 'Đặt ngân sách tháng';
+
+  @override
+  String get checklistGoal => 'Đặt mục tiêu tiết kiệm';
+
+  @override
+  String get checklistNone => 'Không có';
 
   @override
   String get checklistHide => 'Ẩn thẻ Bắt đầu nào';
@@ -3595,7 +3629,7 @@ class SVi extends S {
   }
 
   @override
-  String get meLegal => 'Điều khoản và quyền riêng tư';
+  String get meLegal => 'Điều khoản và chính sách';
 
   @override
   String meNotifyOnCount(Object count) {
@@ -3735,6 +3769,23 @@ class SVi extends S {
   @override
   String homeOfflineDetail(Object time) {
     return 'Số liệu lúc $time. Vẫn ghi chi được.';
+  }
+
+  @override
+  String get offlineNoticeTitle => 'Không có mạng';
+
+  @override
+  String get offlineNoticeBody =>
+      'Bạn vẫn có thể ghi giao dịch. Freeva sẽ gửi lại khi có mạng.';
+
+  @override
+  String offlinePendingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count thay đổi đang chờ gửi',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -4552,6 +4603,41 @@ class SVi extends S {
   String debtOutOf(String date, String wallet) {
     return '$date · từ $wallet';
   }
+
+  @override
+  String get debtExistingHint => 'Không trừ ví, không tính vào thu chi.';
+
+  @override
+  String get debtRecordOnly => 'Chỉ ghi nhận';
+
+  @override
+  String get debtRecordOnlyLentHint => 'Không cộng vào ví';
+
+  @override
+  String get debtRecordOnlyBorrowedHint => 'Không trừ ví';
+
+  @override
+  String debtRecordOnlyLentNote(String name) {
+    return '$name đã trả từ trước, không cộng vào ví.';
+  }
+
+  @override
+  String debtRecordOnlyBorrowedNote(String name) {
+    return 'Bạn đã trả $name từ trước, không trừ ví.';
+  }
+
+  @override
+  String debtHistoryExisting(String date) {
+    return '$date · đã có từ trước';
+  }
+
+  @override
+  String debtHistoryRecordOnly(String date) {
+    return '$date · chỉ ghi nhận';
+  }
+
+  @override
+  String get debtCurrency => 'Tiền tệ';
 
   @override
   String get debtRecordReceived => 'Ghi tiền nhận lại';
@@ -6540,4 +6626,202 @@ class SVi extends S {
   @override
   String get authLinkExpiredBody =>
       'Link đặt lại mật khẩu chỉ dùng được một lần trong 30 phút. Hãy yêu cầu link mới.';
+
+  @override
+  String get setupWalletsTitle => 'Ví của bạn';
+
+  @override
+  String get setupWalletsHeading => 'Thiết lập ví và tài khoản';
+
+  @override
+  String get setupWalletsPickType => 'Chọn loại ví';
+
+  @override
+  String get setupWalletsAddMore => 'Thêm ví khác';
+
+  @override
+  String get setupWalletsNeedOne => 'Thêm ít nhất một ví để tiếp tục.';
+
+  @override
+  String get setupWalletsDone => 'Xong';
+
+  @override
+  String setupWalletsTotal(int count) {
+    return 'Tổng $count ví';
+  }
+
+  @override
+  String get importOfferTitle =>
+      'Nhập dữ liệu từ ứng dụng cũ hoặc nguồn ghi chép hiện có';
+
+  @override
+  String get importOfferBody =>
+      'Giữ lại lịch sử chi tiêu, số dư ví vẫn như bạn vừa nhập.';
+
+  @override
+  String get importOfferOther => 'Bảng tính, ghi chép khác';
+
+  @override
+  String get importOfferOtherHint => 'Lưu thành file CSV';
+
+  @override
+  String get importOfferFileHeading => 'File cần có';
+
+  @override
+  String importOfferRuleCsv(String rows) {
+    return 'File CSV, tối đa $rows dòng mỗi lần';
+  }
+
+  @override
+  String get importOfferRuleColumns => 'Mỗi dòng có ngày và số tiền';
+
+  @override
+  String get importOfferRuleOptional => 'Thu chi, danh mục, ví: không bắt buộc';
+
+  @override
+  String get importOfferRuleDuplicates => 'Khoản đã có sẽ tự bỏ qua';
+
+  @override
+  String get importOfferStart => 'Nhập dữ liệu';
+
+  @override
+  String get importOfferSkip => 'Bỏ qua';
+
+  @override
+  String get consentTitle => 'Dữ liệu cá nhân của bạn';
+
+  @override
+  String get consentSubtitle => 'Những dữ liệu được sử dụng';
+
+  @override
+  String get consentFinancialTitle => 'Dữ liệu tài chính';
+
+  @override
+  String get consentNecessary => 'Cần thiết';
+
+  @override
+  String get consentFinancialBody =>
+      'Để ghi thu chi, tính số dư, ngân sách và báo cáo cho bạn. Không bán, không quảng cáo.';
+
+  @override
+  String get consentOptionalHeader => 'Tùy chọn';
+
+  @override
+  String get consentSmartTitle => 'Gợi ý thông minh';
+
+  @override
+  String get consentSmartSubtitle => 'Nhớ cửa hàng, dự báo chi tiêu';
+
+  @override
+  String get consentImproveTitle => 'Cải thiện app';
+
+  @override
+  String get consentImproveSubtitle => 'Gửi báo lỗi ẩn danh';
+
+  @override
+  String get consentReadPolicy => 'Đọc chính sách bảo mật';
+
+  @override
+  String get consentLegalBasis =>
+      'Theo Luật Bảo vệ dữ liệu cá nhân 2025 và Nghị định 356/2025/NĐ-CP';
+
+  @override
+  String get consentWithdrawHint =>
+      'Bạn có thể rút lại ở Cá nhân → Quyền riêng tư';
+
+  @override
+  String get consentAgree => 'Đồng ý và tiếp tục';
+
+  @override
+  String get consentDecline => 'Không đồng ý';
+
+  @override
+  String get consentDeclineTitle => 'Chưa đồng ý?';
+
+  @override
+  String get consentDeclineBody =>
+      'Freeva cần dữ liệu tài chính của bạn để dùng được.';
+
+  @override
+  String get consentReview => 'Xem lại';
+
+  @override
+  String get consentSignOut => 'Đăng xuất';
+
+  @override
+  String get consentDeleteAccount => 'Xóa tài khoản';
+
+  @override
+  String get consentSaveError => 'Chưa lưu được. Thử lại nhé.';
+
+  @override
+  String get consentLoadErrorTitle => 'Chưa tải được';
+
+  @override
+  String get consentLoadErrorBody => 'Kiểm tra kết nối rồi thử lại.';
+
+  @override
+  String get privacyGroupAllow => 'Cho phép';
+
+  @override
+  String privacyAgreedOn(String date) {
+    return 'Đã đồng ý $date';
+  }
+
+  @override
+  String privacySwitchedOnSince(String date) {
+    return 'Đã bật từ $date';
+  }
+
+  @override
+  String get privacySwitchedOff => 'Đang tắt';
+
+  @override
+  String get privacyGroupData => 'Dữ liệu của bạn';
+
+  @override
+  String get privacyPolicy => 'Chính sách bảo mật';
+
+  @override
+  String get privacyStop => 'Ngừng cho phép xử lý dữ liệu';
+
+  @override
+  String privacySwitchedOffToast(String name) {
+    return 'Đã tắt $name';
+  }
+
+  @override
+  String get privacyForgetLearned => 'Xóa dữ liệu đã học';
+
+  @override
+  String get withdrawTitle => 'Ngừng cho phép xử lý dữ liệu?';
+
+  @override
+  String get withdrawBody =>
+      'Freeva sẽ không dùng dữ liệu của bạn nữa. Tài khoản và dữ liệu vẫn được giữ, bạn có thể cho phép lại vào lúc khác.';
+
+  @override
+  String get withdrawExportFirst => 'Xuất dữ liệu trước';
+
+  @override
+  String get withdrawConfirm => 'Ngừng cho phép';
+
+  @override
+  String get pausedTitle => 'Freeva đang tạm dừng';
+
+  @override
+  String get pausedBody =>
+      'Bạn đã ngừng cho phép xử lý dữ liệu. Dữ liệu của bạn vẫn được giữ nguyên.';
+
+  @override
+  String get pausedAllowAgain => 'Cho phép lại';
+
+  @override
+  String get pausedExport => 'Xuất dữ liệu';
+
+  @override
+  String get quickActionExpense => 'Ghi khoản chi';
+
+  @override
+  String get quickActionIncome => 'Ghi khoản thu';
 }

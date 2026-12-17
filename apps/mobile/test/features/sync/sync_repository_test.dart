@@ -76,8 +76,10 @@ void main() {
     expect(api.sent?['operations'][0]['body']['tagIds'], isEmpty);
     expect(logger.messages, isEmpty);
 
+    // The queue is read once and kept in memory; a restart reads the vault.
     vault.value = 'secret-note 150000';
-    expect(await repository.read(), isEmpty);
+    final restarted = SyncRepositoryImpl(api, vault, logger);
+    expect(await restarted.read(), isEmpty);
     expect(logger.messages.single, 'sync queue unreadable null');
     expect(logger.messages.single.contains('secret-note'), isFalse);
     expect(logger.messages.single.contains('150000'), isFalse);

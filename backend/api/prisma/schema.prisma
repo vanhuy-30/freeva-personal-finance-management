@@ -156,7 +156,12 @@ model User {
   autoSuggestEnabled         Boolean   @default(true)
   /// WA-P7-E01: set by staff. A locked account has no sessions and cannot sign in; data is kept.
   lockedAt                   DateTime? @db.Timestamptz
+  /// BE-P6-005: set while the person has withdrawn consent for core processing. Data is kept but not used.
+  consentPausedAt            DateTime? @db.Timestamptz
+  /// BE-P6-005: when the 30-day notice before deleting a long-paused account was emailed; cleared on allowing again.
+  pausedWarnedAt             DateTime? @db.Timestamptz
 
+  consents        UserConsent[]
   oauthIdentities OAuthIdentity[]
   authTokens      AuthToken[]
   sessions        AuthSession[]
@@ -894,9 +899,10 @@ model PersonalDebt {
   currencyCode        String                @db.Char(3)
   principalMinor      BigInt
   outstandingMinor    BigInt
-  accountId           String                @db.Uuid
+  /// Null when the debt was already there before using the app: no wallet moved.
+  accountId           String?               @db.Uuid
   /// Leg clientId of the transaction that moved the money out of / into the wallet.
-  transactionClientId String                @db.Uuid
+  transactionClientId String?               @db.Uuid
   occurredOn          DateTime              @db.Date
   dueDate             DateTime?             @db.Date
   note                String?               @db.VarChar(500)
@@ -906,7 +912,7 @@ model PersonalDebt {
   updatedAt           DateTime              @updatedAt @db.Timestamptz
 
   user     User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
-  account  FinancialAccount      @relation(fields: [accountId], references: [id])
+  account  FinancialAccount?     @relation(fields: [accountId], references: [id])
   currency Currency              @relation(fields: [currencyCode], references: [code])
   payments PersonalDebtPayment[]
 
@@ -919,15 +925,16 @@ model PersonalDebtPayment {
   debtId              String   @db.Uuid
   userId              String   @db.Uuid
   clientId            String   @db.Uuid
-  accountId           String   @db.Uuid
+  /// Null when the payment is only recorded: no wallet moved.
+  accountId           String?  @db.Uuid
   amountMinor         BigInt
-  transactionClientId String   @db.Uuid
+  transactionClientId String?  @db.Uuid
   paidOn              DateTime @db.Date
   createdAt           DateTime @default(now()) @db.Timestamptz
 
-  debt    PersonalDebt     @relation(fields: [debtId], references: [id], onDelete: Cascade)
-  user    User             @relation(fields: [userId], references: [id], onDelete: Cascade)
-  account FinancialAccount @relation(fields: [accountId], references: [id])
+  debt    PersonalDebt      @relation(fields: [debtId], references: [id], onDelete: Cascade)
+  user    User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  account FinancialAccount? @relation(fields: [accountId], references: [id])
 
   @@unique([userId, clientId])
   @@index([debtId, paidOn])
@@ -1161,4 +1168,31 @@ model StaffSession {
 
   @@index([staffId, createdAt])
   @@index([expiresAt])
+}
+
+enum ConsentPurpose {
+  core
+  auto_suggest
+  diagnostics
+}
+
+enum ConsentSource {
+  first
+  settings
+  reconsent
+}
+
+/// BE-P6-005: append-only history of consent per purpose. The latest row per purpose is the current answer.
+model UserConsent {
+  id        String         @id @default(uuid()) @db.Uuid
+  userId    String         @db.Uuid
+  purpose   ConsentPurpose
+  granted   Boolean
+  version   String         @db.VarChar(20)
+  source    ConsentSource
+  createdAt DateTime       @default(now()) @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, purpose, createdAt])
 }

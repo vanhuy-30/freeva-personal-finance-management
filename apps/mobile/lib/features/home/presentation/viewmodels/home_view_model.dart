@@ -47,8 +47,19 @@ abstract class HomeViewModel extends ChangeNotifier {
 
   /// ✕ on the "Bắt đầu nào" card, kept on this phone.
   bool get checklistHidden => false;
+
+  /// The second row of quick actions is open, kept on this phone.
+  bool get quickActionsExpanded => false;
+
+  /// Goals picked at onboarding (`OnboardingGoal` names).
+  Set<String> get onboardingGoals => const {};
+
+  /// Checklist steps answered "Không có", kept on this phone.
+  Set<String> get checklistSkipped => const {};
   Future<void> skipPinStep() async {}
+  Future<void> skipChecklistStep(String step) async {}
   Future<void> hideChecklist() async {}
+  Future<void> setQuickActionsExpanded(bool value) async {}
 
   /// Whether the user picked "Quản lý thu nhập và chi tiêu": the daily log
   /// reminder is offered after the first transaction.
@@ -66,6 +77,9 @@ abstract class HomeViewModel extends ChangeNotifier {
 
   /// Transactions recorded on this device that are still waiting to sync.
   List<SyncQueueItem> get pending;
+
+  /// The last load failed for lack of network (not another error).
+  bool get loadFailedOffline => false;
   Future<void> load();
   Future<void> toggleBalances();
 
@@ -113,6 +127,8 @@ class DefaultHomeViewModel extends HomeViewModel {
   @override
   HomeStatus status = HomeStatus.loading;
   @override
+  bool loadFailedOffline = false;
+  @override
   OverviewData? data;
 
   @override
@@ -144,6 +160,18 @@ class DefaultHomeViewModel extends HomeViewModel {
   Future<void> skipPinStep() => _settings.skipPinStep();
   @override
   Future<void> hideChecklist() => _settings.hideChecklist();
+  @override
+  bool get quickActionsExpanded => _settings.quickActionsExpanded;
+  @override
+  Set<String> get onboardingGoals => {...?_profile.saved?.goals};
+  @override
+  Set<String> get checklistSkipped => _settings.checklistSkipped;
+  @override
+  Future<void> skipChecklistStep(String step) =>
+      _settings.skipChecklistStep(step);
+  @override
+  Future<void> setQuickActionsExpanded(bool value) =>
+      _settings.setQuickActionsExpanded(value);
   @override
   DateTime get today => _clock();
   @override
@@ -197,10 +225,12 @@ class DefaultHomeViewModel extends HomeViewModel {
     result.fold(
       (failure) {
         if (failure.code == AuthError.expired) _auth.sessionExpired();
+        loadFailedOffline = failure.code == AuthError.network;
         status = data == null ? HomeStatus.error : HomeStatus.offline;
       },
       (value) {
         data = value;
+        loadFailedOffline = false;
         status = HomeStatus.ready;
       },
     );

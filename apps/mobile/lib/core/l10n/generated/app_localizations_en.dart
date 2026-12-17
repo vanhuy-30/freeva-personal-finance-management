@@ -54,6 +54,20 @@ class SEn extends S {
       'Unable to connect. Check your connection and retry.';
 
   @override
+  String get authOfflineRequired => 'Connect to the internet to unlock';
+
+  @override
+  String authPendingChanges(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes haven\'t been sent. Sign in again to send them.',
+      one: '1 change hasn\'t been sent. Sign in again to send it.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get authStorageError => 'Secure storage is unavailable. Please retry.';
 
   @override
@@ -560,7 +574,7 @@ class SEn extends S {
   String get tosTitle => 'Terms of use';
 
   @override
-  String get privacyTitle => 'Privacy policy';
+  String get privacyTitle => 'Privacy';
 
   @override
   String get legalLoadFailed => 'Could not load this text. Try again later.';
@@ -702,6 +716,12 @@ class SEn extends S {
 
   @override
   String get homeQuickInvestments => 'Investments';
+
+  @override
+  String get homeQuickMore => 'Show more';
+
+  @override
+  String get homeQuickLess => 'Show less';
 
   @override
   String get homeSpendOther => 'Other';
@@ -1346,7 +1366,7 @@ class SEn extends S {
 
   @override
   String get creditDebtHelp =>
-      'Enter the total you owe on the card. If a closed statement is still unpaid, enter it in the field below so Freeva shows the amount to pay and lowers it as you pay the card.';
+      'Enter the total you owe on the card. If a closed statement is still unpaid, enter it in the field above so Freeva shows the amount to pay and lowers it as you pay the card.';
 
   @override
   String get creditStatementDue => 'Closed statement still to pay';
@@ -3039,12 +3059,12 @@ class SEn extends S {
   String get authSocialSoon => 'Coming soon';
 
   @override
-  String get authAppleEmailInUse =>
+  String get authSocialEmailInUse =>
       'This email already has a Freeva account. Sign in with your email and password.';
 
   @override
-  String get authAppleNoAccount =>
-      'This Apple ID has no Freeva account yet. Tap Continue with Apple to create one.';
+  String get authSocialNoAccount =>
+      'No Freeva account for this sign-in yet. Tap the same button again to create one.';
 
   @override
   String get passwordWeak => 'Not enough yet';
@@ -3348,7 +3368,7 @@ class SEn extends S {
   String get checklistTitle => 'Let’s get started';
 
   @override
-  String get checklistWallet => 'Add your first wallet';
+  String get checklistWallet => 'Add your wallets';
 
   @override
   String get checklistAddWallet => 'Add wallet';
@@ -3364,6 +3384,21 @@ class SEn extends S {
 
   @override
   String get checklistLater => 'Later';
+
+  @override
+  String get checklistDebt => 'Record debts you have';
+
+  @override
+  String get checklistAssets => 'Add assets you own';
+
+  @override
+  String get checklistBudget => 'Set a monthly budget';
+
+  @override
+  String get checklistGoal => 'Set a saving goal';
+
+  @override
+  String get checklistNone => 'None';
 
   @override
   String get checklistHide => 'Hide this card';
@@ -3645,7 +3680,7 @@ class SEn extends S {
   }
 
   @override
-  String get meLegal => 'Terms and privacy';
+  String get meLegal => 'Terms and policies';
 
   @override
   String meNotifyOnCount(Object count) {
@@ -3787,6 +3822,24 @@ class SEn extends S {
   @override
   String homeOfflineDetail(Object time) {
     return 'Figures as of $time. You can still record spending.';
+  }
+
+  @override
+  String get offlineNoticeTitle => 'No connection';
+
+  @override
+  String get offlineNoticeBody =>
+      'You can still record transactions. Freeva will send them when you\'re back online.';
+
+  @override
+  String offlinePendingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes waiting to send',
+      one: '1 change waiting to send',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -4629,6 +4682,42 @@ class SEn extends S {
   String debtOutOf(String date, String wallet) {
     return '$date · from $wallet';
   }
+
+  @override
+  String get debtExistingHint =>
+      'No wallet changes, not counted in income or spending.';
+
+  @override
+  String get debtRecordOnly => 'Record only';
+
+  @override
+  String get debtRecordOnlyLentHint => 'Not added to a wallet';
+
+  @override
+  String get debtRecordOnlyBorrowedHint => 'Not taken from a wallet';
+
+  @override
+  String debtRecordOnlyLentNote(String name) {
+    return '$name paid earlier, not added to a wallet.';
+  }
+
+  @override
+  String debtRecordOnlyBorrowedNote(String name) {
+    return 'You paid $name earlier, not taken from a wallet.';
+  }
+
+  @override
+  String debtHistoryExisting(String date) {
+    return '$date · from before';
+  }
+
+  @override
+  String debtHistoryRecordOnly(String date) {
+    return '$date · recorded only';
+  }
+
+  @override
+  String get debtCurrency => 'Currency';
 
   @override
   String get debtRecordReceived => 'Record money back';
@@ -6668,4 +6757,205 @@ class SEn extends S {
   @override
   String get authLinkExpiredBody =>
       'A password reset link works once and for 30 minutes. Request a new one.';
+
+  @override
+  String get setupWalletsTitle => 'Your wallets';
+
+  @override
+  String get setupWalletsHeading => 'Set up wallets and accounts';
+
+  @override
+  String get setupWalletsPickType => 'Pick a wallet type';
+
+  @override
+  String get setupWalletsAddMore => 'Add another wallet';
+
+  @override
+  String get setupWalletsNeedOne => 'Add at least one wallet to continue.';
+
+  @override
+  String get setupWalletsDone => 'Done';
+
+  @override
+  String setupWalletsTotal(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count wallets',
+      one: '1 wallet',
+    );
+    return '$_temp0 in total';
+  }
+
+  @override
+  String get importOfferTitle => 'Bring in records from your old app or notes';
+
+  @override
+  String get importOfferBody =>
+      'Keep your spending history; wallet balances stay as you just entered them.';
+
+  @override
+  String get importOfferOther => 'Spreadsheets, other notes';
+
+  @override
+  String get importOfferOtherHint => 'Save as a CSV file';
+
+  @override
+  String get importOfferFileHeading => 'The file needs';
+
+  @override
+  String importOfferRuleCsv(String rows) {
+    return 'A CSV file, up to $rows rows at a time';
+  }
+
+  @override
+  String get importOfferRuleColumns => 'A date and an amount on each row';
+
+  @override
+  String get importOfferRuleOptional => 'Type, category, wallet: optional';
+
+  @override
+  String get importOfferRuleDuplicates => 'Items already here are skipped';
+
+  @override
+  String get importOfferStart => 'Import data';
+
+  @override
+  String get importOfferSkip => 'Skip';
+
+  @override
+  String get consentTitle => 'Your personal data';
+
+  @override
+  String get consentSubtitle => 'The data we use';
+
+  @override
+  String get consentFinancialTitle => 'Financial data';
+
+  @override
+  String get consentNecessary => 'Necessary';
+
+  @override
+  String get consentFinancialBody =>
+      'To record your spending, work out balances, budgets and reports for you. Never sold, no ads.';
+
+  @override
+  String get consentOptionalHeader => 'Optional';
+
+  @override
+  String get consentSmartTitle => 'Smart suggestions';
+
+  @override
+  String get consentSmartSubtitle => 'Remembers shops, forecasts spending';
+
+  @override
+  String get consentImproveTitle => 'Improve the app';
+
+  @override
+  String get consentImproveSubtitle => 'Send anonymous crash reports';
+
+  @override
+  String get consentReadPolicy => 'Read the privacy policy';
+
+  @override
+  String get consentLegalBasis =>
+      'Under the 2025 Personal Data Protection Law and Decree 356/2025/ND-CP';
+
+  @override
+  String get consentWithdrawHint => 'You can withdraw this in Me → Privacy';
+
+  @override
+  String get consentAgree => 'Agree and continue';
+
+  @override
+  String get consentDecline => 'I don\'t agree';
+
+  @override
+  String get consentDeclineTitle => 'Not agreeing?';
+
+  @override
+  String get consentDeclineBody => 'Freeva needs your financial data to work.';
+
+  @override
+  String get consentReview => 'Review';
+
+  @override
+  String get consentSignOut => 'Sign out';
+
+  @override
+  String get consentDeleteAccount => 'Delete account';
+
+  @override
+  String get consentSaveError => 'Could not save. Please try again.';
+
+  @override
+  String get consentLoadErrorTitle => 'Could not load';
+
+  @override
+  String get consentLoadErrorBody => 'Check your connection and try again.';
+
+  @override
+  String get privacyGroupAllow => 'Allowed';
+
+  @override
+  String privacyAgreedOn(String date) {
+    return 'Agreed $date';
+  }
+
+  @override
+  String privacySwitchedOnSince(String date) {
+    return 'On since $date';
+  }
+
+  @override
+  String get privacySwitchedOff => 'Off';
+
+  @override
+  String get privacyGroupData => 'Your data';
+
+  @override
+  String get privacyPolicy => 'Privacy policy';
+
+  @override
+  String get privacyStop => 'Stop allowing data processing';
+
+  @override
+  String privacySwitchedOffToast(String name) {
+    return '$name turned off';
+  }
+
+  @override
+  String get privacyForgetLearned => 'Delete learned data';
+
+  @override
+  String get withdrawTitle => 'Stop allowing data processing?';
+
+  @override
+  String get withdrawBody =>
+      'Freeva will stop using your data. Your account and data are kept, and you can allow it again later.';
+
+  @override
+  String get withdrawExportFirst => 'Export data first';
+
+  @override
+  String get withdrawConfirm => 'Stop allowing';
+
+  @override
+  String get pausedTitle => 'Freeva is paused';
+
+  @override
+  String get pausedBody =>
+      'You stopped allowing data processing. Your data is kept as it is.';
+
+  @override
+  String get pausedAllowAgain => 'Allow again';
+
+  @override
+  String get pausedExport => 'Export data';
+
+  @override
+  String get quickActionExpense => 'Add expense';
+
+  @override
+  String get quickActionIncome => 'Add income';
 }

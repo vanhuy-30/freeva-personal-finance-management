@@ -66,6 +66,16 @@ class FreevaColors extends ThemeExtension<FreevaColors> {
     required this.tintCyanFg,
     required this.tintGreen,
     required this.tintGreenFg,
+    required this.roleMoney,
+    required this.roleMoneyBg,
+    required this.rolePlan,
+    required this.rolePlanBg,
+    required this.roleInvest,
+    required this.roleInvestBg,
+    required this.roleNeutral,
+    required this.roleNeutralBg,
+    required this.roleProgress,
+    required this.roleProgressSoft,
     required this.buttonPrimaryBg,
     required this.buttonPrimaryBgPressed,
     required this.buttonPrimaryFg,
@@ -169,6 +179,16 @@ class FreevaColors extends ThemeExtension<FreevaColors> {
   final Color tintCyanFg;
   final Color tintGreen;
   final Color tintGreenFg;
+  final Color roleMoney;
+  final Color roleMoneyBg;
+  final Color rolePlan;
+  final Color rolePlanBg;
+  final Color roleInvest;
+  final Color roleInvestBg;
+  final Color roleNeutral;
+  final Color roleNeutralBg;
+  final Color roleProgress;
+  final Color roleProgressSoft;
   final Color buttonPrimaryBg;
   final Color buttonPrimaryBgPressed;
   final Color buttonPrimaryFg;
@@ -272,6 +292,16 @@ class FreevaColors extends ThemeExtension<FreevaColors> {
     tintCyanFg: Color(0xFF2A7FAE),
     tintGreen: Color(0xFFE9F5F0),
     tintGreenFg: Color(0xFF23795A),
+    roleMoney: Color(0xFF3F67D1),
+    roleMoneyBg: Color(0xFFEEF2FD),
+    rolePlan: Color(0xFF7048B8),
+    rolePlanBg: Color(0xFFF4F0FB),
+    roleInvest: Color(0xFF2A7FAE),
+    roleInvestBg: Color(0xFFEDF7FD),
+    roleNeutral: Color(0xFF3D4460),
+    roleNeutralBg: Color(0xFFF4F6FB),
+    roleProgress: Color(0xFF3F67D1),
+    roleProgressSoft: Color(0xFF99B2F2),
     buttonPrimaryBg: Color(0xFF3F67D1),
     buttonPrimaryBgPressed: Color(0xFF3352AA),
     buttonPrimaryFg: Color(0xFFFFFFFF),
@@ -313,8 +343,8 @@ class FreevaColors extends ThemeExtension<FreevaColors> {
     toastAction: Color(0xFF99B2F2),
     balanceCardBg: Color(0xFFECEFFA),
     balanceCardFg: Color(0xFF3D4460),
-    balanceCardWashTopRight: Color(0x8084CEEB),
-    balanceCardWashBottomLeft: Color(0x388860D0),
+    balanceCardWashTopRight: Color(0x5C84CEEB),
+    balanceCardWashBottomLeft: Color(0x248860D0),
   );
 
   static const FreevaColors dark = FreevaColors(
@@ -376,6 +406,16 @@ class FreevaColors extends ThemeExtension<FreevaColors> {
     tintCyanFg: Color(0xFF84CEEB),
     tintGreen: Color(0xFF1D3A33),
     tintGreenFg: Color(0xFF7FD8B4),
+    roleMoney: Color(0xFF99B2F2),
+    roleMoneyBg: Color(0xFF232842),
+    rolePlan: Color(0xFFB59BE2),
+    rolePlanBg: Color(0xFF232842),
+    roleInvest: Color(0xFF84CEEB),
+    roleInvestBg: Color(0xFF232842),
+    roleNeutral: Color(0xFFC9CEDD),
+    roleNeutralBg: Color(0xFF232842),
+    roleProgress: Color(0xFF99B2F2),
+    roleProgressSoft: Color(0xFF3352AA),
     buttonPrimaryBg: Color(0xFF3F67D1),
     buttonPrimaryBgPressed: Color(0xFF3352AA),
     buttonPrimaryFg: Color(0xFFFFFFFF),
@@ -481,6 +521,16 @@ class FreevaColors extends ThemeExtension<FreevaColors> {
     Color? tintCyanFg,
     Color? tintGreen,
     Color? tintGreenFg,
+    Color? roleMoney,
+    Color? roleMoneyBg,
+    Color? rolePlan,
+    Color? rolePlanBg,
+    Color? roleInvest,
+    Color? roleInvestBg,
+    Color? roleNeutral,
+    Color? roleNeutralBg,
+    Color? roleProgress,
+    Color? roleProgressSoft,
     Color? buttonPrimaryBg,
     Color? buttonPrimaryBgPressed,
     Color? buttonPrimaryFg,
@@ -584,6 +634,16 @@ class FreevaColors extends ThemeExtension<FreevaColors> {
       tintCyanFg: tintCyanFg ?? this.tintCyanFg,
       tintGreen: tintGreen ?? this.tintGreen,
       tintGreenFg: tintGreenFg ?? this.tintGreenFg,
+      roleMoney: roleMoney ?? this.roleMoney,
+      roleMoneyBg: roleMoneyBg ?? this.roleMoneyBg,
+      rolePlan: rolePlan ?? this.rolePlan,
+      rolePlanBg: rolePlanBg ?? this.rolePlanBg,
+      roleInvest: roleInvest ?? this.roleInvest,
+      roleInvestBg: roleInvestBg ?? this.roleInvestBg,
+      roleNeutral: roleNeutral ?? this.roleNeutral,
+      roleNeutralBg: roleNeutralBg ?? this.roleNeutralBg,
+      roleProgress: roleProgress ?? this.roleProgress,
+      roleProgressSoft: roleProgressSoft ?? this.roleProgressSoft,
       buttonPrimaryBg: buttonPrimaryBg ?? this.buttonPrimaryBg,
       buttonPrimaryBgPressed: buttonPrimaryBgPressed ?? this.buttonPrimaryBgPressed,
       buttonPrimaryFg: buttonPrimaryFg ?? this.buttonPrimaryFg,
@@ -692,6 +752,16 @@ class FreevaColors extends ThemeExtension<FreevaColors> {
       tintCyanFg: Color.lerp(tintCyanFg, other.tintCyanFg, t)!,
       tintGreen: Color.lerp(tintGreen, other.tintGreen, t)!,
       tintGreenFg: Color.lerp(tintGreenFg, other.tintGreenFg, t)!,
+      roleMoney: Color.lerp(roleMoney, other.roleMoney, t)!,
+      roleMoneyBg: Color.lerp(roleMoneyBg, other.roleMoneyBg, t)!,
+      rolePlan: Color.lerp(rolePlan, other.rolePlan, t)!,
+      rolePlanBg: Color.lerp(rolePlanBg, other.rolePlanBg, t)!,
+      roleInvest: Color.lerp(roleInvest, other.roleInvest, t)!,
+      roleInvestBg: Color.lerp(roleInvestBg, other.roleInvestBg, t)!,
+      roleNeutral: Color.lerp(roleNeutral, other.roleNeutral, t)!,
+      roleNeutralBg: Color.lerp(roleNeutralBg, other.roleNeutralBg, t)!,
+      roleProgress: Color.lerp(roleProgress, other.roleProgress, t)!,
+      roleProgressSoft: Color.lerp(roleProgressSoft, other.roleProgressSoft, t)!,
       buttonPrimaryBg: Color.lerp(buttonPrimaryBg, other.buttonPrimaryBg, t)!,
       buttonPrimaryBgPressed: Color.lerp(buttonPrimaryBgPressed, other.buttonPrimaryBgPressed, t)!,
       buttonPrimaryFg: Color.lerp(buttonPrimaryFg, other.buttonPrimaryFg, t)!,

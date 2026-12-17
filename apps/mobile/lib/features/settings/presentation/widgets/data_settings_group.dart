@@ -32,6 +32,12 @@ class DataSettingsGroup extends StatelessWidget {
         ),
         SettingsRow(
           minHeight: rowHeight,
+          icon: LucideIcons.shieldCheck,
+          title: s.privacyTitle,
+          onTap: () => context.push('/me/privacy'),
+        ),
+        SettingsRow(
+          minHeight: rowHeight,
           icon: LucideIcons.circleQuestionMark,
           title: s.meFaq,
           onTap: () => context.push('/help/faq'),

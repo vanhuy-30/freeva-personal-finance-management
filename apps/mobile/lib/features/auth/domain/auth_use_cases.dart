@@ -8,8 +8,16 @@ import '../../server_config/domain/app_limits.dart';
 abstract class AuthUseCases {
   Future<Either<AuthFailure, AuthStage>> restore();
 
+  /// See [AuthRepository.sessionEndedNaturally].
+  bool get sessionEndedNaturally;
+
   /// MOB-P6-006: see [AuthRepository.signInWithApple].
   Future<Either<AuthFailure, bool>> signInWithApple({
+    required bool termsAccepted,
+  });
+
+  /// See [AuthRepository.signInWithGoogle].
+  Future<Either<AuthFailure, bool>> signInWithGoogle({
     required bool termsAccepted,
   });
   Future<Either<AuthFailure, Unit>> submit(
@@ -63,11 +71,18 @@ class DefaultAuthUseCases implements AuthUseCases {
   final AppLimitsSource _limits;
 
   @override
+  bool get sessionEndedNaturally => _repository.sessionEndedNaturally;
+
+  @override
   Future<Either<AuthFailure, AuthStage>> restore() => _repository.restore();
   @override
   Future<Either<AuthFailure, bool>> signInWithApple({
     required bool termsAccepted,
   }) => _repository.signInWithApple(termsAccepted: termsAccepted);
+  @override
+  Future<Either<AuthFailure, bool>> signInWithGoogle({
+    required bool termsAccepted,
+  }) => _repository.signInWithGoogle(termsAccepted: termsAccepted);
   @override
   Future<Either<AuthFailure, Unit>> submit(
     AuthAction action,

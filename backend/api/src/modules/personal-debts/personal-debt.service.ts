@@ -83,7 +83,8 @@ export class PersonalDebtService {
       direction: dto.direction,
       counterparty: dto.counterparty,
       amountMinor: minor(dto.amountMinor),
-      accountId: dto.accountId,
+      accountId: dto.accountId ?? null,
+      currencyCode: dto.currencyCode ?? null,
       occurredOn: dto.occurredOn,
       dueDate: dto.dueDate ?? null,
       note: dto.note ?? null,
@@ -109,6 +110,7 @@ export class PersonalDebtService {
     const result = await this.repository.pay(userId, id, {
       clientId: dto.clientId,
       accountId: dto.accountId ?? null,
+      recordOnly: dto.recordOnly ?? false,
       amountMinor: minor(dto.amountMinor),
       paidOn: dto.paidOn,
     });

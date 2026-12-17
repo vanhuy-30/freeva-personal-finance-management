@@ -17,6 +17,12 @@ void main() {
       decodePreferences(encodePreferences(saved)).onboardingCompleted,
       isTrue,
     );
+    expect(
+      decodePreferences(
+        encodePreferences(const AppPreferences(quickActionsExpanded: true)),
+      ).quickActionsExpanded,
+      isTrue,
+    );
     const hidden = AppPreferences(
       balancesHidden: true,
       sessionAlertsEnabled: false,

@@ -8,7 +8,8 @@ Home và danh sách giao dịch hiện trạng thái sync. Có mạng vẫn gọ
 - Gộp trước khi gửi: sửa bản tạo chưa lên server giữ `clientId`; xóa bản đó thì bỏ khỏi hàng đợi; nhiều lần sửa là một update với version gốc; sửa rồi xóa thành một delete cùng version; xóa rồi khôi phục khi chưa gửi thì bỏ operation.
 - Flush khi vừa mở khóa, app trở lại foreground, hoặc bấm Đồng bộ. `schemaVersion` 1, tối đa 50 operation pending, cũ trước. `applied` và `replayed` xóa khỏi hàng đợi rồi tải lại danh sách và ví. `conflict` giữ mục, không ghi đè; `review` khi số tiền khác. `rejected` giữ mục ở trạng thái failed. Mục server không trả vẫn pending. HTTP 409 schema thì dừng và không xóa hàng đợi. Mạng hoặc unavailable tăng `retryCount`.
 - Gợi ý trùng không chặn tạo và không đưa id vào analytics. Banner chỉ nói có thể đã có giao dịch tương tự.
-- Đăng xuất, quên thiết bị và xóa tài khoản xóa hàng đợi. Khóa PIN không xóa.
+- Đăng xuất, quên thiết bị, xóa tài khoản, phiên bị thu hồi và PIN sai quá giới hạn xóa hàng đợi. Khóa PIN không xóa.
+- **Phiên hết hạn tự nhiên** (đến `expiresAt`, kể cả khi app đang tắt) thì **giữ** hàng đợi, đánh dấu `waiting` và gắn với email chuẩn hóa (trim, chữ thường) của tài khoản, ghi cùng bản hàng đợi (`owner`, `waiting`). Đăng nhập lại **cùng tài khoản** thì gửi tiếp; **tài khoản khác** thì xóa hàng đợi cũ và không gửi gì. Màn Đăng nhập báo "Còn N thay đổi chưa gửi. Đăng nhập lại để gửi." Tài khoản được ghi một lần lúc mở khóa, mở khóa lại không ghi thêm. Cờ "hết hạn tự nhiên" lấy từ `AuthRepository.sessionEndedNaturally`.
 - Ghi thành công trên mạng thì bỏ mục trùng `clientId` hoặc id server, để không gửi lại.
 
 ## Layer, tiền và quyền riêng tư
@@ -25,6 +26,10 @@ Xung đột (H2): mục giữ `server` (id, version, ngày, số tiền, danh m�
 
 - **Cập nhật:** khi `POST /sync` trả 409 (lệch phiên bản) thẻ "Cần cập nhật Freeva" có nút "Cập nhật" mở trang app trên App Store / Play Store (`StoreLauncher`, `url_launcher`, mở ngoài app). Đường dẫn là `--dart-define` `STORE_URL_IOS` / `STORE_URL_ANDROID` (https, kiểm khi khởi động; Android mặc định trang của `com.vanhuy.freeva`). Thiếu đường dẫn cho nền tảng thì ẩn nút, thẻ vẫn hiện. Không mở được thì toast. Chỉ 409 có `error.code = SYNC_SCHEMA_MISMATCH` mới bị coi là lệch phiên bản (`AuthFailure.serverCode`, `MOB-P2-022`); 409 khác giữ hàng đợi nguyên và thử lại ở lần gửi sau. Server chỉ trả 409 cho `/sync` ở đúng mã này (`sync-exception.filter.ts`; xung đột từng giao dịch nằm trong thân 200).
 - **Sửa:** hàng `failed` của Thêm/Sửa với lý do `invalid`, `categoryKind`, `walletMissing` có nút "Sửa" → `/sync/edit/:opId` mở form giao dịch với giá trị đã xếp hàng (`bundleFromQueueItem`, giữ nguyên clientId các chân để server vẫn coi là một giao dịch). Lưu = `TransactionViewModel.saveQueued`: kiểm tra như thường, không gọi server trước, thay hàng tại chỗ qua `enqueue` (giữ `opId`, `createdAt`, `version` của bản Sửa; về `pending`, xoá lý do, `retryCount` 0) rồi gửi ngay. Không tính lại analytics tạo/sửa. Form giữ bản chụp hàng lúc mở nên không đóng khi hàng đã gửi xong. Xoá, khôi phục, `transactionMissing`, `unavailable` không có "Sửa".
+
+## Hiệu năng
+
+`SyncRepositoryImpl` giữ hàng đợi đã giải mã trong bộ nhớ sau lần đọc đầu: các lần đọc, ghi và đọc `owner`/`waiting` sau đó không đọc secure storage hay giải mã JSON; mỗi lần ghi là một lần mã hóa và một lần ghi. Tests sửa vault trực tiếp phải tạo repository mới (như khởi động lại app).
 
 ## Giới hạn
 
@@ -58,4 +63,4 @@ Test: `apps/mobile/test/features/sync/sync_audit_test.dart` cùng các test sync
 | Hàng còn trên máy khi app dậy ở trạng thái đã đăng xuất (tắt app giữa lúc đăng xuất) | **Lỗi, đã sửa**: trước đây không bị xóa và có thể gửi sang tài khoản kế tiếp; nay xóa khi auth đã đọc xong phiên mà vẫn `signedOut` |
 | Khóa PIN không xóa; mở khóa thì flush | Đạt |
 | Số dư chờ sync | Đạt: số dư luôn do server suy ra, mục chờ chỉ hiện như bản nháp có nhãn chờ |
-| Phiên hết hạn (`sessionExpired`) | Giữ nguyên: về `signedOut` nên hàng chưa gửi bị xóa theo hợp đồng đăng xuất |
+| Phiên hết hạn (`sessionExpired`) | Đã đổi (2026-12-17): hết hạn **tự nhiên** giữ hàng đợi cho cùng tài khoản; thu hồi, PIN sai quá giới hạn và mọi đăng xuất vẫn xóa |

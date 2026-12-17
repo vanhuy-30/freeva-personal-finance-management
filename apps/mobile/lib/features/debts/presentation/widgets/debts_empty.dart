@@ -40,10 +40,10 @@ class DebtsEmpty extends StatelessWidget {
                       width: 72,
                       height: 72,
                       decoration: BoxDecoration(
-                        color: c.tintGreen,
+                        color: c.roleMoneyBg,
                         borderRadius: BorderRadius.circular(FreevaRadius.xl),
                       ),
-                      child: Icon(icon, size: 32, color: c.tintGreenFg),
+                      child: Icon(icon, size: 32, color: c.roleMoney),
                     ),
                     const SizedBox(height: 22),
                     Text(

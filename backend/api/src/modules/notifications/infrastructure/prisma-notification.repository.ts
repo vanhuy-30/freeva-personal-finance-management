@@ -201,6 +201,7 @@ export class PrismaNotificationRepository implements NotificationRepository {
 
   async listUsersForEvaluate(): Promise<Array<{ userId: string; timezone: string }>> {
     const users = await this.prisma.user.findMany({
+      where: { consentPausedAt: null },
       select: { id: true, timezone: true },
       orderBy: { id: 'asc' },
     });

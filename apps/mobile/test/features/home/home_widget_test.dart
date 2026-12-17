@@ -125,12 +125,18 @@ void main() {
   testWidgets('first run: greeting, compact balance, checklist, hint', (
     tester,
   ) async {
+    tester.view.physicalSize = const Size(390, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await pump(tester, 'firstRun');
     expect(find.text('Chào Minh'), findsOneWidget);
     expect(find.text('Tổng số dư'), findsOneWidget);
     expect(find.text('Bắt đầu nào'), findsOneWidget);
-    expect(find.text('0/3'), findsOneWidget);
-    expect(find.text('Thêm ví đầu tiên'), findsOneWidget);
+    expect(find.text('0/5'), findsOneWidget);
+    expect(find.text('Thêm các ví của bạn'), findsOneWidget);
+    expect(find.text('Ghi khoản nợ đang có'), findsOneWidget);
+    expect(find.text('Thêm tài sản đang có'), findsOneWidget);
+    expect(find.text('Không có'), findsNWidgets(2));
     expect(find.text('Thêm ví'), findsOneWidget);
     expect(find.text('Ghi ngay'), findsNothing);
     expect(find.text('Khoá app bằng PIN'), findsOneWidget);
@@ -141,15 +147,21 @@ void main() {
     expect(find.text('Thu tháng 10'), findsNothing);
   });
 
-  testWidgets('first run: "Để sau" ticks the PIN step, ✕ hides the card', (
-    tester,
-  ) async {
+  testWidgets('first run: "Để sau" and "Không có" tick their steps, ✕ hides '
+      'the card', (tester) async {
+    tester.view.physicalSize = const Size(390, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     final model = homeState('firstRun');
     await tester.pumpWidget(await homeApp(model));
     await tester.pump();
     await tester.tap(find.text('Để sau'));
     await tester.pump();
-    expect(find.text('1/3'), findsOneWidget);
+    expect(find.text('1/5'), findsOneWidget);
+    await tester.tap(find.text('Không có').first);
+    await tester.pump();
+    expect(model.checklistSkipped, {'debt'});
+    expect(find.text('2/5'), findsOneWidget);
     expect(find.text('Để sau'), findsNothing);
     expect(find.text('Khoá app bằng PIN'), findsOneWidget);
     await tester.tap(find.byTooltip('Ẩn thẻ Bắt đầu nào'));
@@ -200,6 +212,35 @@ void main() {
     await tester.tap(find.text('Thử lại'));
     expect(model.loads, before + 1);
     expect(find.text('Ghi thu'), findsOneWidget);
+  });
+
+  testWidgets('first load with no network: calm offline card, can still log', (
+    tester,
+  ) async {
+    final model = homeState('error')
+      ..loadFailedOffline = true
+      ..pending = [highlands(), highlands()];
+    await tester.pumpWidget(await homeApp(model));
+    await tester.pump();
+    expect(find.text('Không có mạng'), findsOneWidget);
+    expect(
+      find.text('Bạn vẫn có thể ghi giao dịch. Freeva sẽ gửi lại khi có mạng.'),
+      findsOneWidget,
+    );
+    expect(find.text('2 thay đổi đang chờ gửi'), findsOneWidget);
+    expect(find.text('Chưa tải được số dư'), findsNothing);
+    final before = model.loads;
+    await tester.tap(find.text('Thử lại'));
+    expect(model.loads, before + 1);
+    expect(find.text('Ghi thu'), findsOneWidget);
+  });
+
+  testWidgets('offline card shows no count when nothing waits', (tester) async {
+    final model = homeState('error')..loadFailedOffline = true;
+    await tester.pumpWidget(await homeApp(model));
+    await tester.pump();
+    expect(find.text('Không có mạng'), findsOneWidget);
+    expect(find.textContaining('đang chờ gửi'), findsNothing);
   });
 
   testWidgets('the eye toggles hiding', (tester) async {

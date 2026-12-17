@@ -296,6 +296,7 @@ class _InvestmentEditorPageState extends State<InvestmentEditorPage> {
       label: label,
       controller: controller,
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
+      textInputAction: TextInputAction.next,
       inputFormatters: [
         MoneyInputFormatter(minorDigits: digits, locale: locale),
       ],
@@ -440,6 +441,7 @@ class _InvestmentEditorPageState extends State<InvestmentEditorPage> {
       ),
     ];
     return ListView(
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: EdgeInsets.fromLTRB(margin, FreevaSpace.s2, margin, 14),
       children: children,
     );

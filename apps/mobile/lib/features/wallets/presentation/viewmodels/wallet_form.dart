@@ -15,9 +15,10 @@ class WalletForm extends ChangeNotifier {
     required this.clientId,
     required String mainCurrency,
     this.wallet,
+    WalletType? initialType,
   }) {
     final draft = wallet?.draft;
-    type = draft?.type ?? WalletType.bank;
+    type = draft?.type ?? initialType ?? WalletType.bank;
     currency =
         draft?.currency ??
         (currencies.any((c) => c.code == mainCurrency)

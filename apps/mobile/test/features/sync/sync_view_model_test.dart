@@ -313,6 +313,12 @@ class _Repository implements SyncRepository {
   Future<DateTime?> lastSyncedAt() async => stamp;
   @override
   Future<void> markSynced(DateTime at) async => stamp = at;
+  SyncRetention retention = const SyncRetention();
+  @override
+  Future<SyncRetention> readRetention() async => retention;
+  @override
+  Future<void> writeRetention(SyncRetention value) async => retention = value;
+
   @override
   Future<void> clear() async {
     items = const [];

@@ -121,6 +121,11 @@ class HttpAuthApi implements AuthApi {
               when token != null &&
                   _errorCode(response.body) == 'REAUTH_REQUIRED' =>
             AuthError.expired,
+          // MOB-P6-010: processing was paused (consent withdrawn); not a wrong password.
+          403
+              when token != null &&
+                  _errorCode(response.body) == 'CONSENT_WITHDRAWN' =>
+            AuthError.unavailable,
           // Signed in but refused: the current password was wrong.
           403 when token != null => AuthError.credentials,
           // WA-P7-E01: right password, but staff locked the account.

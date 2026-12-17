@@ -55,6 +55,11 @@ services:
         sync: false
       - key: APPLE_SIGN_IN_PRIVATE_KEY_BASE64
         sync: false
+      # Huỷ quyền Google khi xoá tài khoản: client Web (serverClientId của app) và secret của nó. Không commit giá trị thật.
+      - key: GOOGLE_OAUTH_SERVER_CLIENT_ID
+        sync: false
+      - key: GOOGLE_OAUTH_CLIENT_SECRET
+        sync: false
       # INF-P1-001: DSN write key của project Sentry staging. Không commit giá trị thật.
       - key: SENTRY_DSN
         sync: false

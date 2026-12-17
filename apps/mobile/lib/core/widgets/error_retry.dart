@@ -15,6 +15,7 @@ class ErrorRetry extends StatelessWidget {
     required this.message,
     required this.onRetry,
     this.icon = LucideIcons.cloudOff,
+    this.calm = false,
     super.key,
   });
 
@@ -22,6 +23,9 @@ class ErrorRetry extends StatelessWidget {
   final String message;
   final VoidCallback onRetry;
   final IconData icon;
+
+  /// No network is not a fault: info colours instead of danger.
+  final bool calm;
 
   @override
   Widget build(BuildContext context) {
@@ -35,13 +39,13 @@ class ErrorRetry extends StatelessWidget {
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: c.statusDangerBg,
+              color: calm ? c.statusInfoBg : c.statusDangerBg,
               borderRadius: BorderRadius.circular(FreevaRadius.sm),
             ),
             child: Icon(
               icon,
               size: FreevaSize.iconInline,
-              color: c.statusDanger,
+              color: calm ? c.statusInfo : c.statusDanger,
             ),
           ),
           const SizedBox(width: FreevaSpace.s3),

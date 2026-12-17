@@ -33,10 +33,10 @@ class DueSummaryCard extends StatelessWidget {
             width: 32,
             height: 32,
             decoration: BoxDecoration(
-              color: c.tintBlue,
+              color: c.rolePlanBg,
               borderRadius: BorderRadius.circular(FreevaRadius.xs),
             ),
-            child: Icon(LucideIcons.calendar, size: 18, color: c.tintBlueFg),
+            child: Icon(LucideIcons.calendar, size: 18, color: c.rolePlan),
           ),
           const SizedBox(width: 12),
           Expanded(

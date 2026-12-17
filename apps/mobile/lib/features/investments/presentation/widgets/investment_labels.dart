@@ -26,14 +26,7 @@ IconData investmentKindIcon(InvestmentKind kind) => switch (kind) {
 
 /// Tile background and glyph colour of a kind, from the theme tints.
 (Color, Color) investmentKindTint(FreevaColors c, InvestmentKind kind) =>
-    switch (kind) {
-      InvestmentKind.gold => (c.statusWarningBg, c.statusWarning),
-      InvestmentKind.stock => (c.tintBlue, c.tintBlueFg),
-      InvestmentKind.fund => (c.tintViolet, c.tintVioletFg),
-      InvestmentKind.savingsDeposit => (c.tintGreen, c.tintGreenFg),
-      InvestmentKind.realEstate => (c.tintBlue, c.tintBlueFg),
-      InvestmentKind.crypto => (c.bgSubtle, c.textSecondary),
-    };
+    (c.roleInvestBg, c.roleInvest);
 
 /// Slice colour of a kind in the share ring and its legend.
 Color investmentKindColor(FreevaColors c, InvestmentKind kind) =>

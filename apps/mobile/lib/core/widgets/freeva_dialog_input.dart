@@ -86,6 +86,8 @@ class _InputDialogState extends State<_InputDialog> {
               obscureText: widget.obscure,
               revealable: widget.obscure,
               tabular: !widget.obscure,
+              textInputAction: TextInputAction.done,
+              onSubmitted: (text) => Navigator.of(context).pop(text),
             ),
             const SizedBox(height: FreevaSpace.s4),
             Row(

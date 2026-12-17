@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 import 'dart:isolate';
@@ -6,6 +7,7 @@ import 'package:cryptography/cryptography.dart';
 import 'package:dartz/dartz.dart';
 import 'package:injectable/injectable.dart';
 
+import '../../../core/l10n/system_language.dart';
 import '../domain/auth_repository.dart';
 import '../domain/session_notice.dart';
 import 'apple_identity.dart';
@@ -13,6 +15,7 @@ import 'auth_api.dart';
 import 'authorized_api.dart';
 import 'auth_platform.dart';
 import 'device_identity.dart';
+import 'google_identity.dart';
 import '../../server_config/domain/app_limits.dart';
 
 @LazySingleton(as: AuthRepository)
@@ -24,10 +27,51 @@ class AuthRepositoryImpl implements AuthRepository, AuthorizedApi {
     this._limits, {
     @ignoreParam DeviceIdentity? device,
     @ignoreParam AppleIdentity? apple,
-  }) : _device = device ?? const PlatformDeviceIdentity(),
-       _apple = apple ?? const PlatformAppleIdentity();
+    @ignoreParam GoogleIdentity? google,
+    @ignoreParam String Function()? language,
+    @ignoreParam DateTime Function()? clock,
+    @ignoreParam Duration? probeTimeout,
+  }) : _clock = clock ?? DateTime.now,
+       _probeTimeout = probeTimeout ?? offlineProbeTimeout,
+       _device = device ?? const PlatformDeviceIdentity(),
+       _apple = apple ?? const PlatformAppleIdentity(),
+       _google = google ?? const PlatformGoogleIdentity(),
+       _language = language ?? systemLanguage;
+
+  /// How long a phone may unlock without reaching the server, counted from
+  /// the last time the server confirmed the session.
+  static const offlineUnlockWindow = Duration(days: 3);
+
+  /// A clock this far behind the latest time seen is treated as set back.
+  static const clockSkewTolerance = Duration(minutes: 5);
+
+  /// How long the unlock check waits before falling back to offline unlock
+  /// (only when that is allowed; otherwise the normal 45 s applies).
+  static const offlineProbeTimeout = Duration(seconds: 4);
+
+  static const _markPersistGap = Duration(minutes: 15);
+
+  final DateTime Function() _clock;
+  final Duration _probeTimeout;
+
+  /// Last time the server confirmed this session (epoch ms). Memory first:
+  /// it reaches the vault with the next save that happens anyway, so unlock
+  /// and foreground add no storage writes.
+  int? _verifiedAtMs;
+
+  bool _endedNaturally = false;
+  @override
+  bool get sessionEndedNaturally => _endedNaturally;
+
+  /// Latest clock reading seen (epoch ms); never goes down except after a
+  /// server-confirmed check heals it.
+  int _maxSeenMs = 0;
 
   final AppleIdentity _apple;
+  final GoogleIdentity _google;
+
+  /// The phone's language, sent when an account is created.
+  final String Function() _language;
 
   /// Sent with a sign-in so the server keeps one session per phone.
   final DeviceIdentity _device;
@@ -51,23 +95,69 @@ class AuthRepositoryImpl implements AuthRepository, AuthorizedApi {
     }
   }
 
-  Future<void> _save(Map<String, dynamic> record) async {
-    await _vault.write(jsonEncode(record));
-    _record = record;
+  int get _nowMs => _clock().millisecondsSinceEpoch;
+
+  /// Reads the marks from a stored record (restore) into memory.
+  void _adopt(Map<String, dynamic> record) {
+    _verifiedAtMs = record['verifiedAt'] as int?;
+    _maxSeenMs = record['maxSeenAt'] as int? ?? 0;
   }
 
-  Future<void> _clear() async {
+  void _touchClock() {
+    final now = _nowMs;
+    if (now > _maxSeenMs) _maxSeenMs = now;
+  }
+
+  /// The server just confirmed the session: start a fresh window and heal a
+  /// clock that was once set ahead.
+  void _confirmed() {
+    _endedNaturally = false;
+    _verifiedAtMs = _maxSeenMs = _nowMs;
+  }
+
+  /// Offline unlock is allowed only with a recent server check, a live
+  /// session and a clock that did not go back. Memory only, no I/O.
+  bool _offlineUnlockAllowed() {
+    final verified = _verifiedAtMs;
+    final expiresAt = _record?['expiresAt'] as String?;
+    if (verified == null || expiresAt == null) return false;
+    final now = _nowMs;
+    if (now < _maxSeenMs - clockSkewTolerance.inMilliseconds) return false;
+    final effective = now > _maxSeenMs ? now : _maxSeenMs;
+    return effective < DateTime.parse(expiresAt).millisecondsSinceEpoch &&
+        effective - verified <= offlineUnlockWindow.inMilliseconds;
+  }
+
+  Future<void> _save(Map<String, dynamic> record) async {
+    _touchClock();
+    final stamped = {
+      ...record,
+      if (_verifiedAtMs != null) 'verifiedAt': _verifiedAtMs,
+      'maxSeenAt': _maxSeenMs,
+    };
+    await _vault.write(jsonEncode(stamped));
+    _record = stamped;
+  }
+
+  /// Drops the session. [natural] marks one that simply reached its end date;
+  /// [keepFlag] leaves that mark alone (a second call finding nothing left).
+  Future<void> _clear({bool natural = false, bool keepFlag = false}) async {
+    if (!keepFlag) _endedNaturally = natural;
     await _vault.clearSeenSessions();
     _record = null;
+    _verifiedAtMs = null;
+    _maxSeenMs = 0;
     await _vault.clear();
   }
 
   Future<String> _token() async {
     final record = _record;
-    if (record == null ||
-        !DateTime.parse(record['expiresAt'] as String)
-            .isAfter(DateTime.now())) {
-      await _clear();
+    if (record == null) {
+      await _clear(keepFlag: true);
+      throw const AuthFailure(AuthError.expired);
+    }
+    if (!DateTime.parse(record['expiresAt'] as String).isAfter(_clock())) {
+      await _clear(natural: true);
       throw const AuthFailure(AuthError.expired);
     }
     return record['accessToken'] as String;
@@ -78,22 +168,60 @@ class AuthRepositoryImpl implements AuthRepository, AuthorizedApi {
     String path, {
     Map<String, dynamic>? body,
     Map<String, String>? headers,
+    Duration? timeout,
   }) async {
     final token = await _token();
     try {
-      return await _api.request(
+      final call = _api.request(
         method,
         path,
         token: token,
         body: body,
         headers: headers,
       );
+      final result = await (timeout == null
+          ? call
+          : call.timeout(
+              timeout,
+              onTimeout: () => throw const AuthFailure(AuthError.network),
+            ));
+      // Any good answer proves the session is alive; remembered in memory.
+      _verifiedAtMs = _nowMs;
+      return result;
     } on AuthFailure catch (failure) {
       if (failure.code == AuthError.expired &&
           _record?['accessToken'] == token) {
-        await _clear();
+        // A 401 on or after the end date is the session simply running out.
+        final natural = !DateTime.parse(_record!['expiresAt'] as String)
+            .isAfter(_clock());
+        await _clear(natural: natural);
       }
       rethrow;
+    }
+  }
+
+  /// The unlock-time check of the session. A refused (revoked) session still
+  /// signs out. With no network it unlocks only inside the offline window.
+  Future<void> _confirmSession() async {
+    _touchClock();
+    final offlineOk = _offlineUnlockAllowed();
+    try {
+      await _authorized(
+        'GET',
+        'sessions',
+        timeout: offlineOk ? _probeTimeout : null,
+      );
+      final stored = _record?['verifiedAt'] as int?;
+      _confirmed();
+      // Skip the storage write when the stored mark is already about right;
+      // a stale stored mark only shortens the offline window.
+      if (stored == null ||
+          (_verifiedAtMs! - stored).abs() > _markPersistGap.inMilliseconds) {
+        await _save(_record!);
+      }
+    } on AuthFailure catch (failure) {
+      if (failure.code != AuthError.network) rethrow;
+      if (!offlineOk) throw const AuthFailure(AuthError.offlineRequired);
     }
   }
 
@@ -110,39 +238,68 @@ class AuthRepositoryImpl implements AuthRepository, AuthorizedApi {
     final stored = await _vault.read();
     if (stored == null) return AuthStage.signedOut;
     _record = jsonDecode(stored) as Map<String, dynamic>;
+    _adopt(_record!);
+    _touchClock();
     await _token();
     return _record!['pinHash'] == null ? AuthStage.unlocked : AuthStage.locked;
   });
   @override
   Future<Either<AuthFailure, bool>> signInWithApple({
     required bool termsAccepted,
-  }) => _guard(() async {
+  }) => _signInWithProvider('apple', termsAccepted, (nonce) async {
+    final apple = await _apple.credential(nonce);
+    return (
+      apple.idToken,
+      {if (apple.authorizationCode case final code?) 'authorizationCode': code},
+    );
+  });
+
+  @override
+  Future<Either<AuthFailure, bool>> signInWithGoogle({
+    required bool termsAccepted,
+  }) => _signInWithProvider('google', termsAccepted, (nonce) async {
+    final google = await _google.credential(nonce);
+    return (
+      google.idToken,
+      {if (google.serverAuthCode case final code?) 'authorizationCode': code},
+    );
+  });
+
+  /// The shared OAuth flow (BE-P1-003): ask the server for a challenge, let
+  /// [identify] get the provider's ID token for its nonce (plus any extra
+  /// fields for the login body), then trade the token for a session.
+  Future<Either<AuthFailure, bool>> _signInWithProvider(
+    String provider,
+    bool termsAccepted,
+    Future<(String, Map<String, dynamic>)> Function(String nonce) identify,
+  ) => _guard(() async {
     final challenge = await _api.request(
       'POST',
       'auth/oauth/challenges',
-      body: {'provider': 'apple'},
+      body: {'provider': provider},
     );
     final challengeToken = challenge['challengeToken'];
     final nonce = challenge['nonce'];
     if (challengeToken is! String || nonce is! String) {
       throw const AuthFailure(AuthError.unavailable);
     }
-    final apple = await _apple.credential(nonce);
-    final idToken = apple.idToken;
+    final (idToken, extra) = await identify(nonce);
     final device = await _device.describe();
     final result = await _api.request(
       'POST',
       'auth/oauth/login',
       body: {
-        'provider': 'apple',
+        'provider': provider,
         'challengeToken': challengeToken,
         'idToken': idToken,
         if (termsAccepted) 'termsAccepted': true,
+        'locale': _language(),
         if (device != null) 'device': device,
-        if (apple.authorizationCode case final code?) 'authorizationCode': code,
+        ...extra,
       },
     );
     _checkSession(result);
+    _confirmed();
     await _save({
       'accessToken': result['accessToken'],
       'tokenType': result['tokenType'],
@@ -151,7 +308,7 @@ class AuthRepositoryImpl implements AuthRepository, AuthorizedApi {
       'attempts': 0,
       'biometrics': false,
       // Shown (masked) on Cá nhân; may be an Apple relay address.
-      'email': appleTokenEmail(idToken),
+      'email': idTokenEmail(idToken),
     });
     return result['created'] == true;
   });
@@ -182,7 +339,10 @@ class AuthRepositoryImpl implements AuthRepository, AuthorizedApi {
       AuthAction.resetPassword => 'reset-password',
     };
     final body = <String, dynamic>{...fields};
-    if (action == AuthAction.register) body['termsAccepted'] = true;
+    if (action == AuthAction.register) {
+      body['termsAccepted'] = true;
+      body['locale'] = _language();
+    }
     if (action == AuthAction.login) {
       final device = await _device.describe();
       if (device != null) body['device'] = device;
@@ -190,6 +350,7 @@ class AuthRepositoryImpl implements AuthRepository, AuthorizedApi {
     final result = await _api.request('POST', 'auth/$path', body: body);
     if (action == AuthAction.login) {
       _checkSession(result);
+      _confirmed();
       await _save({
         ...result,
         'attempts': 0,
@@ -237,7 +398,7 @@ class AuthRepositoryImpl implements AuthRepository, AuthorizedApi {
   Future<Either<AuthFailure, Unit>> unlockPin(String pin) => _guard(() async {
     await _token();
     await _checkPin(pin);
-    await _authorized('GET', 'sessions');
+    await _confirmSession();
     return unit;
   });
 
@@ -321,7 +482,7 @@ class AuthRepositoryImpl implements AuthRepository, AuthorizedApi {
             !await _biometrics.authenticate(reason)) {
           throw const AuthFailure(AuthError.unavailable);
         }
-        await _authorized('GET', 'sessions');
+        await _confirmSession();
         return unit;
       });
   @override
@@ -509,10 +670,10 @@ Future<String> derivePinHash(String pin, String salt) async {
   return base64Encode(await key.extractBytes());
 }
 
-/// The `email` claim of an Apple ID token, read without checking the
+/// The `email` claim of an Apple or Google ID token, read without checking the
 /// signature (the server already did); null when absent or unreadable. Only
 /// for showing on Cá nhân.
-String? appleTokenEmail(String idToken) {
+String? idTokenEmail(String idToken) {
   try {
     final parts = idToken.split('.');
     if (parts.length != 3) return null;

@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -6,6 +7,7 @@ import 'package:mobile/features/auth/data/auth_platform.dart';
 import 'features/auth/fakes.dart';
 
 import 'package:mobile/core/di/injection.dart';
+import 'package:mobile/core/l10n/system_language.dart';
 import 'package:mobile/core/router/app_router.dart';
 import 'package:mobile/core/config/app_config.dart';
 import 'package:mobile/core/widgets/brand_symbol.dart';
@@ -19,6 +21,10 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUp(() async {
+    // The app starts in the phone's language: these tests read Vietnamese.
+    final phone = systemLocales;
+    systemLocales = () => const [Locale('vi', 'VN')];
+    addTearDown(() => systemLocales = phone);
     FlutterSecureStorage.setMockInitialValues({});
     resetAppRouter();
     await getIt.reset();

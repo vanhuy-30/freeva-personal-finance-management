@@ -171,8 +171,8 @@ class _Hero extends StatelessWidget {
               left: 4,
               child: _FloatingRow(
                 icon: LucideIcons.utensils,
-                tint: c.tintBlue,
-                tintFg: c.tintBlueFg,
+                tint: c.roleNeutralBg,
+                tintFg: c.roleNeutral,
                 title: s.welcomeSampleFood,
                 amount: '−65.000',
                 amountColor: c.textPrimary,
@@ -183,8 +183,8 @@ class _Hero extends StatelessWidget {
               right: 2,
               child: _FloatingRow(
                 icon: LucideIcons.arrowUp,
-                tint: c.tintGreen,
-                tintFg: c.tintGreenFg,
+                tint: c.roleNeutralBg,
+                tintFg: c.roleNeutral,
                 title: s.welcomeSampleSalary,
                 amount: '+18.500.000',
                 amountColor: c.moneyIncome,

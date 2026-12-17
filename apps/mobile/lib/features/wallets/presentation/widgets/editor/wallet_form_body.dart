@@ -121,6 +121,7 @@ class WalletFormBody extends StatelessWidget {
           FreevaTextField(
             label: form.isNew ? s.walletCurrentBalance : s.walletInitialBalance,
             controller: amount,
+            textInputAction: TextInputAction.done,
             hint: '0',
             suffix: MoneyDisplay.symbolFor(form.currency),
             // `signed` would switch iOS to the numbers-and-punctuation

@@ -22,7 +22,7 @@ class DebtRepositoryImpl implements DebtRepository {
     principalMinor: _money(json['principalMinor']),
     outstandingMinor: _money(json['outstandingMinor']),
     paidMinor: _money(json['paidMinor']),
-    accountId: json['accountId'] as String,
+    accountId: json['accountId'] as String?,
     occurredOn: json['occurredOn'] as String,
     dueDate: json['dueDate'] as String?,
     note: json['note'] as String?,
@@ -91,6 +91,7 @@ class DebtRepositoryImpl implements DebtRepository {
       'counterparty': draft.counterparty.trim(),
       'amountMinor': draft.amountMinor.toString(),
       'accountId': draft.accountId,
+      if (draft.accountId == null) 'currencyCode': draft.currencyCode,
       'occurredOn': draft.occurredOn,
       if (draft.dueDate != null) 'dueDate': draft.dueDate,
       if (draft.note != null && draft.note!.trim().isNotEmpty)
@@ -126,7 +127,7 @@ class DebtRepositoryImpl implements DebtRepository {
             final e = raw as Map<String, dynamic>;
             return DebtPayment(
               id: e['id'] as String,
-              accountId: e['accountId'] as String,
+              accountId: e['accountId'] as String?,
               amountMinor: _money(e['amountMinor']),
               paidOn: e['paidOn'] as String,
             );
@@ -145,7 +146,10 @@ class DebtRepositoryImpl implements DebtRepository {
     body: {
       'clientId': repay.clientId,
       'amountMinor': repay.amountMinor.toString(),
-      'accountId': repay.accountId,
+      if (repay.recordOnly)
+        'recordOnly': true
+      else
+        'accountId': repay.accountId,
       'paidOn': repay.paidOn,
     },
   );

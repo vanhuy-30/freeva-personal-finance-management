@@ -77,7 +77,10 @@ class SettingsRow extends StatelessWidget {
     final fg = destructive ? c.statusDanger : c.textPrimary;
     final (tileBg, tileFg) = destructive
         ? (c.statusDangerBg, fg)
-        : tint ?? (accent ? (c.tintBlue, c.tintBlueFg) : (c.bgSubtle, fg));
+        : tint ??
+              (accent
+                  ? (c.roleMoneyBg, c.roleMoney)
+                  : (c.roleNeutralBg, c.roleNeutral));
     const gap = SizedBox(width: FreevaSpace.s3);
     return InkWell(
       onTap: onTap,

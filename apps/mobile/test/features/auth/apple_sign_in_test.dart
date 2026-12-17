@@ -1,3 +1,5 @@
+import 'package:mobile/core/l10n/system_language.dart';
+
 import 'dart:convert';
 
 import 'package:dartz/dartz.dart';
@@ -56,6 +58,7 @@ void main() {
           'challengeToken': 'c' * 64,
           'idToken': apple.idTokenValue,
           'termsAccepted': true,
+          'locale': systemLanguage(),
           'device': device,
           'authorizationCode': 'apple-code',
         });
@@ -97,9 +100,9 @@ void main() {
     });
 
     test('the email claim is read for display only', () {
-      expect(appleTokenEmail(token({'email': 'A@B.C'})), 'a@b.c');
-      expect(appleTokenEmail(token({})), isNull);
-      expect(appleTokenEmail('not-a-token'), isNull);
+      expect(idTokenEmail(token({'email': 'A@B.C'})), 'a@b.c');
+      expect(idTokenEmail(token({})), isNull);
+      expect(idTokenEmail('not-a-token'), isNull);
     });
   });
 

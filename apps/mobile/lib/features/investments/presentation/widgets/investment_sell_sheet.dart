@@ -197,6 +197,7 @@ class _SellSheetState extends State<_SellSheet> {
               first: FreevaTextField(
                 label: s.investmentSellQty,
                 controller: quantity,
+                textInputAction: TextInputAction.next,
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
@@ -213,6 +214,7 @@ class _SellSheetState extends State<_SellSheet> {
               second: FreevaTextField(
                 label: s.investmentSellPrice(unit),
                 controller: price,
+                textInputAction: TextInputAction.done,
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),

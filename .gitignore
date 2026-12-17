@@ -79,3 +79,4 @@ apps/mobile/config/dev-*.json
 
 # Claude Code worktrees
 .claude/worktrees/
+.claude/launch.json

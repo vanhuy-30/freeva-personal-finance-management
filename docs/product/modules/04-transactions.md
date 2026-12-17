@@ -8,3 +8,5 @@ Thu, chi, chuyển khoản (hai leg cân bằng). Sửa, sao chép, xóa, khôi 
 Use case ghi chi (P1): [use-cases.md](../use-cases.md) (`PRD-P0-001`).
 
 Could: ảnh hóa đơn, sửa hàng loạt.
+
+Lối tắt từ màn hình chính (`MOB-P6-012`): widget "+ Chi / + Thu" và phím tắt khi nhấn giữ icon mở thẳng màn ghi giao dịch; không hiện số dư hay giao dịch ngoài màn hình.

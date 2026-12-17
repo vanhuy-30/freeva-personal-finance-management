@@ -13,7 +13,7 @@ import '../../domain/budget.dart';
 Color budgetStatusColor(BuildContext context, BudgetStatus status) {
   final c = context.colors;
   return switch (status) {
-    BudgetStatus.healthy => c.data1,
+    BudgetStatus.healthy => c.roleProgress,
     BudgetStatus.warning => FreevaPrimitive.amber500,
     BudgetStatus.critical || BudgetStatus.over => c.statusDanger,
   };

@@ -16,7 +16,7 @@ import '../../../../core/widgets/sheet_amount_field.dart';
 import '../../../auth/domain/auth_repository.dart';
 import '../../../settings/presentation/widgets/balances_hidden_builder.dart';
 import '../../../transactions/presentation/widgets/composer/date_picker_sheet.dart';
-import '../../../transactions/presentation/widgets/composer/wallet_picker_sheet.dart';
+import '../../../investments/presentation/widgets/investment_wallet_list.dart';
 import '../../../wallets/domain/wallet.dart';
 import '../../../wallets/presentation/widgets/editor/form_pair.dart';
 import '../../../wallets/presentation/widgets/wallet_type_icon.dart';
@@ -58,6 +58,10 @@ class _RepaySheet extends StatefulWidget {
 class _RepaySheetState extends State<_RepaySheet> {
   final amount = TextEditingController();
   late String? walletId = _initialWallet();
+
+  /// "Chỉ ghi nhận": settled outside the app, no wallet moves. The default
+  /// for a debt that never had a wallet.
+  late bool recordOnly = widget.debt.accountId == null;
   late String paidOn = widget.model.today;
   bool saving = false;
 
@@ -91,15 +95,31 @@ class _RepaySheetState extends State<_RepaySheet> {
       setState(() => amount.text = formatMoneyText(value, digits, locale));
 
   Future<void> _pickWallet(S s, bool hidden) async {
-    final picked = await showWalletPicker(
-      context,
+    // A sentinel tells "Chỉ ghi nhận" (null) from a dismissed sheet.
+    const none = '\u0000';
+    final picked = await showFreevaSheet<String>(
+      context: context,
       title: debt.lent ? s.debtToWallet : s.debtFromWalletShort,
-      wallets: _wallets,
-      selected: walletId,
-      digitsOf: model.digitsOf,
-      hideBalances: hidden,
+      builder: (sheet) => Padding(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+        child: InvestmentWalletList(
+          wallets: _wallets,
+          selected: recordOnly ? null : walletId,
+          digitsOf: model.digitsOf,
+          hidden: hidden,
+          existingTitle: s.debtRecordOnly,
+          existingSubtitle: debt.lent
+              ? s.debtRecordOnlyLentHint
+              : s.debtRecordOnlyBorrowedHint,
+          onChanged: (id) => Navigator.of(sheet).pop(id ?? none),
+        ),
+      ),
     );
-    if (picked != null) setState(() => walletId = picked);
+    if (picked == null || !mounted) return;
+    setState(() {
+      recordOnly = picked == none;
+      if (!recordOnly) walletId = picked;
+    });
   }
 
   Future<void> _pickDate() async {
@@ -114,8 +134,8 @@ class _RepaySheetState extends State<_RepaySheet> {
   Future<void> _save(String locale) async {
     final s = S.of(context);
     final value = _value(locale);
-    final id = walletId;
-    if (value == null || id == null) return;
+    final id = recordOnly ? null : walletId;
+    if (value == null || (!recordOnly && id == null)) return;
     setState(() => saving = true);
     final saved = await model.repay(
       debt,
@@ -151,7 +171,7 @@ class _RepaySheetState extends State<_RepaySheet> {
         value != null &&
         value > BigInt.zero &&
         !tooMuch &&
-        walletId != null &&
+        (recordOnly || walletId != null) &&
         !saving;
     final w = wallet;
     return BalancesHiddenBuilder(
@@ -207,13 +227,17 @@ class _RepaySheetState extends State<_RepaySheet> {
             first: PickerField(
               chevron: false,
               label: debt.lent ? s.debtToWallet : s.debtFromWalletShort,
-              value: w?.draft.name ?? s.recNeedWallet,
-              placeholder: w == null,
-              leading: w == null
+              value: recordOnly
+                  ? s.debtRecordOnly
+                  : (w?.draft.name ?? s.recNeedWallet),
+              placeholder: !recordOnly && w == null,
+              leading: recordOnly || w == null
                   ? FieldIconTile(
-                      icon: LucideIcons.wallet,
-                      background: c.tintCyan,
-                      foreground: c.tintCyanFg,
+                      icon: recordOnly
+                          ? LucideIcons.history
+                          : LucideIcons.wallet,
+                      background: c.roleMoneyBg,
+                      foreground: c.roleMoney,
                     )
                   : WalletTypeIcon(type: w.draft.type, size: 32),
               onTap: () => _pickWallet(s, hidden),
@@ -236,6 +260,10 @@ class _RepaySheetState extends State<_RepaySheet> {
             child: Text(
               tooMuch
                   ? s.debtTooMuch
+                  : recordOnly
+                  ? (debt.lent
+                        ? s.debtRecordOnlyLentNote(debt.counterparty)
+                        : s.debtRecordOnlyBorrowedNote(debt.counterparty))
                   : debt.lent
                   ? s.debtSettleHintLent
                   : s.debtSettleHintBorrowed,

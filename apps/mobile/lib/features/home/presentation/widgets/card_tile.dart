@@ -41,7 +41,7 @@ class CardTile extends StatelessWidget {
     final card = pick(cards);
     final limits = getIt<AppLimitsSource>().requireLimits;
     final color = switch (card.levelWith(limits)) {
-      CreditLevel.normal => c.data1,
+      CreditLevel.normal => c.roleProgress,
       CreditLevel.high => FreevaPrimitive.amber500,
       CreditLevel.critical => FreevaPrimitive.red500,
     };

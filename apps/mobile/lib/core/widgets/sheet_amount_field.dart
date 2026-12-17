@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../money/money_input_formatter.dart';
 import '../theme/theme_context.dart';
 import '../theme/tokens.g.dart';
+import 'keyboard_dismiss.dart';
 
 /// Big centred amount input of a sheet: 40/600 tabular figures, blue caret,
 /// currency symbol after it (GoalMove, BillPaid).
@@ -74,6 +75,7 @@ class SheetAmountField extends StatelessWidget {
                 contentPadding: EdgeInsets.zero,
               ),
               onChanged: (_) => onChanged(),
+              onTapOutside: dismissKeyboard,
             ),
           ),
         ),

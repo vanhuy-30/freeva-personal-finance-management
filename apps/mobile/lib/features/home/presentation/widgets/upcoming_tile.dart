@@ -53,8 +53,8 @@ class UpcomingTile extends StatelessWidget {
           GlanceHeader(
             icon: LucideIcons.receiptText,
             label: s.homeUpcomingTitle,
-            bg: c.statusWarningBg,
-            fg: c.statusWarning,
+            bg: c.rolePlanBg,
+            fg: c.rolePlan,
           ),
           const SizedBox(height: 10),
           Column(

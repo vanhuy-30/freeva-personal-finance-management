@@ -5,7 +5,7 @@ Client Flutter dùng contract `/api/v1` và quyết định email/session ở
 
 ## Luồng
 
-- Splash → auth gate → lần đầu cài là Welcome ("Bắt đầu" → Tạo tài khoản Freeva: Google/Apple "Sắp có", email; hoặc "Đăng nhập"), các lần sau là màn Đăng nhập (email + mật khẩu cùng một màn, "Quên mật khẩu?", Google/Apple, "Đăng ký"). Google/Apple hiện nút nhưng chỉ báo "Sắp có" (OAuth mobile chưa làm).
+- Splash → auth gate → lần đầu cài là Welcome ("Bắt đầu" → Tạo tài khoản Freeva: Google/Apple (đăng nhập thật khi cờ bật, không thì "Sắp có"), email; hoặc "Đăng nhập"), các lần sau là màn Đăng nhập (email + mật khẩu cùng một màn, "Quên mật khẩu?", Google/Apple, "Đăng ký"). Google/Apple hiện nút nhưng chỉ báo "Sắp có" (OAuth mobile chưa làm).
 - Đăng ký email: email, mật khẩu, nhập lại, danh sách điều kiện tự tick, ô đồng ý Điều khoản và Chính sách (`/help/legal` mở được khi chưa đăng nhập). `POST /auth/register` nhận `termsAccepted: true`; backend ghi `User.termsAcceptedAt` và `termsVersion`. Email đã có tài khoản thì backend trả `409 EMAIL_TAKEN` (app báo "Email này đã có tài khoản"; email-step vốn đã cho biết điều này). Đăng ký thành công thì app đăng nhập ngay bằng mật khẩu vừa nhập; gặp lỗi mạng hoặc `EMAIL_TAKEN` (gửi lại sau timeout) app cũng thử đăng nhập một lần, vào được thì đi tiếp. Không giữ mật khẩu trong ViewModel sau bước đó.
 - Sau đăng ký: stage `setup` = Xác nhận email (không bắt buộc, nút "Xong", "Gửi lại") → Mục tiêu → Thói quen → Ngân sách (mỗi câu "Để sau" được; trả lời gửi `PATCH /profile/onboarding`; số ngân sách `PUT /budgets/current` nếu chưa có, không thì giữ trên máy) → Thiết lập tài chính (mỗi loại ví một cái, tạo qua use case ví trực tiếp vì danh sách ví chỉ chạy khi đã mở khoá) → Đặt PIN → Nhập lại PIN → Face ID/vân tay (nếu máy có). Mọi bước có "Để sau". Backend cho login trước verify (ADR 009).
 - "Quên mật khẩu" gửi link; sau khi gửi, màn nói "kiểm tra email". Link trong email mở trang web; nút "Mở Freeva" gọi `freeva://reset-password?token=…` (`MOB-P2-016`). `DeepLinkService` (`app_links`) giữ link trong bộ nhớ đến khi `AuthViewModel.ready`, `AuthLinkHandler` gọi `startReset(token)`. Đang đăng nhập, khóa PIN hoặc ở bước setup thì hỏi xác nhận rồi đăng xuất (đặt lại mật khẩu huỷ mọi phiên; cảnh báo nếu còn thay đổi chưa đồng bộ vì đăng xuất xoá hàng đợi). Trước khi hiện form, app gọi `POST /auth/reset-password/check` (không tiêu thụ token, `BE-P2-021`): token hết hạn, đã dùng hoặc bị thay thì mở ngay màn "Link đã hết hạn" (`AuthStep.resetExpired`, nút "Yêu cầu link mới") thay vì để người dùng gõ mật khẩu rồi mới báo lỗi; không kiểm tra được (mất mạng, server bận, bị giới hạn) thì vẫn mở form và lúc lưu server quyết định. Link sai định dạng báo "Link không hợp lệ"; link hết hạn/đã dùng thì màn mật khẩu mới có nút "Yêu cầu link mới". Link xác nhận email do trang web tự xác nhận, app không xử lý. `AuthLinkParser` nhận sẵn dạng `https://…/reset-password` cho Universal/App Links sau này.
@@ -30,7 +30,37 @@ Bộ đếm được ghi **trước** kiểm tra PIN, không reset bằng restar
 xóa credential local và yêu cầu email/password. PIN đúng reset counter; lỗi mạng kiểm tra
 phiên không bị tính như PIN sai. Bộ nhớ lỗi không cho mở khóa. Cold start không truy cập
 server trước PIN; thiết lập PIN và mọi lần mở khóa đều kiểm tra phiên bằng `GET /sessions`.
-Vì vậy phiên bị revoke không mở được bằng PIN/biometric, nhưng mở khóa hiện cần mạng.
+Vì vậy phiên bị revoke không mở được bằng PIN/biometric.
+
+### Mở khóa khi mất mạng (3 ngày)
+
+Sau khi PIN/biometric đúng, nếu `GET /sessions` lỗi **mạng** thì app vẫn mở khóa khi đủ cả
+ba điều kiện (`AuthRepositoryImpl._offlineUnlockAllowed`, chỉ đọc bộ nhớ, không I/O):
+
+1. Lần server xác nhận phiên gần nhất (`verifiedAt`) cách hiện tại **không quá 3 ngày**.
+2. Hạn tuyệt đối của phiên (`expiresAt`) chưa qua.
+3. Đồng hồ máy không chạy lùi: giờ máy không thấp hơn mốc lớn nhất từng thấy (`maxSeenAt`)
+   quá **5 phút**.
+
+Không đủ điều kiện thì không mở khóa và báo **"Cần kết nối mạng để mở khóa"**
+(`AuthError.offlineRequired`): không tính là sai PIN, không tăng bộ đếm, không xóa gì, bàn
+phím mở lại (nhập lại PIN sau khi có mạng). Face ID bị hủy vẫn im lặng, nhưng lỗi này luôn hiện.
+Record cũ chưa có hai mốc cần mạng một lần, rồi được ghi mốc, không bị đăng xuất.
+
+- `verifiedAt`, `maxSeenAt` nằm trong record phiên (Keychain/Keystore). Chúng đi kèm các lần
+  `_save` sẵn có (mỗi lần thử PIN đã ghi bộ đếm), nên không thêm lần ghi nào ở đường mở khóa; sau
+  mỗi 2xx của API app chỉ nâng `verifiedAt` trong bộ nhớ. Khi kiểm tra mạng thành công, hai mốc
+  đặt lại bằng giờ máy (chữa đồng hồ từng bị chỉnh tiến).
+- Chỉ khi đủ điều kiện offline, kiểm tra phiên dùng timeout **4 giây** rồi mở khóa offline, để
+  mạng chập chờn không treo màn khóa gần 45 giây. Ngoài cửa sổ vẫn dùng timeout 45 giây như cũ.
+- Hết hạn cứng (`_token()` xóa vault) vẫn dùng đồng hồ máy thô như trước. Chỉ điều kiện offline
+  dùng `maxSeenAt`, nên đồng hồ lệch không đăng xuất ai.
+- Sau mở khóa offline, request có mạng đầu tiên nhận 401 nếu phiên đã bị thu hồi và đi theo
+  luồng `sessionExpired` hiện có (đăng xuất, xóa hàng đợi vì không phải hết hạn tự nhiên).
+- Giới hạn: người kiểm soát hoàn toàn đồng hồ (đóng băng giờ máy từ đầu) không bị phát hiện nếu
+  chưa có server làm mốc giờ; cần biết PIN và chỉ thấy hàng đợi chưa gửi vì app chưa lưu dữ liệu
+  tài chính trên máy. `maxSeenAt` chỉ nâng ở lần mở khóa/lưu, không ở mỗi lần vào foreground
+  (tránh ghi Keychain thường xuyên). Cache đọc nếu có sau này phải xem lại ngưỡng 3 ngày.
 
 Biometric là lựa chọn sau khi có PIN; chỉ hiển thị khi phần cứng có enrollment và đã bật
 cho credential đó. Bật cần xác thực hệ điều hành thành công. Dùng `biometricOnly`, không
@@ -51,6 +81,8 @@ runtime instrumentation hoặc rollback secure storage bởi kẻ có quyền h�
 không phát hiện riêng việc thay đổi tập biometric enrollment. `SEC-P1-001` ghi residual này trong [security-test-phase1.md](security-test-phase1.md); không gắn token vào hardware key.
 
 ## Cấu hình và kiểm chứng
+
+Màn khoá: Face ID/vân tay tự mở một lần khi vào màn (nếu đã bật), huỷ thì về bàn phím không báo lỗi; ô trái-dưới bàn phím gọi lại. Nhập đủ 6 số hoặc đang xác thực thì 6 chấm chạy sóng và bàn phím mờ, khoá cho tới khi có kết quả; sai PIN thì chấm xoá và bàn phím mở lại.
 
 Xem [mobile README](../../apps/mobile/README.md#auth--mob-p1-001). Unit/widget tests kiểm tra
 contract transport, validation, PIN/restart/expiry, opt-in/cancel biometric, revoke/logout,

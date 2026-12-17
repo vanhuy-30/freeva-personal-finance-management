@@ -21,21 +21,11 @@ class NameAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final tints = [
-      (c.tintBlue, c.tintBlueFg),
-      (c.tintViolet, c.tintVioletFg),
-      (c.tintCyan, c.tintCyanFg),
-      (c.tintGreen, c.tintGreenFg),
-    ];
     final trimmed = name.trim();
     // Vietnamese names end with the given name: "Chị Lan" → L.
     final last = trimmed.split(RegExp(r'\s+')).last;
     final letter = last.isEmpty ? '?' : last.characters.first.toUpperCase();
-    final hash = trimmed.codeUnits.fold<int>(
-      0,
-      (a, b) => (a * 31 + b) & 0xffff,
-    );
-    final (bg, fg) = tints[hash % tints.length];
+    final (bg, fg) = (c.roleMoneyBg, c.roleMoney);
     return ExcludeSemantics(
       child: Container(
         width: size,
@@ -221,13 +211,13 @@ class DebtHistoryRow extends StatelessWidget {
                 width: 36,
                 height: 36,
                 decoration: BoxDecoration(
-                  color: incoming ? c.tintGreen : c.bgSubtle,
+                  color: incoming ? c.roleMoneyBg : c.roleNeutralBg,
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
                   icon,
                   size: 18,
-                  color: incoming ? c.tintGreenFg : c.textOnWash,
+                  color: incoming ? c.roleMoney : c.roleNeutral,
                 ),
               ),
               const SizedBox(width: 12),

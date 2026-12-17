@@ -7,45 +7,135 @@ import '../../../../core/theme/theme_context.dart';
 import '../../../../core/theme/tokens.g.dart';
 import '../../../../core/widgets/press_scale.dart';
 
-/// Four quick actions: Ghi thu · Chuyển ví · Ví của tôi · Đầu tư.
+/// Four quick actions: Ghi thu · Chuyển tiền · Ví của tôi · Đầu tư. The
+/// chip under them opens a second row (Vay và nợ · Mục tiêu · Ngân sách ·
+/// Tài sản ròng); closed by default, kept open on this phone once opened.
 /// Always usable, even while the overview is loading or failed.
-class QuickActions extends StatelessWidget {
-  const QuickActions({super.key});
+class QuickActions extends StatefulWidget {
+  const QuickActions({
+    required this.expanded,
+    required this.onExpandedChanged,
+    super.key,
+  });
+
+  final bool expanded;
+  final ValueChanged<bool> onExpandedChanged;
+
+  @override
+  State<QuickActions> createState() => _QuickActionsState();
+}
+
+class _QuickActionsState extends State<QuickActions> {
+  late bool expanded = widget.expanded;
+
+  void _toggle() {
+    setState(() => expanded = !expanded);
+    widget.onExpandedChanged(expanded);
+  }
 
   @override
   Widget build(BuildContext context) {
     final s = S.of(context);
     final c = context.colors;
-    const gap = SizedBox(width: FreevaSpace.s2);
-    return Row(
+    Widget row(List<_Action> actions) => Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _Action(
-          icon: LucideIcons.arrowDownToLine,
-          color: c.tintGreenFg,
-          label: s.homeQuickIncome,
-          onTap: () => context.push('/record?type=income'),
-        ),
-        gap,
-        _Action(
-          icon: LucideIcons.arrowRightLeft,
-          color: c.tintBlueFg,
-          label: s.homeQuickTransfer,
-          onTap: () => context.push('/record?type=transfer'),
-        ),
-        gap,
-        _Action(
-          icon: LucideIcons.walletMinimal,
-          color: c.tintVioletFg,
-          label: s.homeQuickWallets,
-          onTap: () => context.push('/wallets'),
-        ),
-        gap,
-        _Action(
-          icon: LucideIcons.trendingUp,
-          color: c.tintCyanFg,
-          label: s.homeQuickInvestments,
-          onTap: () => context.push('/me/investments'),
+        for (var i = 0; i < actions.length; i++) ...[
+          if (i > 0) const SizedBox(width: FreevaSpace.s2),
+          actions[i],
+        ],
+      ],
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        row([
+          _Action(
+            icon: LucideIcons.arrowDownToLine,
+            color: c.roleMoney,
+            label: s.homeQuickIncome,
+            onTap: () => context.push('/record?type=income'),
+          ),
+          _Action(
+            icon: LucideIcons.arrowRightLeft,
+            color: c.roleMoney,
+            label: s.homeQuickTransfer,
+            onTap: () => context.push('/record?type=transfer'),
+          ),
+          _Action(
+            icon: LucideIcons.walletMinimal,
+            color: c.roleMoney,
+            label: s.homeQuickWallets,
+            onTap: () => context.push('/wallets'),
+          ),
+          _Action(
+            icon: LucideIcons.trendingUp,
+            color: c.roleInvest,
+            label: s.homeQuickInvestments,
+            onTap: () => context.push('/me/investments'),
+          ),
+        ]),
+        if (expanded) ...[
+          const SizedBox(height: FreevaSpace.s4),
+          row([
+            _Action(
+              icon: LucideIcons.handCoins,
+              color: c.roleMoney,
+              label: s.meDebts,
+              onTap: () => context.push('/me/debts'),
+            ),
+            _Action(
+              icon: LucideIcons.target,
+              color: c.rolePlan,
+              label: s.meGoals,
+              onTap: () => context.push('/me/goals'),
+            ),
+            _Action(
+              icon: LucideIcons.chartPie,
+              color: c.rolePlan,
+              label: s.meBudgetShort,
+              onTap: () => context.push('/budgets'),
+            ),
+            _Action(
+              icon: LucideIcons.chartLine,
+              color: c.roleMoney,
+              label: s.meNetWorth,
+              onTap: () => context.push('/me/net-worth'),
+            ),
+          ]),
+        ],
+        Center(
+          child: Semantics(
+            button: true,
+            expanded: expanded,
+            label: expanded ? s.homeQuickLess : s.homeQuickMore,
+            excludeSemantics: true,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: _toggle,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  FreevaSpace.s5,
+                  FreevaSpace.s2,
+                  FreevaSpace.s5,
+                  0,
+                ),
+                child: Container(
+                  width: 44,
+                  height: 28,
+                  decoration: BoxDecoration(
+                    color: c.bgSubtle,
+                    borderRadius: BorderRadius.circular(FreevaRadius.full),
+                  ),
+                  child: Icon(
+                    expanded ? LucideIcons.chevronUp : LucideIcons.chevronDown,
+                    size: 16,
+                    color: c.textSecondary,
+                  ),
+                ),
+              ),
+            ),
+          ),
         ),
       ],
     );

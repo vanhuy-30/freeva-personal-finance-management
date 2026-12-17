@@ -22,7 +22,7 @@ Canvas tổ chức **theo khu vực sản phẩm**, không theo đợt làm vi�
 | 09 · Ví và tài sản | Ví, thẻ, khớp số dư, hoàn tiền, trả góp, đầu tư, tài sản ròng | D, M, P, Q |
 | 10 · Danh mục | Danh mục và danh mục con | E |
 | 11 · Mục tiêu, vay nợ, định kỳ | Mục tiêu, người quen, khoản vay, định kỳ và hóa đơn | I, K, L, T |
-| 12 · Cá nhân, dữ liệu, đồng bộ | Cá nhân, xuất/nhập, gợi ý tự động, đồng bộ | G, O, U, H |
+| 12 · Cá nhân, dữ liệu, đồng bộ | Cá nhân, xuất/nhập, gợi ý tự động, đồng bộ, quyền riêng tư và đồng ý | G, O, U, H, V |
 | 13 · Guidelines | IA, truy cập, chuyển động, giọng văn | |
 
 **Tên board** (tiêu đề trên canvas): `<Khối> · <số>. <Tên màn>` rồi tuỳ chọn ` · <trạng thái>`.
@@ -94,6 +94,12 @@ Dọn trùng (2026-11-17): onboarding A3 (ObGoals3, ObIncome, ObSaving, ObBudget
 | **U** Gợi ý tự động | **Chốt** 2026-11-11 | [patterns/R-suggestions-insights.md](patterns/R-suggestions-insights.md) |
 
 Chủ dự án bỏ what-if ("Thử bớt chi") và nút "Không đúng" (2026-11-11).
+
+### Phase 6 (trang 12 của canvas)
+
+| Phần | Trạng thái | Tài liệu |
+|---|---|---|
+| **V** Quyền riêng tư và đồng ý | **Chờ duyệt** 2026-12-16 (4 board + dòng mới ở `MeHome`; chưa code) | [patterns/V-consent.md](patterns/V-consent.md) |
 
 ### Website (trang 14 · Website của canvas)
 

@@ -1,5 +1,6 @@
 import 'features/auth/domain/deep_link_service.dart';
 import 'features/auth/presentation/widgets/auth_link_host.dart';
+import 'features/auth/presentation/widgets/quick_record_shortcuts_host.dart';
 import 'features/profile/presentation/viewmodels/profile_view_model.dart';
 import 'features/settings/presentation/theme_mode.dart';
 import 'features/settings/presentation/viewmodels/settings_view_model.dart';
@@ -34,6 +35,7 @@ import 'core/theme/app_theme.dart';
 import 'core/theme/tokens.g.dart';
 import 'core/app_version/app_version.dart';
 import 'features/investments/presentation/widgets/matured_deposit_listener.dart';
+import 'core/widgets/keyboard_dismiss.dart';
 
 Future<void> main() async {
   await runFreeva(_boot);
@@ -80,8 +82,29 @@ Future<void> _boot() async {
   runApp(const FreevaApp());
 }
 
-class FreevaApp extends StatelessWidget {
+class FreevaApp extends StatefulWidget {
   const FreevaApp({super.key});
+
+  @override
+  State<FreevaApp> createState() => _FreevaAppState();
+}
+
+class _FreevaAppState extends State<FreevaApp> with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeLocales(List<Locale>? locales) =>
+      getIt<ProfileViewModel>().followSystemLanguage();
 
   @override
   Widget build(BuildContext context) {
@@ -97,6 +120,7 @@ class FreevaApp extends StatelessWidget {
                 child: ServerConfigListener(
                   child: AuthLinkHost(
                     navigatorKey: appRouter.routerDelegate.navigatorKey,
+                    router: appRouter,
                     child: MaterialApp.router(
                       debugShowCheckedModeBanner: false,
                       onGenerateTitle: (BuildContext context) =>
@@ -108,7 +132,11 @@ class FreevaApp extends StatelessWidget {
                       builder: (context, child) =>
                           MediaQuery.withClampedTextScaling(
                             maxScaleFactor: FreevaTypography.maxTextScale,
-                            child: ServerConfigBoundary(child: child!),
+                            child: KeyboardDismissOnTap(
+                              child: QuickRecordShortcutsHost(
+                                child: ServerConfigBoundary(child: child!),
+                              ),
+                            ),
                           ),
                       locale: Locale(profile.locale),
                       supportedLocales: S.supportedLocales,

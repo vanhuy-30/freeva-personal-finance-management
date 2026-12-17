@@ -4,6 +4,7 @@ import 'package:mobile/core/theme/lucide_icons.g.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/theme/tokens.g.dart';
 import '../../../../core/widgets/freeva_sheet.dart';
+import '../../../../core/widgets/keyboard_dismiss.dart';
 
 /// One option of [showChoiceSheet].
 class Choice<T> {
@@ -60,6 +61,7 @@ class _ChoicesState<T> extends State<_Choices<T>> {
           Padding(
             padding: const EdgeInsets.only(bottom: FreevaSpace.s2),
             child: TextField(
+              onTapOutside: dismissKeyboard,
               onChanged: (value) => setState(() => query = value.trim()),
               decoration: InputDecoration(
                 hintText: widget.searchHint,

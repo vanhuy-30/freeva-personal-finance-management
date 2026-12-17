@@ -16,7 +16,7 @@ export type PersonalDebtRecord = {
   currencyCode: string;
   principalMinor: bigint;
   outstandingMinor: bigint;
-  accountId: string;
+  accountId: string | null;
   /** Calendar days YYYY-MM-DD. */
   occurredOn: string;
   dueDate: string | null;

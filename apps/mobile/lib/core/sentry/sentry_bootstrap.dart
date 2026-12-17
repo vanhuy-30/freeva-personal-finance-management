@@ -1,5 +1,6 @@
 import 'package:sentry_flutter/sentry_flutter.dart';
 
+import 'diagnostics_gate.dart';
 import 'sentry_scrub.dart';
 
 /// Bật Sentry khi bản build có `SENTRY_DSN`. Không log DSN.
@@ -19,7 +20,9 @@ Future<void> runFreeva(Future<void> Function() boot) async {
       );
       options.sendDefaultPii = false;
       options.tracesSampleRate = 0;
-      options.beforeSend = scrubSentryEvent;
+      // Nothing is sent unless the person agreed to "Cải thiện app".
+      options.beforeSend = (event, hint) =>
+          diagnosticsGate.allowed ? scrubSentryEvent(event, hint) : null;
       options.beforeBreadcrumb = scrubSentryBreadcrumb;
     },
     appRunner: () async {

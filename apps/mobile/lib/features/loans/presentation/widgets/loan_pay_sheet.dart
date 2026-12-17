@@ -232,6 +232,7 @@ class _PaySheetState extends State<_PaySheet> {
               first: FreevaTextField(
                 label: s.loanPrincipalPart,
                 controller: principal,
+                textInputAction: TextInputAction.next,
                 keyboardType: TextInputType.number,
                 inputFormatters: formatters,
                 tabular: true,
@@ -241,6 +242,7 @@ class _PaySheetState extends State<_PaySheet> {
               second: FreevaTextField(
                 label: s.loanInterestPart,
                 controller: interest,
+                textInputAction: TextInputAction.done,
                 keyboardType: TextInputType.number,
                 inputFormatters: formatters,
                 tabular: true,

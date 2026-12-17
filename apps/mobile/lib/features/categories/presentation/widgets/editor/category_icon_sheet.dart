@@ -9,6 +9,7 @@ import '../../../../../core/widgets/freeva_sheet.dart';
 import '../category_badge.dart';
 import '../category_names.dart';
 import 'category_icon_cell.dart';
+import '../../../../../core/widgets/keyboard_dismiss.dart';
 
 /// "Biểu tượng" sheet (E, màn 4): search without accents, 36 icons in four
 /// groups. Returns the chosen token on "Xong", null when dismissed.
@@ -157,6 +158,7 @@ class _IconSheetState extends State<_IconSheet> {
                           textField: true,
                           label: s.categoryIconSearchLabel,
                           child: TextField(
+                            onTapOutside: dismissKeyboard,
                             onChanged: (value) => setState(() => query = value),
                             style: FreevaTypography.body.copyWith(
                               color: c.textPrimary,

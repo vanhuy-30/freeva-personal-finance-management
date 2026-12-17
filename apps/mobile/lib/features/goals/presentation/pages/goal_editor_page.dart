@@ -271,6 +271,8 @@ class _GoalEditorPageState extends State<GoalEditorPage> {
                     children: [
                       Expanded(
                         child: ListView(
+                          keyboardDismissBehavior:
+                              ScrollViewKeyboardDismissBehavior.onDrag,
                           padding: EdgeInsets.fromLTRB(margin, 0, margin, 14),
                           children: [
                             const SizedBox(height: 6),
@@ -321,6 +323,7 @@ class _GoalEditorPageState extends State<GoalEditorPage> {
                                     digits,
                                     locale,
                                     null,
+                                    last: true,
                                   ),
                                 ),
                               ],
@@ -438,9 +441,11 @@ class _GoalEditorPageState extends State<GoalEditorPage> {
     TextEditingController controller,
     int digits,
     String locale,
-    String? error,
-  ) => FreevaTextField(
+    String? error, {
+    bool last = false,
+  }) => FreevaTextField(
     label: label,
+    textInputAction: last ? TextInputAction.done : TextInputAction.next,
     controller: controller,
     tabular: true,
     error: error,

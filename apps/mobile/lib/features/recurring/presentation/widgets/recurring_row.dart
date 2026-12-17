@@ -152,7 +152,11 @@ class _Tile extends StatelessWidget {
         width: 40,
         height: 40,
         decoration: BoxDecoration(
-          color: paused ? c.bgSubtle : (income ? c.tintGreen : c.tintBlue),
+          color: paused
+              ? c.bgSubtle
+              : income
+              ? c.roleNeutralBg
+              : c.roleMoneyBg,
           borderRadius: BorderRadius.circular(FreevaRadius.sm),
         ),
         child: Icon(
@@ -160,7 +164,9 @@ class _Tile extends StatelessWidget {
           size: 18,
           color: paused
               ? c.textSecondary
-              : (income ? c.tintGreenFg : c.tintBlueFg),
+              : income
+              ? c.roleNeutral
+              : c.roleMoney,
         ),
       ),
     );

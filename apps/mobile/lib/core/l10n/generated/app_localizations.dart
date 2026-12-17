@@ -175,6 +175,18 @@ abstract class S {
   /// **'Unable to connect. Check your connection and retry.'**
   String get authNetworkError;
 
+  /// No description provided for @authOfflineRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to the internet to unlock'**
+  String get authOfflineRequired;
+
+  /// No description provided for @authPendingChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 change hasn\'t been sent. Sign in again to send it.} other{{count} changes haven\'t been sent. Sign in again to send them.}}'**
+  String authPendingChanges(int count);
+
   /// No description provided for @authStorageError.
   ///
   /// In en, this message translates to:
@@ -1114,7 +1126,7 @@ abstract class S {
   /// No description provided for @privacyTitle.
   ///
   /// In en, this message translates to:
-  /// **'Privacy policy'**
+  /// **'Privacy'**
   String get privacyTitle;
 
   /// No description provided for @legalLoadFailed.
@@ -1368,6 +1380,18 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Investments'**
   String get homeQuickInvestments;
+
+  /// No description provided for @homeQuickMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Show more'**
+  String get homeQuickMore;
+
+  /// No description provided for @homeQuickLess.
+  ///
+  /// In en, this message translates to:
+  /// **'Show less'**
+  String get homeQuickLess;
 
   /// No description provided for @homeSpendOther.
   ///
@@ -2458,7 +2482,7 @@ abstract class S {
   /// No description provided for @creditDebtHelp.
   ///
   /// In en, this message translates to:
-  /// **'Enter the total you owe on the card. If a closed statement is still unpaid, enter it in the field below so Freeva shows the amount to pay and lowers it as you pay the card.'**
+  /// **'Enter the total you owe on the card. If a closed statement is still unpaid, enter it in the field above so Freeva shows the amount to pay and lowers it as you pay the card.'**
   String get creditDebtHelp;
 
   /// No description provided for @creditStatementDue.
@@ -5424,17 +5448,17 @@ abstract class S {
   /// **'Coming soon'**
   String get authSocialSoon;
 
-  /// No description provided for @authAppleEmailInUse.
+  /// No description provided for @authSocialEmailInUse.
   ///
   /// In en, this message translates to:
   /// **'This email already has a Freeva account. Sign in with your email and password.'**
-  String get authAppleEmailInUse;
+  String get authSocialEmailInUse;
 
-  /// No description provided for @authAppleNoAccount.
+  /// No description provided for @authSocialNoAccount.
   ///
   /// In en, this message translates to:
-  /// **'This Apple ID has no Freeva account yet. Tap Continue with Apple to create one.'**
-  String get authAppleNoAccount;
+  /// **'No Freeva account for this sign-in yet. Tap the same button again to create one.'**
+  String get authSocialNoAccount;
 
   /// No description provided for @passwordWeak.
   ///
@@ -5985,7 +6009,7 @@ abstract class S {
   /// No description provided for @checklistWallet.
   ///
   /// In en, this message translates to:
-  /// **'Add your first wallet'**
+  /// **'Add your wallets'**
   String get checklistWallet;
 
   /// No description provided for @checklistAddWallet.
@@ -6017,6 +6041,36 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Later'**
   String get checklistLater;
+
+  /// No description provided for @checklistDebt.
+  ///
+  /// In en, this message translates to:
+  /// **'Record debts you have'**
+  String get checklistDebt;
+
+  /// No description provided for @checklistAssets.
+  ///
+  /// In en, this message translates to:
+  /// **'Add assets you own'**
+  String get checklistAssets;
+
+  /// No description provided for @checklistBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a monthly budget'**
+  String get checklistBudget;
+
+  /// No description provided for @checklistGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a saving goal'**
+  String get checklistGoal;
+
+  /// No description provided for @checklistNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get checklistNone;
 
   /// No description provided for @checklistHide.
   ///
@@ -6489,7 +6543,7 @@ abstract class S {
   /// No description provided for @meLegal.
   ///
   /// In en, this message translates to:
-  /// **'Terms and privacy'**
+  /// **'Terms and policies'**
   String get meLegal;
 
   /// No description provided for @meNotifyOnCount.
@@ -6749,6 +6803,24 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Figures as of {time}. You can still record spending.'**
   String homeOfflineDetail(Object time);
+
+  /// No description provided for @offlineNoticeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection'**
+  String get offlineNoticeTitle;
+
+  /// No description provided for @offlineNoticeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You can still record transactions. Freeva will send them when you\'re back online.'**
+  String get offlineNoticeBody;
+
+  /// No description provided for @offlinePendingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 change waiting to send} other{{count} changes waiting to send}}'**
+  String offlinePendingCount(int count);
 
   /// No description provided for @homeCreditUsedLabel.
   ///
@@ -8135,6 +8207,60 @@ abstract class S {
   /// In en, this message translates to:
   /// **'{date} · from {wallet}'**
   String debtOutOf(String date, String wallet);
+
+  /// No description provided for @debtExistingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'No wallet changes, not counted in income or spending.'**
+  String get debtExistingHint;
+
+  /// No description provided for @debtRecordOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Record only'**
+  String get debtRecordOnly;
+
+  /// No description provided for @debtRecordOnlyLentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Not added to a wallet'**
+  String get debtRecordOnlyLentHint;
+
+  /// No description provided for @debtRecordOnlyBorrowedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Not taken from a wallet'**
+  String get debtRecordOnlyBorrowedHint;
+
+  /// No description provided for @debtRecordOnlyLentNote.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} paid earlier, not added to a wallet.'**
+  String debtRecordOnlyLentNote(String name);
+
+  /// No description provided for @debtRecordOnlyBorrowedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'You paid {name} earlier, not taken from a wallet.'**
+  String debtRecordOnlyBorrowedNote(String name);
+
+  /// No description provided for @debtHistoryExisting.
+  ///
+  /// In en, this message translates to:
+  /// **'{date} · from before'**
+  String debtHistoryExisting(String date);
+
+  /// No description provided for @debtHistoryRecordOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'{date} · recorded only'**
+  String debtHistoryRecordOnly(String date);
+
+  /// No description provided for @debtCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get debtCurrency;
 
   /// No description provided for @debtRecordReceived.
   ///
@@ -11121,6 +11247,366 @@ abstract class S {
   /// In en, this message translates to:
   /// **'A password reset link works once and for 30 minutes. Request a new one.'**
   String get authLinkExpiredBody;
+
+  /// No description provided for @setupWalletsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your wallets'**
+  String get setupWalletsTitle;
+
+  /// No description provided for @setupWalletsHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up wallets and accounts'**
+  String get setupWalletsHeading;
+
+  /// No description provided for @setupWalletsPickType.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a wallet type'**
+  String get setupWalletsPickType;
+
+  /// No description provided for @setupWalletsAddMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Add another wallet'**
+  String get setupWalletsAddMore;
+
+  /// No description provided for @setupWalletsNeedOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one wallet to continue.'**
+  String get setupWalletsNeedOne;
+
+  /// No description provided for @setupWalletsDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get setupWalletsDone;
+
+  /// No description provided for @setupWalletsTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 wallet} other{{count} wallets}} in total'**
+  String setupWalletsTotal(int count);
+
+  /// No description provided for @importOfferTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring in records from your old app or notes'**
+  String get importOfferTitle;
+
+  /// No description provided for @importOfferBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep your spending history; wallet balances stay as you just entered them.'**
+  String get importOfferBody;
+
+  /// No description provided for @importOfferOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Spreadsheets, other notes'**
+  String get importOfferOther;
+
+  /// No description provided for @importOfferOtherHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as a CSV file'**
+  String get importOfferOtherHint;
+
+  /// No description provided for @importOfferFileHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'The file needs'**
+  String get importOfferFileHeading;
+
+  /// No description provided for @importOfferRuleCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'A CSV file, up to {rows} rows at a time'**
+  String importOfferRuleCsv(String rows);
+
+  /// No description provided for @importOfferRuleColumns.
+  ///
+  /// In en, this message translates to:
+  /// **'A date and an amount on each row'**
+  String get importOfferRuleColumns;
+
+  /// No description provided for @importOfferRuleOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Type, category, wallet: optional'**
+  String get importOfferRuleOptional;
+
+  /// No description provided for @importOfferRuleDuplicates.
+  ///
+  /// In en, this message translates to:
+  /// **'Items already here are skipped'**
+  String get importOfferRuleDuplicates;
+
+  /// No description provided for @importOfferStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Import data'**
+  String get importOfferStart;
+
+  /// No description provided for @importOfferSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get importOfferSkip;
+
+  /// No description provided for @consentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your personal data'**
+  String get consentTitle;
+
+  /// No description provided for @consentSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The data we use'**
+  String get consentSubtitle;
+
+  /// No description provided for @consentFinancialTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Financial data'**
+  String get consentFinancialTitle;
+
+  /// No description provided for @consentNecessary.
+  ///
+  /// In en, this message translates to:
+  /// **'Necessary'**
+  String get consentNecessary;
+
+  /// No description provided for @consentFinancialBody.
+  ///
+  /// In en, this message translates to:
+  /// **'To record your spending, work out balances, budgets and reports for you. Never sold, no ads.'**
+  String get consentFinancialBody;
+
+  /// No description provided for @consentOptionalHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get consentOptionalHeader;
+
+  /// No description provided for @consentSmartTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Smart suggestions'**
+  String get consentSmartTitle;
+
+  /// No description provided for @consentSmartSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remembers shops, forecasts spending'**
+  String get consentSmartSubtitle;
+
+  /// No description provided for @consentImproveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Improve the app'**
+  String get consentImproveTitle;
+
+  /// No description provided for @consentImproveSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send anonymous crash reports'**
+  String get consentImproveSubtitle;
+
+  /// No description provided for @consentReadPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the privacy policy'**
+  String get consentReadPolicy;
+
+  /// No description provided for @consentLegalBasis.
+  ///
+  /// In en, this message translates to:
+  /// **'Under the 2025 Personal Data Protection Law and Decree 356/2025/ND-CP'**
+  String get consentLegalBasis;
+
+  /// No description provided for @consentWithdrawHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You can withdraw this in Me → Privacy'**
+  String get consentWithdrawHint;
+
+  /// No description provided for @consentAgree.
+  ///
+  /// In en, this message translates to:
+  /// **'Agree and continue'**
+  String get consentAgree;
+
+  /// No description provided for @consentDecline.
+  ///
+  /// In en, this message translates to:
+  /// **'I don\'t agree'**
+  String get consentDecline;
+
+  /// No description provided for @consentDeclineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Not agreeing?'**
+  String get consentDeclineTitle;
+
+  /// No description provided for @consentDeclineBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Freeva needs your financial data to work.'**
+  String get consentDeclineBody;
+
+  /// No description provided for @consentReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get consentReview;
+
+  /// No description provided for @consentSignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get consentSignOut;
+
+  /// No description provided for @consentDeleteAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get consentDeleteAccount;
+
+  /// No description provided for @consentSaveError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save. Please try again.'**
+  String get consentSaveError;
+
+  /// No description provided for @consentLoadErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load'**
+  String get consentLoadErrorTitle;
+
+  /// No description provided for @consentLoadErrorBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your connection and try again.'**
+  String get consentLoadErrorBody;
+
+  /// No description provided for @privacyGroupAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed'**
+  String get privacyGroupAllow;
+
+  /// No description provided for @privacyAgreedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Agreed {date}'**
+  String privacyAgreedOn(String date);
+
+  /// No description provided for @privacySwitchedOnSince.
+  ///
+  /// In en, this message translates to:
+  /// **'On since {date}'**
+  String privacySwitchedOnSince(String date);
+
+  /// No description provided for @privacySwitchedOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get privacySwitchedOff;
+
+  /// No description provided for @privacyGroupData.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data'**
+  String get privacyGroupData;
+
+  /// No description provided for @privacyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get privacyPolicy;
+
+  /// No description provided for @privacyStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop allowing data processing'**
+  String get privacyStop;
+
+  /// No description provided for @privacySwitchedOffToast.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} turned off'**
+  String privacySwitchedOffToast(String name);
+
+  /// No description provided for @privacyForgetLearned.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete learned data'**
+  String get privacyForgetLearned;
+
+  /// No description provided for @withdrawTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop allowing data processing?'**
+  String get withdrawTitle;
+
+  /// No description provided for @withdrawBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Freeva will stop using your data. Your account and data are kept, and you can allow it again later.'**
+  String get withdrawBody;
+
+  /// No description provided for @withdrawExportFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Export data first'**
+  String get withdrawExportFirst;
+
+  /// No description provided for @withdrawConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop allowing'**
+  String get withdrawConfirm;
+
+  /// No description provided for @pausedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Freeva is paused'**
+  String get pausedTitle;
+
+  /// No description provided for @pausedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You stopped allowing data processing. Your data is kept as it is.'**
+  String get pausedBody;
+
+  /// No description provided for @pausedAllowAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow again'**
+  String get pausedAllowAgain;
+
+  /// No description provided for @pausedExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Export data'**
+  String get pausedExport;
+
+  /// No description provided for @quickActionExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Add expense'**
+  String get quickActionExpense;
+
+  /// No description provided for @quickActionIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Add income'**
+  String get quickActionIncome;
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

@@ -199,6 +199,8 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
               children: [
                 Expanded(
                   child: ListView(
+                    keyboardDismissBehavior:
+                        ScrollViewKeyboardDismissBehavior.onDrag,
                     padding: const EdgeInsets.only(top: FreevaSpace.s2),
                     children: [
                       const SizedBox(height: FreevaSpace.s2),

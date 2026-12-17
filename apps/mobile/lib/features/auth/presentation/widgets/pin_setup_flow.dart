@@ -163,7 +163,11 @@ class _PinSetupFlowState extends State<PinSetupFlow> {
         ),
         const SizedBox(height: 28),
         Center(
-          child: PinDots(length: _typed.length, error: _mismatch),
+          child: PinDots(
+            length: _typed.length,
+            error: _mismatch,
+            busy: model.loading,
+          ),
         ),
         const SizedBox(height: 14),
         Semantics(
@@ -181,7 +185,13 @@ class _PinSetupFlowState extends State<PinSetupFlow> {
         ),
         AuthMessage(model: model),
         const Spacer(),
-        PinKeypad(onDigit: _digit, onDelete: _delete, keyHeight: 60, rowGap: 6),
+        PinKeypad(
+          onDigit: _digit,
+          onDelete: _delete,
+          enabled: !model.loading,
+          keyHeight: 60,
+          rowGap: 6,
+        ),
         const SizedBox(height: FreevaSpace.s4),
         FreevaButton(
           label: confirm ? s.authConfirm : s.authContinue,
@@ -268,7 +278,8 @@ class _BiometricIllustration extends StatelessWidget {
     );
     return ExcludeSemantics(
       child: SizedBox(
-        height: 380,
+        // Shorter on small screens so the buttons stay in view.
+        height: (MediaQuery.sizeOf(context).height * .5).clamp(300, 380),
         child: LayoutBuilder(
           builder: (context, box) {
             // Dot offsets are from the 390 frame edges; the content box is

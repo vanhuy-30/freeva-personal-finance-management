@@ -14,6 +14,7 @@ import { AuthService } from './auth.service';
 import { AuthGuard } from './auth.guard';
 import { AuthRateLimitGuard } from './auth-rate-limit.guard';
 import { AppleTokens } from './infrastructure/apple-tokens';
+import { GoogleTokens } from './infrastructure/google-tokens';
 import { AuthCrypto } from './infrastructure/auth-crypto';
 import { PrismaAuthRepository } from './infrastructure/prisma-auth.repository';
 import { AuthMailWorker } from './infrastructure/auth-mail.worker';
@@ -30,6 +31,7 @@ import { AuthMailWorker } from './infrastructure/auth-mail.worker';
     AuthRateLimitGuard,
     AuthCrypto,
     AppleTokens,
+    GoogleTokens,
     AuthMailWorker,
     {
       provide: APP_LINK_SETTINGS,

@@ -165,6 +165,71 @@
   - Ký iOS: đổi `DEVELOPMENT_TEAM` từ `K6PQF8DYGA` (team công ty) sang `2JR7MV87X6`, team chứa app Freeva trên App Store Connect (Apple ID app `6843268646`); Universal Links (`apple-app-site-association` trên web) đổi tiền tố theo.
   - TestFlight (2026-12-13): ký bằng App Store Connect API key (chứng chỉ phân phối cloud). Bản 0.0.1 (1) trỏ nhầm `freeva-api-staging` (đang bị tạm ngưng); bản 0.0.1 (2) trỏ `https://freeva-api.onrender.com`. Đăng nhập Apple cần `freeva-api` đã deploy PR #181 và có ba biến `APPLE_SIGN_IN_*`.
 
+### PRD-P6-010 — Chính sách và điều khoản theo luật bảo vệ dữ liệu cá nhân mới
+- Status: in progress — 2026-12-16 (nhánh `feat/PRD-P6-010-consent-legal-2026`, cắt từ `develop`).
+- Module: 21
+- Gate: v1
+- Depends: PRD-P6-001
+- DoD: [privacy-policy](../docs/legal/privacy-policy.md) và [terms-of-service](../docs/legal/terms-of-service.md) (vi + en) theo Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15 và NĐ 356/2025/NĐ-CP (thay NĐ 13/2023): dữ liệu tài chính là dữ liệu nhạy cảm; đồng ý tách theo mục đích và rút được trong app; chuyển dữ liệu ra nước ngoài; thông báo vi phạm; trẻ em; bỏ chỗ ghi sai hosting. Chỗ chưa chốt để trong ngoặc vuông. Bản sao `apps/mobile/assets/legal/` trùng nguồn. [privacy-compliance](../docs/architecture/privacy-compliance.md) dùng căn cứ mới.
+- Note: không phải tư vấn pháp lý; luật sư đối chiếu trước khi lên store. Hồ sơ DPIA/CTIA, quy trình báo vi phạm, cổng tuổi và chọn hosting production là việc riêng.
+
+### BE-P6-005 / MOB-P6-010 — Màn cho phép dùng dữ liệu và rút đồng ý
+- Status: done — 2026-12-17 (board V duyệt 2026-12-16)
+- Module: 21, 12
+- Gate: v1
+- Depends: PRD-P6-010
+- DoD: màn "Trước khi bắt đầu" cho người mới và cho người cũ một lần, mỗi khi tăng phiên bản đồng ý; một phần cần thiết (thông báo) và hai công tắc tuỳ chọn mặc định tắt: Gợi ý thông minh, Cải thiện app. Cá nhân → Quyền riêng tư: bật/tắt có hiệu lực ngay, ngày đồng ý, nút "Ngừng cho phép xử lý dữ liệu" (khóa dữ liệu, không xóa tài khoản; màn "Freeva đang tạm dừng" có Cho phép lại, Xuất dữ liệu, Đăng xuất, Xóa tài khoản), xuất dữ liệu, xoá tài khoản. Lịch sử đồng ý chỉ ghi thêm, có trong xuất dữ liệu. Tắt "Cải thiện app" dừng báo lỗi và số liệu sử dụng trên máy. OpenAPI, migration, test BE, widget và golden. Board và pattern duyệt trước khi code.
+
+### MOB-P6-011 / BE-P6-006 — Ngôn ngữ mặc định theo hệ thống
+- Status: in review — 2026-12-17 (nhánh `feat/MOB-P6-011-system-language`, cắt từ `develop`).
+- Module: 01, 02
+- Gate: v1
+- Depends: MOB-P1-007
+- DoD: màn chưa đăng nhập dùng ngôn ngữ máy (tiếng Việt thì vi, còn lại en), đổi ngôn ngữ máy thì app đổi theo khi chưa có hồ sơ; tài khoản mới (email hoặc Google/Apple) lưu ngôn ngữ máy lúc tạo; tài khoản cũ và lựa chọn ở Cài đặt → Ngôn ngữ giữ nguyên.
+- Làm: `resolveSystemLanguage`/`systemLanguage` (`core/l10n/system_language.dart`); `ProfileViewModel.followSystemLanguage`; đăng ký và OAuth gửi `locale` tùy chọn (`vi`|`en`, thiếu = vi); OpenAPI cập nhật.
+- Verification 2026-12-17: backend auth 106 test pass, tsc sạch; `flutter analyze` sạch, test mobile pass. Chưa chạy trên máy thật hay simulator.
+
+### MOB-P6-012 — Ghi nhanh từ màn hình chính (widget và phím tắt icon)
+- Status: in review — 2026-12-17 (nhánh `feat/MOB-P6-012-quick-record`, cắt từ `develop`).
+- Module: 04, 22
+- Gate: v1
+- Depends: MOB-P1-004
+- DoD: thêm widget "Ghi chi" / "Ghi thu" (iPhone: màn hình khoá; Android: màn hình chính) và nhấn giữ icon app có "Ghi khoản chi", "Ghi khoản thu"; bấm vào mở thẳng màn Ghi giao dịch đúng loại. Widget không hiện số liệu nào. Đang khoá thì hỏi PIN/Face ID trước rồi mới mở màn ghi; chưa đăng nhập thì không mở.
+- Làm:
+  - App: `QuickRecordLink` + `QuickRecordLinkParser` (`freeva://record[?type=income|expense]`, chỉ đúng hai đích); `DeepLinkService.pendingRecord` giữ trong bộ nhớ, bỏ link lặp trong 2 giây (một số máy phát lại link mở app); `AuthLinkHost` mở `/record` khi app đã mở khoá, chờ khi đang khoá, bỏ khi chưa đăng nhập, không chồng thêm khi màn ghi đã mở; `quick_actions` đăng ký hai phím tắt theo ngôn ngữ app.
+  - Android: `QuickRecordWidgetProvider` (4x1, co giãn ngang), màu theo token, có bản tối, vi/en.
+  - iPhone: widget extension `FreevaQuickRecordWidget` (WidgetKit) chỉ có widget màn hình khoá, hai cái riêng "Ghi chi" và "Ghi thu" (tròn và chữ nhật, biểu tượng Freeva một màu, dấu − cho chi, + cho thu). Không có cỡ trên màn hình chính: tốn chỗ và không hiện được icon app (owner chốt 2026-12-17). Không dùng App Group vì không chia sẻ dữ liệu.
+  - Nâng iOS tối thiểu 15.0 lên 16.0 (owner yêu cầu 2026-12-17): app không còn cài được trên iPhone chạy iOS 15; ghi vào ghi chú phát hành.
+  - Owner: không cần cấu hình thêm trên portal Apple (extension cùng team, bundle id `com.vanhuy.freeva.QuickRecordWidget`); khi build TestFlight Xcode tự ký extension nếu tài khoản có quyền tạo App ID.
+- Ngoài phạm vi: widget ngân sách hoặc số dư (cần đẩy dữ liệu sang widget, App Group và công tắc ẩn số tiền).
+
+### MOB-P6-009 — Người dùng mới đưa tài chính hiện có vào app dễ hơn (A4)
+- Status: in review — 2026-12-16 (nhánh `feat/MOB-P6-009-first-run-setup`, cắt từ `refactor/color-roles` vì cần token màu theo nhóm).
+- Module: 01, 02, 04, 12
+- Gate: v1
+- Depends: MOB-P6-003
+- DoD: board A4 owner duyệt 2026-12-16 (ObHome, ObHomeBudget, ObWallets, ObWalletsFilled, ObImport, BHomeQuickOpen, DebtWalletPick, DebtAddExisting, DebtPayRecordOnly). App và board khớp.
+- Làm:
+  - "Bắt đầu nào" theo mục tiêu onboarding: ai cũng có Thêm các ví, Ghi khoản chi đầu tiên, Khoá app bằng PIN; mục tiêu Trả nợ thêm "Ghi khoản nợ đang có", Theo dõi tài sản thêm "Thêm tài sản đang có" (hai dòng có "Không có", lưu trên máy), Kiểm soát ngân sách thêm "Đặt ngân sách tháng", Tiết kiệm thêm "Đặt mục tiêu tiết kiệm". Sheet ngân sách tự mở chỉ cho người chọn Kiểm soát ngân sách.
+  - "Thêm ví" mở "Ví của bạn" (`/setup/wallets`): thêm nhiều ví theo loại, "Xong" mới về. Lần "Xong" đầu mời nhập dữ liệu cũ một lần (`/setup/import`: nguồn dữ liệu, file cần có, "Nhập dữ liệu" hoặc "Bỏ qua").
+  - Vay nợ cá nhân có từ trước không cần ví: `PersonalDebt.accountId`, `transactionClientId` và của khoản trả được để trống (migration `20261216090000_personal_debt_without_wallet`); tạo không ví bắt buộc `currencyCode`; trả nợ có `recordOnly` ("Chỉ ghi nhận", không cộng trừ ví). OpenAPI cập nhật.
+  - Tổng quan: hàng ô nhanh thứ hai (Vay và nợ, Mục tiêu, Ngân sách, Tài sản ròng), mặc định thu gọn, nút "Xem thêm"/"Thu gọn" nhớ trên máy.
+  - Khoản định kỳ: ngày hạn đầu tiên không chọn được ngày đã qua (tránh ghi bù nhiều giao dịch một lúc).
+- Verification 2026-12-16: backend 690 unit + 300 integration pass, tsc và lint sạch; `flutter analyze` sạch, 1348 test pass; golden mới (ví của bạn, mời nhập dữ liệu, Bắt đầu nào theo mục tiêu, nợ không ví, ô nhanh mở) đối chiếu board: khớp. Chưa chạy trên máy thật với backend thật.
+
+### MOB-P6-008 — Đăng nhập Google trên iPhone và Android
+- Status: in review — 2026-12-15 (nhánh `feat/google-sign-in`). Chưa đăng nhập thử bằng tài khoản Google thật trên máy.
+- Module: 01, 22
+- Gate: v1
+- Depends: BE-P1-003, MOB-P6-006
+- DoD: nút "Tiếp tục với Google" ở Đăng nhập và Tạo tài khoản đăng nhập thật khi cờ `google_sign_in` bật 100% và máy là iPhone hoặc Android; cờ tắt thì báo "Sắp có". Cùng luật với Apple: không gộp tài khoản theo email, tài khoản mới lưu đồng ý điều khoản, bỏ bước xác thực email.
+- Làm:
+  - App: gói `google_sign_in`; `GoogleIdentity` (nonce từ server truyền vào `initialize` mỗi lần đăng nhập, `serverClientId` là client Web); `AuthRepository.signInWithGoogle` dùng chung luồng challenge → login với Apple; URL scheme (client iOS đảo ngược) trong `Info.plist`. Câu báo "email đã có tài khoản" / "chưa có tài khoản" dùng chung cho Apple và Google (`authSocial*`).
+  - Google Cloud (owner, 2026-12-15): 3 OAuth client (Web, iOS `com.vanhuy.freeva`, Android debug). Chưa có client Android cho SHA-1 Play App Signing: thêm khi app lên Google Play.
+  - Owner: đặt `GOOGLE_OAUTH_CLIENT_IDS` trên server = client Web (audience của token) và client iOS; đặt `GOOGLE_OAUTH_SERVER_CLIENT_ID` (client Web) và `GOOGLE_OAUTH_CLIENT_SECRET`; chuyển consent screen sang In production trước khi mở cho người dùng; bật cờ `google_sign_in` 100%.
+  - Huỷ quyền Google khi xoá tài khoản: app lấy server auth code (`authorizeServer(['email'])`, tốt nhất có thể, Android có thể hiện thêm một màn đồng ý), server (`GoogleTokens`) đổi lấy refresh token, lưu mã hoá như Apple, huỷ khi xoá. Cần `GOOGLE_OAUTH_SERVER_CLIENT_ID` + `GOOGLE_OAUTH_CLIENT_SECRET` trên server; thiếu thì không giữ/huỷ, đăng nhập vẫn chạy.
+  - Email: Google/Apple đã xác minh email nên tài khoản mới bỏ bước xác thực email (server chỉ nhận email khi `email_verified`).
+
 ### MOB-P6-006 — Đăng nhập Apple trên iPhone (trước bản TestFlight)
 - Status: done — 2026-12-12 (PR #179, merge `330b482`). Chưa đăng nhập thử bằng Apple ID thật (chờ bản TestFlight).
 - Module: 01, 22

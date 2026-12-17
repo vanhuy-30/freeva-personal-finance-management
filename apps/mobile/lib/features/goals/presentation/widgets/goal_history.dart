@@ -60,8 +60,8 @@ class _Row extends StatelessWidget {
             : s.goalHistoryContribute,
         entry.transfer ? date : s.goalHistoryStays(date),
         LucideIcons.arrowDownToLine,
-        c.tintGreen,
-        c.tintGreenFg,
+        c.rolePlanBg,
+        c.rolePlan,
       ),
       GoalEntryKind.withdraw => (
         entry.transfer ? s.goalHistoryWithdrawTransfer : s.goalHistoryWithdraw,

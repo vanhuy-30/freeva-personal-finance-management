@@ -6,6 +6,7 @@ class MemoryVault implements AuthVault {
   String? value;
   String? seen;
   bool fail = false;
+  int writes = 0;
   @override
   Future<String?> read() async {
     if (fail) throw StateError('storage');
@@ -15,6 +16,7 @@ class MemoryVault implements AuthVault {
   @override
   Future<void> write(String value) async {
     if (fail) throw StateError('storage');
+    writes++;
     this.value = value;
   }
 

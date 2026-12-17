@@ -3,7 +3,7 @@ import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../../infrastructure/prisma/prisma.service';
 import { toAccountExport } from '../domain/account-export';
 import { AccountPrivacyError } from '../domain/account-privacy';
-import type { AccountRepository } from '../domain/account.repository';
+import type { AccountRepository, PausedAccount } from '../domain/account.repository';
 import type { StoredProviderToken } from '../../auth/domain/oauth';
 
 const order = [{ createdAt: 'asc' as const }, { id: 'asc' as const }];
@@ -38,6 +38,31 @@ export class PrismaAccountRepository implements AccountRepository {
 
   deleteAccount(userId: string) {
     return this.prisma.$transaction(tx => this.removeAccount(tx, userId), options);
+  }
+
+  async findPausedToWarn(pausedBefore: Date, limit: number): Promise<PausedAccount[]> {
+    const rows = await this.prisma.user.findMany({
+      where: { consentPausedAt: { lt: pausedBefore }, pausedWarnedAt: null },
+      orderBy: { consentPausedAt: 'asc' },
+      select: { id: true, email: true, locale: true, consentPausedAt: true },
+      take: limit,
+    });
+    return rows.map(row => ({ id: row.id, email: row.email, locale: row.locale, pausedAt: row.consentPausedAt! }));
+  }
+
+  async markPausedWarned(userId: string, at: Date): Promise<void> {
+    // Only while still paused: someone who allowed again in the meantime keeps no stale notice.
+    await this.prisma.user.updateMany({ where: { id: userId, consentPausedAt: { not: null } }, data: { pausedWarnedAt: at } });
+  }
+
+  async findPausedToPurge(pausedBefore: Date, warnedBefore: Date, limit: number): Promise<string[]> {
+    const rows = await this.prisma.user.findMany({
+      where: { consentPausedAt: { lt: pausedBefore }, pausedWarnedAt: { lt: warnedBefore } },
+      orderBy: { consentPausedAt: 'asc' },
+      select: { id: true },
+      take: limit,
+    });
+    return rows.map(row => row.id);
   }
 
   async findDeletionEmail(tokenHash: string): Promise<string | null> {
@@ -106,6 +131,10 @@ export class PrismaAccountRepository implements AccountRepository {
     const categorySuggestionMappings = await tx.categorySuggestionMapping.findMany({
       where: { userId }, orderBy: order, select: { id: true, merchant: true, categoryId: true, createdAt: true, updatedAt: true },
     });
+    const consentRows = await tx.userConsent.findMany({
+      where: { userId }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+      select: { purpose: true, granted: true, version: true, source: true, createdAt: true },
+    });
     const notificationPreferences = await tx.notificationPreference.findUnique({ where: { userId } });
     const notifications = await tx.inAppNotification.findMany({
       where: { userId },
@@ -159,6 +188,7 @@ export class PrismaAccountRepository implements AccountRepository {
       cardInstallmentPlans,
       importBatches,
       categorySuggestionMappings,
+      consents: consentRows,
       budgetMonths: budgetMonths.map(row => ({
         id: row.id,
         currencyCode: row.currencyCode,

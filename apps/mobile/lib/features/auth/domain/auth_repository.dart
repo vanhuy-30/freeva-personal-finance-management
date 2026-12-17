@@ -55,16 +55,21 @@ enum AuthError {
   /// WA-P7-E01: staff locked the account; sign-in is refused until they unlock it.
   accountLocked,
 
-  /// MOB-P6-006: the person closed the Apple sheet. Nothing to say.
+  /// MOB-P6-006: the person closed the Apple or Google sheet. Nothing to say.
   cancelled,
 
-  /// MOB-P6-006: the Apple ID's email already has a Freeva account (signed up
+  /// MOB-P6-006: the Apple or Google account's email already has a Freeva account (signed up
   /// with a password); accounts are never merged.
   emailInUse,
 
-  /// MOB-P6-006: no Freeva account for this Apple ID yet, and the sign-in
+  /// MOB-P6-006: no Freeva account for this Apple or Google account yet, and the sign-in
   /// came from a screen without the terms note.
   termsRequired,
+
+  /// Unlock needs the network: the 3-day offline window passed, this record
+  /// was never checked against the server, or the phone clock went back.
+  /// Not a wrong PIN and not counted as an attempt.
+  offlineRequired,
 }
 
 class AuthFailure {
@@ -108,10 +113,20 @@ class AuthSession {
 abstract class AuthRepository {
   Future<Either<AuthFailure, AuthStage>> restore();
 
+  /// The session that just ended reached its end date: not revoked, not a
+  /// PIN lockout, not a sign-out. Unsent changes may wait for the next
+  /// sign-in. Meaningful right after a failure with [AuthError.expired].
+  bool get sessionEndedNaturally;
+
   /// MOB-P6-006: signs in with Apple; right(true) when this created the
   /// account. [termsAccepted] is sent only from Tạo tài khoản, where the terms
   /// note is shown.
   Future<Either<AuthFailure, bool>> signInWithApple({
+    required bool termsAccepted,
+  });
+
+  /// Signs in with Google; same contract as [signInWithApple].
+  Future<Either<AuthFailure, bool>> signInWithGoogle({
     required bool termsAccepted,
   });
   Future<Either<AuthFailure, Unit>> submit(

@@ -58,6 +58,7 @@ String authFailureText(S s, AuthFailure failure) => switch (failure.code) {
   AuthError.invalidToken => s.authInvalidToken,
   AuthError.rateLimited => s.authRateLimited(failure.retryAfter ?? 900),
   AuthError.network => s.authNetworkError,
+  AuthError.offlineRequired => s.authOfflineRequired,
   AuthError.storage => s.authStorageError,
   AuthError.unavailable => s.authUnavailable,
   AuthError.wrongPin => s.authWrongPin(
@@ -65,8 +66,8 @@ String authFailureText(S s, AuthFailure failure) => switch (failure.code) {
   ),
   AuthError.expired => s.authExpired,
   AuthError.accountLocked => s.authAccountLocked,
-  AuthError.emailInUse => s.authAppleEmailInUse,
-  AuthError.termsRequired => s.authAppleNoAccount,
+  AuthError.emailInUse => s.authSocialEmailInUse,
+  AuthError.termsRequired => s.authSocialNoAccount,
   // Never shown: the view model drops it (the person closed Apple's sheet).
   AuthError.cancelled => s.authUnavailable,
 };

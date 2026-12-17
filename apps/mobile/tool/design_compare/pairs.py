@@ -24,6 +24,7 @@ M = {
   'P': [('PEmpty','investments/investments_empty'),('PList','investments/investments_list'),('PKind','investments/investments_kind'),('PDetail','investments/investments_trade'),('PAddGold','investments/investments_editor_gold'),('PAddDeposit','investments/investments_editor_deposit'),('PEdit','investments/investments_trade_edit'),('PDelete','investments/investments_trade_delete'),('PSell','investments/investments_sell'),('PPrice','investments/investments_price'),('PDepositDetail','investments/investments_deposit'),('PTradeOut','investments/investments_withdraw')],
  'Q': [('QNetWorth','net_worth/net_worth_main')],
  'U': [('AutoSuggest','auto_suggest/u1_auto_suggest'),('AutoSuggestClear','auto_suggest/u2_auto_suggest_clear')],
+ 'V': [('ConsentFirst','consent/v1_consent_first'),('ConsentDecline','consent/v2_consent_decline'),('MePrivacy','consent/v3_privacy'),('MePrivacyOff','consent/v4_privacy_off'),('ConsentWithdraw','consent/v5_consent_withdraw'),('ConsentPaused','consent/v6_consent_paused')],
  'R': [('SugExpense','category_suggest/r1_sug_expense'),('SugImport','transaction_import/r2_sug_import'),('SugImportPick','transaction_import/r3_sug_import_pick')],
  'S': [('InsHome','insights/s1_ins_home'),('InsAnalysis','insights/s2_ins_analysis'),('SpendForecast','spend_forecast/s3_spend_forecast')],
  'T': [('GoalForecast','goals/goals_forecast')],

@@ -74,6 +74,12 @@ import 'package:mobile/features/category_suggest/domain/category_suggest_reposit
     as _i353;
 import 'package:mobile/features/category_suggest/presentation/viewmodels/category_suggest_view_model.dart'
     as _i276;
+import 'package:mobile/features/consent/data/consent_repository_impl.dart'
+    as _i925;
+import 'package:mobile/features/consent/domain/consent_repository.dart'
+    as _i123;
+import 'package:mobile/features/consent/presentation/viewmodels/consent_view_model.dart'
+    as _i571;
 import 'package:mobile/features/debts/data/debt_repository_impl.dart' as _i464;
 import 'package:mobile/features/debts/domain/debt_repository.dart' as _i249;
 import 'package:mobile/features/debts/domain/debt_use_cases.dart' as _i468;
@@ -408,6 +414,8 @@ extension GetItInjectableX on _i174.GetIt {
         _i338.DefaultNotificationUseCases(gh<_i199.NotificationRepository>()));
     gh.lazySingleton<_i406.FxRateRepository>(
         () => _i435.FxRateRepositoryImpl(gh<_i443.AuthorizedApi>()));
+    gh.lazySingleton<_i123.ConsentRepository>(
+        () => _i925.ConsentRepositoryImpl(gh<_i443.AuthorizedApi>()));
     gh.lazySingleton<_i665.SyncUseCases>(
         () => _i665.DefaultSyncUseCases(gh<_i882.SyncRepository>()));
     gh.lazySingleton<_i629.RecurringUseCases>(
@@ -617,6 +625,12 @@ extension GetItInjectableX on _i174.GetIt {
           gh<_i887.ProfileViewModel>(),
           gh<_i990.AuthViewModel>(),
         ));
+    gh.lazySingleton<_i571.ConsentViewModel>(
+        () => _i571.DefaultConsentViewModel(
+              gh<_i123.ConsentRepository>(),
+              gh<_i421.SettingsViewModel>(),
+              gh<_i887.ProfileViewModel>(),
+            ));
     gh.factory<_i1008.DataExportViewModel>(
         () => _i1008.DefaultDataExportViewModel(
               gh<_i281.ProfileUseCases>(),

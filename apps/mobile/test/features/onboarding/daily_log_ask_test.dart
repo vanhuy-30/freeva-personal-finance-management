@@ -84,15 +84,23 @@ void main() {
       SettingsRepositoryImpl(MemoryPreferences()),
     );
     final model = nudges(settings);
-    await model.check(trackGoal: false, hasTransactions: true);
+    await model.check(
+      budgetGoal: true,
+      trackGoal: false,
+      hasTransactions: true,
+    );
     expect(model.askDailyLog, isFalse);
-    await model.check(trackGoal: true, hasTransactions: false);
+    await model.check(
+      budgetGoal: true,
+      trackGoal: true,
+      hasTransactions: false,
+    );
     expect(model.askDailyLog, isFalse);
-    await model.check(trackGoal: true, hasTransactions: true);
+    await model.check(budgetGoal: true, trackGoal: true, hasTransactions: true);
     expect(model.askDailyLog, isTrue);
     await model.dailyLogAnswered();
     expect(model.askDailyLog, isFalse);
-    await model.check(trackGoal: true, hasTransactions: true);
+    await model.check(budgetGoal: true, trackGoal: true, hasTransactions: true);
     expect(model.askDailyLog, isFalse);
   });
 
@@ -102,7 +110,7 @@ void main() {
       SettingsRepositoryImpl(MemoryPreferences()),
     );
     final model = nudges(settings, reminderOn: true);
-    await model.check(trackGoal: true, hasTransactions: true);
+    await model.check(budgetGoal: true, trackGoal: true, hasTransactions: true);
     expect(model.askDailyLog, isFalse);
     expect(
       (await settings.load()).getOrElse(() => throw 0).dailyLogAsked,
@@ -115,16 +123,32 @@ void main() {
       SettingsRepositoryImpl(MemoryPreferences()),
     );
     final model = nudges(settings, offline: true);
-    await model.check(trackGoal: true, hasTransactions: true);
+    await model.check(budgetGoal: true, trackGoal: true, hasTransactions: true);
     expect(model.askDailyLog, isFalse);
     expect(
       (await settings.load()).getOrElse(() => throw 0).dailyLogAsked,
       isFalse,
     );
     final later = nudges(settings);
-    await later.check(trackGoal: true, hasTransactions: true);
+    await later.check(budgetGoal: true, trackGoal: true, hasTransactions: true);
     expect(later.askDailyLog, isTrue);
   });
+
+  test(
+    'the budget sheet is only offered to people who picked a budget',
+    () async {
+      final model = nudges(
+        DefaultSettingsUseCases(SettingsRepositoryImpl(MemoryPreferences())),
+        budgets: FakeBudgets(),
+      );
+      await model.check(
+        budgetGoal: false,
+        trackGoal: false,
+        hasTransactions: false,
+      );
+      expect(model.askBudget, isFalse);
+    },
+  );
 
   test('the budget is offered once when there is none, before the reminder, '
       'from the declared income midpoint', () async {
@@ -134,6 +158,7 @@ void main() {
     final budgets = FakeBudgets();
     final model = nudges(settings, budgets: budgets);
     await model.check(
+      budgetGoal: true,
       trackGoal: true,
       hasTransactions: true,
       incomeMidpointMinor: BigInt.from(15000000),
@@ -146,7 +171,7 @@ void main() {
     expect(budgets.puts.single.limitMinor, BigInt.from(11000000));
     await model.budgetAnswered();
     expect(model.askBudget, isFalse);
-    await model.check(trackGoal: true, hasTransactions: true);
+    await model.check(budgetGoal: true, trackGoal: true, hasTransactions: true);
     expect(model.askBudget, isFalse);
     expect(model.askDailyLog, isTrue);
   });
@@ -157,14 +182,22 @@ void main() {
       SettingsRepositoryImpl(MemoryPreferences()),
     );
     final model = nudges(settings, budgets: FakeBudgets());
-    await model.check(trackGoal: false, hasTransactions: false);
+    await model.check(
+      budgetGoal: true,
+      trackGoal: false,
+      hasTransactions: false,
+    );
     expect(model.askBudget, isTrue);
     expect(model.budgetSuggestion, isNull);
     final other = nudges(
       DefaultSettingsUseCases(SettingsRepositoryImpl(MemoryPreferences())),
       budgets: FakeBudgets(hasBudget: true),
     );
-    await other.check(trackGoal: false, hasTransactions: false);
+    await other.check(
+      budgetGoal: true,
+      trackGoal: false,
+      hasTransactions: false,
+    );
     expect(other.askBudget, isFalse);
   });
 
@@ -237,6 +270,7 @@ void main() {
     final model = nudges(settings, budgets: budgets);
     await t.runAsync(
       () => model.check(
+        budgetGoal: true,
         trackGoal: false,
         hasTransactions: false,
         incomeMidpointMinor: midpoint,

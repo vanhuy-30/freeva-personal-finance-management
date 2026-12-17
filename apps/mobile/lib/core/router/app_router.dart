@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import '../../features/auth/presentation/viewmodels/auth_view_model.dart';
 import '../../features/auth/presentation/widgets/auth_gate.dart';
 import '../../features/categories/presentation/pages/category_page.dart';
+import '../../features/consent/presentation/pages/privacy_page.dart';
+import '../../features/consent/presentation/widgets/consent_gate.dart';
 import '../../features/categories/presentation/pages/hidden_categories_page.dart';
 import '../../features/home/presentation/pages/home_page.dart';
 import '../../features/home/presentation/pages/notifications_page.dart';
@@ -14,6 +16,8 @@ import '../../features/transactions/domain/transaction.dart';
 import '../../features/profile/presentation/pages/data_export_page.dart';
 import '../../features/settings/presentation/pages/money_settings_page.dart';
 import '../../features/transaction_import/presentation/pages/import_page.dart';
+import '../../features/onboarding/presentation/pages/import_offer_page.dart';
+import '../../features/onboarding/presentation/pages/setup_wallets_page.dart';
 import '../../features/profile/presentation/pages/profile_page.dart';
 import '../../features/reports/domain/category_detail.dart';
 import '../../features/investments/domain/investment.dart';
@@ -61,6 +65,8 @@ import '../../features/settings/presentation/pages/security_page.dart';
 import '../../features/settings/presentation/pages/sessions_page.dart';
 import '../../features/settings/presentation/pages/settings_page.dart';
 import '../../features/settings/presentation/viewmodels/settings_view_model.dart';
+import '../../features/server_config/domain/app_limits.dart';
+import '../../features/wallets/presentation/viewmodels/wallet_view_model.dart';
 import '../../features/splash/presentation/pages/splash_page.dart';
 import '../../features/transactions/presentation/pages/deleted_transactions_page.dart';
 import '../../features/transactions/presentation/pages/record_transaction_page.dart';
@@ -141,7 +147,9 @@ GoRouter _createAppRouter(Listenable refresh, AppLogger logger) {
     routes: [
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => AuthGate(
-          child: SyncDuplicateHost(child: AppShell(navigationShell: shell)),
+          child: ConsentGate(
+            child: SyncDuplicateHost(child: AppShell(navigationShell: shell)),
+          ),
         ),
         branches: [
           StatefulShellBranch(
@@ -386,6 +394,24 @@ GoRouter _createAppRouter(Listenable refresh, AppLogger logger) {
         builder: (context, state) => const AuthGate(child: MoneySettingsPage()),
       ),
       GoRoute(
+        path: '/setup/wallets',
+        builder: (context, state) => AuthGate(
+          child: SetupWalletsPage(
+            wallets: getIt<WalletViewModel>(),
+            settings: getIt<SettingsViewModel>(),
+          ),
+        ),
+      ),
+      GoRoute(
+        path: '/setup/import',
+        builder: (context, state) => AuthGate(
+          child: ImportOfferPage(
+            settings: getIt<SettingsViewModel>(),
+            maxRows: getIt<AppLimitsSource>().requireLimits.importMaxRows,
+          ),
+        ),
+      ),
+      GoRoute(
         path: '/me/import',
         builder: (context, state) => const AuthGate(child: ImportPage()),
       ),
@@ -412,6 +438,10 @@ GoRouter _createAppRouter(Listenable refresh, AppLogger logger) {
         path: '/me/notifications',
         builder: (context, state) =>
             const AuthGate(child: NotificationSettingsPage()),
+      ),
+      GoRoute(
+        path: '/me/privacy',
+        builder: (context, state) => const AuthGate(child: PrivacyPage()),
       ),
       GoRoute(
         path: '/me/auto-suggest',

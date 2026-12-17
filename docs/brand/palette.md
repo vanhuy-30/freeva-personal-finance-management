@@ -9,13 +9,42 @@ Không hardcode hex trong UI. Kiểm tra tương phản: `node packages/design-t
 
 | Màu | Hex | Tỷ lệ diện tích | Dùng | Không dùng |
 |---|---|---|---|---|
-| Primary | `#5680E9` | 10–15% | Nút +, tab chọn, chuỗi dữ liệu 1, vòng focus | Chữ hoặc nền có chữ nhỏ (3.7:1) — dùng blue 600 |
-| Accent | `#8860D0` | 3–5% | Logo, nhãn, chuỗi dữ liệu 2, chấm thông báo | Nền lớn |
-| Secondary | `#5AB9EA` | 5–10% | Biểu đồ, thông tin, chuỗi dữ liệu 3 | Chữ body |
+| Primary | `#5680E9` | 10–15% | Tiền và tài khoản, nút +, tab chọn, chuỗi dữ liệu 1, vòng focus | Chữ hoặc nền có chữ nhỏ (3.7:1) — dùng blue 600 |
+| Accent | `#8860D0` | 3–5% | Kế hoạch, logo, chuỗi dữ liệu 2, chấm thông báo | Nền lớn |
+| Secondary | `#5AB9EA` | 5–10% | Đầu tư, biểu đồ, thông tin, chuỗi dữ liệu 3 | Chữ body |
 | Highlight | `#84CEEB` | có chọn lọc | Lớp màu mờ thẻ số dư, splash | **Chữ** |
 | Muted | `#C1C8E4` | có chọn lọc | Nhóm "Khác" trong biểu đồ | **Chữ** |
 
-Khoảng 75% diện tích là trung tính. Gradient/lớp màu mờ chỉ ở thẻ số dư và splash.
+Khoảng 75% diện tích là trung tính. Gradient/lớp màu mờ chỉ ở thẻ số dư và splash
+(highlight 36%, accent 14% ở chế độ sáng).
+
+## Màu theo nhóm chức năng
+
+Mỗi màu brand mang một nghĩa cố định trong cả app: cùng một mục luôn cùng màu ở mọi màn.
+Widget dùng token `role.*`, không chọn màu theo cảm giác.
+
+| Nhóm | Token (nét / nền) | Light | Dùng cho |
+|---|---|---|---|
+| Tiền và tài khoản | `role.money` / `role.moneyBg` | blue 600 / blue 50 | Ví, chuyển tiền, thẻ tín dụng, tài sản ròng, vay và nợ |
+| Kế hoạch | `role.plan` / `role.planBg` | violet 600 / violet 50 | Ngân sách, mục tiêu, định kỳ, lịch, sắp phải trả |
+| Đầu tư | `role.invest` / `role.investBg` | cyan 700 / cyan 50 | Đầu tư và các loại tài sản đầu tư |
+| Cài đặt, dữ liệu, hỗ trợ | `role.neutral` / `role.neutralBg` | ink 600 / ink 50 | Danh mục, nhãn, giao diện, bảo mật, nhập xuất, khoản chi |
+| Tiến độ | `role.progress` · `role.progressSoft` | blue 600 · blue 300 | Thanh và vòng tiến độ, thanh "Có" ở thẻ số dư |
+
+Áp theo màn: loại ví, thẻ, vay và nợ, hoàn tiền, trả góp, ví nguồn/đích dùng tiền; mục tiêu,
+định kỳ, lịch, soát tháng dùng kế hoạch; mọi loại đầu tư dùng đầu tư; nguồn nhập dữ liệu, góp ý,
+thu nhập và kỳ tính dùng trung tính. Icon danh mục giữ màu người dùng chọn. Chấm lịch theo
+thứ tự `data.*`.
+
+- Thanh và vòng tiến độ luôn `role.progress`. Chỉ đổi sang vàng/đỏ khi gần chạm hoặc vượt
+  ngưỡng (ngân sách, hạn mức thẻ). Mục tiêu đạt thì `status.success`.
+- Xanh lá, vàng, đỏ chỉ báo trạng thái (tăng, đúng nhịp, sắp hạn, vượt, xoá), không trang trí.
+  Icon khoản thu dùng `role.neutral`; số tiền thu vẫn `money.income`.
+- Một màn tối đa ba tông brand, cộng màu trạng thái khi thật sự cần.
+- Biểu đồ nhiều nhóm vẫn theo thứ tự `data.*` bên dưới.
+
+Căn cứ: Apple HIG (dùng màu tiết chế, một màu một nghĩa), Material 3 (màu chính cho hành
+động chính, màu phụ để hỗ trợ), quy tắc 60-30-10.
 
 ## Thang sắc độ
 

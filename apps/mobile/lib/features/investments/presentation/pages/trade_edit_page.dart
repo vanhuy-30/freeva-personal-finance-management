@@ -317,6 +317,7 @@ class _TradeEditPageState extends State<TradeEditPage> {
       label: label,
       controller: controller,
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
+      textInputAction: TextInputAction.next,
       inputFormatters: [
         MoneyInputFormatter(minorDigits: fieldDigits, locale: locale),
       ],
@@ -395,8 +396,8 @@ class _TradeEditPageState extends State<TradeEditPage> {
         value: walletName,
         leading: FieldIconTile(
           icon: LucideIcons.wallet,
-          background: c.tintCyan,
-          foreground: c.tintCyanFg,
+          background: c.roleMoneyBg,
+          foreground: c.roleMoney,
         ),
         onTap: () => _pickWallet(hidden),
       ),
@@ -408,6 +409,7 @@ class _TradeEditPageState extends State<TradeEditPage> {
       ),
     ];
     return ListView(
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: EdgeInsets.fromLTRB(margin, FreevaSpace.s2, margin, 14),
       children: [
         for (var k = 0; k < children.length; k++) ...[

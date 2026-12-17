@@ -1,4 +1,5 @@
 import { Body, Controller, Delete, Header, HttpCode, Post, Req, UseFilters, UseGuards } from '@nestjs/common';
+import { AllowWhenPaused } from '../auth/allow-when-paused';
 import { AuthGuard, type AuthRequest } from '../auth/auth.guard';
 import { AuthService } from '../auth/auth.service';
 import { ConfirmIdentityDto } from '../auth/dto/auth.dto';
@@ -7,6 +8,7 @@ import { AccountService } from './account.service';
 
 /** Whole-account export and delete. Both need the password again (or a fresh OAuth session): SEC-P6-002. */
 @Controller('v1/account')
+@AllowWhenPaused()
 @UseGuards(AuthGuard)
 @UseFilters(AccountExceptionFilter)
 export class AccountController {

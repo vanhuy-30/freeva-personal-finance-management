@@ -1,0 +1,30 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "widget.expense.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Add expense" } },
+        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Ghi chi" } }
+      }
+    },
+    "widget.income.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Add income" } },
+        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Ghi thu" } }
+      }
+    },
+    "widget.expense.description" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Open the expense form in one tap." } },
+        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Mở thẳng màn ghi khoản chi." } }
+      }
+    },
+    "widget.income.description" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Open the income form in one tap." } },
+        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Mở thẳng màn ghi khoản thu." } }
+      }
+    }
+  },
+  "version" : "1.0"
+}

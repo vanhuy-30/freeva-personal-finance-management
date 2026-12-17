@@ -34,8 +34,8 @@ class RecModeGroup extends StatelessWidget {
           children: [
             _Option(
               icon: LucideIcons.repeat,
-              background: c.statusWarningBg,
-              foreground: c.statusWarning,
+              background: c.rolePlanBg,
+              foreground: c.rolePlan,
               title: s.recModeAuto,
               hint: s.recModeAutoSub,
               selected: !remind,
@@ -44,8 +44,8 @@ class RecModeGroup extends StatelessWidget {
             Divider(height: 1, thickness: 1, color: c.listDivider),
             _Option(
               icon: LucideIcons.bell,
-              background: c.tintBlue,
-              foreground: c.tintBlueFg,
+              background: c.rolePlanBg,
+              foreground: c.rolePlan,
               title: s.recModeRemind,
               hint: s.recModeRemindSub,
               selected: remind,

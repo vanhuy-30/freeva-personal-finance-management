@@ -29,6 +29,7 @@ export class PrismaAuthRepository implements AuthRepository {
     passwordHash: string,
     challenge: EmailChallenge,
     terms: TermsConsent,
+    locale?: 'vi' | 'en',
   ): Promise<'created' | 'exists'> {
     try {
       await this.prisma.$transaction(async (tx) => {
@@ -39,6 +40,7 @@ export class PrismaAuthRepository implements AuthRepository {
             defaultCurrencyCode: NEW_USER_CURRENCY_CODE,
             termsAcceptedAt: terms.acceptedAt,
             termsVersion: terms.version,
+            ...(locale ? { locale } : {}),
           },
         });
         await this.saveChallenge(tx, user.id, 'verify_email', challenge);
@@ -288,11 +290,14 @@ export class PrismaAuthRepository implements AuthRepository {
     });
   }
 
-  findSession(tokenHash: string) {
-    return this.prisma.authSession.findFirst({
+  async findSession(tokenHash: string) {
+    const row = await this.prisma.authSession.findFirst({
       where: { tokenHash, expiresAt: { gt: new Date() } },
-      select: SESSION,
+      select: { ...SESSION, user: { select: { consentPausedAt: true } } },
     });
+    if (!row) return null;
+    const { user, ...session } = row;
+    return { ...session, dataPaused: user.consentPausedAt !== null };
   }
 
   async touchSession(sessionId: string, at: Date): Promise<void> {

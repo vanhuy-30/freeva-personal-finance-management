@@ -213,7 +213,7 @@ void main() {
     await shot(
       t,
       'lock',
-      (m) => LockPage(model: m),
+      (m) => LockPage(model: m, autoBiometric: false),
       prepare: (m) => m
         ..stage = AuthStage.locked
         ..name = 'Minh'

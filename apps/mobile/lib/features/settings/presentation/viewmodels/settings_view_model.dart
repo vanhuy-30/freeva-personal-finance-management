@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../../../core/analytics/analytics_event.dart';
+import '../../../../core/sentry/diagnostics_gate.dart';
 import '../../../../core/analytics/analytics_service.dart';
 import '../../../auth/domain/auth_repository.dart';
 import '../../../auth/domain/auth_use_cases.dart';
@@ -32,8 +33,28 @@ abstract class SettingsViewModel extends ChangeNotifier {
 
   /// The "Bắt đầu nào" card was closed with ✕.
   bool get checklistHidden => false;
+
+  /// The Overview's second row of quick actions is open.
+  bool get quickActionsExpanded => false;
+
+  /// Checklist steps answered "Không có".
+  Set<String> get checklistSkipped => const {};
+
+  /// "Nhập dữ liệu cũ" was already offered on this phone.
+  bool get importOffered => false;
+
+  /// "Cải thiện app" (MOB-P6-010): crash reports may be sent. Default off.
+  bool get diagnosticsEnabled => false;
+
+  /// Last known core consent on this phone: `active:<version>` or `paused`.
+  String? get consentCache => null;
+  Future<void> setDiagnosticsEnabled(bool value) async {}
+  Future<void> setConsentCache(String? value) async {}
   Future<void> skipPinStep() async {}
+  Future<void> skipChecklistStep(String step) async {}
+  Future<void> markImportOffered() async {}
   Future<void> hideChecklist() async {}
+  Future<void> setQuickActionsExpanded(bool value) async {}
   Future<void> load();
   Future<void> refreshAccount();
   Future<void> setTheme(AppThemePreference value);
@@ -88,6 +109,7 @@ class DefaultSettingsViewModel extends SettingsViewModel {
     final result = await _cases.load();
     result.fold((error) => failure = error, (value) {
       _preferences = value;
+      diagnosticsGate.allowed = value.diagnosticsEnabled;
       failure = null;
     });
     loading = false;
@@ -122,6 +144,54 @@ class DefaultSettingsViewModel extends SettingsViewModel {
   Future<void> hideChecklist() async {
     if (checklistHidden) return;
     await _update((p) => p.copyWith(checklistHidden: true));
+  }
+
+  @override
+  bool get quickActionsExpanded => _preferences.quickActionsExpanded;
+
+  @override
+  Set<String> get checklistSkipped => _preferences.checklistSkipped;
+
+  @override
+  bool get importOffered => _preferences.importOffered;
+
+  @override
+  bool get diagnosticsEnabled => _preferences.diagnosticsEnabled;
+
+  @override
+  String? get consentCache => _preferences.consentCache;
+
+  @override
+  Future<void> setDiagnosticsEnabled(bool value) async {
+    diagnosticsGate.allowed = value;
+    if (diagnosticsEnabled == value) return;
+    await _update((p) => p.copyWith(diagnosticsEnabled: value));
+  }
+
+  @override
+  Future<void> setConsentCache(String? value) async {
+    if (consentCache == value) return;
+    await _update((p) => p.copyWith(consentCache: value));
+  }
+
+  @override
+  Future<void> skipChecklistStep(String step) async {
+    if (checklistSkipped.contains(step)) return;
+    await _update(
+      (p) => p.copyWith(checklistSkipped: {...p.checklistSkipped, step}),
+    );
+  }
+
+  @override
+  Future<void> markImportOffered() async {
+    if (importOffered) return;
+    await _update((p) => p.copyWith(importOffered: true));
+  }
+
+  @override
+  Future<void> setQuickActionsExpanded(bool value) async {
+    if (quickActionsExpanded == value) return;
+    await _update((p) => p.copyWith(quickActionsExpanded: value));
   }
 
   @override

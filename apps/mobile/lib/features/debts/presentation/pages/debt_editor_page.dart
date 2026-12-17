@@ -21,8 +21,11 @@ import '../../../../core/widgets/sheet_amount_field.dart';
 import '../../../auth/domain/auth_repository.dart';
 import '../../../settings/presentation/widgets/balances_hidden_builder.dart';
 import '../../../transactions/presentation/widgets/composer/date_picker_sheet.dart';
-import '../../../transactions/presentation/widgets/composer/wallet_picker_sheet.dart';
+import '../../../../core/widgets/freeva_sheet.dart';
+import '../../../investments/presentation/widgets/investment_wallet_list.dart';
 import '../../../wallets/domain/wallet.dart';
+import '../../../wallets/presentation/widgets/editor/currency_sheet.dart';
+import '../../../wallets/presentation/widgets/wallet_labels.dart';
 import '../../../wallets/presentation/widgets/editor/form_pair.dart';
 import '../../../wallets/presentation/widgets/wallet_type_icon.dart';
 import '../../domain/personal_debt.dart';
@@ -31,8 +34,8 @@ import '../widgets/debt_parts.dart';
 import '../../../server_config/domain/app_limits.dart';
 import '../../../../core/money/currency_catalog.dart';
 
-/// Ghi khoản mượn (DebtAdd): Cho mượn · Đi mượn, amount, person, wallet,
-/// date + due date, note. Editing keeps the money fixed (the API only
+/// Ghi khoản mượn (DebtAdd): Cho mượn · Đi mượn, amount, person, wallet or
+/// "Đã có từ trước" with its currency, date + due date, note. Editing keeps the money fixed (the API only
 /// changes the person, due date and note).
 class DebtEditorPage extends StatefulWidget {
   const DebtEditorPage({this.debtId, super.key});
@@ -50,6 +53,10 @@ class _DebtEditorPageState extends State<DebtEditorPage> {
   final note = TextEditingController();
   DebtDirection direction = DebtDirection.lent;
   String? walletId;
+
+  /// "Đã có từ trước": owed before using the app, so no wallet moves.
+  bool existingDebt = false;
+  late String currency = CurrencyCatalog.current.defaultCode;
   late String occurredOn = model.today;
   String? dueDate;
   bool saving = false;
@@ -79,8 +86,11 @@ class _DebtEditorPageState extends State<DebtEditorPage> {
       dueDate = debt.dueDate;
       occurredOn = debt.occurredOn;
       walletId = debt.accountId;
+      existingDebt = debt.accountId == null;
+      currency = debt.currencyCode;
     } else {
       walletId = model.wallets.firstOrNull?.id;
+      currency = model.mainCurrency;
     }
     setState(() => ready = true);
   }
@@ -97,23 +107,44 @@ class _DebtEditorPageState extends State<DebtEditorPage> {
       model.wallets.where((w) => w.id == walletId).firstOrNull;
 
   String get _currency =>
-      wallet?.draft.currency ?? CurrencyCatalog.current.defaultCode;
+      existingDebt ? currency : (wallet?.draft.currency ?? currency);
 
   BigInt? _value(String locale) =>
       parseGroupedMoney(amount.text, model.digitsOf(_currency), locale);
 
   Future<void> _pickWallet(S s, bool hidden) async {
-    final picked = await showWalletPicker(
-      context,
+    // A sentinel tells "Đã có từ trước" (null) from a dismissed sheet.
+    const existing = '\u0000';
+    final picked = await showFreevaSheet<String>(
+      context: context,
       title: direction == DebtDirection.lent
           ? s.debtFromWallet
           : s.debtToWallet,
-      wallets: model.wallets,
-      selected: walletId,
-      digitsOf: model.digitsOf,
-      hideBalances: hidden,
+      builder: (sheet) => Padding(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+        child: InvestmentWalletList(
+          wallets: model.wallets,
+          selected: existingDebt ? null : walletId,
+          digitsOf: model.digitsOf,
+          hidden: hidden,
+          onChanged: (id) => Navigator.of(sheet).pop(id ?? existing),
+        ),
+      ),
     );
-    if (picked != null) setState(() => walletId = picked);
+    if (picked == null || !mounted) return;
+    setState(() {
+      existingDebt = picked == existing;
+      if (!existingDebt) walletId = picked;
+    });
+  }
+
+  Future<void> _pickCurrency() async {
+    final code = await showCurrencyPicker(
+      context,
+      currencies: model.currencies,
+      selected: currency,
+    );
+    if (code != null && mounted) setState(() => currency = code);
   }
 
   Future<void> _pickDate({required bool due}) async {
@@ -137,7 +168,9 @@ class _DebtEditorPageState extends State<DebtEditorPage> {
     if (person.text.trim().isEmpty || saving) return false;
     if (editing) return true;
     final value = _value(locale);
-    return value != null && value > BigInt.zero && walletId != null;
+    return value != null &&
+        value > BigInt.zero &&
+        (existingDebt || walletId != null);
   }
 
   Future<void> _save() async {
@@ -165,7 +198,8 @@ class _DebtEditorPageState extends State<DebtEditorPage> {
           direction: direction,
           counterparty: person.text,
           amountMinor: _value(locale)!,
-          accountId: walletId!,
+          accountId: existingDebt ? null : walletId,
+          currencyCode: _currency,
           occurredOn: occurredOn,
           dueDate: dueDate,
           note: text.isEmpty ? null : text,
@@ -235,7 +269,9 @@ class _DebtEditorPageState extends State<DebtEditorPage> {
     final lent = direction == DebtDirection.lent;
     final w = wallet;
     final digits = model.digitsOf(_currency);
-    final walletValue = w == null
+    final walletValue = existingDebt
+        ? s.investmentExisting
+        : w == null
         ? s.recNeedWallet
         : hidden
         ? w.draft.name
@@ -288,7 +324,7 @@ class _DebtEditorPageState extends State<DebtEditorPage> {
         controller: person,
         maxLength: getIt<AppLimitsSource>().requireLimits.debtNameMaxLength,
         leadingIcon: LucideIcons.user,
-        leadingTint: (c.tintBlue, c.tintBlueFg),
+        leadingTint: (c.roleMoneyBg, c.roleMoney),
         textInputAction: TextInputAction.next,
         onChanged: (_) => setState(() {}),
       ),
@@ -297,15 +333,27 @@ class _DebtEditorPageState extends State<DebtEditorPage> {
           chevron: false,
           label: lent ? s.debtFromWallet : s.debtToWallet,
           value: walletValue,
-          placeholder: w == null,
-          leading: w == null
+          placeholder: !existingDebt && w == null,
+          leading: existingDebt || w == null
               ? FieldIconTile(
-                  icon: LucideIcons.wallet,
-                  background: c.tintCyan,
-                  foreground: c.tintCyanFg,
+                  icon: existingDebt ? LucideIcons.history : LucideIcons.wallet,
+                  background: c.roleMoneyBg,
+                  foreground: c.roleMoney,
                 )
               : WalletTypeIcon(type: w.draft.type, size: 32),
           onTap: () => _pickWallet(s, hidden),
+        ),
+      if (!editing && existingDebt)
+        PickerField(
+          chevron: false,
+          label: s.debtCurrency,
+          value: currencyLabel(s, currency),
+          leading: FieldIconTile(
+            icon: LucideIcons.coins,
+            background: c.roleMoneyBg,
+            foreground: c.roleMoney,
+          ),
+          onTap: _pickCurrency,
         ),
       if (editing)
         dueField
@@ -337,7 +385,7 @@ class _DebtEditorPageState extends State<DebtEditorPage> {
           children: [
             Expanded(
               child: Text(
-                s.debtNotCounted,
+                existingDebt ? s.debtExistingHint : s.debtNotCounted,
                 style: FreevaTypography.bodyS.copyWith(
                   height: 18 / 13,
                   color: c.textSecondary,
@@ -349,6 +397,7 @@ class _DebtEditorPageState extends State<DebtEditorPage> {
       ),
     ];
     return ListView(
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: EdgeInsets.fromLTRB(margin, FreevaSpace.s2, margin, 14),
       children: [
         for (var i = 0; i < fields.length; i++) ...[

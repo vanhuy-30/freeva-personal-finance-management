@@ -25,6 +25,7 @@ void main() {
     'offline': false,
     'error': false,
     'firstRun': false,
+    'firstRunBudget': false,
   };
   for (final MapEntry(key: name, value: dark) in cases.entries) {
     testWidgets('overview $name', skip: !Platform.isMacOS, (tester) async {
@@ -42,4 +43,21 @@ void main() {
       );
     });
   }
+
+  // B · 1d: the second row of quick actions, opened from the chip.
+  testWidgets('overview quick open', skip: !Platform.isMacOS, (tester) async {
+    tester.view.physicalSize = const Size(390, 1500);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final model = homeState('ready');
+    await tester.pumpWidget(await homeApp(model, goals: homeGoals('ready')));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.bySemanticsLabel('Xem thêm'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(model.quickActionsExpanded, isTrue);
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/overview_quick_open.png'),
+    );
+  });
 }

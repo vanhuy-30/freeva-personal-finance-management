@@ -5141,7 +5141,8 @@ paths:
       operationId: loginOAuth
       tags: [Auth]
       security: []
-      description: Verify a Google or Apple ID token bound to the server nonce and issue an opaque 7-day session. Identity is provider plus subject. Never auto-link by email: a new identity whose verified email already has an account returns 409 OAUTH_EMAIL_IN_USE; a new identity without a verified email returns 401. A new account needs termsAccepted true, else 409 OAUTH_TERMS_REQUIRED and nothing is created (the challenge is spent). Existing identities need no email claim. With device, the session replaces the user's earlier session on that device.
+      description: >-
+        Verify a Google or Apple ID token bound to the server nonce and issue an opaque 7-day session. Identity is provider plus subject. Never auto-link by email: a new identity whose verified email already has an account returns 409 OAUTH_EMAIL_IN_USE; a new identity without a verified email returns 401. A new account needs termsAccepted true, else 409 OAUTH_TERMS_REQUIRED and nothing is created (the challenge is spent). Existing identities need no email claim. With device, the session replaces the user's earlier session on that device.
       requestBody:
         required: true
         content:
@@ -5505,6 +5506,133 @@ paths:
                 $ref: '#/components/schemas/ErrorEnvelope'
         '401':
           description: Invalid or expired session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /api/v1/consents:
+    get:
+      operationId: getConsents
+      summary: What the person agreed to
+      tags: [Consent]
+      security:
+        - UserBearer: []
+      description: >-
+        BE-P6-005. `status` is `required` when the person has not agreed to this `version` (show the consent screen),
+        `active` when they have, `paused` when they withdrew core consent. Works while paused.
+        Wording and purposes: docs/legal/privacy-policy.md section 3.
+      responses:
+        '200':
+          description: Current state (Cache-Control no-store)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsentState'
+        '401':
+          description: Invalid or expired session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: The account no longer exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+    put:
+      operationId: grantConsent
+      summary: Agree (first time, a new version, or after a pause)
+      tags: [Consent]
+      security:
+        - UserBearer: []
+      description: >-
+        BE-P6-005. Records core consent and both optional purposes in one step and lifts a pause. `autoSuggest`
+        also sets the profile switch (`PUT /api/v1/profile/auto-suggest` stays valid). The history is append-only.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GrantConsentRequest'
+      responses:
+        '200':
+          description: New state (Cache-Control no-store)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsentState'
+        '400':
+          description: Invalid body or an extra field
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '401':
+          description: Invalid or expired session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '409':
+          description: CONSENT_VERSION_MISMATCH, the text changed since the app loaded it; fetch GET /consents again
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /api/v1/consents/{purpose}:
+    put:
+      operationId: setConsent
+      summary: Switch one purpose on or off, or withdraw core consent
+      tags: [Consent]
+      security:
+        - UserBearer: []
+      description: >-
+        BE-P6-005. `auto_suggest` and `diagnostics` switch at once and only while status is `active`.
+        `core` accepts only `granted=false`: it pauses the account (data is kept, not used), switches both optional
+        purposes off, removes push tokens, and every other authenticated route then answers 403 CONSENT_WITHDRAWN
+        except consents, account export and deletion, sign-in/out and sessions, app-config and DELETE push-tokens.
+        Allowing again is PUT /api/v1/consents.
+      parameters:
+        - name: purpose
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [core, auto_suggest, diagnostics]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SetConsentRequest'
+      responses:
+        '200':
+          description: New state (Cache-Control no-store)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsentState'
+        '400':
+          description: Unknown purpose, `core` with granted=true, or an invalid body
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '401':
+          description: Invalid or expired session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: CONSENT_WITHDRAWN, an optional purpose cannot change while paused
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '409':
+          description: CONSENT_REQUIRED, the person has not agreed to this version yet
           content:
             application/json:
               schema:
@@ -9820,7 +9948,7 @@ components:
         principalMinor: {$ref: '#/components/schemas/ReportMoney'}
         outstandingMinor: {$ref: '#/components/schemas/ReportMoney'}
         paidMinor: {$ref: '#/components/schemas/ReportMoney'}
-        accountId: {type: string, format: uuid}
+        accountId: {type: [string, 'null'], format: uuid, description: Null when the debt was there before using the app (no wallet moved).}
         occurredOn: {type: string, format: date}
         dueDate: {type: [string, 'null'], format: date}
         note: {type: [string, 'null'], maxLength: 500}
@@ -9879,20 +10007,21 @@ components:
             properties:
               id: {type: string, format: uuid}
               clientId: {type: string, format: uuid}
-              accountId: {type: string, format: uuid}
+              accountId: {type: [string, 'null'], format: uuid, description: Null when the payment was only recorded.}
               amountMinor: {$ref: '#/components/schemas/ReportMoney'}
               paidOn: {type: string, format: date}
               createdAt: {type: string, format: date-time}
     CreatePersonalDebtRequest:
       type: object
       additionalProperties: false
-      required: [clientId, direction, counterparty, amountMinor, accountId, occurredOn]
+      required: [clientId, direction, counterparty, amountMinor, occurredOn]
       properties:
         clientId: {type: string, format: uuid}
         direction: {$ref: '#/components/schemas/PersonalDebtDirection'}
         counterparty: {type: string, minLength: 1, maxLength: 80}
         amountMinor: {type: string, pattern: '^[1-9][0-9]*$'}
-        accountId: {type: string, format: uuid}
+        accountId: {type: [string, 'null'], format: uuid, description: Wallet the money leaves or enters. Null = already owed before using the app; then currencyCode is required.}
+        currencyCode: {type: [string, 'null'], pattern: '^[A-Za-z]{3}$', description: Required without a wallet; with a wallet it must match the wallet currency.}
         occurredOn: {type: string, format: date}
         dueDate: {type: [string, 'null'], format: date, description: On or after occurredOn.}
         note: {type: [string, 'null'], maxLength: 500}
@@ -9912,7 +10041,8 @@ components:
       properties:
         clientId: {type: string, format: uuid}
         amountMinor: {type: string, pattern: '^[1-9][0-9]*$'}
-        accountId: {type: [string, 'null'], format: uuid}
+        accountId: {type: [string, 'null'], format: uuid, description: Defaults to the wallet of the debt. Must be absent when recordOnly is true.}
+        recordOnly: {type: boolean, description: Settled outside the app; lowers what is owed without moving any wallet.}
         paidOn: {type: string, format: date}
     LoanKind:
       type: string
@@ -11700,13 +11830,18 @@ components:
         termsAccepted:
           type: boolean
           description: The person saw the terms note. Recorded only when this sign-in creates the account.
+        locale:
+          type: string
+          enum: [vi, en]
+          description: The phone's language, saved on the new account. Missing means vi. Ignored for an existing account.
         device:
           $ref: '#/components/schemas/AuthSessionDevice'
         authorizationCode:
           type: string
           minLength: 1
           maxLength: 1024
-          description: Apple only (BE-P6-004). The one-time code from the sign-in sheet; the server trades it for a refresh token, kept encrypted and revoked when the account is deleted. A failed trade does not fail the sign-in.
+          description: >-
+            BE-P6-004, MOB-P6-008. The one-time code from the provider (Apple: the sign-in sheet; Google: the server auth code); the server trades it for a refresh token, kept encrypted and revoked when the account is deleted. A failed trade does not fail the sign-in.
     OAuthLoginResponse:
       type: object
       additionalProperties: false
@@ -11864,6 +11999,78 @@ components:
       properties:
         enabled:
           type: boolean
+    ConsentPurposeState:
+      type: object
+      additionalProperties: false
+      required: [granted, at, version]
+      properties:
+        granted:
+          type: boolean
+        at:
+          type: [string, 'null']
+          format: date-time
+          description: When the latest answer for this purpose was recorded; null if never asked.
+        version:
+          type: [string, 'null']
+    ConsentState:
+      type: object
+      additionalProperties: false
+      required: [version, status, purposes]
+      properties:
+        version:
+          type: string
+          description: The consent version the server asks for.
+        status:
+          type: string
+          enum: [required, active, paused]
+        purposes:
+          type: object
+          additionalProperties: false
+          required: [core, autoSuggest, diagnostics]
+          properties:
+            core:
+              $ref: '#/components/schemas/ConsentPurposeState'
+            autoSuggest:
+              $ref: '#/components/schemas/ConsentPurposeState'
+            diagnostics:
+              $ref: '#/components/schemas/ConsentPurposeState'
+    GrantConsentRequest:
+      type: object
+      additionalProperties: false
+      required: [version, autoSuggest, diagnostics]
+      properties:
+        version:
+          type: string
+          maxLength: 20
+        autoSuggest:
+          type: boolean
+        diagnostics:
+          type: boolean
+    SetConsentRequest:
+      type: object
+      additionalProperties: false
+      required: [granted]
+      properties:
+        granted:
+          type: boolean
+    ConsentHistoryItem:
+      type: object
+      additionalProperties: false
+      required: [purpose, granted, version, source, createdAt]
+      properties:
+        purpose:
+          type: string
+          enum: [core, auto_suggest, diagnostics]
+        granted:
+          type: boolean
+        version:
+          type: string
+        source:
+          type: string
+          enum: [first, settings, reconsent]
+        createdAt:
+          type: string
+          format: date-time
     SpendingForecastResponse:
       type: object
       required: [currencyCode, period, forecast]
@@ -13012,6 +13219,10 @@ components:
           - true
           description: The person ticked the Terms and Privacy policy checkbox. The server records the time and the
             policy version on the user. Otherwise 400 VALIDATION_ERROR.
+        locale:
+          type: string
+          enum: [vi, en]
+          description: The phone's language, saved on the new account. Missing means vi. Ignored for an existing account.
     AuthTokenRequest:
       type: object
       additionalProperties: false
@@ -13955,6 +14166,7 @@ components:
       - budgetMonths
       - goals
       - goalEntries
+      - consents
       - notificationPreferences
       - notifications
       - transactions
@@ -14021,6 +14233,11 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/AccountExportGoalEntry'
+        consents:
+          type: array
+          description: BE-P6-005. Every consent given or withdrawn, oldest first.
+          items:
+            $ref: '#/components/schemas/ConsentHistoryItem'
         categorySuggestionMappings:
           type: array
           description: Merchants remembered for category suggestions (PRD-P5-E01).

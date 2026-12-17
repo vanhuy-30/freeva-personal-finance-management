@@ -2,6 +2,20 @@
 
 Nhật ký repo/process — không phải App Store release notes.
 
+## 2026-12-17
+
+- Chịu được mất mạng (nhánh `feat/MOB-offline-resilience`, chưa có mã task): (1) mở khóa PIN/Face ID khi mất mạng trong 3 ngày kể từ lần server xác nhận phiên, chặn khi phiên hết hạn hoặc đồng hồ máy bị chỉnh lùi quá 5 phút, thông báo "Cần kết nối mạng để mở khóa" (không tính sai PIN); mốc ghi kèm các lần lưu sẵn có, probe 4 giây khi đủ điều kiện offline. (2) Hàng đợi sync được giữ khi phiên hết hạn tự nhiên (cả khi app đang tắt), gắn với email, gửi tiếp khi cùng tài khoản đăng nhập lại, xóa nếu khác; thu hồi, PIN sai quá giới hạn và đăng xuất vẫn xóa. (3) Home lần tải đầu và danh sách giao dịch hiện thẻ "Không có mạng" thay cho lỗi chung, kèm số thay đổi chờ gửi. Hàng đợi giữ bản đã giải mã trong bộ nhớ. Thiết kế: [spec](../superpowers/specs/2026-12-17-offline-resilience-design.md). Chưa kiểm chứng trên máy thật (mất mạng thật, Face ID thật, khởi động lạnh offline).
+
+## 2026-12-16
+
+- `MOB-P6-009` (A4): người dùng mới đưa tài chính hiện có vào app. "Bắt đầu nào" thêm dòng theo mục tiêu onboarding (nợ, tài sản, ngân sách, tiết kiệm; "Không có" cho nợ và tài sản); "Thêm ví" mở "Ví của bạn" để thêm nhiều ví đến khi bấm "Xong", rồi mời nhập dữ liệu cũ một lần. Sheet ngân sách tự mở chỉ cho người chọn mục tiêu ngân sách. Vay nợ có từ trước không cần ví (migration `20261216090000_personal_debt_without_wallet`, `recordOnly` khi trả). Tổng quan có hàng ô nhanh thứ hai thu gọn được. Định kỳ không chọn ngày hạn đầu tiên trong quá khứ. Canvas: board nợ, ObHome, ObImport, ObWallets sửa theo app.
+- Màu theo nhóm áp cho mọi màn còn lại (ví, thẻ, vay nợ, mục tiêu, định kỳ, lịch, đầu tư, tài sản ròng, onboarding, nhập dữ liệu, góp ý). Canvas: board A4 đã chốt vào đúng nhóm (ObHome và BHome được thay, thêm A1·7b/8/8b/9, B·1d, K·3b/3c/5b), mọi board Tổng quan có nút mở rộng ô nhanh, bỏ ghi chú đề xuất.
+- Màu theo nhóm chức năng: token mới `role.*` (tiền và tài khoản xanh dương, kế hoạch tím, đầu tư xanh ngọc, cài đặt và dữ liệu xám, tiến độ xanh dương 600). Lớp màu mờ thẻ số dư nhạt hơn (highlight 36%, accent 14%). App áp cho Tổng quan, Cá nhân, dòng giao dịch (icon khoản thu xám, chuyển ví xanh dương), dòng cài đặt (icon xám) và vòng ngân sách. Canvas: board Color có phần "Màu theo nhóm chức năng", board B và G vẽ lại; tài liệu [palette](../brand/palette.md#màu-theo-nhóm-chức-năng), design-system, pattern B và G.
+
+## 2026-12-15
+
+- `MOB-P6-008`: đăng nhập Google trên iPhone và Android (gói `google_sign_in`, nonce từ server, cùng luồng với Apple). Nút Google chỉ đăng nhập thật khi cờ `google_sign_in` bật 100% và server có `GOOGLE_OAUTH_CLIENT_IDS`. Xoá tài khoản huỷ quyền Google như Apple (server đổi server auth code lấy refresh token, cần `GOOGLE_OAUTH_SERVER_CLIENT_ID` + `GOOGLE_OAUTH_CLIENT_SECRET`). Câu lỗi "email đã có tài khoản / chưa có tài khoản" dùng chung cho hai nhà cung cấp.
+
 ## 2026-12-14
 
 - Hạ tầng app thử (`freeva-api`): Postgres chuyển sang Neon; domain `freeva.io.vn` xác minh trên Resend và gắn vào `MAIL_FROM`; `SENTRY_DSN` đã đặt trên Render. Cập nhật staging.md, email.md, environments.md, secrets.md, DECISIONS-OPEN #4, STATUS.

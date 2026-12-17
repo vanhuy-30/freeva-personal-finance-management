@@ -126,6 +126,7 @@ class _PriceSheetState extends State<_PriceSheet> {
           FreevaTextField(
             label: s.investmentPriceOne(inv.unit),
             controller: price,
+            textInputAction: TextInputAction.done,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             inputFormatters: [
               MoneyInputFormatter(minorDigits: digits, locale: locale),

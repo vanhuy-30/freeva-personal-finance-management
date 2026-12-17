@@ -33,12 +33,18 @@ export class OAuthLoginDto extends OAuthChallengeDto {
   @IsBoolean()
   termsAccepted?: boolean;
 
+  /** The phone's language, used only when this sign-in creates the account. */
+  @IsOptional()
+  @IsIn(['vi', 'en'])
+  locale?: 'vi' | 'en';
+
   @IsOptional()
   @ValidateNested()
   @Type(() => SessionDeviceDto)
   device?: SessionDeviceDto;
 
-  /** Apple only: the one-time code from the sign-in sheet (BE-P6-004). */
+  /** The one-time code from the provider's sign-in (Apple's sheet, Google's
+   *  server auth code), traded for the refresh token deletion revokes. */
   @IsOptional()
   @IsString()
   @MinLength(1)

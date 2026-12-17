@@ -62,7 +62,7 @@ export class PrismaPushTokenRepository implements PushTokenRepository {
         pushedAt: null,
         readAt: null,
         createdAt: { gte: since },
-        user: { pushTokens: { some: {} } },
+        user: { pushTokens: { some: {} }, consentPausedAt: null },
       },
       orderBy: { createdAt: 'asc' },
       take: limit,

@@ -1,0 +1,198 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mobile/features/auth/data/auth_repository_impl.dart';
+import 'package:mobile/features/auth/domain/auth_repository.dart';
+
+import '../../support/server_config_fixture.dart';
+import 'fakes.dart';
+
+/// Offline unlock: 3-day window, hard session expiry, clock-rollback guard.
+void main() {
+  late MemoryVault vault;
+  late FakeApi api;
+  late FakeBiometrics biometrics;
+  late DateTime now;
+  late AuthRepositoryImpl repository;
+
+  AuthRepositoryImpl build() => AuthRepositoryImpl(
+    api,
+    vault,
+    biometrics,
+    testServerConfigModel(),
+    clock: () => now,
+    probeTimeout: const Duration(milliseconds: 50),
+  );
+
+  setUp(() {
+    vault = MemoryVault();
+    api = FakeApi();
+    biometrics = FakeBiometrics();
+    now = DateTime.now();
+    repository = build();
+  });
+
+  Future<void> signInWithPin({bool bio = false}) async {
+    expect(
+      (await repository.submit(AuthAction.login, {
+        'email': 'user@example.com',
+        'password': 'password long enough',
+      })).isRight(),
+      true,
+    );
+    expect(
+      (await repository.setupPin('123456', bio, 'unlock')).isRight(),
+      true,
+    );
+  }
+
+  /// A fresh process: new repository over the same vault, session restored.
+  Future<AuthRepositoryImpl> restart() async {
+    final next = build();
+    await next.restore();
+    return next;
+  }
+
+  Map<String, dynamic> record() =>
+      jsonDecode(vault.value!) as Map<String, dynamic>;
+
+  AuthError? code<T>(dynamic result) =>
+      (result as dynamic).fold((f) => f.code as AuthError?, (_) => null);
+
+  void goOffline() => api.failure = const AuthFailure(AuthError.network);
+
+  test('online unlock stamps verifiedAt and maxSeenAt on the record', () async {
+    await signInWithPin();
+    now = now.add(const Duration(hours: 5));
+    final next = await restart();
+    expect((await next.unlockPin('123456')).isRight(), true);
+    final stored = record();
+    expect(stored['verifiedAt'], now.millisecondsSinceEpoch);
+    expect(stored['maxSeenAt'], now.millisecondsSinceEpoch);
+  });
+
+  test('offline within 3 days unlocks with PIN and with biometrics', () async {
+    await signInWithPin(bio: true);
+    now = now.add(const Duration(days: 2, hours: 23));
+    goOffline();
+    final next = await restart();
+    expect((await next.unlockPin('123456')).isRight(), true);
+    expect((await next.unlockBiometric('unlock')).isRight(), true);
+  });
+
+  test(
+    'exactly 3 days still unlocks; one second more needs the network',
+    () async {
+      await signInWithPin();
+      final verified = record()['verifiedAt'] as int;
+      goOffline();
+      now = DateTime.fromMillisecondsSinceEpoch(verified)
+          .add(const Duration(days: 3));
+      expect((await (await restart()).unlockPin('123456')).isRight(), true);
+      now = now.add(const Duration(seconds: 1));
+      final next = await restart();
+      expect(code(await next.unlockPin('123456')), AuthError.offlineRequired);
+      // Still signed in with the PIN, not a failed attempt beyond the check.
+      expect(vault.value, isNotNull);
+      expect(record()['attempts'], 0);
+    },
+  );
+
+  test('a session past expiresAt is the existing hard expiry', () async {
+    await signInWithPin();
+    now = now.add(const Duration(days: 8));
+    goOffline();
+    final next = build();
+    expect(code(await next.restore()), AuthError.expired);
+    expect(vault.value, isNull);
+  });
+
+  test('a record from before this change needs the network once', () async {
+    await signInWithPin();
+    final stored = record()
+      ..remove('verifiedAt')
+      ..remove('maxSeenAt');
+    vault.value = jsonEncode(stored);
+    goOffline();
+    final next = await restart();
+    expect(code(await next.unlockPin('123456')), AuthError.offlineRequired);
+    expect(vault.value, isNotNull);
+    api.failure = null;
+    expect((await next.unlockPin('123456')).isRight(), true);
+    expect(record()['verifiedAt'], now.millisecondsSinceEpoch);
+    expect(record()['maxSeenAt'], now.millisecondsSinceEpoch);
+  });
+
+  test(
+    'the clock moved back past 5 minutes counts as expired offline',
+    () async {
+      await signInWithPin();
+      now = now.add(const Duration(hours: 1));
+      final seen = await restart();
+      expect((await seen.unlockPin('123456')).isRight(), true); // maxSeen = +1h
+      goOffline();
+      final seenAt = now;
+      now = seenAt.subtract(const Duration(minutes: 6));
+      expect(
+        code(await (await restart()).unlockPin('123456')),
+        AuthError.offlineRequired,
+      );
+      // Inside the tolerance it is only clock noise.
+      now = seenAt.subtract(const Duration(minutes: 4));
+      expect((await (await restart()).unlockPin('123456')).isRight(), true);
+    },
+  );
+
+  test(
+    'after a rollback the network check resets the marks to the clock',
+    () async {
+      await signInWithPin();
+      now = now.add(const Duration(hours: 1));
+      await (await restart()).unlockPin('123456');
+      now = now.subtract(const Duration(hours: 1, minutes: 30));
+      final next = await restart();
+      expect((await next.unlockPin('123456')).isRight(), true); // online
+      expect(record()['verifiedAt'], now.millisecondsSinceEpoch);
+      expect(record()['maxSeenAt'], now.millisecondsSinceEpoch);
+    },
+  );
+
+  test(
+    'a hanging network falls back fast only when offline is allowed',
+    () async {
+      await signInWithPin();
+      final eligible = await restart();
+      api.pending = Completer<void>().future; // never answers
+      expect((await eligible.unlockPin('123456')).isRight(), true);
+      now = now.add(const Duration(days: 4)); // past the window, session alive
+      final stale = await restart();
+      // Out of the window there is no short probe: a slow answer is awaited.
+      api.pending = Future<void>.delayed(const Duration(milliseconds: 200));
+      expect((await stale.unlockPin('123456')).isRight(), true);
+    },
+  );
+
+  test('a wrong PIN offline is wrongPin, never a network error', () async {
+    await signInWithPin();
+    goOffline();
+    final next = await restart();
+    expect(code(await next.unlockPin('000000')), AuthError.wrongPin);
+    expect(record()['attempts'], 1);
+  });
+
+  test(
+    'a good response advances verifiedAt in memory without writing',
+    () async {
+      await signInWithPin();
+      final next = await restart();
+      final writes = vault.writes;
+      now = now.add(const Duration(hours: 2));
+      await next.request('GET', 'profile');
+      expect(vault.writes, writes);
+      // The mark rides along with the next save, e.g. the next unlock attempt.
+      await next.unlockPin('123456');
+      expect(record()['verifiedAt'], now.millisecondsSinceEpoch);
+    },
+  );
+}

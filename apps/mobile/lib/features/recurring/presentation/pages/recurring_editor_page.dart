@@ -185,6 +185,8 @@ class _RecurringEditorPageState extends State<RecurringEditorPage> {
       context,
       value: next,
       today: model.today,
+      // A past date would post every missed repeat at once.
+      fromToday: true,
     );
     if (picked != null) setState(() => next = picked);
   }
@@ -350,6 +352,7 @@ class _RecurringEditorPageState extends State<RecurringEditorPage> {
     final category = _category;
     final once = repeat.unit == null;
     return ListView(
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: EdgeInsets.fromLTRB(margin, FreevaSpace.s2, margin, 14),
       children: [
         IgnorePointer(
@@ -388,6 +391,7 @@ class _RecurringEditorPageState extends State<RecurringEditorPage> {
         const SizedBox(height: 14),
         FreevaTextField(
           label: s.recurringAmount,
+          textInputAction: TextInputAction.done,
           controller: amount,
           tabular: true,
           keyboardType: TextInputType.numberWithOptions(decimal: digits > 0),

@@ -1,7 +1,7 @@
 # FREEVA PRIVACY POLICY
-**Version:** 1.0  
+**Version:** 1.1  
 **Effective date:** 01/01/2027 
-**Last updated:** 19/11/2026
+**Last updated:** 16/12/2026
 
 Freeva understands that personal financial information is private data and must be carefully protected.
 
@@ -9,7 +9,7 @@ This Privacy Policy (the "Policy") explains how we collect, use, store, share an
 
 We commit to processing data only to the extent necessary to provide and maintain the Service, not to sell personal data, and not to use your financial data for advertising purposes.
 
-By using Freeva, you acknowledge that you have been informed of the data processing activities described in this Policy. For activities that require consent under the law, we will collect your separate consent through the app or another appropriate method.
+This Policy is based on the Law on Personal Data Protection No. 91/2025/QH15 and Decree No. 356/2025/ND-CP. Financial information is sensitive personal data, so we ask for your consent inside the app, separately for each purpose. You can view and withdraw your consent at any time under Profile → Privacy.
 
 ## 1. Information about the data controller
 
@@ -26,6 +26,8 @@ By using Freeva, you acknowledge that you have been informed of the data process
 **Security email:** security@freeva.io.vn
 
 The individual named above determines the purposes and means of processing Users' personal data and directly carries out certain data processing activities in the course of operating Freeva.
+
+**Personal data protection contact:** [No dedicated person appointed. The operator receives personal data requests through the security email.]
 
 Infrastructure and technical service providers may take part in processing data within the scope of the work assigned to them and under the corresponding data processing agreements.
 
@@ -129,7 +131,7 @@ When you turn on notifications, the app may record your device's notification to
 
 **d. Technical error reports**
 
-When the app or server encounters a problem, the system may collect:
+When you turn on "Improve the app" and the app encounters a problem, the system may collect:
 
 - The device type.
 - The operating system.
@@ -165,28 +167,53 @@ Freeva does not currently request or store:
 
 Freeva does not currently connect directly to banks, does not automatically retrieve transaction history from banks, and does not make payment transactions on your behalf.
 
-## 3. Purposes of data processing
+## 3. Purposes of data processing and consent
 
 We process personal data for the following purposes:
 
-| Purpose | Related data |
-|---|---|
-| Creating and managing accounts | Email, password, account information |
-| Providing and syncing data | Financial data, settings |
-| Calculating balances, budgets and reports | Financial data |
-| Protecting accounts and managing sessions | Device, session, IP |
-| Verifying accounts and recovering passwords | Email |
-| Sending notifications that have been turned on | Notification token, notification settings |
-| Providing suggestions and forecasts | Financial data, learned data |
-| Receiving and replying to feedback | Feedback content, email |
-| Detecting and fixing errors | Technical error reports |
-| Fulfilling legal obligations | The portion of data required by lawful requests |
+| Purpose | Related data | Basis |
+|---|---|---|
+| Creating and managing accounts | Email, password, account information | Performance of the agreement with you |
+| Providing and syncing data; calculating balances, budgets and reports | Financial data, settings | Your consent (the necessary part) |
+| Protecting accounts and managing sessions | Device, session, IP | Performance of the agreement with you |
+| Verifying accounts and recovering passwords | Email | Performance of the agreement with you |
+| Sending notifications that have been turned on | Notification token, notification settings | Your consent (the notification permission on your device) |
+| Providing suggestions and forecasts | Financial data, learned data | Your consent ("Smart suggestions") |
+| Receiving and replying to feedback | Feedback content, email | Your consent when you send feedback |
+| Detecting and fixing errors | Technical error reports | Your consent ("Improve the app") |
+| Fulfilling legal obligations | The portion of data required by lawful requests | Requirement of the law |
 
-Data processing is carried out on the basis of your consent where the law requires it, performance of the agreement with you to the extent permitted by law, or other processing grounds provided by law.
-
-For purposes that require separate consent, we will clearly inform you of the type of data, the purpose of processing and the processing party before carrying it out.
+[The legal basis for each item is pending confirmation by a lawyer.]
 
 We do not use personal data for purposes inconsistent with what we have notified or without the necessary legal basis.
+
+### 3.1. Sensitive data
+
+Under the law, financial and credit information is sensitive personal data. Almost all of the data you enter into Freeva (wallets, transactions, budgets, loans, assets) falls into this group.
+
+We process this data only to provide the features you use, after you agree on the "Before you start" screen. We do not sell this data or use it for advertising.
+
+If you do not agree to this necessary part, you cannot use Freeva yet because every feature relies on that data. You can sign out or delete your account.
+
+### 3.2. Your consent choices
+
+| Choice | Data and purpose | Recipient |
+|---|---|---|
+| **Financial data** (necessary) | Wallets, transactions, budgets, loans, assets and related data, to record income and spending and to calculate balances, budgets and reports for you. The notification token is used when you grant notification permission. | Infrastructure provider (Section 10); processing abroad where applicable (Section 6) |
+| **Smart suggestions** (optional, off by default) | Remembering merchants and categories, analyzing income and spending, forecasting spending. | Freeva servers, not sent to third parties |
+| **Improve the app** (optional, off by default) | Anonymous technical error reports: device type, operating system, app version, error information. No amounts, notes or email. | Sentry, which may process data abroad |
+
+Freeva does not currently send data about how you use the app to anyone. If that changes, we will ask for your separate consent first.
+
+### 3.3. Viewing and withdrawing consent
+
+Go to Profile → Privacy to see the date you agreed and to turn the two optional choices on or off. Changes take effect immediately.
+
+You can also stop allowing the processing of your financial data under Profile → Privacy → Stop allowing data processing. Freeva then stops using your data (no syncing, suggestions or notifications), but your account and data are not deleted. You can allow it again, export your data or delete your account at any time. If you have not allowed it again 12 months after the pause began, your account and data will be deleted. We email you a notice about 30 days before.
+
+We keep a history of your consent (the choice, the time, the Policy version) to show that you agreed. This history is included in the data export and is deleted with your account.
+
+When this Policy changes significantly, the consent screen will appear again before you continue using the app. Withdrawing consent does not affect processing that was lawfully carried out before.
 
 ## 4. Auto-suggest and data analysis
 
@@ -259,26 +286,25 @@ We do not sell personal data, do not provide financial data to advertising netwo
 
 ### 6.1. Primary storage location
 
-Freeva's primary data is stored on the servers of the infrastructure provider named below.
+Freeva's primary data is stored on the servers of the infrastructure provider: **[production infrastructure provider name]**.
 
-**Infrastructure provider:** Vercel
-
-**Storage region:** Vietnam.
+**Storage region:** [country or region, to be fixed before the official release].
 
 ### 6.2. Data processing abroad
 
-Some of Freeva's technical service providers may operate infrastructure or process data abroad.
+Freeva's storage servers and some of its technical service providers may be located abroad. In that case your personal data, including financial data, is transferred outside Vietnam for storage and processing.
 
-Depending on the service used, the data that may be transferred to a provider includes:
+Depending on the service, the data that may be transferred to a provider includes:
 
+- Account data and financial data, if the storage servers are located abroad.
 - Email addresses, for sending verification and password recovery emails.
-- Device notification tokens.
-- Technical information used for error handling.
-- Account authentication information provided by Google or Apple when the corresponding sign-in feature is made available.
+- Device notification tokens, when you grant notification permission.
+- Technical error information, when you turn on "Improve the app".
+- Authentication information provided by Google or Apple when you sign in with them.
 
-Freeva does not proactively send financial data or transaction content to the email, notification or error reporting providers named above.
+Freeva does not send financial data or transaction content to the email, notification or error reporting providers.
 
-Any transfer of personal data abroad will be carried out in accordance with the conditions, procedures and impact assessment obligations under Vietnamese law.
+We carry out the impact assessment and the procedures for transferring personal data abroad under the Law on Personal Data Protection and Decree 356/2025/ND-CP before the official release. [Dossier status: not completed.]
 
 ### 6.3. Countries where data is processed
 
@@ -293,6 +319,7 @@ We retain data only for as long as necessary for the processing purpose or as re
 | Data type | Retention period |
 |---|---|
 | Account and financial data | Until you request account deletion, unless we must continue to retain it under the law |
+| Data after you stop allowing processing | Up to 12 months from the pause, unless you allow it again; then deleted as when an account is deleted |
 | Account settings | Until the account is deleted |
 | Learned data for suggestions | Until you delete the learned data or delete your account |
 | Sign-in sessions | Expire automatically after 7 days or when you sign out |
@@ -301,6 +328,8 @@ We retain data only for as long as necessary for the processing purpose or as re
 | Technical logs and IP addresses | Up to 30 days |
 | Error reports | According to the provider's retention period, up to 30 days |
 | System backups | Up to 7 days after the data is deleted from the primary system |
+| Consent history | Until the account is deleted |
+| Audit log (user ID and event type, no content) | May remain after the account is deleted; contains no financial data |
 
 ### 7.1. Backups
 
@@ -316,7 +345,7 @@ Where the law requires certain information to continue to be retained, we keep o
 
 ## 8. Your rights regarding personal data
 
-Under Vietnamese law on personal data protection, you have the following rights:
+Under the Law on Personal Data Protection No. 91/2025/QH15 and its guiding documents, you have the following rights:
 
 ### 8.1. Right to be informed
 
@@ -326,7 +355,7 @@ You have the right to be informed about the type of data collected, the purpose 
 
 You have the right to consent or not to consent to data processing activities that require consent.
 
-You also have the right to request withdrawal of consent as provided by law.
+You can withdraw your consent yourself in the app under Profile → Privacy, or email us. You can also stop allowing the processing of your financial data without deleting your account.
 
 Withdrawing consent does not affect the legal validity of processing that was lawfully carried out before the withdrawal.
 
@@ -371,7 +400,7 @@ You can exercise your rights through the following methods:
 | Delete learned data | The Auto-suggest section |
 | Turn off notifications | Freeva settings or device settings |
 | Delete account | The Profile section |
-| Withdraw consent | Feature settings or send an email |
+| Withdraw consent | Profile → Privacy, or send an email |
 | Request restriction of processing | Send an email to the privacy address |
 | Request access to, correction of or deletion of data | Send an email to the privacy address |
 | Complaints about personal data | Send an email to the privacy address or contact a competent authority |
@@ -388,23 +417,23 @@ Withdrawing consent or restricting processing does not affect your other rights,
 
 Freeva currently uses, or plans to use, the following providers to support the app's operation:
 
-| Provider | Purpose | Data processed |
-|---|---|---|
-| Vercel | Hosting and operating servers and databases | Data stored on Freeva servers |
-| Resend | Sending verification and password reset emails | Email and email content |
-| Google Firebase Cloud Messaging | Sending notifications to devices | Notification token and notification content |
-| Apple Push Notification service | Sending notifications to Apple devices | Notification token and notification content |
-| Sentry | Recording and analyzing technical errors | Device information, app version and error data |
-| Google | Sign-in authentication when the feature is made available | Account information provided by Google |
-| Apple | Sign-in authentication when the feature is made available | Account information provided by Apple |
-| App Store | App distribution | Data processed by Apple under its own policy |
-| Google Play | App distribution | Data processed by Google under its own policy |
+| Provider | Purpose | Data processed | Country |
+|---|---|---|---|
+| [Production infrastructure provider] | Hosting and operating servers and databases | Data stored on Freeva servers | [Not verified] |
+| Resend | Sending verification and password reset emails | Email and email content | [Not verified] |
+| Google Firebase Cloud Messaging | Sending notifications to devices, when you grant notification permission | Notification token and notification content | [Not verified] |
+| Apple Push Notification service | Sending notifications to Apple devices, when you grant notification permission | Notification token and notification content | [Not verified] |
+| Sentry | Recording and analyzing technical errors, when you turn on "Improve the app" | Device information, app version and error data | [Not verified] |
+| Google | Sign-in authentication when the feature is made available | Account information provided by Google | [Not verified] |
+| Apple | Sign-in authentication when the feature is made available | Account information provided by Apple | [Not verified] |
+| App Store | App distribution | Data processed by Apple under its own policy | Per Apple's policy |
+| Google Play | App distribution | Data processed by Google under its own policy | Per Google's policy |
 
 For external service providers, their own privacy policies and data processing terms may also apply to the processing activities they carry out directly.
 
 The list above will be updated when there are changes in providers or in the scope of data processing.
 
-Freeva does not currently use third-party advertising services or user behavior analytics tools.
+Freeva does not currently use third-party advertising services or user behavior analytics tools. If we add any, we will update this Policy and ask for your separate consent first.
 
 ## 11. Data protection measures
 
@@ -454,10 +483,10 @@ If we detect an incident that risks exposing, losing or allowing unauthorized ac
 - Take the necessary measures to contain it and minimize damage.
 - Coordinate with the relevant service providers to handle the incident.
 - Fulfill the obligation to notify competent authorities within the period provided by law.
-- Notify affected Users when required by law or when necessary to protect their lawful rights and interests.
+- Notify affected Users within the period provided by law, and as soon as necessary to protect their lawful rights and interests.
 - Take remedial measures and measures to prevent similar incidents.
 
-Notification and incident handling are carried out in accordance with the Law on Personal Data Protection and related guiding documents.
+Notification and incident handling are carried out in accordance with the Law on Personal Data Protection No. 91/2025/QH15, Decree 356/2025/ND-CP and related guiding documents.
 
 ## 13. Protection of minors' data
 
@@ -481,7 +510,7 @@ We may update this Policy to reflect:
 
 When there are important changes affecting privacy or the processing of personal data, we will notify you through the app, by email or by another appropriate method before they take effect.
 
-If a change involves data processing activities that require consent under the law, we will request appropriate consent before carrying them out.
+If a change involves data processing activities that require consent under the law, we will request appropriate consent before carrying them out. For significant changes, the consent screen will appear again in the app and you will need to agree again to continue using it.
 
 The latest version is always published in the Freeva app or on the official website.
 
@@ -502,6 +531,11 @@ If you have questions, requests or complaints relating to the processing of pers
 When submitting a request, please clearly describe the issue you need help with and provide the information needed to verify your account.
 
 For your safety, we do not ask you to send passwords, PIN codes, OTP codes or confidential authentication information by email.
+
+## 16. Change history
+
+- **1.1 (16/12/2026):** Updated under the Law on Personal Data Protection No. 91/2025/QH15 and Decree 356/2025/ND-CP. Added sensitive data and purpose-based consent, how to withdraw consent, transfer of data abroad, and consent history. Corrected the storage location information.
+- **1.0 (19/11/2026):** First version.
 
 ---
 

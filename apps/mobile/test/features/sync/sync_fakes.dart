@@ -19,6 +19,9 @@ class FixedSync extends SyncViewModel {
     for (final i in items)
       if (i.status == SyncItemStatus.pending) i,
   ];
+  int retained = 0;
+  @override
+  int get retainedCount => retained;
   @override
   SyncLink link = SyncLink.ok;
   @override

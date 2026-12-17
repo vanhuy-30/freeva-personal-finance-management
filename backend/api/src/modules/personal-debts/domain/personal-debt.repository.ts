@@ -8,7 +8,9 @@ export type PersonalDebtCreateInput = {
   direction: PersonalDebtDirection;
   counterparty: string;
   amountMinor: bigint;
-  accountId: string;
+  accountId: string | null;
+  /** Used only when there is no wallet. */
+  currencyCode: string | null;
   occurredOn: string;
   dueDate: string | null;
   note: string | null;
@@ -24,6 +26,7 @@ export type PersonalDebtPatch = {
 export type PersonalDebtPaymentInput = {
   clientId: string;
   accountId: string | null;
+  recordOnly: boolean;
   amountMinor: bigint;
   paidOn: string;
 };
@@ -31,7 +34,7 @@ export type PersonalDebtPaymentInput = {
 export type PersonalDebtPaymentRecord = {
   id: string;
   clientId: string;
-  accountId: string;
+  accountId: string | null;
   amountMinor: bigint;
   paidOn: string;
   createdAt: Date;
