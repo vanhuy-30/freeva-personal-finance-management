@@ -1,5 +1,6 @@
 import 'features/auth/domain/deep_link_service.dart';
 import 'features/auth/presentation/widgets/auth_link_host.dart';
+import 'features/auth/presentation/widgets/quick_record_shortcuts_host.dart';
 import 'features/profile/presentation/viewmodels/profile_view_model.dart';
 import 'features/settings/presentation/theme_mode.dart';
 import 'features/settings/presentation/viewmodels/settings_view_model.dart';
@@ -119,6 +120,7 @@ class _FreevaAppState extends State<FreevaApp> with WidgetsBindingObserver {
                 child: ServerConfigListener(
                   child: AuthLinkHost(
                     navigatorKey: appRouter.routerDelegate.navigatorKey,
+                    router: appRouter,
                     child: MaterialApp.router(
                       debugShowCheckedModeBanner: false,
                       onGenerateTitle: (BuildContext context) =>
@@ -131,7 +133,9 @@ class _FreevaAppState extends State<FreevaApp> with WidgetsBindingObserver {
                           MediaQuery.withClampedTextScaling(
                             maxScaleFactor: FreevaTypography.maxTextScale,
                             child: KeyboardDismissOnTap(
-                              child: ServerConfigBoundary(child: child!),
+                              child: QuickRecordShortcutsHost(
+                                child: ServerConfigBoundary(child: child!),
+                              ),
                             ),
                           ),
                       locale: Locale(profile.locale),

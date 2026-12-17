@@ -189,6 +189,20 @@
 - Làm: `resolveSystemLanguage`/`systemLanguage` (`core/l10n/system_language.dart`); `ProfileViewModel.followSystemLanguage`; đăng ký và OAuth gửi `locale` tùy chọn (`vi`|`en`, thiếu = vi); OpenAPI cập nhật.
 - Verification 2026-12-17: backend auth 106 test pass, tsc sạch; `flutter analyze` sạch, test mobile pass. Chưa chạy trên máy thật hay simulator.
 
+### MOB-P6-012 — Ghi nhanh từ màn hình chính (widget và phím tắt icon)
+- Status: in review — 2026-12-17 (nhánh `feat/MOB-P6-012-quick-record`, cắt từ `develop`).
+- Module: 04, 22
+- Gate: v1
+- Depends: MOB-P1-004
+- DoD: thêm widget "Ghi chi" / "Ghi thu" (iPhone: màn hình khoá; Android: màn hình chính) và nhấn giữ icon app có "Ghi khoản chi", "Ghi khoản thu"; bấm vào mở thẳng màn Ghi giao dịch đúng loại. Widget không hiện số liệu nào. Đang khoá thì hỏi PIN/Face ID trước rồi mới mở màn ghi; chưa đăng nhập thì không mở.
+- Làm:
+  - App: `QuickRecordLink` + `QuickRecordLinkParser` (`freeva://record[?type=income|expense]`, chỉ đúng hai đích); `DeepLinkService.pendingRecord` giữ trong bộ nhớ, bỏ link lặp trong 2 giây (một số máy phát lại link mở app); `AuthLinkHost` mở `/record` khi app đã mở khoá, chờ khi đang khoá, bỏ khi chưa đăng nhập, không chồng thêm khi màn ghi đã mở; `quick_actions` đăng ký hai phím tắt theo ngôn ngữ app.
+  - Android: `QuickRecordWidgetProvider` (4x1, co giãn ngang), màu theo token, có bản tối, vi/en.
+  - iPhone: widget extension `FreevaQuickRecordWidget` (WidgetKit) chỉ có widget màn hình khoá, hai cái riêng "Ghi chi" và "Ghi thu" (tròn và chữ nhật, biểu tượng Freeva một màu, dấu − cho chi, + cho thu). Không có cỡ trên màn hình chính: tốn chỗ và không hiện được icon app (owner chốt 2026-12-17). Không dùng App Group vì không chia sẻ dữ liệu.
+  - Nâng iOS tối thiểu 15.0 lên 16.0 (owner yêu cầu 2026-12-17): app không còn cài được trên iPhone chạy iOS 15; ghi vào ghi chú phát hành.
+  - Owner: không cần cấu hình thêm trên portal Apple (extension cùng team, bundle id `com.vanhuy.freeva.QuickRecordWidget`); khi build TestFlight Xcode tự ký extension nếu tài khoản có quyền tạo App ID.
+- Ngoài phạm vi: widget ngân sách hoặc số dư (cần đẩy dữ liệu sang widget, App Group và công tắc ẩn số tiền).
+
 ### MOB-P6-009 — Người dùng mới đưa tài chính hiện có vào app dễ hơn (A4)
 - Status: in review — 2026-12-16 (nhánh `feat/MOB-P6-009-first-run-setup`, cắt từ `refactor/color-roles` vì cần token màu theo nhóm).
 - Module: 01, 02, 04, 12

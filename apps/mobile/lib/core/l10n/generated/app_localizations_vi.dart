@@ -6818,4 +6818,10 @@ class SVi extends S {
 
   @override
   String get pausedExport => 'Xuất dữ liệu';
+
+  @override
+  String get quickActionExpense => 'Ghi khoản chi';
+
+  @override
+  String get quickActionIncome => 'Ghi khoản thu';
 }
