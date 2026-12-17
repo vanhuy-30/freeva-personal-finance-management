@@ -5,6 +5,7 @@ import 'package:injectable/injectable.dart';
 
 import '../../../core/logging/app_logger.dart';
 import 'auth_link.dart';
+import 'quick_record_link.dart';
 
 /// Where the OS delivers links the app was opened with (wrapped so tests can
 /// feed links without a platform channel).
@@ -25,17 +26,29 @@ abstract class LinkSource {
 /// replay the launch link on the stream) counts once.
 @lazySingleton
 class DeepLinkService extends ChangeNotifier {
-  DeepLinkService(this._source, this._logger);
+  DeepLinkService(this._source, this._logger, {DateTime Function()? clock})
+    : _clock = clock ?? DateTime.now;
 
   final LinkSource _source;
   final AppLogger _logger;
+  final DateTime Function() _clock;
   StreamSubscription<Uri>? _subscription;
   bool _started = false;
   bool _disposed = false;
   AuthLink? _pending;
+  QuickRecordLink? _pendingRecord;
+  QuickRecordLink? _lastRecord;
+  DateTime? _recordAt;
+
+  /// Some platforms deliver the launch link again on the stream; a record link
+  /// that repeats this fast is that echo, not a second tap.
+  static const _recordEcho = Duration(seconds: 2);
 
   /// The link waiting to be handled, or null.
   AuthLink? get pending => _pending;
+
+  /// The widget or shortcut tap waiting to open the record screen, or null.
+  QuickRecordLink? get pendingRecord => _pendingRecord;
 
   /// Reads the launch link and starts listening. Safe to call more than once;
   /// never throws, because a broken link channel must not stop the app booting.
@@ -59,7 +72,11 @@ class DeepLinkService extends ChangeNotifier {
   void handle(Uri uri) {
     if (_disposed) return;
     final link = AuthLinkParser.parse(uri);
-    if (link == null) return;
+    if (link == null) {
+      final record = QuickRecordLinkParser.parse(uri);
+      if (record != null) openRecord(record);
+      return;
+    }
     final current = _pending;
     if (link is ResetPasswordLink &&
         current is ResetPasswordLink &&
@@ -70,6 +87,29 @@ class DeepLinkService extends ChangeNotifier {
     _logger.op('auth link received');
     _pending = link;
     notifyListeners();
+  }
+
+  /// Makes [link] the pending record shortcut (widget, or app-icon shortcut).
+  void openRecord(QuickRecordLink link) {
+    if (_disposed) return;
+    final now = _clock();
+    final at = _recordAt;
+    final echo =
+        link == _lastRecord && at != null && now.difference(at) < _recordEcho;
+    if (_pendingRecord == link || echo) return;
+    _lastRecord = link;
+    _recordAt = now;
+    _logger.op('quick record link received');
+    _pendingRecord = link;
+    notifyListeners();
+  }
+
+  /// Drops [link] if it is still the pending record shortcut.
+  bool consumeRecord(QuickRecordLink link) {
+    if (_pendingRecord != link) return false;
+    _pendingRecord = null;
+    notifyListeners();
+    return true;
   }
 
   /// Drops [link] if it is still the pending one. Returns whether it was.

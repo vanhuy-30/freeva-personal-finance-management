@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_quick_record_label">Ghi nhanh</string>
+    <string name="widget_quick_record_description">Ghi khoản chi hoặc thu chỉ bằng một chạm</string>
+    <string name="widget_expense">+ Chi</string>
+    <string name="widget_income">+ Thu</string>
+</resources>

@@ -11595,6 +11595,18 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Export data'**
   String get pausedExport;
+
+  /// No description provided for @quickActionExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Add expense'**
+  String get quickActionExpense;
+
+  /// No description provided for @quickActionIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Add income'**
+  String get quickActionIncome;
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

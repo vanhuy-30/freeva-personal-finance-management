@@ -3218,5 +3218,7 @@
   "pausedTitle": "Freeva is paused",
   "pausedBody": "You stopped allowing data processing. Your data is kept as it is.",
   "pausedAllowAgain": "Allow again",
-  "pausedExport": "Export data"
+  "pausedExport": "Export data",
+  "quickActionExpense": "Add expense",
+  "quickActionIncome": "Add income"
 }

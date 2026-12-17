@@ -6952,4 +6952,10 @@ class SEn extends S {
 
   @override
   String get pausedExport => 'Export data';
+
+  @override
+  String get quickActionExpense => 'Add expense';
+
+  @override
+  String get quickActionIncome => 'Add income';
 }

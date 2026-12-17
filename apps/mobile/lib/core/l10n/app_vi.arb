@@ -2192,5 +2192,7 @@
   "pausedTitle": "Freeva đang tạm dừng",
   "pausedBody": "Bạn đã ngừng cho phép xử lý dữ liệu. Dữ liệu của bạn vẫn được giữ nguyên.",
   "pausedAllowAgain": "Cho phép lại",
-  "pausedExport": "Xuất dữ liệu"
+  "pausedExport": "Xuất dữ liệu",
+  "quickActionExpense": "Ghi khoản chi",
+  "quickActionIncome": "Ghi khoản thu"
 }
