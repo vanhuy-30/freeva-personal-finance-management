@@ -397,6 +397,7 @@ class _DebtEditorPageState extends State<DebtEditorPage> {
       ),
     ];
     return ListView(
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: EdgeInsets.fromLTRB(margin, FreevaSpace.s2, margin, 14),
       children: [
         for (var i = 0; i < fields.length; i++) ...[

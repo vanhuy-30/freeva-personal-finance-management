@@ -34,6 +34,7 @@ import 'core/theme/app_theme.dart';
 import 'core/theme/tokens.g.dart';
 import 'core/app_version/app_version.dart';
 import 'features/investments/presentation/widgets/matured_deposit_listener.dart';
+import 'core/widgets/keyboard_dismiss.dart';
 
 Future<void> main() async {
   await runFreeva(_boot);
@@ -129,7 +130,9 @@ class _FreevaAppState extends State<FreevaApp> with WidgetsBindingObserver {
                       builder: (context, child) =>
                           MediaQuery.withClampedTextScaling(
                             maxScaleFactor: FreevaTypography.maxTextScale,
-                            child: ServerConfigBoundary(child: child!),
+                            child: KeyboardDismissOnTap(
+                              child: ServerConfigBoundary(child: child!),
+                            ),
                           ),
                       locale: Locale(profile.locale),
                       supportedLocales: S.supportedLocales,

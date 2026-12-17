@@ -129,6 +129,7 @@ class _SavingStepState extends State<SavingStep> {
               first: FreevaTextField(
                 label: s.onbSavingTarget,
                 controller: _target,
+                textInputAction: TextInputAction.done,
                 suffix: CurrencyCatalog.current.symbol(model.currency),
                 tabular: true,
                 keyboardType: TextInputType.numberWithOptions(

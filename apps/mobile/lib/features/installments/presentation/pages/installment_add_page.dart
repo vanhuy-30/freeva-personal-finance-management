@@ -373,6 +373,8 @@ class _InstallmentAddPageState extends State<InstallmentAddPage> {
           children: [
             Expanded(
               child: ListView(
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
                 padding: EdgeInsets.fromLTRB(
                   context.screenMargin,
                   FreevaSpace.s2,

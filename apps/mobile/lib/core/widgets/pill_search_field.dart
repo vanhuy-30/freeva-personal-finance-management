@@ -3,6 +3,7 @@ import 'package:mobile/core/theme/lucide_icons.g.dart';
 
 import '../theme/theme_context.dart';
 import '../theme/tokens.g.dart';
+import 'keyboard_dismiss.dart';
 
 /// Filled filter box for short lists (tags, FAQ): subtle grey, radius 16,
 /// 48 high, 18 search icon, 16 text. Focus adds the 1.5 primary border.
@@ -31,6 +32,7 @@ class PillSearchField extends StatelessWidget {
       child: TextField(
         onChanged: onChanged,
         textInputAction: TextInputAction.search,
+        onTapOutside: dismissKeyboard,
         style: text.copyWith(color: c.textPrimary),
         decoration: InputDecoration(
           hintText: hint,

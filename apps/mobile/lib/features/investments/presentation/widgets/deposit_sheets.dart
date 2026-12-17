@@ -139,6 +139,7 @@ class _WithdrawSheetState extends State<_WithdrawSheet> {
           children: [
             FreevaTextField(
               label: s.depositReceive,
+              textInputAction: TextInputAction.done,
               controller: amount,
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,

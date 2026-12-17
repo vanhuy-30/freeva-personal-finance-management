@@ -13,6 +13,7 @@ import '../../domain/transaction.dart';
 import '../viewmodels/transaction_view_model.dart';
 import 'transaction_labels.dart';
 import '../../../../core/money/currency_catalog.dart';
+import '../../../../core/widgets/keyboard_dismiss.dart';
 
 /// Changes the signed amount of a balance adjustment (from the wallet's
 /// "Khớp số dư"). Same look as that sheet: one big field, one hint, one
@@ -145,6 +146,7 @@ class _AdjustmentSheetState extends State<AdjustmentSheet> {
                   Expanded(
                     child: TextField(
                       controller: amount,
+                      onTapOutside: dismissKeyboard,
                       autofocus: true,
                       cursorColor: c.actionPrimary,
                       style: FreevaTypography.titleL.copyWith(

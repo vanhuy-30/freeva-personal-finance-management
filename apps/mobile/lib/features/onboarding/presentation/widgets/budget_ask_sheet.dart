@@ -128,6 +128,7 @@ class _BudgetAskBodyState extends State<BudgetAskBody> {
         FreevaTextField(
           label: s.budgetAskLimit,
           controller: _amount,
+          textInputAction: TextInputAction.done,
           tabular: true,
           keyboardType: TextInputType.numberWithOptions(decimal: _digits > 0),
           inputFormatters: [

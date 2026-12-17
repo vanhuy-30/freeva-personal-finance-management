@@ -341,6 +341,7 @@ class _LoanEditorPageState extends State<LoanEditorPage> {
       FormPair(
         first: FreevaTextField(
           label: s.loanPrincipal,
+          textInputAction: TextInputAction.next,
           controller: principal,
           locked: editing,
           keyboardType: TextInputType.number,
@@ -350,6 +351,7 @@ class _LoanEditorPageState extends State<LoanEditorPage> {
         ),
         second: FreevaTextField(
           label: s.loansOwed,
+          textInputAction: TextInputAction.next,
           controller: outstanding,
           hint: principal.text,
           keyboardType: TextInputType.number,
@@ -360,6 +362,7 @@ class _LoanEditorPageState extends State<LoanEditorPage> {
       FormPair(
         first: FreevaTextField(
           label: s.loanRate,
+          textInputAction: TextInputAction.next,
           controller: rate,
           hint: '0',
           suffix: s.loanRateUnit,
@@ -372,6 +375,7 @@ class _LoanEditorPageState extends State<LoanEditorPage> {
         ),
         second: FreevaTextField(
           label: s.loanInstallment,
+          textInputAction: TextInputAction.done,
           controller: installment,
           keyboardType: TextInputType.number,
           inputFormatters: money,
@@ -454,6 +458,7 @@ class _LoanEditorPageState extends State<LoanEditorPage> {
       ),
     ];
     return ListView(
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: EdgeInsets.fromLTRB(margin, FreevaSpace.s2, margin, 14),
       children: [
         for (var i = 0; i < fields.length; i++) ...[
