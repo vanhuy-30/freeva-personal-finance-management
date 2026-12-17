@@ -554,7 +554,7 @@ class SVi extends S {
   String get tosTitle => 'Điều khoản sử dụng';
 
   @override
-  String get privacyTitle => 'Chính sách bảo mật';
+  String get privacyTitle => 'Quyền riêng tư';
 
   @override
   String get legalLoadFailed => 'Không tải được nội dung. Thử lại sau.';
@@ -3616,7 +3616,7 @@ class SVi extends S {
   }
 
   @override
-  String get meLegal => 'Điều khoản và quyền riêng tư';
+  String get meLegal => 'Điều khoản và chính sách';
 
   @override
   String meNotifyOnCount(Object count) {
@@ -6656,4 +6656,136 @@ class SVi extends S {
 
   @override
   String get importOfferSkip => 'Bỏ qua';
+
+  @override
+  String get consentTitle => 'Dữ liệu cá nhân của bạn';
+
+  @override
+  String get consentSubtitle => 'Những dữ liệu được sử dụng';
+
+  @override
+  String get consentFinancialTitle => 'Dữ liệu tài chính';
+
+  @override
+  String get consentNecessary => 'Cần thiết';
+
+  @override
+  String get consentFinancialBody =>
+      'Để ghi thu chi, tính số dư, ngân sách và báo cáo cho bạn. Không bán, không quảng cáo.';
+
+  @override
+  String get consentOptionalHeader => 'Tùy chọn';
+
+  @override
+  String get consentSmartTitle => 'Gợi ý thông minh';
+
+  @override
+  String get consentSmartSubtitle => 'Nhớ cửa hàng, dự báo chi tiêu';
+
+  @override
+  String get consentImproveTitle => 'Cải thiện app';
+
+  @override
+  String get consentImproveSubtitle => 'Gửi báo lỗi ẩn danh';
+
+  @override
+  String get consentReadPolicy => 'Đọc chính sách bảo mật';
+
+  @override
+  String get consentLegalBasis =>
+      'Theo Luật Bảo vệ dữ liệu cá nhân 2025 và Nghị định 356/2025/NĐ-CP';
+
+  @override
+  String get consentWithdrawHint =>
+      'Bạn có thể rút lại ở Cá nhân → Quyền riêng tư';
+
+  @override
+  String get consentAgree => 'Đồng ý và tiếp tục';
+
+  @override
+  String get consentDecline => 'Không đồng ý';
+
+  @override
+  String get consentDeclineTitle => 'Chưa đồng ý?';
+
+  @override
+  String get consentDeclineBody =>
+      'Freeva cần dữ liệu tài chính của bạn để dùng được.';
+
+  @override
+  String get consentReview => 'Xem lại';
+
+  @override
+  String get consentSignOut => 'Đăng xuất';
+
+  @override
+  String get consentDeleteAccount => 'Xóa tài khoản';
+
+  @override
+  String get consentSaveError => 'Chưa lưu được. Thử lại nhé.';
+
+  @override
+  String get consentLoadErrorTitle => 'Chưa tải được';
+
+  @override
+  String get consentLoadErrorBody => 'Kiểm tra kết nối rồi thử lại.';
+
+  @override
+  String get privacyGroupAllow => 'Cho phép';
+
+  @override
+  String privacyAgreedOn(String date) {
+    return 'Đã đồng ý $date';
+  }
+
+  @override
+  String privacySwitchedOnSince(String date) {
+    return 'Đã bật từ $date';
+  }
+
+  @override
+  String get privacySwitchedOff => 'Đang tắt';
+
+  @override
+  String get privacyGroupData => 'Dữ liệu của bạn';
+
+  @override
+  String get privacyPolicy => 'Chính sách bảo mật';
+
+  @override
+  String get privacyStop => 'Ngừng cho phép xử lý dữ liệu';
+
+  @override
+  String privacySwitchedOffToast(String name) {
+    return 'Đã tắt $name';
+  }
+
+  @override
+  String get privacyForgetLearned => 'Xóa dữ liệu đã học';
+
+  @override
+  String get withdrawTitle => 'Ngừng cho phép xử lý dữ liệu?';
+
+  @override
+  String get withdrawBody =>
+      'Freeva sẽ không dùng dữ liệu của bạn nữa. Tài khoản và dữ liệu vẫn được giữ, bạn có thể cho phép lại vào lúc khác.';
+
+  @override
+  String get withdrawExportFirst => 'Xuất dữ liệu trước';
+
+  @override
+  String get withdrawConfirm => 'Ngừng cho phép';
+
+  @override
+  String get pausedTitle => 'Freeva đang tạm dừng';
+
+  @override
+  String get pausedBody =>
+      'Bạn đã ngừng cho phép xử lý dữ liệu. Dữ liệu của bạn vẫn được giữ nguyên.';
+
+  @override
+  String get pausedAllowAgain => 'Cho phép lại';
+
+  @override
+  String get pausedExport => 'Xuất dữ liệu';
 }

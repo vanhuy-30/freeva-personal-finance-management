@@ -1,8 +1,8 @@
 # ĐIỀU KHOẢN SỬ DỤNG FREEVA
 
-**Phiên bản:** 1.0  
+**Phiên bản:** 1.1  
 **Ngày có hiệu lực:** 01/01/2027  
-**Ngày cập nhật gần nhất:** 19/11/2026
+**Ngày cập nhật gần nhất:** 16/12/2026
 
 Chào mừng bạn đến với Freeva!
 
@@ -10,7 +10,7 @@ Chào mừng bạn đến với Freeva!
 
 Điều khoản này quy định các quyền, nghĩa vụ và trách nhiệm của các bên khi bạn truy cập hoặc sử dụng ứng dụng Freeva và các dịch vụ liên quan.
 
-Bằng việc đăng ký tài khoản hoặc sử dụng Freeva, bạn xác nhận đã đọc, hiểu và đồng ý với Điều khoản này cùng Chính sách bảo mật của Freeva.
+Bằng việc đăng ký tài khoản hoặc sử dụng Freeva, bạn xác nhận đã đọc, hiểu và đồng ý với Điều khoản này, và đã đọc Chính sách bảo mật của Freeva. Sự đồng ý xử lý dữ liệu cá nhân được hỏi riêng trong ứng dụng.
 
 Nếu không đồng ý với các nội dung trên, vui lòng không đăng ký hoặc ngừng sử dụng Freeva.
 
@@ -125,11 +125,11 @@ Bạn có quyền:
 
 ### 5.2. Phạm vi xử lý dữ liệu
 
-Khi sử dụng Freeva, bạn cho phép Chúng tôi xử lý dữ liệu cần thiết để cung cấp, duy trì, bảo vệ và cải thiện Dịch vụ theo cơ sở pháp lý và các điều kiện xử lý dữ liệu được quy định trong pháp luật.
+Dữ liệu tài chính của bạn là dữ liệu cá nhân nhạy cảm. Chúng tôi chỉ xử lý dữ liệu này sau khi bạn đồng ý trong ứng dụng, tách theo từng mục đích như mô tả trong Chính sách bảo mật. Bạn có thể xem và rút lại sự đồng ý bất cứ lúc nào tại Cá nhân → Quyền riêng tư.
 
 Việc xử lý dữ liệu cá nhân được thực hiện theo Chính sách bảo mật Freeva và các thông báo, lựa chọn đồng ý hoặc cơ chế pháp lý áp dụng tương ứng.
 
-Điều khoản này không thay thế cho sự đồng ý riêng đối với những hoạt động xử lý dữ liệu mà pháp luật yêu cầu phải có sự đồng ý cụ thể.
+Việc bạn chấp nhận Điều khoản này không được hiểu là sự đồng ý xử lý dữ liệu cá nhân. Sự đồng ý đó được xin riêng, và Điều khoản này không thay thế sự đồng ý riêng đối với những hoạt động mà pháp luật yêu cầu phải có sự đồng ý cụ thể.
 
 ### 5.3. Cam kết về dữ liệu
 

@@ -1,7 +1,7 @@
 # CHÍNH SÁCH BẢO MẬT FREEVA
-**Phiên bản:** 1.0  
+**Phiên bản:** 1.1  
 **Ngày có hiệu lực:** 01/01/2027 
-**Ngày cập nhật gần nhất:** 19/11/2026
+**Ngày cập nhật gần nhất:** 16/12/2026
 
 Freeva hiểu rằng thông tin tài chính cá nhân là dữ liệu riêng tư và cần được bảo vệ cẩn thận.
 
@@ -9,7 +9,7 @@ Chính sách bảo mật này ("Chính sách") giải thích cách chúng tôi t
 
 Chúng tôi cam kết chỉ xử lý dữ liệu trong phạm vi cần thiết để cung cấp và duy trì Dịch vụ, không bán dữ liệu cá nhân và không sử dụng dữ liệu tài chính của bạn cho mục đích quảng cáo.
 
-Bằng việc sử dụng Freeva, bạn xác nhận đã được thông báo về các hoạt động xử lý dữ liệu được mô tả trong Chính sách này. Đối với những hoạt động yêu cầu sự đồng ý theo pháp luật, chúng tôi sẽ thu thập sự đồng ý riêng của bạn thông qua ứng dụng hoặc phương thức phù hợp.
+Chính sách này được xây dựng theo Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15 và Nghị định số 356/2025/NĐ-CP. Thông tin tài chính là dữ liệu cá nhân nhạy cảm, nên chúng tôi xin sự đồng ý của bạn ngay trong ứng dụng, tách theo từng mục đích. Bạn có thể xem và rút lại sự đồng ý bất cứ lúc nào tại Cá nhân → Quyền riêng tư.
 
 ## 1. Thông tin về đơn vị xử lý dữ liệu
 
@@ -26,6 +26,8 @@ Bằng việc sử dụng Freeva, bạn xác nhận đã được thông báo v�
 **Email bảo mật:** security@freeva.io.vn
 
 Cá nhân nêu trên là người quyết định mục đích và phương tiện xử lý dữ liệu cá nhân của Người dùng và trực tiếp thực hiện một số hoạt động xử lý dữ liệu trong phạm vi vận hành Freeva.
+
+**Đầu mối bảo vệ dữ liệu cá nhân:** [Chưa chỉ định nhân sự riêng. Người vận hành tiếp nhận yêu cầu về dữ liệu cá nhân qua email bảo mật.]
 
 Các nhà cung cấp hạ tầng và dịch vụ kỹ thuật có thể tham gia xử lý dữ liệu theo phạm vi công việc được giao và thỏa thuận xử lý dữ liệu tương ứng.
 
@@ -129,7 +131,7 @@ Khi bạn bật thông báo, ứng dụng có thể ghi nhận mã nhận thông
 
 **d. Báo cáo lỗi kỹ thuật**
 
-Khi ứng dụng hoặc máy chủ gặp sự cố, hệ thống có thể thu thập:
+Khi bạn bật "Cải thiện app" và ứng dụng gặp sự cố, hệ thống có thể thu thập:
 
 - Loại thiết bị.
 - Hệ điều hành.
@@ -165,28 +167,53 @@ Freeva hiện không yêu cầu hoặc lưu trữ:
 
 Freeva hiện không kết nối trực tiếp với ngân hàng, không tự động lấy lịch sử giao dịch từ ngân hàng và không thực hiện giao dịch thanh toán thay bạn.
 
-## 3. Mục đích xử lý dữ liệu
+## 3. Mục đích xử lý dữ liệu và sự đồng ý
 
 Chúng tôi xử lý dữ liệu cá nhân nhằm các mục đích sau:
 
-| Mục đích | Dữ liệu liên quan |
-|---|---|
-| Tạo và quản lý tài khoản | Email, mật khẩu, thông tin tài khoản |
-| Cung cấp và đồng bộ dữ liệu | Dữ liệu tài chính, cài đặt |
-| Tính toán số dư, ngân sách và báo cáo | Dữ liệu tài chính |
-| Bảo vệ tài khoản và quản lý phiên đăng nhập | Thiết bị, phiên đăng nhập, IP |
-| Xác nhận tài khoản và khôi phục mật khẩu | Email |
-| Gửi thông báo đã được bật | Mã nhận thông báo, cài đặt thông báo |
-| Cung cấp gợi ý và dự báo | Dữ liệu tài chính, dữ liệu học được |
-| Tiếp nhận và trả lời góp ý | Nội dung góp ý, email |
-| Phát hiện và khắc phục lỗi | Báo cáo lỗi kỹ thuật |
-| Thực hiện nghĩa vụ pháp lý | Phần dữ liệu cần thiết theo yêu cầu hợp pháp |
+| Mục đích | Dữ liệu liên quan | Cơ sở |
+|---|---|---|
+| Tạo và quản lý tài khoản | Email, mật khẩu, thông tin tài khoản | Thực hiện thỏa thuận với bạn |
+| Cung cấp, đồng bộ dữ liệu; tính số dư, ngân sách và báo cáo | Dữ liệu tài chính, cài đặt | Sự đồng ý của bạn (phần cần thiết) |
+| Bảo vệ tài khoản và quản lý phiên đăng nhập | Thiết bị, phiên đăng nhập, IP | Thực hiện thỏa thuận với bạn |
+| Xác nhận tài khoản và khôi phục mật khẩu | Email | Thực hiện thỏa thuận với bạn |
+| Gửi thông báo đã được bật | Mã nhận thông báo, cài đặt thông báo | Sự đồng ý của bạn (quyền thông báo trên thiết bị) |
+| Cung cấp gợi ý và dự báo | Dữ liệu tài chính, dữ liệu học được | Sự đồng ý của bạn ("Gợi ý thông minh") |
+| Tiếp nhận và trả lời góp ý | Nội dung góp ý, email | Sự đồng ý của bạn khi gửi góp ý |
+| Phát hiện và khắc phục lỗi | Báo cáo lỗi kỹ thuật | Sự đồng ý của bạn ("Cải thiện app") |
+| Thực hiện nghĩa vụ pháp lý | Phần dữ liệu cần thiết theo yêu cầu hợp pháp | Theo yêu cầu của pháp luật |
 
-Việc xử lý dữ liệu được thực hiện trên cơ sở sự đồng ý của bạn khi pháp luật yêu cầu, việc thực hiện thỏa thuận với bạn trong phạm vi pháp luật cho phép, hoặc các căn cứ xử lý khác được pháp luật quy định.
-
-Đối với các mục đích cần sự đồng ý riêng, chúng tôi sẽ thông báo rõ loại dữ liệu, mục đích xử lý và chủ thể xử lý trước khi thực hiện.
+[Cơ sở pháp lý của từng mục chờ luật sư xác nhận.]
 
 Chúng tôi không sử dụng dữ liệu cá nhân cho những mục đích không phù hợp với nội dung đã thông báo hoặc chưa có cơ sở pháp lý cần thiết.
+
+### 3.1. Dữ liệu nhạy cảm
+
+Theo pháp luật, thông tin tài chính, tín dụng là dữ liệu cá nhân nhạy cảm. Gần như toàn bộ dữ liệu bạn nhập vào Freeva (ví, giao dịch, ngân sách, khoản vay, tài sản) thuộc nhóm này.
+
+Chúng tôi chỉ xử lý nhóm dữ liệu này để cung cấp các chức năng bạn sử dụng, sau khi bạn đồng ý ở màn "Trước khi bắt đầu". Chúng tôi không bán và không dùng dữ liệu này cho quảng cáo.
+
+Nếu bạn không đồng ý phần cần thiết này, bạn chưa dùng được Freeva vì mọi chức năng đều dựa trên dữ liệu đó. Bạn có thể đăng xuất hoặc xóa tài khoản.
+
+### 3.2. Các lựa chọn đồng ý
+
+| Lựa chọn | Dữ liệu và mục đích | Bên nhận |
+|---|---|---|
+| **Dữ liệu tài chính** (cần thiết) | Ví, giao dịch, ngân sách, khoản vay, tài sản và dữ liệu đi kèm, để ghi thu chi, tính số dư, ngân sách và báo cáo cho bạn. Mã nhận thông báo được dùng khi bạn cấp quyền thông báo. | Nhà cung cấp hạ tầng (Mục 10); xử lý ở nước ngoài nếu có (Mục 6) |
+| **Gợi ý thông minh** (tùy chọn, mặc định tắt) | Ghi nhớ cửa hàng và danh mục, phân tích thu chi, dự báo chi tiêu. | Máy chủ Freeva, không gửi cho bên thứ ba |
+| **Cải thiện app** (tùy chọn, mặc định tắt) | Báo cáo lỗi kỹ thuật ẩn danh: loại thiết bị, hệ điều hành, phiên bản ứng dụng, thông tin lỗi. Không kèm số tiền, ghi chú hay email. | Sentry, có thể xử lý ở nước ngoài |
+
+Freeva hiện không gửi số liệu về cách bạn sử dụng ứng dụng cho bất kỳ bên nào. Nếu sau này có, chúng tôi sẽ xin sự đồng ý riêng trước khi thực hiện.
+
+### 3.3. Xem và rút lại sự đồng ý
+
+Vào Cá nhân → Quyền riêng tư để xem ngày đồng ý và bật hoặc tắt hai lựa chọn tùy chọn. Thay đổi có hiệu lực ngay.
+
+Bạn cũng có thể ngừng cho phép xử lý dữ liệu tài chính tại Cá nhân → Quyền riêng tư → Ngừng cho phép xử lý dữ liệu. Khi đó Freeva ngừng sử dụng dữ liệu của bạn (không đồng bộ, không gợi ý, không gửi thông báo), nhưng không xóa tài khoản hay dữ liệu. Bạn có thể cho phép lại, xuất dữ liệu hoặc xóa tài khoản bất cứ lúc nào. Nếu sau 12 tháng kể từ ngày tạm dừng bạn vẫn chưa cho phép lại, tài khoản và dữ liệu sẽ bị xóa. Chúng tôi gửi một email báo trước khoảng 30 ngày.
+
+Chúng tôi lưu lịch sử đồng ý (lựa chọn, thời điểm, phiên bản Chính sách) để chứng minh sự đồng ý của bạn. Lịch sử này có trong tệp xuất dữ liệu và bị xóa cùng tài khoản.
+
+Khi Chính sách thay đổi đáng kể, màn đồng ý sẽ hiện lại trước khi bạn tiếp tục sử dụng. Việc rút lại sự đồng ý không ảnh hưởng đến hoạt động xử lý đã thực hiện hợp pháp trước đó.
 
 ## 4. Gợi ý tự động và phân tích dữ liệu
 
@@ -259,26 +286,25 @@ Chúng tôi không bán dữ liệu cá nhân, không cung cấp dữ liệu tà
 
 ### 6.1. Nơi lưu trữ chính
 
-Dữ liệu chính của Freeva được lưu trữ trên máy chủ của nhà cung cấp hạ tầng nêu dưới đây.
+Dữ liệu chính của Freeva được lưu trên máy chủ của nhà cung cấp hạ tầng: **[tên nhà cung cấp hạ tầng production]**.
 
-**Nhà cung cấp hạ tầng:** Vercel
-
-**Khu vực lưu trữ:** Việt Nam.
+**Khu vực lưu trữ:** [quốc gia hoặc khu vực, chốt trước khi phát hành chính thức].
 
 ### 6.2. Xử lý dữ liệu tại nước ngoài
 
-Một số nhà cung cấp dịch vụ kỹ thuật của Freeva có thể vận hành hạ tầng hoặc xử lý dữ liệu tại nước ngoài.
+Máy chủ lưu trữ và một số nhà cung cấp dịch vụ kỹ thuật của Freeva có thể đặt ở nước ngoài. Khi đó dữ liệu cá nhân của bạn, bao gồm dữ liệu tài chính, được chuyển ra ngoài lãnh thổ Việt Nam để lưu trữ và xử lý.
 
-Tùy theo dịch vụ được sử dụng, các dữ liệu có thể được chuyển đến nhà cung cấp bao gồm:
+Tùy theo dịch vụ, dữ liệu có thể được chuyển đến nhà cung cấp gồm:
 
-- Địa chỉ email để gửi thư xác nhận và khôi phục mật khẩu.
-- Mã nhận thông báo của thiết bị.
-- Thông tin kỹ thuật phục vụ xử lý lỗi.
-- Thông tin xác thực tài khoản do Google hoặc Apple cung cấp khi tính năng đăng nhập tương ứng được triển khai.
+- Dữ liệu tài khoản và dữ liệu tài chính, nếu máy chủ lưu trữ đặt ở nước ngoài.
+- Địa chỉ email, để gửi thư xác nhận và khôi phục mật khẩu.
+- Mã nhận thông báo của thiết bị, khi bạn cấp quyền thông báo.
+- Thông tin kỹ thuật về lỗi, khi bạn bật "Cải thiện app".
+- Thông tin xác thực do Google hoặc Apple cung cấp khi bạn đăng nhập bằng các phương thức đó.
 
-Freeva không chủ động gửi dữ liệu tài chính và nội dung giao dịch đến các nhà cung cấp email, thông báo hoặc báo lỗi nêu trên.
+Freeva không gửi dữ liệu tài chính và nội dung giao dịch đến nhà cung cấp email, thông báo hoặc báo lỗi.
 
-Việc chuyển dữ liệu cá nhân ra nước ngoài, nếu phát sinh, sẽ được thực hiện theo các điều kiện, thủ tục và nghĩa vụ đánh giá tác động theo pháp luật Việt Nam.
+Chúng tôi thực hiện đánh giá tác động và các thủ tục chuyển dữ liệu cá nhân ra nước ngoài theo Luật Bảo vệ dữ liệu cá nhân và Nghị định 356/2025/NĐ-CP trước khi phát hành chính thức. [Trạng thái hồ sơ: chưa hoàn tất.]
 
 ### 6.3. Quốc gia xử lý dữ liệu
 
@@ -293,6 +319,7 @@ Chúng tôi chỉ lưu trữ dữ liệu trong khoảng thời gian cần thiế
 | Loại dữ liệu | Thời gian lưu trữ |
 |---|---|
 | Tài khoản và dữ liệu tài chính | Đến khi bạn yêu cầu xóa tài khoản, trừ trường hợp phải tiếp tục lưu theo pháp luật |
+| Dữ liệu khi đã ngừng cho phép xử lý | Tối đa 12 tháng kể từ ngày tạm dừng, trừ khi bạn cho phép lại; sau đó xóa như khi xóa tài khoản |
 | Cài đặt tài khoản | Đến khi xóa tài khoản |
 | Dữ liệu học được để gợi ý | Đến khi bạn xóa dữ liệu học hoặc xóa tài khoản |
 | Phiên đăng nhập | Tự hết hạn sau 7 ngày hoặc khi bạn chủ động đăng xuất |
@@ -301,6 +328,8 @@ Chúng tôi chỉ lưu trữ dữ liệu trong khoảng thời gian cần thiế
 | Nhật ký kỹ thuật và địa chỉ IP | Tối đa 30 ngày |
 | Báo cáo lỗi | Theo thời hạn của nhà cung cấp, tối đa 30 ngày |
 | Bản sao lưu hệ thống | Tối đa 7 ngày kể từ khi dữ liệu bị xóa khỏi hệ thống chính |
+| Lịch sử đồng ý | Đến khi xóa tài khoản |
+| Nhật ký kiểm toán (mã người dùng và loại sự kiện, không có nội dung) | Có thể còn sau khi xóa tài khoản; không chứa dữ liệu tài chính |
 
 ### 7.1. Bản sao lưu
 
@@ -316,7 +345,7 @@ Trong trường hợp pháp luật yêu cầu tiếp tục lưu trữ một số
 
 ## 8. Quyền của bạn đối với dữ liệu cá nhân
 
-Theo pháp luật Việt Nam về bảo vệ dữ liệu cá nhân, bạn có các quyền sau đây:
+Theo Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15 và các văn bản hướng dẫn, bạn có các quyền sau đây:
 
 ### 8.1. Quyền được biết
 
@@ -326,7 +355,7 @@ Bạn có quyền được thông báo về loại dữ liệu được thu th�
 
 Bạn có quyền đồng ý hoặc không đồng ý với các hoạt động xử lý dữ liệu yêu cầu sự đồng ý.
 
-Bạn cũng có quyền yêu cầu rút lại sự đồng ý theo quy định pháp luật.
+Bạn có thể tự rút lại sự đồng ý trong ứng dụng tại Cá nhân → Quyền riêng tư, hoặc gửi email cho chúng tôi. Bạn cũng có thể ngừng cho phép xử lý dữ liệu tài chính mà không cần xóa tài khoản.
 
 Việc rút lại sự đồng ý không làm mất hiệu lực pháp lý của hoạt động xử lý đã được thực hiện hợp pháp trước thời điểm rút lại.
 
@@ -371,7 +400,7 @@ Bạn có thể thực hiện quyền của mình thông qua các phương thứ
 | Xóa dữ liệu đã học | Phần Gợi ý tự động |
 | Tắt thông báo | Cài đặt Freeva hoặc thiết bị |
 | Xóa tài khoản | Phần Hồ sơ |
-| Rút lại sự đồng ý | Cài đặt tính năng hoặc gửi email |
+| Rút lại sự đồng ý | Cá nhân → Quyền riêng tư, hoặc gửi email |
 | Yêu cầu hạn chế xử lý | Gửi email đến địa chỉ quyền riêng tư |
 | Yêu cầu truy cập, chỉnh sửa hoặc xóa dữ liệu | Gửi email đến địa chỉ quyền riêng tư |
 | Khiếu nại về dữ liệu cá nhân | Gửi email đến địa chỉ quyền riêng tư hoặc cơ quan có thẩm quyền |
@@ -388,23 +417,23 @@ Việc rút lại sự đồng ý hoặc hạn chế xử lý không làm mất 
 
 Freeva hiện sử dụng hoặc dự kiến sử dụng các nhà cung cấp sau để hỗ trợ hoạt động của ứng dụng:
 
-| Nhà cung cấp | Mục đích | Dữ liệu được xử lý |
-|---|---|---|
-| Vercel | Lưu trữ và vận hành máy chủ, cơ sở dữ liệu | Dữ liệu được lưu trên máy chủ Freeva |
-| Resend | Gửi email xác nhận và đặt lại mật khẩu | Email và nội dung email |
-| Google Firebase Cloud Messaging | Gửi thông báo đến thiết bị | Mã nhận thông báo và nội dung thông báo |
-| Apple Push Notification service | Gửi thông báo đến thiết bị Apple | Mã nhận thông báo và nội dung thông báo |
-| Sentry | Ghi nhận và phân tích lỗi kỹ thuật | Thông tin thiết bị, phiên bản ứng dụng và dữ liệu lỗi |
-| Google | Xác thực đăng nhập khi tính năng được triển khai | Thông tin tài khoản được Google cung cấp |
-| Apple | Xác thực đăng nhập khi tính năng được triển khai | Thông tin tài khoản được Apple cung cấp |
-| App Store | Phân phối ứng dụng | Dữ liệu được Apple xử lý theo chính sách riêng |
-| Google Play | Phân phối ứng dụng | Dữ liệu được Google xử lý theo chính sách riêng |
+| Nhà cung cấp | Mục đích | Dữ liệu được xử lý | Quốc gia |
+|---|---|---|---|
+| [Nhà cung cấp hạ tầng production] | Lưu trữ và vận hành máy chủ, cơ sở dữ liệu | Dữ liệu được lưu trên máy chủ Freeva | [Chưa xác minh] |
+| Resend | Gửi email xác nhận và đặt lại mật khẩu | Email và nội dung email | [Chưa xác minh] |
+| Google Firebase Cloud Messaging | Gửi thông báo đến thiết bị, khi bạn cấp quyền thông báo | Mã nhận thông báo và nội dung thông báo | [Chưa xác minh] |
+| Apple Push Notification service | Gửi thông báo đến thiết bị Apple, khi bạn cấp quyền thông báo | Mã nhận thông báo và nội dung thông báo | [Chưa xác minh] |
+| Sentry | Ghi nhận và phân tích lỗi kỹ thuật, khi bạn bật "Cải thiện app" | Thông tin thiết bị, phiên bản ứng dụng và dữ liệu lỗi | [Chưa xác minh] |
+| Google | Xác thực đăng nhập khi tính năng được triển khai | Thông tin tài khoản được Google cung cấp | [Chưa xác minh] |
+| Apple | Xác thực đăng nhập khi tính năng được triển khai | Thông tin tài khoản được Apple cung cấp | [Chưa xác minh] |
+| App Store | Phân phối ứng dụng | Dữ liệu được Apple xử lý theo chính sách riêng | Theo chính sách của Apple |
+| Google Play | Phân phối ứng dụng | Dữ liệu được Google xử lý theo chính sách riêng | Theo chính sách của Google |
 
 Đối với các nhà cung cấp dịch vụ bên ngoài, chính sách quyền riêng tư và điều kiện xử lý dữ liệu của họ cũng có thể được áp dụng cho các hoạt động xử lý do họ trực tiếp thực hiện.
 
 Danh sách trên sẽ được cập nhật khi có thay đổi về nhà cung cấp hoặc phạm vi xử lý dữ liệu.
 
-Freeva hiện không sử dụng dịch vụ quảng cáo hoặc công cụ phân tích hành vi người dùng của bên thứ ba.
+Freeva hiện không sử dụng dịch vụ quảng cáo hoặc công cụ phân tích hành vi người dùng của bên thứ ba. Nếu bổ sung, chúng tôi sẽ cập nhật Chính sách và xin sự đồng ý riêng trước.
 
 ## 11. Biện pháp bảo vệ dữ liệu
 
@@ -454,10 +483,10 @@ Trong trường hợp phát hiện sự cố có nguy cơ làm lộ, mất hoặ
 - Thực hiện biện pháp cần thiết để ngăn chặn và giảm thiểu thiệt hại.
 - Phối hợp với nhà cung cấp dịch vụ liên quan để xử lý sự cố.
 - Thực hiện nghĩa vụ thông báo cho cơ quan có thẩm quyền trong thời hạn pháp luật quy định.
-- Thông báo cho Người dùng bị ảnh hưởng khi pháp luật yêu cầu hoặc khi cần thiết để bảo vệ quyền và lợi ích hợp pháp của họ.
+- Thông báo cho Người dùng bị ảnh hưởng trong thời hạn pháp luật quy định, và ngay khi cần thiết để bảo vệ quyền và lợi ích hợp pháp của họ.
 - Thực hiện các biện pháp khắc phục và phòng ngừa sự cố tương tự.
 
-Việc thông báo và xử lý sự cố được thực hiện theo Luật Bảo vệ dữ liệu cá nhân và các văn bản hướng dẫn có liên quan.
+Việc thông báo và xử lý sự cố được thực hiện theo Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15, Nghị định 356/2025/NĐ-CP và các văn bản hướng dẫn có liên quan.
 
 ## 13. Bảo vệ dữ liệu của người chưa thành niên
 
@@ -481,7 +510,7 @@ Chúng tôi có thể cập nhật Chính sách này để phù hợp với:
 
 Khi có thay đổi quan trọng ảnh hưởng đến quyền riêng tư hoặc hoạt động xử lý dữ liệu cá nhân, chúng tôi sẽ thông báo cho bạn thông qua ứng dụng, email hoặc phương thức phù hợp trước khi áp dụng.
 
-Nếu thay đổi liên quan đến hoạt động xử lý dữ liệu cần có sự đồng ý theo pháp luật, chúng tôi sẽ yêu cầu sự đồng ý phù hợp trước khi thực hiện.
+Nếu thay đổi liên quan đến hoạt động xử lý dữ liệu cần có sự đồng ý theo pháp luật, chúng tôi sẽ yêu cầu sự đồng ý phù hợp trước khi thực hiện. Với thay đổi đáng kể, màn đồng ý sẽ hiện lại trong ứng dụng và bạn cần đồng ý lại để tiếp tục sử dụng.
 
 Phiên bản mới nhất luôn được công bố tại ứng dụng Freeva hoặc website chính thức.
 
@@ -502,6 +531,11 @@ Nếu bạn có câu hỏi, yêu cầu hoặc khiếu nại liên quan đến vi
 Khi gửi yêu cầu, vui lòng mô tả rõ vấn đề cần hỗ trợ và cung cấp thông tin cần thiết để xác minh tài khoản.
 
 Vì sự an toàn của bạn, chúng tôi không yêu cầu bạn gửi mật khẩu, mã PIN, mã OTP hoặc thông tin xác thực bí mật qua email.
+
+## 16. Lịch sử thay đổi
+
+- **1.1 (16/12/2026):** Cập nhật theo Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15 và Nghị định 356/2025/NĐ-CP. Thêm mục dữ liệu nhạy cảm và sự đồng ý theo từng mục đích, cách rút lại sự đồng ý, chuyển dữ liệu ra nước ngoài, lịch sử đồng ý. Sửa thông tin nơi lưu trữ.
+- **1.0 (19/11/2026):** Bản đầu tiên.
 
 ---
 

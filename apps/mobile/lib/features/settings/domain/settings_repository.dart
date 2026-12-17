@@ -26,6 +26,8 @@ const _preferenceKeys = {
   'quickActionsExpanded',
   'checklistSkipped',
   'importOffered',
+  'diagnosticsEnabled',
+  'consentCache',
 };
 
 AppPreferences decodePreferences(String raw) {
@@ -64,7 +66,16 @@ AppPreferences decodePreferences(String raw) {
     quickActionsExpanded: _preferenceFlag(json, 'quickActionsExpanded', false),
     checklistSkipped: _preferenceList(json, 'checklistSkipped'),
     importOffered: _preferenceFlag(json, 'importOffered', false),
+    diagnosticsEnabled: _preferenceFlag(json, 'diagnosticsEnabled', false),
+    consentCache: _preferenceText(json, 'consentCache'),
   );
+}
+
+String? _preferenceText(Map<String, dynamic> json, String key) {
+  final value = json[key];
+  if (value == null) return null;
+  if (value is! String) throw const FormatException('preferences');
+  return value;
 }
 
 Map<String, String>? _preferenceStrings(Map<String, dynamic> json, String key) {
@@ -118,4 +129,6 @@ String encodePreferences(AppPreferences value) => jsonEncode({
   if (value.checklistSkipped.isNotEmpty)
     'checklistSkipped': value.checklistSkipped.toList()..sort(),
   if (value.importOffered) 'importOffered': true,
+  if (value.diagnosticsEnabled) 'diagnosticsEnabled': true,
+  if (value.consentCache != null) 'consentCache': value.consentCache,
 });

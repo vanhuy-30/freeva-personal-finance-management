@@ -288,11 +288,14 @@ export class PrismaAuthRepository implements AuthRepository {
     });
   }
 
-  findSession(tokenHash: string) {
-    return this.prisma.authSession.findFirst({
+  async findSession(tokenHash: string) {
+    const row = await this.prisma.authSession.findFirst({
       where: { tokenHash, expiresAt: { gt: new Date() } },
-      select: SESSION,
+      select: { ...SESSION, user: { select: { consentPausedAt: true } } },
     });
+    if (!row) return null;
+    const { user, ...session } = row;
+    return { ...session, dataPaused: user.consentPausedAt !== null };
   }
 
   async touchSession(sessionId: string, at: Date): Promise<void> {

@@ -165,6 +165,21 @@
   - Ký iOS: đổi `DEVELOPMENT_TEAM` từ `K6PQF8DYGA` (team công ty) sang `2JR7MV87X6`, team chứa app Freeva trên App Store Connect (Apple ID app `6843268646`); Universal Links (`apple-app-site-association` trên web) đổi tiền tố theo.
   - TestFlight (2026-12-13): ký bằng App Store Connect API key (chứng chỉ phân phối cloud). Bản 0.0.1 (1) trỏ nhầm `freeva-api-staging` (đang bị tạm ngưng); bản 0.0.1 (2) trỏ `https://freeva-api.onrender.com`. Đăng nhập Apple cần `freeva-api` đã deploy PR #181 và có ba biến `APPLE_SIGN_IN_*`.
 
+### PRD-P6-010 — Chính sách và điều khoản theo luật bảo vệ dữ liệu cá nhân mới
+- Status: in progress — 2026-12-16 (nhánh `feat/PRD-P6-010-consent-legal-2026`, cắt từ `develop`).
+- Module: 21
+- Gate: v1
+- Depends: PRD-P6-001
+- DoD: [privacy-policy](../docs/legal/privacy-policy.md) và [terms-of-service](../docs/legal/terms-of-service.md) (vi + en) theo Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15 và NĐ 356/2025/NĐ-CP (thay NĐ 13/2023): dữ liệu tài chính là dữ liệu nhạy cảm; đồng ý tách theo mục đích và rút được trong app; chuyển dữ liệu ra nước ngoài; thông báo vi phạm; trẻ em; bỏ chỗ ghi sai hosting. Chỗ chưa chốt để trong ngoặc vuông. Bản sao `apps/mobile/assets/legal/` trùng nguồn. [privacy-compliance](../docs/architecture/privacy-compliance.md) dùng căn cứ mới.
+- Note: không phải tư vấn pháp lý; luật sư đối chiếu trước khi lên store. Hồ sơ DPIA/CTIA, quy trình báo vi phạm, cổng tuổi và chọn hosting production là việc riêng.
+
+### BE-P6-005 / MOB-P6-010 — Màn cho phép dùng dữ liệu và rút đồng ý
+- Status: done — 2026-12-17 (board V duyệt 2026-12-16)
+- Module: 21, 12
+- Gate: v1
+- Depends: PRD-P6-010
+- DoD: màn "Trước khi bắt đầu" cho người mới và cho người cũ một lần, mỗi khi tăng phiên bản đồng ý; một phần cần thiết (thông báo) và hai công tắc tuỳ chọn mặc định tắt: Gợi ý thông minh, Cải thiện app. Cá nhân → Quyền riêng tư: bật/tắt có hiệu lực ngay, ngày đồng ý, nút "Ngừng cho phép xử lý dữ liệu" (khóa dữ liệu, không xóa tài khoản; màn "Freeva đang tạm dừng" có Cho phép lại, Xuất dữ liệu, Đăng xuất, Xóa tài khoản), xuất dữ liệu, xoá tài khoản. Lịch sử đồng ý chỉ ghi thêm, có trong xuất dữ liệu. Tắt "Cải thiện app" dừng báo lỗi và số liệu sử dụng trên máy. OpenAPI, migration, test BE, widget và golden. Board và pattern duyệt trước khi code.
+
 ### MOB-P6-009 — Người dùng mới đưa tài chính hiện có vào app dễ hơn (A4)
 - Status: in review — 2026-12-16 (nhánh `feat/MOB-P6-009-first-run-setup`, cắt từ `refactor/color-roles` vì cần token màu theo nhóm).
 - Module: 01, 02, 04, 12

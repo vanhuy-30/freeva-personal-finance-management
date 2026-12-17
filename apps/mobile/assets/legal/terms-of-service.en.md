@@ -1,8 +1,8 @@
 # FREEVA TERMS OF USE
 
-**Version:** 1.0  
+**Version:** 1.1  
 **Effective date:** 01/01/2027  
-**Last updated:** 19/11/2026
+**Last updated:** 16/12/2026
 
 Welcome to Freeva!
 
@@ -10,7 +10,7 @@ These Terms of Use ("Terms") are an agreement between you ("User") and **Ly Van 
 
 These Terms set out the rights, obligations and responsibilities of the parties when you access or use the Freeva app and related services.
 
-By registering an account or using Freeva, you confirm that you have read, understood and agree to these Terms and the Freeva Privacy Policy.
+By registering an account or using Freeva, you confirm that you have read, understood and agree to these Terms, and that you have read the Freeva Privacy Policy. Consent to the processing of personal data is asked separately in the app.
 
 If you do not agree with the above, please do not register or stop using Freeva.
 
@@ -125,11 +125,11 @@ You have the right to:
 
 ### 5.2. Scope of data processing
 
-By using Freeva, you allow us to process the data necessary to provide, maintain, protect and improve the Service, on the legal basis and under the data processing conditions set out in the law.
+Your financial data is sensitive personal data. We process it only after you agree in the app, separately for each purpose as described in the Privacy Policy. You can view and withdraw your consent at any time under Profile → Privacy.
 
 Personal data is processed in accordance with the Freeva Privacy Policy and the applicable notices, consent choices or legal mechanisms.
 
-These Terms do not replace separate consent for data processing activities for which the law requires specific consent.
+Accepting these Terms is not consent to the processing of personal data. That consent is asked separately, and these Terms do not replace separate consent for activities for which the law requires specific consent.
 
 ### 5.3. Data commitments
 
