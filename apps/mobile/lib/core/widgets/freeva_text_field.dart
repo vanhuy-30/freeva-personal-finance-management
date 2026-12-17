@@ -7,6 +7,7 @@ import '../l10n/generated/app_localizations.dart';
 import '../theme/theme_context.dart';
 import '../theme/tokens.g.dart';
 import 'field_error_hint.dart';
+import 'keyboard_dismiss.dart';
 
 /// Data-form field (boards `.fld`): label inside the box, always visible,
 /// value 16, at least 60 high. Optional 32 [leadingIcon] tile and a
@@ -144,6 +145,7 @@ class _FreevaTextFieldState extends State<FreevaTextField> {
                 textInputAction: widget.textInputAction,
                 onChanged: widget.onChanged,
                 onSubmitted: widget.onSubmitted,
+                onTapOutside: dismissKeyboard,
                 maxLines: _hidden ? 1 : widget.maxLines,
                 maxLength: widget.maxLength,
                 obscureText: _hidden,

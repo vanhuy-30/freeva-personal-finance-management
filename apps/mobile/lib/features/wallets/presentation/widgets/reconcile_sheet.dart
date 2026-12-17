@@ -17,6 +17,7 @@ import '../../domain/reconcile_result.dart';
 import '../../domain/wallet.dart';
 import '../viewmodels/wallet_view_model.dart';
 import '../../../../core/money/currency_catalog.dart';
+import '../../../../core/widgets/keyboard_dismiss.dart';
 
 /// "Khớp số dư" over the wallet detail (M, màn 1). The user types the real
 /// balance (the real debt on a card); the server computes the difference and
@@ -232,6 +233,7 @@ class _ReconcileSheetState extends State<ReconcileSheet> {
                   Expanded(
                     child: TextField(
                       controller: amount,
+                      onTapOutside: dismissKeyboard,
                       autofocus: true,
                       cursorColor: c.actionPrimary,
                       style: FreevaTypography.titleL.copyWith(

@@ -152,7 +152,12 @@ class _WalletEditorPageState extends State<WalletEditorPage> {
           final failure = _tried ? model.failure : null;
           // "Thêm ví" board spaces its groups 18; card and edit boards 16.
           final roomy = !editing && !form.credit;
-          final bottom = math.max(28.0, MediaQuery.paddingOf(context).bottom);
+          // With the keyboard up the button hugs it instead of keeping the
+          // 28 gap to the screen edge.
+          final keyboardUp = MediaQuery.viewInsetsOf(context).bottom > 0;
+          final bottom = keyboardUp
+              ? FreevaSpace.s3
+              : math.max(28.0, MediaQuery.paddingOf(context).bottom);
           return Scaffold(
             appBar: FreevaTopBar(
               title: !editing
@@ -162,65 +167,78 @@ class _WalletEditorPageState extends State<WalletEditorPage> {
                   : s.walletEdit,
               kind: FreevaTopBarKind.modal,
             ),
-            body: ListView(
-              padding: EdgeInsets.fromLTRB(
-                margin,
-                roomy ? 10 : FreevaSpace.s2,
-                margin,
-                FreevaSpace.s6,
-              ),
+            body: Column(
               children: [
-                WalletFormBody(
-                  form: form,
-                  name: name,
-                  amount: amount,
-                  limit: limit,
-                  minimum: minimum,
-                  statementDue: statementDue,
-                  onHide: editing && !model.busy ? _hide : null,
-                  gap: roomy ? 18 : FreevaSpace.s4,
+                Expanded(
+                  child: ListView(
+                    keyboardDismissBehavior:
+                        ScrollViewKeyboardDismissBehavior.onDrag,
+                    padding: EdgeInsets.fromLTRB(
+                      margin,
+                      roomy ? 10 : FreevaSpace.s2,
+                      margin,
+                      FreevaSpace.s6,
+                    ),
+                    children: [
+                      WalletFormBody(
+                        form: form,
+                        name: name,
+                        amount: amount,
+                        limit: limit,
+                        minimum: minimum,
+                        statementDue: statementDue,
+                        onHide: editing && !model.busy ? _hide : null,
+                        gap: roomy ? 18 : FreevaSpace.s4,
+                      ),
+                    ],
+                  ),
                 ),
-              ],
-            ),
-            // Board: the button sits 28 from the bottom edge (or on the
-            // home-indicator inset when that is larger).
-            bottomNavigationBar: Padding(
-              padding: EdgeInsets.fromLTRB(
-                margin,
-                FreevaSpace.s2,
-                margin,
-                bottom,
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (failure != null)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: FreevaSpace.s2),
-                      child: Semantics(
-                        liveRegion: true,
-                        child: Text(
-                          walletError(s, failure),
-                          textAlign: TextAlign.center,
-                          style: FreevaTypography.bodyS.copyWith(
-                            color: c.statusDanger,
+                // Board: the button sits 28 from the bottom edge (or on the
+                // home-indicator inset when that is larger). In the body, not
+                // bottomNavigationBar, so it rides above the keyboard.
+                Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    margin,
+                    FreevaSpace.s2,
+                    margin,
+                    bottom,
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (failure != null)
+                        Padding(
+                          padding: const EdgeInsets.only(
+                            bottom: FreevaSpace.s2,
+                          ),
+                          child: Semantics(
+                            liveRegion: true,
+                            child: Text(
+                              walletError(s, failure),
+                              textAlign: TextAlign.center,
+                              style: FreevaTypography.bodyS.copyWith(
+                                color: c.statusDanger,
+                              ),
+                            ),
                           ),
                         ),
+                      FreevaButton(
+                        label: editing
+                            ? s.walletSaveChanges
+                            : form.credit
+                            ? s.creditSave
+                            : s.walletSave,
+                        size: FreevaButtonSize.l,
+                        expand: true,
+                        loading: model.busy,
+                        onPressed: model.busy || model.needsReload
+                            ? null
+                            : _save,
                       ),
-                    ),
-                  FreevaButton(
-                    label: editing
-                        ? s.walletSaveChanges
-                        : form.credit
-                        ? s.creditSave
-                        : s.walletSave,
-                    size: FreevaButtonSize.l,
-                    expand: true,
-                    loading: model.busy,
-                    onPressed: model.busy || model.needsReload ? null : _save,
+                    ],
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           );
         },

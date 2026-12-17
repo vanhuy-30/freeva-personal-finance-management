@@ -4,6 +4,7 @@ import 'package:mobile/core/theme/lucide_icons.g.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../theme/theme_context.dart';
 import '../theme/tokens.g.dart';
+import 'keyboard_dismiss.dart';
 
 /// Pill input with a leading icon. Account screens only (sign in, sign up);
 /// data forms use [FreevaTextField]. The label is for screen readers.
@@ -79,6 +80,7 @@ class _FreevaPillFieldState extends State<FreevaPillField> {
         textInputAction: widget.textInputAction,
         onChanged: widget.onChanged,
         onSubmitted: widget.onSubmitted,
+        onTapOutside: dismissKeyboard,
         style: FreevaTypography.bodyL.copyWith(
           height: 1.2,
           color: c.textPrimary,

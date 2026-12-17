@@ -142,71 +142,94 @@ class _CategoryEditorPageState extends State<CategoryEditorPage> {
           final activeChildren =
               category != null &&
               categoryHasActiveChild(category, model.categories);
+          final keyboardUp = MediaQuery.viewInsetsOf(context).bottom > 0;
           return Scaffold(
             appBar: FreevaTopBar(
               title: category == null ? s.categoryAdd : s.categoryEdit,
               kind: FreevaTopBarKind.modal,
             ),
-            body: ListView(
-              // 6 / 8 under the 60 top bar = the board's 14 (add) / 16
-              // (edit) under the close button.
-              padding: EdgeInsets.fromLTRB(
-                margin,
-                category == null ? 6 : FreevaSpace.s2,
-                margin,
-                FreevaSpace.s6,
-              ),
+            body: Column(
               children: [
-                CategoryFormBody(
-                  form: form,
-                  name: name,
-                  colors: model.options.colorTokens,
-                  icons: model.options.iconTokens,
-                  actions: category == null
-                      ? null
-                      : CategoryEditActions(
-                          onHide: model.busy || activeChildren ? null : _hide,
-                          onDelete: model.busy || children > 0 ? null : _delete,
-                          children: children,
-                        ),
+                Expanded(
+                  child: ListView(
+                    keyboardDismissBehavior:
+                        ScrollViewKeyboardDismissBehavior.onDrag,
+                    // 6 / 8 under the 60 top bar = the board's 14 (add) / 16
+                    // (edit) under the close button.
+                    padding: EdgeInsets.fromLTRB(
+                      margin,
+                      category == null ? 6 : FreevaSpace.s2,
+                      margin,
+                      FreevaSpace.s6,
+                    ),
+                    children: [
+                      CategoryFormBody(
+                        form: form,
+                        name: name,
+                        colors: model.options.colorTokens,
+                        icons: model.options.iconTokens,
+                        actions: category == null
+                            ? null
+                            : CategoryEditActions(
+                                onHide: model.busy || activeChildren
+                                    ? null
+                                    : _hide,
+                                onDelete: model.busy || children > 0
+                                    ? null
+                                    : _delete,
+                                children: children,
+                              ),
+                      ),
+                    ],
+                  ),
                 ),
-              ],
-            ),
-            // The save button sits 28 above the screen edge (or the safe
-            // area, whichever is lower).
-            bottomNavigationBar: SafeArea(
-              minimum: const EdgeInsets.only(bottom: 28),
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(margin, FreevaSpace.s2, margin, 0),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (failure != null)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: FreevaSpace.s2),
-                        child: Semantics(
-                          liveRegion: true,
-                          child: Text(
-                            categoryError(s, failure),
-                            textAlign: TextAlign.center,
-                            style: FreevaTypography.bodyS.copyWith(
-                              color: c.statusDanger,
+                // The save button sits 28 above the screen edge (or the safe
+                // area, whichever is lower). In the body, not
+                // bottomNavigationBar, so it rides above the keyboard.
+                SafeArea(
+                  minimum: EdgeInsets.only(bottom: keyboardUp ? 0 : 28),
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      margin,
+                      FreevaSpace.s2,
+                      margin,
+                      0,
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (failure != null)
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              bottom: FreevaSpace.s2,
+                            ),
+                            child: Semantics(
+                              liveRegion: true,
+                              child: Text(
+                                categoryError(s, failure),
+                                textAlign: TextAlign.center,
+                                style: FreevaTypography.bodyS.copyWith(
+                                  color: c.statusDanger,
+                                ),
+                              ),
                             ),
                           ),
+                        FreevaButton(
+                          label: category == null
+                              ? s.categorySave
+                              : s.categorySaveChanges,
+                          size: FreevaButtonSize.l,
+                          expand: true,
+                          loading: model.busy,
+                          onPressed: model.busy || model.needsReload
+                              ? null
+                              : _save,
                         ),
-                      ),
-                    FreevaButton(
-                      label: category == null
-                          ? s.categorySave
-                          : s.categorySaveChanges,
-                      size: FreevaButtonSize.l,
-                      expand: true,
-                      loading: model.busy,
-                      onPressed: model.busy || model.needsReload ? null : _save,
+                      ],
                     ),
-                  ],
+                  ),
                 ),
-              ),
+              ],
             ),
           );
         },

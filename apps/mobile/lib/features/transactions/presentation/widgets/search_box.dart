@@ -4,6 +4,7 @@ import 'package:mobile/core/theme/lucide_icons.g.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/theme/tokens.g.dart';
+import '../../../../core/widgets/keyboard_dismiss.dart';
 
 /// Search box of the C boards: 48 high, radius 16, glyph 14 in, gap 10,
 /// 16 px text. Outlined (white, focus border + ring) or [filled]
@@ -97,6 +98,7 @@ class _SearchBoxState extends State<SearchBox> {
               controller: controller,
               focusNode: focus,
               autofocus: widget.autofocus,
+              onTapOutside: dismissKeyboard,
               textInputAction: TextInputAction.search,
               onChanged: (value) {
                 setState(() {});

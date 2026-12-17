@@ -352,6 +352,7 @@ class _RecurringEditorPageState extends State<RecurringEditorPage> {
     final category = _category;
     final once = repeat.unit == null;
     return ListView(
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: EdgeInsets.fromLTRB(margin, FreevaSpace.s2, margin, 14),
       children: [
         IgnorePointer(
@@ -390,6 +391,7 @@ class _RecurringEditorPageState extends State<RecurringEditorPage> {
         const SizedBox(height: 14),
         FreevaTextField(
           label: s.recurringAmount,
+          textInputAction: TextInputAction.done,
           controller: amount,
           tabular: true,
           keyboardType: TextInputType.numberWithOptions(decimal: digits > 0),

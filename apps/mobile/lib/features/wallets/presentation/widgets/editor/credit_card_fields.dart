@@ -71,6 +71,7 @@ class CreditCardFields extends StatelessWidget {
           first: FreevaTextField(
             label: form.isNew ? s.creditCurrentDebt : s.creditInitialDebt,
             controller: debt,
+            textInputAction: TextInputAction.next,
             hint: '0',
             keyboardType: TextInputType.numberWithOptions(
               decimal: form.minorDigits > 0,
@@ -84,6 +85,7 @@ class CreditCardFields extends StatelessWidget {
           second: FreevaTextField(
             label: s.creditLimitField,
             controller: limit,
+            textInputAction: TextInputAction.next,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             inputFormatters: [
               MoneyInputFormatter(
@@ -102,6 +104,7 @@ class CreditCardFields extends StatelessWidget {
           FreevaTextField(
             label: s.creditStatementDue,
             controller: statementDue,
+            textInputAction: TextInputAction.next,
             hint: '0',
             keyboardType: TextInputType.numberWithOptions(
               decimal: form.minorDigits > 0,
@@ -128,6 +131,7 @@ class CreditCardFields extends StatelessWidget {
         FreevaTextField(
           label: s.creditMinimumField,
           controller: minimum,
+          textInputAction: TextInputAction.done,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           inputFormatters: [
             MoneyInputFormatter(minorDigits: form.minorDigits, locale: locale),
