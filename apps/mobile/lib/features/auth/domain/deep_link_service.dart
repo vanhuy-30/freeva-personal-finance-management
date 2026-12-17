@@ -26,12 +26,16 @@ abstract class LinkSource {
 /// replay the launch link on the stream) counts once.
 @lazySingleton
 class DeepLinkService extends ChangeNotifier {
-  DeepLinkService(this._source, this._logger, {DateTime Function()? clock})
-    : _clock = clock ?? DateTime.now;
+  DeepLinkService(this._source, this._logger);
 
   final LinkSource _source;
   final AppLogger _logger;
-  final DateTime Function() _clock;
+
+  /// Tests replace this to move time; it is a field, not a constructor
+  /// parameter, because injectable cannot resolve a function-typed one.
+  @visibleForTesting
+  DateTime Function() clock = DateTime.now;
+
   StreamSubscription<Uri>? _subscription;
   bool _started = false;
   bool _disposed = false;
@@ -92,7 +96,7 @@ class DeepLinkService extends ChangeNotifier {
   /// Makes [link] the pending record shortcut (widget, or app-icon shortcut).
   void openRecord(QuickRecordLink link) {
     if (_disposed) return;
-    final now = _clock();
+    final now = clock();
     final at = _recordAt;
     final echo =
         link == _lastRecord && at != null && now.difference(at) < _recordEcho;

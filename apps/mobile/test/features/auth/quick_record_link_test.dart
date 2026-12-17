@@ -49,7 +49,7 @@ void main() {
     setUp(() {
       source = FakeLinkSource();
       now = DateTime(2026, 12, 17, 9);
-      service = DeepLinkService(source, RecordingLogger(), clock: () => now);
+      service = DeepLinkService(source, RecordingLogger())..clock = () => now;
     });
     tearDown(() async {
       service.dispose();
