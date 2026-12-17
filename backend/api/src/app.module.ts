@@ -25,6 +25,7 @@ import { FinancialAccountModule } from './modules/financial-accounts/financial-a
 import { FxRateModule } from './modules/fx-rates/fx-rate.module';
 import { ProfileModule } from './modules/profile/profile.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { ConsentModule } from './modules/consent/consent.module';
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { LoggerModule } from 'nestjs-pino';
@@ -53,6 +54,7 @@ import { HealthModule } from './modules/health/health.module';
     PrismaModule,
     HealthModule,
     AuthModule,
+    ConsentModule,
     StaffSessionModule,
     ProfileModule,
     CategorySuggestionModule,

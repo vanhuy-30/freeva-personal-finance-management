@@ -18,6 +18,8 @@ export interface Session {
   createdAt: Date;
   expiresAt: Date;
   lastUsedAt: Date;
+  /** BE-P6-005: the person withdrew consent for core processing; only consent, export, delete and sign-out still work. */
+  dataPaused?: boolean;
 }
 /** The phone a session belongs to (BE-P6-001). One session per [id]. */
 export interface SessionDevice {

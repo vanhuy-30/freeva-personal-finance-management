@@ -1,3 +1,4 @@
+import { AllowWhenPaused } from './allow-when-paused';
 import { OAuthService } from './oauth.service';
 import { OAuthChallengeDto, OAuthLoginDto } from './dto/oauth.dto';
 import {
@@ -28,6 +29,7 @@ import {
 } from './dto/auth.dto';
 
 @Controller('v1/auth')
+@AllowWhenPaused()
 @UseFilters(AuthExceptionFilter)
 @UseGuards(AuthRateLimitGuard)
 export class AuthController {
@@ -142,6 +144,7 @@ export class AuthController {
 }
 
 @Controller('v1/sessions')
+@AllowWhenPaused()
 @UseFilters(AuthExceptionFilter)
 @UseGuards(AuthGuard)
 export class SessionsController {

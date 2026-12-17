@@ -362,6 +362,7 @@ export class PrismaRecurringRepository implements RecurringRepository {
       where: {
         active: true,
         mode: 'auto',
+        user: { consentPausedAt: null },
         ...(userId ? { userId } : {}),
       },
       select: { id: true, userId: true },

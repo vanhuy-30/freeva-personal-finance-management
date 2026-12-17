@@ -1,3 +1,4 @@
+import { AllowWhenPaused } from '../auth/allow-when-paused';
 import {
   Body, Controller, Delete, Header, HttpCode, Put, Req, UseGuards,
 } from '@nestjs/common';
@@ -20,6 +21,7 @@ export class PushController {
     });
   }
 
+  @AllowWhenPaused()
   @Delete('v1/push-tokens') @HttpCode(204) @Header('Cache-Control', 'no-store')
   async remove(@Req() req: AuthRequest): Promise<void> {
     await this.push.unregister(req.session.id);

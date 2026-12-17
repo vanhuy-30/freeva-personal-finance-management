@@ -47,6 +47,7 @@ function source(): ExportSource {
     cardInstallmentPlans: [],
     importBatches: [],
     categorySuggestionMappings: [{ id, merchant: 'Highlands Coffee', categoryId: clientId, createdAt: at, updatedAt: at }],
+    consents: [{ purpose: 'core', granted: true, version: '2027-01', source: 'first', createdAt: at }],
     notificationPreferences: null,
     notifications: [],
     transactions: [{
@@ -80,6 +81,7 @@ describe('BE-P1-010 account export mapping', () => {
         autoSuggestEnabled: false,
       },
       categorySuggestionMappings: [{ id, merchant: 'Highlands Coffee', categoryId: clientId, createdAt: at.toISOString(), updatedAt: at.toISOString() }],
+      consents: [{ purpose: 'core', granted: true, version: '2027-01', source: 'first', createdAt: at.toISOString() }],
       financialAccounts: [{
         initialBalanceMinor: '9007199254740993', creditLimitMinor: null, minimumPaymentMinor: null,
       }],
@@ -102,6 +104,9 @@ describe('BE-P1-010 account service', () => {
     deleteAccount: jest.fn(),
     findDeletionEmail: jest.fn(),
     deleteAccountByToken: jest.fn(),
+    findPausedToWarn: jest.fn(),
+    markPausedWarned: jest.fn(),
+    findPausedToPurge: jest.fn(),
   };
   const oauth = { revokeStored: jest.fn() };
   const service = new AccountService(repository, oauth as never);
@@ -206,6 +211,7 @@ describe('BE-P1-010 account repository audit', () => {
       cardInstallmentPlan: { findMany: jest.fn().mockResolvedValue([]), deleteMany: jest.fn() },
       importBatch: { findMany: jest.fn().mockResolvedValue([]), deleteMany: jest.fn() },
       categorySuggestionMapping: { findMany: jest.fn().mockResolvedValue([]), deleteMany: jest.fn() },
+      userConsent: { findMany: jest.fn().mockResolvedValue([]) },
       personalDebtPayment: { findMany: jest.fn().mockResolvedValue([]), deleteMany: jest.fn() },
       notificationPreference: { findUnique: jest.fn().mockResolvedValue(null), deleteMany: jest.fn() },
       inAppNotification: { findMany: jest.fn().mockResolvedValue([]), deleteMany: jest.fn() },

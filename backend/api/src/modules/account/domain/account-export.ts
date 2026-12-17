@@ -43,6 +43,14 @@ export interface AccountExport {
   importBatches: AccountExportImportBatch[];
   /** PRD-P5-E01: merchants remembered for category suggestions. */
   categorySuggestionMappings: AccountExportSuggestionMapping[];
+  /** BE-P6-005: every consent given or withdrawn, oldest first. */
+  consents: Array<{
+    purpose: 'core' | 'auto_suggest' | 'diagnostics';
+    granted: boolean;
+    version: string;
+    source: 'first' | 'settings' | 'reconsent';
+    createdAt: string;
+  }>;
   notificationPreferences: AccountExportNotificationPreferences | null;
   notifications: AccountExportNotification[];
   transactions: AccountExportTransaction[];
@@ -575,6 +583,7 @@ export interface ExportSource {
     createdAt: Date;
   }>;
   categorySuggestionMappings: Array<{ id: string; merchant: string; categoryId: string; createdAt: Date; updatedAt: Date }>;
+  consents: Array<{ purpose: AccountExport['consents'][number]['purpose']; granted: boolean; version: string; source: AccountExport['consents'][number]['source']; createdAt: Date }>;
   importBatches: Array<{
     id: string;
     clientId: string;
@@ -820,6 +829,7 @@ export function toAccountExport(source: ExportSource): AccountExport {
       duplicateCount: row.duplicateCount, invalidCount: row.invalidCount,
       undoneAt: row.undoneAt ? iso(row.undoneAt) : null, createdAt: iso(row.createdAt),
     })),
+    consents: source.consents.map(row => ({ ...row, createdAt: iso(row.createdAt) })),
     categorySuggestionMappings: source.categorySuggestionMappings.map(row => ({
       id: row.id, merchant: row.merchant, categoryId: row.categoryId, ...stamps(row),
     })),

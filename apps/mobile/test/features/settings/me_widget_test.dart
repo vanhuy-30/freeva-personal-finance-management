@@ -72,7 +72,7 @@ void main() {
       expect(find.text('Định dạng ngày'), findsNothing);
       await tester.drag(find.byType(ListView), const Offset(0, -1200));
       await tester.pumpAndSettle();
-      expect(find.text('Điều khoản và quyền riêng tư'), findsOneWidget);
+      expect(find.text('Điều khoản và chính sách'), findsOneWidget);
       expect(find.text('Phiên bản 0.0.1'), findsOneWidget);
     });
 

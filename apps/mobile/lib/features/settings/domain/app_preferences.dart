@@ -27,6 +27,8 @@ class AppPreferences {
     this.quickActionsExpanded = false,
     this.checklistSkipped = const {},
     this.importOffered = false,
+    this.diagnosticsEnabled = false,
+    this.consentCache,
   });
 
   final AppThemePreference theme;
@@ -67,6 +69,14 @@ class AppPreferences {
 
   /// "Nhập dữ liệu cũ" was offered after the first wallets were set up.
   final bool importOffered;
+
+  /// MOB-P6-010 "Cải thiện app": crash reports may leave this phone. Off until
+  /// the person agrees; kept here so it applies from the next cold start.
+  final bool diagnosticsEnabled;
+
+  /// What this phone last learned about core consent: `active:<version>` or
+  /// `paused`. Lets the app open without network once the person has agreed.
+  final String? consentCache;
   static const _keep = Object();
 
   AppPreferences copyWith({
@@ -86,6 +96,8 @@ class AppPreferences {
     bool? quickActionsExpanded,
     Set<String>? checklistSkipped,
     bool? importOffered,
+    bool? diagnosticsEnabled,
+    Object? consentCache = _keep,
   }) => AppPreferences(
     theme: theme ?? this.theme,
     onboardingCompleted: onboardingCompleted ?? this.onboardingCompleted,
@@ -108,5 +120,9 @@ class AppPreferences {
     quickActionsExpanded: quickActionsExpanded ?? this.quickActionsExpanded,
     checklistSkipped: checklistSkipped ?? this.checklistSkipped,
     importOffered: importOffered ?? this.importOffered,
+    diagnosticsEnabled: diagnosticsEnabled ?? this.diagnosticsEnabled,
+    consentCache: identical(consentCache, _keep)
+        ? this.consentCache
+        : consentCache as String?,
   );
 }

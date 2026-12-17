@@ -560,7 +560,7 @@ class SEn extends S {
   String get tosTitle => 'Terms of use';
 
   @override
-  String get privacyTitle => 'Privacy policy';
+  String get privacyTitle => 'Privacy';
 
   @override
   String get legalLoadFailed => 'Could not load this text. Try again later.';
@@ -3666,7 +3666,7 @@ class SEn extends S {
   }
 
   @override
-  String get meLegal => 'Terms and privacy';
+  String get meLegal => 'Terms and policies';
 
   @override
   String meNotifyOnCount(Object count) {
@@ -6790,4 +6790,134 @@ class SEn extends S {
 
   @override
   String get importOfferSkip => 'Skip';
+
+  @override
+  String get consentTitle => 'Your personal data';
+
+  @override
+  String get consentSubtitle => 'The data we use';
+
+  @override
+  String get consentFinancialTitle => 'Financial data';
+
+  @override
+  String get consentNecessary => 'Necessary';
+
+  @override
+  String get consentFinancialBody =>
+      'To record your spending, work out balances, budgets and reports for you. Never sold, no ads.';
+
+  @override
+  String get consentOptionalHeader => 'Optional';
+
+  @override
+  String get consentSmartTitle => 'Smart suggestions';
+
+  @override
+  String get consentSmartSubtitle => 'Remembers shops, forecasts spending';
+
+  @override
+  String get consentImproveTitle => 'Improve the app';
+
+  @override
+  String get consentImproveSubtitle => 'Send anonymous crash reports';
+
+  @override
+  String get consentReadPolicy => 'Read the privacy policy';
+
+  @override
+  String get consentLegalBasis =>
+      'Under the 2025 Personal Data Protection Law and Decree 356/2025/ND-CP';
+
+  @override
+  String get consentWithdrawHint => 'You can withdraw this in Me → Privacy';
+
+  @override
+  String get consentAgree => 'Agree and continue';
+
+  @override
+  String get consentDecline => 'I don\'t agree';
+
+  @override
+  String get consentDeclineTitle => 'Not agreeing?';
+
+  @override
+  String get consentDeclineBody => 'Freeva needs your financial data to work.';
+
+  @override
+  String get consentReview => 'Review';
+
+  @override
+  String get consentSignOut => 'Sign out';
+
+  @override
+  String get consentDeleteAccount => 'Delete account';
+
+  @override
+  String get consentSaveError => 'Could not save. Please try again.';
+
+  @override
+  String get consentLoadErrorTitle => 'Could not load';
+
+  @override
+  String get consentLoadErrorBody => 'Check your connection and try again.';
+
+  @override
+  String get privacyGroupAllow => 'Allowed';
+
+  @override
+  String privacyAgreedOn(String date) {
+    return 'Agreed $date';
+  }
+
+  @override
+  String privacySwitchedOnSince(String date) {
+    return 'On since $date';
+  }
+
+  @override
+  String get privacySwitchedOff => 'Off';
+
+  @override
+  String get privacyGroupData => 'Your data';
+
+  @override
+  String get privacyPolicy => 'Privacy policy';
+
+  @override
+  String get privacyStop => 'Stop allowing data processing';
+
+  @override
+  String privacySwitchedOffToast(String name) {
+    return '$name turned off';
+  }
+
+  @override
+  String get privacyForgetLearned => 'Delete learned data';
+
+  @override
+  String get withdrawTitle => 'Stop allowing data processing?';
+
+  @override
+  String get withdrawBody =>
+      'Freeva will stop using your data. Your account and data are kept, and you can allow it again later.';
+
+  @override
+  String get withdrawExportFirst => 'Export data first';
+
+  @override
+  String get withdrawConfirm => 'Stop allowing';
+
+  @override
+  String get pausedTitle => 'Freeva is paused';
+
+  @override
+  String get pausedBody =>
+      'You stopped allowing data processing. Your data is kept as it is.';
+
+  @override
+  String get pausedAllowAgain => 'Allow again';
+
+  @override
+  String get pausedExport => 'Export data';
 }

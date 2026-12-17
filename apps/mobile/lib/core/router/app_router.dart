@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import '../../features/auth/presentation/viewmodels/auth_view_model.dart';
 import '../../features/auth/presentation/widgets/auth_gate.dart';
 import '../../features/categories/presentation/pages/category_page.dart';
+import '../../features/consent/presentation/pages/privacy_page.dart';
+import '../../features/consent/presentation/widgets/consent_gate.dart';
 import '../../features/categories/presentation/pages/hidden_categories_page.dart';
 import '../../features/home/presentation/pages/home_page.dart';
 import '../../features/home/presentation/pages/notifications_page.dart';
@@ -145,7 +147,9 @@ GoRouter _createAppRouter(Listenable refresh, AppLogger logger) {
     routes: [
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => AuthGate(
-          child: SyncDuplicateHost(child: AppShell(navigationShell: shell)),
+          child: ConsentGate(
+            child: SyncDuplicateHost(child: AppShell(navigationShell: shell)),
+          ),
         ),
         branches: [
           StatefulShellBranch(
@@ -434,6 +438,10 @@ GoRouter _createAppRouter(Listenable refresh, AppLogger logger) {
         path: '/me/notifications',
         builder: (context, state) =>
             const AuthGate(child: NotificationSettingsPage()),
+      ),
+      GoRoute(
+        path: '/me/privacy',
+        builder: (context, state) => const AuthGate(child: PrivacyPage()),
       ),
       GoRoute(
         path: '/me/auto-suggest',

@@ -1114,7 +1114,7 @@ abstract class S {
   /// No description provided for @privacyTitle.
   ///
   /// In en, this message translates to:
-  /// **'Privacy policy'**
+  /// **'Privacy'**
   String get privacyTitle;
 
   /// No description provided for @legalLoadFailed.
@@ -6531,7 +6531,7 @@ abstract class S {
   /// No description provided for @meLegal.
   ///
   /// In en, this message translates to:
-  /// **'Terms and privacy'**
+  /// **'Terms and policies'**
   String get meLegal;
 
   /// No description provided for @meNotifyOnCount.
@@ -11325,6 +11325,246 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Skip'**
   String get importOfferSkip;
+
+  /// No description provided for @consentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your personal data'**
+  String get consentTitle;
+
+  /// No description provided for @consentSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The data we use'**
+  String get consentSubtitle;
+
+  /// No description provided for @consentFinancialTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Financial data'**
+  String get consentFinancialTitle;
+
+  /// No description provided for @consentNecessary.
+  ///
+  /// In en, this message translates to:
+  /// **'Necessary'**
+  String get consentNecessary;
+
+  /// No description provided for @consentFinancialBody.
+  ///
+  /// In en, this message translates to:
+  /// **'To record your spending, work out balances, budgets and reports for you. Never sold, no ads.'**
+  String get consentFinancialBody;
+
+  /// No description provided for @consentOptionalHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get consentOptionalHeader;
+
+  /// No description provided for @consentSmartTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Smart suggestions'**
+  String get consentSmartTitle;
+
+  /// No description provided for @consentSmartSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remembers shops, forecasts spending'**
+  String get consentSmartSubtitle;
+
+  /// No description provided for @consentImproveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Improve the app'**
+  String get consentImproveTitle;
+
+  /// No description provided for @consentImproveSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send anonymous crash reports'**
+  String get consentImproveSubtitle;
+
+  /// No description provided for @consentReadPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the privacy policy'**
+  String get consentReadPolicy;
+
+  /// No description provided for @consentLegalBasis.
+  ///
+  /// In en, this message translates to:
+  /// **'Under the 2025 Personal Data Protection Law and Decree 356/2025/ND-CP'**
+  String get consentLegalBasis;
+
+  /// No description provided for @consentWithdrawHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You can withdraw this in Me → Privacy'**
+  String get consentWithdrawHint;
+
+  /// No description provided for @consentAgree.
+  ///
+  /// In en, this message translates to:
+  /// **'Agree and continue'**
+  String get consentAgree;
+
+  /// No description provided for @consentDecline.
+  ///
+  /// In en, this message translates to:
+  /// **'I don\'t agree'**
+  String get consentDecline;
+
+  /// No description provided for @consentDeclineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Not agreeing?'**
+  String get consentDeclineTitle;
+
+  /// No description provided for @consentDeclineBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Freeva needs your financial data to work.'**
+  String get consentDeclineBody;
+
+  /// No description provided for @consentReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get consentReview;
+
+  /// No description provided for @consentSignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get consentSignOut;
+
+  /// No description provided for @consentDeleteAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get consentDeleteAccount;
+
+  /// No description provided for @consentSaveError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save. Please try again.'**
+  String get consentSaveError;
+
+  /// No description provided for @consentLoadErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load'**
+  String get consentLoadErrorTitle;
+
+  /// No description provided for @consentLoadErrorBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your connection and try again.'**
+  String get consentLoadErrorBody;
+
+  /// No description provided for @privacyGroupAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed'**
+  String get privacyGroupAllow;
+
+  /// No description provided for @privacyAgreedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Agreed {date}'**
+  String privacyAgreedOn(String date);
+
+  /// No description provided for @privacySwitchedOnSince.
+  ///
+  /// In en, this message translates to:
+  /// **'On since {date}'**
+  String privacySwitchedOnSince(String date);
+
+  /// No description provided for @privacySwitchedOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get privacySwitchedOff;
+
+  /// No description provided for @privacyGroupData.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data'**
+  String get privacyGroupData;
+
+  /// No description provided for @privacyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get privacyPolicy;
+
+  /// No description provided for @privacyStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop allowing data processing'**
+  String get privacyStop;
+
+  /// No description provided for @privacySwitchedOffToast.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} turned off'**
+  String privacySwitchedOffToast(String name);
+
+  /// No description provided for @privacyForgetLearned.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete learned data'**
+  String get privacyForgetLearned;
+
+  /// No description provided for @withdrawTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop allowing data processing?'**
+  String get withdrawTitle;
+
+  /// No description provided for @withdrawBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Freeva will stop using your data. Your account and data are kept, and you can allow it again later.'**
+  String get withdrawBody;
+
+  /// No description provided for @withdrawExportFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Export data first'**
+  String get withdrawExportFirst;
+
+  /// No description provided for @withdrawConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop allowing'**
+  String get withdrawConfirm;
+
+  /// No description provided for @pausedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Freeva is paused'**
+  String get pausedTitle;
+
+  /// No description provided for @pausedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You stopped allowing data processing. Your data is kept as it is.'**
+  String get pausedBody;
+
+  /// No description provided for @pausedAllowAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow again'**
+  String get pausedAllowAgain;
+
+  /// No description provided for @pausedExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Export data'**
+  String get pausedExport;
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {
