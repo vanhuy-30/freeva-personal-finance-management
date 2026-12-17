@@ -52,6 +52,8 @@ không phát hiện riêng việc thay đổi tập biometric enrollment. `SEC-P
 
 ## Cấu hình và kiểm chứng
 
+Màn khoá: Face ID/vân tay tự mở một lần khi vào màn (nếu đã bật), huỷ thì về bàn phím không báo lỗi; ô trái-dưới bàn phím gọi lại. Nhập đủ 6 số hoặc đang xác thực thì 6 chấm chạy sóng và bàn phím mờ, khoá cho tới khi có kết quả; sai PIN thì chấm xoá và bàn phím mở lại.
+
 Xem [mobile README](../../apps/mobile/README.md#auth--mob-p1-001). Unit/widget tests kiểm tra
 contract transport, validation, PIN/restart/expiry, opt-in/cancel biometric, revoke/logout,
 lifecycle và kết quả unlock đến muộn. Native Face ID/fingerprint, Keychain/Keystore và

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:mobile/core/theme/lucide_icons.g.dart';
 
 import '../../../../core/di/injection.dart';
+import '../../../../core/theme/tokens.g.dart';
 import '../../domain/auth_repository.dart';
 import '../pages/auth_page.dart';
 import '../pages/lock_page.dart';
@@ -75,7 +76,7 @@ class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: _model,
     builder: (context, _) {
-      final content = !_model.ready
+      final page = !_model.ready
           ? const Scaffold(body: Center(child: CircularProgressIndicator()))
           : switch (_model.stage) {
               AuthStage.signedOut => AuthPage(model: _model),
@@ -83,6 +84,16 @@ class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
               AuthStage.locked => LockPage(model: _model),
               AuthStage.unlocked => widget.child,
             };
+      // A short fade from the lock screen into the app instead of a hard cut.
+      final content = AnimatedSwitcher(
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : FreevaMotion.fast,
+        child: KeyedSubtree(
+          key: ValueKey(_model.ready ? _model.stage : null),
+          child: page,
+        ),
+      );
       // The cover goes on top of the page instead of replacing it: swapping
       // it out threw the page's state away on every trip to the background
       // (typed text, the chosen kind of investment, an open keyboard).

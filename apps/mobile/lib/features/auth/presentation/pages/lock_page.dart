@@ -14,9 +14,12 @@ import '../../../settings/presentation/widgets/avatar_letter.dart';
 /// Daily unlock: the PIN keypad, with Face ID / fingerprint in the corner when
 /// it is on, and "Quên mã PIN?" to sign in again.
 class LockPage extends StatefulWidget {
-  const LockPage({required this.model, super.key});
+  const LockPage({required this.model, this.autoBiometric = true, super.key});
 
   final AuthViewModel model;
+
+  /// Ask for Face ID / fingerprint as soon as the page opens.
+  final bool autoBiometric;
 
   @override
   State<LockPage> createState() => _LockPageState();
@@ -25,13 +28,43 @@ class LockPage extends StatefulWidget {
 class _LockPageState extends State<LockPage> {
   var _pin = '';
 
+  /// The last try was Face ID that the person closed or missed: the keypad is
+  /// right there, so no error banner.
+  var _quiet = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Face ID opens by itself, like banking apps; the keypad stays under it.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && widget.autoBiometric && widget.model.biometricAvailable) {
+        _biometric();
+      }
+    });
+  }
+
+  Future<void> _biometric() async {
+    final model = widget.model;
+    if (model.loading) return;
+    final reason = S.of(context).authBiometricReason;
+    setState(() {
+      _quiet = true;
+      _pin = '';
+    });
+    await model.unlockBiometric(reason);
+  }
+
   Future<void> _digit(String d) async {
     final model = widget.model;
     if (model.loading || _pin.length >= PinDots.total) return;
-    setState(() => _pin += d);
+    setState(() {
+      _quiet = false;
+      _pin += d;
+    });
     if (_pin.length < PinDots.total) return;
-    final entered = _pin;
-    await model.unlockPin(entered);
+    await model.unlockPin(_pin);
+    // Kept filled while the PIN is checked; cleared only on a miss. On a hit
+    // the gate swaps this page out.
     if (mounted) setState(() => _pin = '');
   }
 
@@ -124,14 +157,23 @@ class _LockPageState extends State<LockPage> {
                         const SizedBox(height: 36),
                         PinDots(
                           length: _pin.length,
+                          busy: model.loading,
                           error: model.failure?.code == AuthError.wrongPin,
                         ),
-                        AuthMessage(model: model),
+                        // Fixed room so the keypad does not jump when a
+                        // message appears.
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(minHeight: 64),
+                          child: _quiet
+                              ? const SizedBox.shrink()
+                              : AuthMessage(model: model),
+                        ),
                         const Spacer(),
                         const SizedBox(height: FreevaSpace.s4),
                         PinKeypad(
                           onDigit: _digit,
                           onDelete: _delete,
+                          enabled: !model.loading,
                           leading: model.biometricAvailable
                               ? PinKey(
                                   label: face
@@ -142,9 +184,7 @@ class _LockPageState extends State<LockPage> {
                                       : LucideIcons.fingerprint,
                                   iconColor: c.actionPrimary,
                                   iconSize: 30,
-                                  onTap: () => model.unlockBiometric(
-                                    s.authBiometricReason,
-                                  ),
+                                  onTap: _biometric,
                                 )
                               : null,
                         ),
