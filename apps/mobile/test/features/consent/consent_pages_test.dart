@@ -42,7 +42,9 @@ void main() {
   tearDown(() => getIt.reset());
 
   group('Dữ liệu cá nhân của bạn', () {
-    testWidgets('says what is used and starts with both switches off', (t) async {
+    testWidgets('says what is used and starts with both switches off', (
+      t,
+    ) async {
       final model = await pump(
         t,
         const ConsentPage(),
@@ -59,7 +61,9 @@ void main() {
         findsOneWidget,
       );
       expect(
-        t.widgetList<FreevaSwitch>(find.byType(FreevaSwitch)).map((w) => w.value),
+        t
+            .widgetList<FreevaSwitch>(find.byType(FreevaSwitch))
+            .map((w) => w.value),
         [false, false],
       );
       expect(model.calls, isEmpty);
@@ -78,7 +82,9 @@ void main() {
       expect(model.calls, ['agree:true:false']);
     });
 
-    testWidgets('"Không đồng ý" explains and offers sign out or delete', (t) async {
+    testWidgets('"Không đồng ý" explains and offers sign out or delete', (
+      t,
+    ) async {
       await pump(
         t,
         const ConsentPage(),
@@ -106,7 +112,9 @@ void main() {
       stateOf(ConsentStatus.active, autoSuggest: true),
     );
 
-    testWidgets('shows the date, the switches and the red actions last', (t) async {
+    testWidgets('shows the date, the switches and the red actions last', (
+      t,
+    ) async {
       await pump(t, const PrivacyPage(), active());
       expect(find.text('Quyền riêng tư'), findsOneWidget);
       expect(find.text('Đã đồng ý 16/12/2026'), findsOneWidget);

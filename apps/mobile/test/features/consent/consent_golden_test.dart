@@ -91,19 +91,23 @@ void main() {
   testWidgets('V.3 privacy dark', skip: !Platform.isMacOS, (t) async {
     await shot(t, 'v3_privacy_dark', const PrivacyPage(), active(), dark: true);
   });
-  testWidgets('V.4 privacy, smart suggestions just off', skip: !Platform.isMacOS, (t) async {
-    await shot(
-      t,
-      'v4_privacy_off',
-      const PrivacyPage(),
-      active(),
-      then: () async {
-        await t.tap(find.byType(FreevaSwitch).first);
-        await t.pump();
-        await t.pump(const Duration(milliseconds: 500));
-      },
-    );
-  });
+  testWidgets(
+    'V.4 privacy, smart suggestions just off',
+    skip: !Platform.isMacOS,
+    (t) async {
+      await shot(
+        t,
+        'v4_privacy_off',
+        const PrivacyPage(),
+        active(),
+        then: () async {
+          await t.tap(find.byType(FreevaSwitch).first);
+          await t.pump();
+          await t.pump(const Duration(milliseconds: 500));
+        },
+      );
+    },
+  );
   testWidgets('V.5 stop allowing sheet', skip: !Platform.isMacOS, (t) async {
     await shot(
       t,

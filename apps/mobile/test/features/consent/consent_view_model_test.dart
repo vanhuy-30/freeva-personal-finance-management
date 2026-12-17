@@ -18,30 +18,36 @@ void main() {
     model = DefaultConsentViewModel(repo, settings, profile)..begin();
   }
 
-  test('required until the person agrees, then active with both switches', () async {
-    build(stateOf(ConsentStatus.required));
-    await model.load();
-    expect(model.stage, ConsentStage.required);
-    expect(settings.consentCache, isNull);
+  test(
+    'required until the person agrees, then active with both switches',
+    () async {
+      build(stateOf(ConsentStatus.required));
+      await model.load();
+      expect(model.stage, ConsentStage.required);
+      expect(settings.consentCache, isNull);
 
-    expect(await model.agree(autoSuggest: true, diagnostics: false), isTrue);
-    expect(model.stage, ConsentStage.active);
-    expect(settings.consentCache, 'active:$consentVersion');
-    expect(settings.diagnosticsEnabled, isFalse);
-    expect(profile.loads, 1);
-  });
+      expect(await model.agree(autoSuggest: true, diagnostics: false), isTrue);
+      expect(model.stage, ConsentStage.active);
+      expect(settings.consentCache, 'active:$consentVersion');
+      expect(settings.diagnosticsEnabled, isFalse);
+      expect(profile.loads, 1);
+    },
+  );
 
-  test('crash reports follow the Cải thiện app switch and nothing else', () async {
-    build(stateOf(ConsentStatus.active));
-    await model.load();
-    await model.setChoice(ConsentPurpose.diagnostics, true);
-    expect(settings.diagnosticsEnabled, isTrue);
-    expect(profile.loads, 0);
-    await model.setChoice(ConsentPurpose.autoSuggest, true);
-    expect(profile.loads, 1);
-    await model.setChoice(ConsentPurpose.diagnostics, false);
-    expect(settings.diagnosticsEnabled, isFalse);
-  });
+  test(
+    'crash reports follow the Cải thiện app switch and nothing else',
+    () async {
+      build(stateOf(ConsentStatus.active));
+      await model.load();
+      await model.setChoice(ConsentPurpose.diagnostics, true);
+      expect(settings.diagnosticsEnabled, isTrue);
+      expect(profile.loads, 0);
+      await model.setChoice(ConsentPurpose.autoSuggest, true);
+      expect(profile.loads, 1);
+      await model.setChoice(ConsentPurpose.diagnostics, false);
+      expect(settings.diagnosticsEnabled, isFalse);
+    },
+  );
 
   test('withdrawing pauses, switches reports off and remembers it', () async {
     build(stateOf(ConsentStatus.active, autoSuggest: true, diagnostics: true));
