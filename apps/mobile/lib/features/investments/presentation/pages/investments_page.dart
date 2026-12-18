@@ -14,6 +14,7 @@ import '../../../../core/widgets/freeva_icon_button.dart';
 import '../../../../core/widgets/freeva_top_bar.dart';
 import '../../../../core/widgets/settings_group.dart';
 import '../../../../core/widgets/skeleton.dart';
+import '../../../net_worth/presentation/widgets/net_worth_labels.dart';
 import '../../../reports/presentation/widgets/report_labels.dart';
 import '../widgets/shown_balances.dart';
 import '../../domain/investment.dart';
@@ -40,6 +41,27 @@ class _InvestmentsPageState extends State<InvestmentsPage> {
   void initState() {
     super.initState();
     Future.microtask(model.load);
+  }
+
+  /// Second line of a category card: the names of what is in it. Deposits
+  /// share one count and the nearest maturity instead (their names are the
+  /// bank or a term, many of them alike, and say little).
+  List<String> _subtitle(BuildContext context, S s, InvestmentKind kind) {
+    if (kind != InvestmentKind.savingsDeposit) return model.names(kind);
+    final deposits = model.ofKind(kind);
+    if (deposits.isEmpty) return const [];
+    final today = model.today;
+    final next = [
+      for (final d in deposits)
+        if (d.maturityDate != null && d.maturityDate!.compareTo(today) >= 0)
+          d.maturityDate!,
+    ]..sort();
+    final locale = Localizations.localeOf(context).toString();
+    return [
+      s.depositKindCount(deposits.length),
+      if (next.isNotEmpty)
+        s.depositKindNext(netWorthDate(next.first, locale, year: true)),
+    ];
   }
 
   /// A category opens its screen; a lone deposit opens its detail directly.
@@ -183,7 +205,7 @@ class _InvestmentsPageState extends State<InvestmentsPage> {
       for (final row in model.kinds) ...[
         InvestmentKindCard(
           row: row,
-          names: model.names(row.kind!),
+          names: _subtitle(context, s, row.kind!),
           expectedInterest: row.kind == InvestmentKind.savingsDeposit
               ? model.expectedDepositInterest
               : null,

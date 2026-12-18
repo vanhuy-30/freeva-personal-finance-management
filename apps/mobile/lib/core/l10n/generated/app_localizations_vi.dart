@@ -31,7 +31,8 @@ class SVi extends S {
   String get authPassword => 'Mật khẩu';
 
   @override
-  String get authInvalidInput => 'Kiểm tra lại email và mật khẩu.';
+  String get authInvalidInput =>
+      'Thông tin chưa hợp lệ. Kiểm tra lại các ô đã nhập.';
 
   @override
   String get authInvalidCredentials => 'Email hoặc mật khẩu không đúng.';
@@ -5419,6 +5420,9 @@ class SVi extends S {
   String get importUndoError => 'Chưa hoàn tác được';
 
   @override
+  String get moneyKeyThousand => 'Thêm ba số 0';
+
+  @override
   String get meGroupFinance => 'Quản lý tài chính';
 
   @override
@@ -5587,6 +5591,24 @@ class SVi extends S {
 
   @override
   String get investmentName => 'Tên tài sản';
+
+  @override
+  String get depositPlaceLabel => 'Nơi gửi (không bắt buộc)';
+
+  @override
+  String depositAutoName(int months, String rate) {
+    return 'Tiền gửi $months tháng · $rate/năm';
+  }
+
+  @override
+  String depositKindCount(int count) {
+    return '$count khoản gửi';
+  }
+
+  @override
+  String depositKindNext(String date) {
+    return 'Gần nhất đáo hạn $date';
+  }
 
   @override
   String investmentNameOf(String kind) {

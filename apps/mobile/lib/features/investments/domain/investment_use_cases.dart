@@ -26,6 +26,7 @@ abstract class InvestmentUseCases {
     required String name,
     required String? note,
     required String? maturityDate,
+    DepositChanges? deposit,
   });
 
   Future<Either<AuthFailure, Unit>> deleteTrade(
@@ -100,6 +101,7 @@ class DefaultInvestmentUseCases implements InvestmentUseCases {
     required String name,
     required String? note,
     required String? maturityDate,
+    DepositChanges? deposit,
   }) {
     final text = name.trim();
     final day = RegExp(r'^\d{4}-\d{2}-\d{2}$');
@@ -109,7 +111,16 @@ class DefaultInvestmentUseCases implements InvestmentUseCases {
         (maturityDate != null &&
             (investment.kind != InvestmentKind.savingsDeposit ||
                 !day.hasMatch(maturityDate) ||
-                maturityDate.compareTo(investment.startDate ?? '') <= 0))) {
+                maturityDate.compareTo(
+                      deposit?.startDate ?? investment.startDate ?? '',
+                    ) <=
+                    0)) ||
+        (deposit != null &&
+            (investment.kind != InvestmentKind.savingsDeposit ||
+                (deposit.principalMinor ?? BigInt.one) <= BigInt.zero ||
+                (deposit.interestRateBps ?? 0) < 0 ||
+                (deposit.startDate != null &&
+                    !day.hasMatch(deposit.startDate!))))) {
       return Future.value(left(_invalid));
     }
     return _repository.update(
@@ -117,6 +128,7 @@ class DefaultInvestmentUseCases implements InvestmentUseCases {
       name: text,
       note: note?.trim().isEmpty ?? true ? null : note!.trim(),
       maturityDate: maturityDate,
+      deposit: deposit,
     );
   }
 
@@ -126,10 +138,11 @@ class DefaultInvestmentUseCases implements InvestmentUseCases {
     String tradeId,
     TradeEdit edit,
   ) {
-    final lot = investment.kind.singleLot;
-    final priced = lot
-        ? (edit.amountMinor ?? BigInt.zero) > BigInt.zero
-        : (edit.priceMinor ?? BigInt.zero) > BigInt.zero;
+    // The edit page sends the total paid; a unit price works too. Asking for
+    // the unit price alone refused every funds/shares edit before it left.
+    final priced =
+        (edit.amountMinor ?? BigInt.zero) > BigInt.zero ||
+        (edit.priceMinor ?? BigInt.zero) > BigInt.zero;
     if (edit.quantity <= BigInt.zero ||
         !priced ||
         !_day.hasMatch(edit.tradedOn) ||

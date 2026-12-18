@@ -137,7 +137,11 @@ class _InvestmentEditorPageState extends State<InvestmentEditorPage> {
       parseGroupedMoney(rate.text, 2, locale)?.toInt();
 
   bool _ready(String locale) {
-    if (saving || name.text.trim().isEmpty) return false;
+    // A deposit may go without a name: one is made from its term and rate.
+    if (saving) return false;
+    if (kind != InvestmentKind.savingsDeposit && name.text.trim().isEmpty) {
+      return false;
+    }
     final q = _quantity(locale);
     final p = _price(locale);
     if (q == null || q <= BigInt.zero || p == null || p <= BigInt.zero) {
@@ -216,7 +220,15 @@ class _InvestmentEditorPageState extends State<InvestmentEditorPage> {
         clientId: clientId,
         tradeClientId: tradeClientId,
         kind: kind,
-        name: name.text,
+        name: deposit && name.text.trim().isEmpty
+            ? depositAutoName(
+                s,
+                locale,
+                start: tradedOn,
+                maturity: maturityOn,
+                rateBps: _rateBps(locale) ?? 0,
+              )
+            : name.text,
         currencyCode: _currency,
         unit: unit,
         quantity: _quantity(locale)!,
@@ -344,7 +356,9 @@ class _InvestmentEditorPageState extends State<InvestmentEditorPage> {
       ),
       const SizedBox(height: 14),
       FreevaTextField(
-        label: investmentNameLabel(s, kind),
+        label: kind == InvestmentKind.savingsDeposit
+            ? s.depositPlaceLabel
+            : investmentNameLabel(s, kind),
         controller: name,
         maxLength:
             getIt<AppLimitsSource>().requireLimits.investmentNameMaxLength,

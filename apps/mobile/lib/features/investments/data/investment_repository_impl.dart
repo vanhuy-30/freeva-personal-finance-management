@@ -174,6 +174,7 @@ class InvestmentRepositoryImpl implements InvestmentRepository {
     required String name,
     required String? note,
     required String? maturityDate,
+    DepositChanges? deposit,
   }) => _get(
     'investments/${investment.id}',
     parse,
@@ -184,6 +185,12 @@ class InvestmentRepositoryImpl implements InvestmentRepository {
       'note': note,
       if (investment.kind == InvestmentKind.savingsDeposit)
         'maturityDate': maturityDate,
+      if (deposit?.interestRateBps != null)
+        'interestRateBps': deposit!.interestRateBps,
+      if (deposit?.startDate != null) 'startDate': deposit!.startDate,
+      if (deposit?.principalMinor != null)
+        'principalMinor': deposit!.principalMinor.toString(),
+      if (deposit?.walletChanged ?? false) 'accountId': deposit!.accountId,
     },
   );
 

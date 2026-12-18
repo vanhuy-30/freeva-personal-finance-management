@@ -115,7 +115,16 @@ export class InvestmentService {
   }
 
   async update(userId: string, id: string, dto: UpdateInvestmentDto) {
-    const item = await this.repository.update(userId, id, { version: dto.version, name: dto.name, note: dto.note, maturityDate: dto.maturityDate });
+    const item = await this.repository.update(userId, id, {
+      version: dto.version,
+      name: dto.name,
+      note: dto.note,
+      maturityDate: dto.maturityDate,
+      ...(dto.interestRateBps === undefined ? {} : { interestRateBps: dto.interestRateBps }),
+      ...(dto.startDate === undefined ? {} : { startDate: dto.startDate }),
+      ...(dto.principalMinor === undefined ? {} : { principalMinor: minor(dto.principalMinor) }),
+      ...(dto.accountId === undefined ? {} : { accountId: dto.accountId }),
+    });
     return response(item, await this.repository.context(userId));
   }
 

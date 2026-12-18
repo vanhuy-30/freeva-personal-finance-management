@@ -31,7 +31,8 @@ class SEn extends S {
   String get authPassword => 'Password';
 
   @override
-  String get authInvalidInput => 'Check your email and password.';
+  String get authInvalidInput =>
+      'Some details are not valid. Check the fields and try again.';
 
   @override
   String get authInvalidCredentials => 'Email or password is incorrect.';
@@ -5513,6 +5514,9 @@ class SEn extends S {
   String get importUndoError => 'Couldn\'t undo';
 
   @override
+  String get moneyKeyThousand => 'Add three zeros';
+
+  @override
   String get meGroupFinance => 'Manage finances';
 
   @override
@@ -5681,6 +5685,30 @@ class SEn extends S {
 
   @override
   String get investmentName => 'Asset name';
+
+  @override
+  String get depositPlaceLabel => 'Bank or place (optional)';
+
+  @override
+  String depositAutoName(int months, String rate) {
+    return '$months-month deposit · $rate/yr';
+  }
+
+  @override
+  String depositKindCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count deposits',
+      one: '$count deposit',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String depositKindNext(String date) {
+    return 'Next matures $date';
+  }
 
   @override
   String investmentNameOf(String kind) {

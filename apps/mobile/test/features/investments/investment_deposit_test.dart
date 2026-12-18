@@ -104,6 +104,43 @@ void main() {
       });
     });
 
+    test('edit sends only the deposit fields that changed', () async {
+      final api = _Api();
+      await InvestmentRepositoryImpl(api).update(
+        deposit,
+        name: 'ACB',
+        note: null,
+        maturityDate: '2027-07-01',
+        deposit: DepositChanges(
+          interestRateBps: 700,
+          startDate: '2026-07-01',
+          principalMinor: BigInt.from(150000000),
+          walletChanged: true,
+          accountId: null,
+        ),
+      );
+      expect(api.calls.single.$3, {
+        'version': 2,
+        'name': 'ACB',
+        'note': null,
+        'maturityDate': '2027-07-01',
+        'interestRateBps': 700,
+        'startDate': '2026-07-01',
+        'principalMinor': '150000000',
+        'accountId': null,
+      });
+      final untouched = _Api();
+      await InvestmentRepositoryImpl(untouched).update(
+        deposit,
+        name: 'ACB',
+        note: null,
+        maturityDate: '2027-07-01',
+        deposit: const DepositChanges(),
+      );
+      expect(untouched.calls.single.$3!.containsKey('accountId'), isFalse);
+      expect(untouched.calls.single.$3!.containsKey('principalMinor'), isFalse);
+    });
+
     test('delete sends the position version', () async {
       final api = _Api();
       final r = await InvestmentRepositoryImpl(api).deleteTrade(deposit, 't1');

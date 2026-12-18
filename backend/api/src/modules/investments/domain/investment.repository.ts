@@ -16,7 +16,20 @@ export type InvestmentCreateInput = {
   initialTrade: InvestmentTradeMoney | null;
 };
 
-export type InvestmentPatch = { version: number; name?: string; note?: string | null; maturityDate?: string | null };
+/**
+ * Edit of a position. The deposit fields (`interestRateBps`, `startDate`, `principalMinor`, `accountId`) apply to a savings
+ * deposit only: the principal, wallet and start day live on its single buy and are changed with it, in the same commit.
+ */
+export type InvestmentPatch = {
+  version: number;
+  name?: string;
+  note?: string | null;
+  maturityDate?: string | null;
+  interestRateBps?: number;
+  startDate?: string;
+  principalMinor?: bigint;
+  accountId?: string | null;
+};
 
 /** One buy or sell. `amountMinor` wins over `priceMinor` (one unit); `accountId` null = already owned, buys only. */
 export type InvestmentTradeMoney = {

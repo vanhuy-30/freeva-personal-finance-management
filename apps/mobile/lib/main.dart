@@ -36,6 +36,7 @@ import 'core/theme/tokens.g.dart';
 import 'core/app_version/app_version.dart';
 import 'features/investments/presentation/widgets/matured_deposit_listener.dart';
 import 'core/widgets/keyboard_dismiss.dart';
+import 'core/widgets/money_key_accessory.dart';
 
 Future<void> main() async {
   await runFreeva(_boot);
@@ -132,9 +133,11 @@ class _FreevaAppState extends State<FreevaApp> with WidgetsBindingObserver {
                       builder: (context, child) =>
                           MediaQuery.withClampedTextScaling(
                             maxScaleFactor: FreevaTypography.maxTextScale,
-                            child: KeyboardDismissOnTap(
-                              child: QuickRecordShortcutsHost(
-                                child: ServerConfigBoundary(child: child!),
+                            child: MoneyKeyAccessory(
+                              child: KeyboardDismissOnTap(
+                                child: QuickRecordShortcutsHost(
+                                  child: ServerConfigBoundary(child: child!),
+                                ),
                               ),
                             ),
                           ),

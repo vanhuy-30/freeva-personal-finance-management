@@ -320,6 +320,33 @@ class SellDraft {
 
 /// New values for a buy ("Sửa lần mua"); the wallet may become null
 /// ("đã có từ trước", which removes the wallet leg).
+/// What a savings deposit edit changes beyond name, note and maturity: only
+/// the fields that differ are sent. The principal, wallet and start day belong
+/// to the deposit's single buy and are moved with it by the server.
+class DepositChanges {
+  const DepositChanges({
+    this.interestRateBps,
+    this.startDate,
+    this.principalMinor,
+    this.walletChanged = false,
+    this.accountId,
+  });
+
+  final int? interestRateBps;
+  final String? startDate;
+  final BigInt? principalMinor;
+
+  /// [accountId] is sent (null = "already owned") only when this is true.
+  final bool walletChanged;
+  final String? accountId;
+
+  bool get isEmpty =>
+      interestRateBps == null &&
+      startDate == null &&
+      principalMinor == null &&
+      !walletChanged;
+}
+
 class TradeEdit {
   const TradeEdit({
     required this.quantity,

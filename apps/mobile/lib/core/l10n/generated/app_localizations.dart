@@ -142,7 +142,7 @@ abstract class S {
   /// No description provided for @authInvalidInput.
   ///
   /// In en, this message translates to:
-  /// **'Check your email and password.'**
+  /// **'Some details are not valid. Check the fields and try again.'**
   String get authInvalidInput;
 
   /// No description provided for @authInvalidCredentials.
@@ -9534,6 +9534,12 @@ abstract class S {
   /// **'Couldn\'t undo'**
   String get importUndoError;
 
+  /// No description provided for @moneyKeyThousand.
+  ///
+  /// In en, this message translates to:
+  /// **'Add three zeros'**
+  String get moneyKeyThousand;
+
   /// No description provided for @meGroupFinance.
   ///
   /// In en, this message translates to:
@@ -9784,6 +9790,30 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Asset name'**
   String get investmentName;
+
+  /// No description provided for @depositPlaceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank or place (optional)'**
+  String get depositPlaceLabel;
+
+  /// No description provided for @depositAutoName.
+  ///
+  /// In en, this message translates to:
+  /// **'{months}-month deposit · {rate}/yr'**
+  String depositAutoName(int months, String rate);
+
+  /// No description provided for @depositKindCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} deposit} other{{count} deposits}}'**
+  String depositKindCount(int count);
+
+  /// No description provided for @depositKindNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next matures {date}'**
+  String depositKindNext(String date);
 
   /// No description provided for @investmentNameOf.
   ///

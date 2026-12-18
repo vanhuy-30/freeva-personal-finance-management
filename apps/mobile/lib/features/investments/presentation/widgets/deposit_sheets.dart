@@ -19,6 +19,7 @@ import '../../domain/investment.dart';
 import '../viewmodels/investment_view_model.dart';
 import 'investment_labels.dart';
 import 'investment_wallet_list.dart';
+import '../../../wallets/presentation/widgets/editor/form_pair.dart';
 import '../../../server_config/domain/app_limits.dart';
 import '../../../../core/di/injection.dart';
 
@@ -217,42 +218,144 @@ class _EditSheet extends StatefulWidget {
 }
 
 class _EditSheetState extends State<_EditSheet> {
-  late final name = TextEditingController(text: widget.deposit.name);
-  late final note = TextEditingController(text: widget.deposit.note ?? '');
+  final name = TextEditingController();
+  final principal = TextEditingController();
+  final rate = TextEditingController();
+  final note = TextEditingController();
+  late String? start = widget.deposit.startDate;
   late String? maturity = widget.deposit.maturityDate;
+  String? walletId;
+  bool ready = false;
   bool saving = false;
+
+  Investment get deposit => widget.deposit;
+  int get digits => widget.model.digitsOf(deposit.currencyCode);
+
+  /// The deposit's one buy: its amount, wallet and day are the deposit's.
+  InvestmentTrade? get buy => (widget.model.trades[deposit.id] ?? const [])
+      .where((t) => t.side == TradeSide.buy)
+      .firstOrNull;
+
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(_bootstrap);
+  }
+
+  Future<void> _bootstrap() async {
+    await widget.model.loadWallets();
+    if (widget.model.trades[deposit.id] == null) {
+      await widget.model.loadTrades([deposit.id]);
+    }
+    if (!mounted) return;
+    final locale = Localizations.localeOf(context).toString();
+    final first = buy;
+    name.text = deposit.name;
+    note.text = deposit.note ?? '';
+    principal.text = formatMoneyText(
+      first?.amountMinor ?? deposit.costBasisMinor,
+      digits,
+      locale,
+    );
+    final bps = deposit.interestRateBps;
+    rate.text = bps == null ? '' : depositRateText(bps, locale);
+    walletId = first?.accountId;
+    setState(() => ready = true);
+  }
 
   @override
   void dispose() {
-    name.dispose();
-    note.dispose();
+    for (final c in [name, principal, rate, note]) {
+      c.dispose();
+    }
     super.dispose();
   }
 
-  Future<void> _pickDate() async {
+  BigInt? _principal(String locale) =>
+      parseGroupedMoney(principal.text, digits, locale);
+
+  int? _rateBps(String locale) =>
+      parseGroupedMoney(rate.text, 2, locale)?.toInt();
+
+  Future<void> _pickDate({required bool maturityDay}) async {
     final picked = await showDatePickerSheet(
       context,
-      value: maturity ?? widget.model.today,
+      value: (maturityDay ? maturity : start) ?? widget.model.today,
       today: widget.model.today,
     );
-    if (picked != null) setState(() => maturity = picked);
+    if (picked == null) return;
+    setState(() => maturityDay ? maturity = picked : start = picked);
   }
 
-  bool get _valid =>
-      !saving &&
-      name.text.trim().isNotEmpty &&
-      maturity != null &&
-      maturity!.compareTo(widget.deposit.startDate ?? '') > 0;
+  Future<void> _pickWallet(bool hidden) async {
+    // A sentinel tells "đã có từ trước" (null) from a dismissed sheet.
+    const none = '\u0000';
+    final picked = await showFreevaSheet<String>(
+      context: context,
+      title: S.of(context).investmentFromWallet,
+      builder: (sheet) => Padding(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+        child: InvestmentWalletList(
+          wallets: [
+            for (final w in widget.model.wallets)
+              if (w.draft.currency == deposit.currencyCode) w,
+          ],
+          selected: walletId,
+          digitsOf: widget.model.digitsOf,
+          hidden: hidden,
+          onChanged: (id) => Navigator.of(sheet).pop(id ?? none),
+        ),
+      ),
+    );
+    if (picked == null) return;
+    setState(() => walletId = picked == none ? null : picked);
+  }
 
-  Future<void> _save() async {
+  bool _valid(String locale) {
+    final p = _principal(locale);
+    final bps = _rateBps(locale);
+    return ready &&
+        !saving &&
+        p != null &&
+        p > BigInt.zero &&
+        bps != null &&
+        start != null &&
+        maturity != null &&
+        maturity!.compareTo(start!) > 0;
+  }
+
+  Future<void> _save(String locale) async {
     final s = S.of(context);
+    final first = buy;
+    final bps = _rateBps(locale)!;
+    final amount = _principal(locale)!;
+    final text = name.text.trim();
+    final changes = DepositChanges(
+      interestRateBps: bps != deposit.interestRateBps ? bps : null,
+      startDate: start != deposit.startDate ? start : null,
+      principalMinor: amount != (first?.amountMinor ?? deposit.costBasisMinor)
+          ? amount
+          : null,
+      walletChanged: first != null && walletId != first.accountId,
+      accountId: walletId,
+    );
     setState(() => saving = true);
-    final text = note.text.trim();
+    final noteText = note.text.trim();
     final ok = await widget.model.update(
-      widget.deposit,
-      name: name.text,
-      note: text.isEmpty ? null : text,
+      deposit,
+      // Left empty, the name comes from the term and rate, as when adding.
+      name: text.isEmpty
+          ? depositAutoName(
+              s,
+              locale,
+              start: start!,
+              maturity: maturity,
+              rateBps: bps,
+            )
+          : text,
+      note: noteText.isEmpty ? null : noteText,
       maturityDate: maturity,
+      deposit: changes.isEmpty ? null : changes,
     );
     if (!mounted) return;
     setState(() => saving = false);
@@ -272,54 +375,117 @@ class _EditSheetState extends State<_EditSheet> {
     final s = S.of(context);
     final c = context.colors;
     final locale = Localizations.localeOf(context).toString();
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        20,
-        0,
-        20,
-        MediaQuery.viewInsetsOf(context).bottom + 20,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          FreevaTextField(
-            label: investmentNameLabel(s, InvestmentKind.savingsDeposit),
-            controller: name,
-            maxLength:
-                getIt<AppLimitsSource>().requireLimits.investmentNameMaxLength,
-            onChanged: (_) => setState(() {}),
+    if (!ready) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 48),
+        child: Center(child: CircularProgressIndicator()),
+      );
+    }
+    PickerField date(String label, String? value, VoidCallback onTap) =>
+        PickerField(
+          chevron: false,
+          label: label,
+          value: value == null
+              ? s.investmentPickDate
+              : netWorthDate(value, locale, year: true),
+          placeholder: value == null,
+          leading: FieldIconTile(
+            icon: Icons.calendar_today_outlined,
+            background: c.bgSubtle,
+            foreground: c.textOnWash,
           ),
-          const SizedBox(height: 14),
-          PickerField(
-            chevron: false,
-            label: s.investmentMaturity,
-            value: maturity == null
-                ? s.investmentPickDate
-                : netWorthDate(maturity!, locale, year: true),
-            placeholder: maturity == null,
-            leading: FieldIconTile(
-              icon: Icons.calendar_today_outlined,
-              background: c.bgSubtle,
-              foreground: c.textOnWash,
+          onTap: onTap,
+        );
+    Widget money(
+      String label,
+      TextEditingController controller,
+      int fractionDigits, {
+      String? suffix,
+    }) => FreevaTextField(
+      label: label,
+      controller: controller,
+      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+      inputFormatters: [
+        MoneyInputFormatter(minorDigits: fractionDigits, locale: locale),
+      ],
+      tabular: true,
+      suffix: suffix,
+      onChanged: (_) => setState(() {}),
+    );
+    final walletName = widget.model.wallets
+        .where((w) => w.id == walletId)
+        .firstOrNull
+        ?.draft
+        .name;
+    return ShownBalances(
+      builder: (context, hidden) => Padding(
+        padding: EdgeInsets.fromLTRB(
+          20,
+          0,
+          20,
+          MediaQuery.viewInsetsOf(context).bottom + 20,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            FreevaTextField(
+              label: s.depositPlaceLabel,
+              controller: name,
+              maxLength: getIt<AppLimitsSource>()
+                  .requireLimits
+                  .investmentNameMaxLength,
             ),
-            onTap: _pickDate,
-          ),
-          const SizedBox(height: 14),
-          FreevaTextField(
-            label: s.investmentNote,
-            controller: note,
-            maxLength: getIt<AppLimitsSource>().requireLimits.noteMaxLength,
-          ),
-          const SizedBox(height: 20),
-          FreevaButton(
-            label: s.depositEditSave,
-            size: FreevaButtonSize.l,
-            expand: true,
-            loading: saving,
-            onPressed: _valid ? _save : null,
-          ),
-        ],
+            const SizedBox(height: 14),
+            FormPair(
+              first: money(
+                s.investmentDepositAmount,
+                principal,
+                digits,
+                suffix: MoneyDisplay.symbolFor(deposit.currencyCode),
+              ),
+              second: money(s.investmentRate, rate, 2, suffix: '%'),
+            ),
+            const SizedBox(height: 14),
+            FormPair(
+              first: date(
+                s.investmentDepositDate,
+                start,
+                () => _pickDate(maturityDay: false),
+              ),
+              second: date(
+                s.investmentMaturity,
+                maturity,
+                () => _pickDate(maturityDay: true),
+              ),
+            ),
+            const SizedBox(height: 14),
+            PickerField(
+              label: s.investmentFromWallet,
+              value: walletName ?? s.investmentExisting,
+              leading: FieldIconTile(
+                icon: Icons.account_balance_wallet_outlined,
+                background: c.bgSubtle,
+                foreground: c.textOnWash,
+              ),
+              onTap: () => _pickWallet(hidden),
+            ),
+            const SizedBox(height: 14),
+            FreevaTextField(
+              label: s.investmentNote,
+              controller: note,
+              maxLength: getIt<AppLimitsSource>().requireLimits.noteMaxLength,
+            ),
+            const SizedBox(height: 20),
+            FreevaButton(
+              label: s.depositEditSave,
+              size: FreevaButtonSize.l,
+              expand: true,
+              loading: saving,
+              onPressed: _valid(locale) ? () => _save(locale) : null,
+            ),
+          ],
+        ),
       ),
     );
   }
