@@ -100,6 +100,7 @@ Chủ dự án bỏ what-if ("Thử bớt chi") và nút "Không đúng" (2026-1
 | Phần | Trạng thái | Tài liệu |
 |---|---|---|
 | **V** Quyền riêng tư và đồng ý | **Chờ duyệt** 2026-12-16 (4 board + dòng mới ở `MeHome`; chưa code) | [patterns/V-consent.md](patterns/V-consent.md) |
+| **A0** Màn chờ khi mở app | **Đã duyệt** 2026-12-18, code `MOB-P6-013` (board `LoadSplash`, trang 06) | [patterns/A-onboarding-auth.md](patterns/A-onboarding-auth.md) |
 
 ### Website (trang 14 · Website của canvas)
 
@@ -133,6 +134,7 @@ Thứ tự đã chốt: nền tảng → B → C → D → E → F → G → A �
 | M Trả góp thẻ (Phase 3) | Xong | `MOB-P3-009`: hàng "Chuyển thành trả góp" trong chi tiết khoản chi trên thẻ, màn tạo lịch (số kỳ, mỗi kỳ, kỳ đầu, xem trước từ API), lịch trả góp và kết thúc sớm, thẻ "Phải trả kỳ này" + nhóm TRẢ GÓP trên chi tiết thẻ. Golden sáng/tối + 1.3×, đối chiếu board bằng `design_compare` nhóm `M`. Khác board: icon theo danh mục khoản chi, màn hẹp xếp chồng hai ô, popup xác nhận kết thúc (board chưa vẽ) |
 | A3 Onboarding ba câu (Phase 3) | Xong | `MOB-P3-012`: ba câu (mục tiêu sử dụng, thu nhập, mục tiêu tiết kiệm), gợi ý ngân sách có/không mục tiêu, sheet mời bật nhắc ghi chi trên Tổng quan, dòng Thu nhập ở Cá nhân. Số cần để dành từ `POST /goals/preview`. Golden sáng/tối, test 320 pt chữ 1.3×, đối chiếu board bằng `design_compare` nhóm `A`. Khác board: màn thu nhập có bàn phím số, thanh để dành dùng token `data.saving` (#2F9E76 thay #3FA57E), màn hẹp xếp chồng hai ô |
 | A3 Onboarding làm lại (Phase 6) | Xong | `MOB-P6-004` / `BE-P6-002` (2026-11-19): sáu mục tiêu chọn nhiều, thu nhập theo khoảng (`declaredIncome`, Cá nhân chọn khoảng), mục tiêu tài chính thêm Nghỉ hưu / Con cái / Kinh doanh / Sức khỏe và tên cho "Khác", màn Hoàn tất (hình vẽ bằng `CustomPainter`), bỏ ví / PIN / gợi ý ngân sách khỏi onboarding, sheet Đặt ngân sách lần đầu vào Tổng quan, checklist "Thêm ví đầu tiên". Golden sáng/tối, đối chiếu board bằng `design_compare` nhóm `A`. Icon chip Nghỉ hưu / Con cái / Khác trên canvas đổi theo icon app (ghế, em bé, ngôi sao) |
+| A0 Màn chờ khi mở app (Phase 6) | Xong | `MOB-P6-013` (2026-12-18): `FreevaLoadingScreen` thay vòng xoay ở `AuthGate`, `ConsentGate`, `ServerConfigBoundary`; cảnh núi vẽ bằng `LoadingScenePainter`. Golden 390×844 và 375×667 (`test/core/widgets/goldens/loading_screen*.png`), đối chiếu tay với board. Các chỗ tải sâu trong app đổi sang skeleton (`SkeletonForm`, `SkeletonText`) |
 
 ### Rà soát độ khớp UI (`DS-P2-006`, 2026-10-26)
 

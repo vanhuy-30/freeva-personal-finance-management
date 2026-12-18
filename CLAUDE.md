@@ -13,7 +13,11 @@ How to work. Freeva domain rules: [AGENTS.md](AGENTS.md). PR/DoD: [CONTRIBUTING.
 - Prefer the simplest fix that meets DoD. No new dependencies unless required.
 - Do not assume commands or config — inspect the repo when needed.
 
+## Code
+- No redundant comments. Comment only when the code cannot say it (a non-obvious reason, constraint or workaround). Write comments in English.
+
 ## Verify
+- Before fixing a bug or adding a feature, find the features and code paths that share what you change (callers, shared widgets/services, other screens using it) and check them too, so the change does not break something else.
 - Run the tests/lint/analyze that match what you touched.
 - Never claim done without verification; say clearly what you could not run.
 

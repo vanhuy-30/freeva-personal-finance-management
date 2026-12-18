@@ -28,6 +28,7 @@ import '../viewmodels/loan_view_model.dart';
 import '../widgets/loan_kind_chip.dart';
 import '../widgets/loan_labels.dart';
 import '../../../server_config/domain/app_limits.dart';
+import '../../../../core/widgets/skeleton.dart';
 
 /// Thêm / Sửa khoản vay (LoanAdd). An empty "Trả mỗi kỳ" is worked out from
 /// the end date (fixed payment, same formula as the API).
@@ -281,7 +282,7 @@ class _LoanEditorPageState extends State<LoanEditorPage> {
           onLeading: () => context.popOrGo('/me/debts?tab=loans'),
         ),
         body: !ready
-            ? const Center(child: CircularProgressIndicator())
+            ? const SkeletonForm()
             : Column(
                 children: [
                   Expanded(child: _form(context, s, margin, hidden)),

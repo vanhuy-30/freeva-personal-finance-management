@@ -166,7 +166,7 @@ Mọi component tương tác có: **default · pressed · focused · disabled ·
 - Pressed: tối một bậc hoặc nền subtle, thu 0.97, 100 ms. Rung nhẹ cho nút + và phím số.
 - Focused: viền 1.5 primary + vòng 4 px (bàn phím ngoài, Switch Access).
 - Disabled: đổi sang token disabled, không chỉ giảm opacity; nói lý do gần đó.
-- Loading: giữ kích thước, chặn chạm lặp; danh sách dùng skeleton.
+- Loading: giữ kích thước, chặn chạm lặp; danh sách dùng skeleton. Màn đang tải bản ghi để sửa dùng skeleton form (`SkeletonForm`), trang chữ dùng `SkeletonText`, chi tiết ví dùng khối thẻ + skeleton dòng. Vòng xoay nhỏ chỉ còn cho một thao tác đang chạy (nút đang lưu, đang tạo nhãn, đang tải ảnh đại diện, đang gửi lại một mục đồng bộ). Lúc mở app (kiểm tra đăng nhập, đồng ý, cấu hình) dùng màn chờ A0 (`FreevaLoadingScreen`).
 - Error: viền lỗi (`status.danger`, 1.5) + chữ hướng dẫn + icon; không báo lỗi chỉ bằng màu. `border.danger` (red.300) chỉ dành cho nút viền nguy hiểm.
 
 ## 6. Patterns

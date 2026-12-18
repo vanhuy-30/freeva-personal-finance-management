@@ -8,6 +8,7 @@ import '../../../../core/theme/tokens.g.dart';
 import '../../../../core/widgets/freeva_top_bar.dart';
 import '../../domain/app_preferences.dart';
 import '../../domain/legal_markdown.dart';
+import '../../../../core/widgets/skeleton.dart';
 
 /// Vietnamese is the source text; English is its translation
 /// (`*.en.md`, same structure).
@@ -75,11 +76,9 @@ class _LegalPageState extends State<LegalPage> {
           builder: (context, snapshot) {
             final docs = snapshot.data;
             if (docs == null) {
-              return Center(
-                child: snapshot.hasError
-                    ? Text(s.legalLoadFailed)
-                    : const CircularProgressIndicator(),
-              );
+              return snapshot.hasError
+                  ? Center(child: Text(s.legalLoadFailed))
+                  : const SkeletonText();
             }
             return SingleChildScrollView(
               padding: EdgeInsets.fromLTRB(

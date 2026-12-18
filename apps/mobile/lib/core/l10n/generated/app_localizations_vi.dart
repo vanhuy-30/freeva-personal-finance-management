@@ -6824,4 +6824,10 @@ class SVi extends S {
 
   @override
   String get quickActionIncome => 'Ghi khoản thu';
+
+  @override
+  String get loadingTagline => 'Hành trình tự do tài chính của bạn.';
+
+  @override
+  String get loadingData => 'Đang tải dữ liệu';
 }

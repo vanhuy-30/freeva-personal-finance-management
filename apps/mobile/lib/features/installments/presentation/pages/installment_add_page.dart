@@ -25,6 +25,7 @@ import '../widgets/installment_parts.dart';
 import 'installment_detail_page.dart';
 import '../../../server_config/domain/app_limits.dart';
 import '../../../../core/di/injection.dart';
+import '../../../../core/widgets/skeleton.dart';
 
 /// The purchase being split, as the expense detail shows it.
 class InstallmentPurchase {
@@ -342,13 +343,21 @@ class _InstallmentAddPageState extends State<InstallmentAddPage> {
           ],
         )
       else if (loading)
-        const Center(
-          child: Padding(
-            padding: EdgeInsets.all(FreevaSpace.s4),
-            child: SizedBox.square(
-              dimension: 24,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            ),
+        const Padding(
+          padding: EdgeInsets.symmetric(vertical: FreevaSpace.s3),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              FractionallySizedBox(
+                widthFactor: .7,
+                child: SkeletonBox(height: 12),
+              ),
+              SizedBox(height: FreevaSpace.s2h),
+              FractionallySizedBox(
+                widthFactor: .45,
+                child: SkeletonBox(height: 12),
+              ),
+            ],
           ),
         ),
       Padding(

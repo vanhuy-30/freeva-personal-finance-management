@@ -19,6 +19,8 @@ import '../viewmodels/wallet_view_model.dart';
 import '../widgets/detail/wallet_detail_body.dart';
 import '../widgets/reconcile_sheet.dart';
 import 'wallet_editor_page.dart';
+import '../../../../core/widgets/skeleton.dart';
+import '../../../../core/theme/theme_context.dart';
 
 /// One wallet or credit card (D, màn 3 / 4). Pushed, no bottom nav.
 class WalletDetailPage extends StatefulWidget {
@@ -120,11 +122,23 @@ class _WalletDetailPageState extends State<WalletDetailPage> {
         if (wallet == null) {
           return Scaffold(
             appBar: FreevaTopBar(title: s.walletTitle, onLeading: back),
-            body: Center(
-              child: model.busy || model.wallets.isEmpty
-                  ? const CircularProgressIndicator()
-                  : EmptyState(title: s.walletNotFound),
-            ),
+            body: model.busy || model.wallets.isEmpty
+                ? Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      context.screenMargin,
+                      FreevaSpace.s2,
+                      context.screenMargin,
+                      0,
+                    ),
+                    child: const Column(
+                      children: [
+                        SkeletonBox(height: 168, radius: FreevaRadius.xl),
+                        SizedBox(height: FreevaSpace.s6),
+                        SkeletonRows(count: 5),
+                      ],
+                    ),
+                  )
+                : Center(child: EmptyState(title: s.walletNotFound)),
           );
         }
         final credit = wallet.draft.type == WalletType.credit;

@@ -28,6 +28,7 @@ import '../viewmodels/investment_view_model.dart';
 import '../widgets/investment_labels.dart';
 import '../widgets/investment_wallet_list.dart';
 import '../../../server_config/domain/app_limits.dart';
+import '../../../../core/widgets/skeleton.dart';
 
 /// Khoản đầu tư mới (boards P.5 and P.6): pick a category, describe the
 /// first buy, and say where the money came from. A name that already exists
@@ -255,7 +256,7 @@ class _InvestmentEditorPageState extends State<InvestmentEditorPage> {
           onLeading: () => context.popOrGo('/me/investments'),
         ),
         body: !ready
-            ? const Center(child: CircularProgressIndicator())
+            ? const SkeletonForm()
             : Column(
                 children: [
                   Expanded(child: _form(context, s, margin, hidden, locale)),
