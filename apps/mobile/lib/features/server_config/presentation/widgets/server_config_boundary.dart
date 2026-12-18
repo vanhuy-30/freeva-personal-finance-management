@@ -8,6 +8,7 @@ import '../../../auth/presentation/viewmodels/auth_view_model.dart';
 import '../viewmodels/server_config_view_model.dart';
 import 'server_config_listener.dart';
 import '../../../../core/money/currency_catalog.dart';
+import '../../../../core/widgets/freeva_loading_screen.dart';
 
 /// MOB-P5-001: the app runs only with server config (public config before
 /// sign-in), so screens read [ServerConfigViewModel.requireLimits] instead of
@@ -72,7 +73,7 @@ class _ServerConfigBoundaryState extends State<ServerConfigBoundary> {
         hasSession(_auth.stage) && CurrencyCatalog.current.isEmpty;
     if (config.limits != null && !needsCurrencies) return widget.child;
     if (config.loading || !config.failed) {
-      return const Material(child: Center(child: CircularProgressIndicator()));
+      return const Material(child: FreevaLoadingScreen());
     }
     final s = S.of(context);
     return Material(

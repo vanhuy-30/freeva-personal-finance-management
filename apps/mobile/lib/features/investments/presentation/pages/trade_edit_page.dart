@@ -28,6 +28,7 @@ import '../widgets/investment_labels.dart';
 import '../widgets/investment_wallet_list.dart';
 import '../widgets/trade_delete_sheet.dart';
 import '../../../../core/money/currency_catalog.dart';
+import '../../../../core/widgets/skeleton.dart';
 
 /// Sửa lần mua (board P.7): quantity, price, date, wallet and note of one
 /// buy. The server replays the position, so later sales' profit is
@@ -253,7 +254,7 @@ class _TradeEditPageState extends State<TradeEditPage> {
           onLeading: () => context.popOrGo('/me/investments'),
         ),
         body: !ready || inv == null || trade == null
-            ? const Center(child: CircularProgressIndicator())
+            ? const SkeletonForm()
             : Column(
                 children: [
                   Expanded(child: _form(context, s, margin, hidden, locale)),

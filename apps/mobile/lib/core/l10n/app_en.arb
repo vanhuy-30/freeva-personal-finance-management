@@ -3220,5 +3220,13 @@
   "pausedAllowAgain": "Allow again",
   "pausedExport": "Export data",
   "quickActionExpense": "Add expense",
-  "quickActionIncome": "Add income"
+  "quickActionIncome": "Add income",
+  "loadingTagline": "Your journey to financial freedom.",
+  "@loadingTagline": {
+    "description": "Line under the logo on the full-screen loading screen shown while the app opens."
+  },
+  "loadingData": "Loading your data",
+  "@loadingData": {
+    "description": "Small status next to the loader on the full-screen loading screen."
+  }
 }

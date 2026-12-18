@@ -8,6 +8,7 @@ import '../../../../core/widgets/freeva_top_bar.dart';
 import '../../domain/transaction.dart';
 import '../viewmodels/transaction_view_model.dart';
 import '../widgets/transaction_editor.dart';
+import '../../../../core/widgets/skeleton.dart';
 
 /// Target of the + button: opens the transaction editor as a modal, without
 /// the transaction list underneath.
@@ -58,15 +59,15 @@ class _RecordTransactionPageState extends State<RecordTransactionPage> {
           title: s.transactionRecord,
           kind: FreevaTopBarKind.modal,
         ),
-        body: Center(
-          child: waiting
-              ? const CircularProgressIndicator()
-              : EmptyState(
+        body: waiting
+            ? const SkeletonForm()
+            : Center(
+                child: EmptyState(
                   title: s.transactionNoWallet,
                   actionLabel: s.transactionCreateWallet,
                   onAction: () => context.pushReplacement('/wallets'),
                 ),
-        ),
+              ),
       );
     },
   );

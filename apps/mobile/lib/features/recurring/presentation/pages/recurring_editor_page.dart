@@ -38,6 +38,7 @@ import '../widgets/rec_repeat_sheet.dart';
 import '../widgets/rec_switch_card.dart';
 import '../widgets/recurring_labels.dart';
 import '../../../server_config/domain/app_limits.dart';
+import '../../../../core/widgets/skeleton.dart';
 
 /// Thêm / Sửa định kỳ. A new rule picks Chi · Thu · Chuyển and how it is
 /// recorded (auto, or ask first for a bill); an existing rule keeps both
@@ -318,7 +319,7 @@ class _RecurringEditorPageState extends State<RecurringEditorPage> {
         onLeading: () => context.popOrGo('/me/recurring'),
       ),
       body: !ready
-          ? const Center(child: CircularProgressIndicator())
+          ? const SkeletonForm()
           : Column(
               children: [
                 Expanded(child: _form(context, s, margin)),

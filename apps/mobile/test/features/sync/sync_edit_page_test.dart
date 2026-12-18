@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mobile/core/widgets/skeleton.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mobile/core/di/injection.dart';
 import 'package:mobile/core/l10n/generated/app_localizations.dart';
@@ -175,7 +176,7 @@ void main() {
   ) async {
     transactions.composerReady = false;
     await open(tester, settle: false);
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(SkeletonForm), findsOneWidget);
     expect(find.text('Lưu thay đổi'), findsNothing);
     transactions
       ..composerReady = true
