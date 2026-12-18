@@ -35,11 +35,18 @@ class ComposerTopBar extends StatelessWidget {
       height: FreevaSize.touch,
       child: Row(
         children: [
-          FreevaIconButton(
-            icon: LucideIcons.x,
-            iconSize: FreevaSize.iconSm,
-            label: s.commonClose,
-            onPressed: onClose,
+          // Nudged out so the close circle does not crowd the type switch.
+          Transform.translate(
+            offset: Offset(
+              Directionality.of(context) == TextDirection.ltr ? -6 : 6,
+              0,
+            ),
+            child: FreevaIconButton(
+              icon: LucideIcons.x,
+              iconSize: FreevaSize.iconSm,
+              label: s.commonClose,
+              onPressed: onClose,
+            ),
           ),
           Expanded(
             child: Center(

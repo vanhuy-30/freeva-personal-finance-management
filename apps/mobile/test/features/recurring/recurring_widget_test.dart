@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mobile/core/widgets/freeva_date_wheel.dart';
 import 'package:mobile/core/di/injection.dart';
 import 'package:mobile/features/recurring/domain/recurring_rule.dart';
 import 'package:mobile/features/recurring/presentation/pages/recurring_editor_page.dart';
@@ -135,9 +136,7 @@ void main() {
     await settle(t);
     expect(find.text('Hôm nay'), findsOneWidget);
     expect(find.text('Hôm qua'), findsNothing);
-    final calendar = t.widget<CalendarDatePicker>(
-      find.byType(CalendarDatePicker),
-    );
-    expect(calendar.firstDate, DateTime(2026, 11, 3));
+    final wheel = t.widget<FreevaDateWheel>(find.byType(FreevaDateWheel));
+    expect(wheel.first, DateTime(2026, 11, 3));
   });
 }

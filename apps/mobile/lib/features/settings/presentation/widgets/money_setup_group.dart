@@ -32,7 +32,6 @@ class MoneySetupGroup extends StatelessWidget {
     final saved = profile.saved;
     const rowHeight = 54.0;
     return SettingsGroup(
-      title: s.meGroupSetup,
       children: [
         SettingsRow(
           minHeight: rowHeight,

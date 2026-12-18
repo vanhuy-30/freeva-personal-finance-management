@@ -152,7 +152,7 @@ void main() {
       t,
       (g) {
         g.api.failure = const AuthFailure(AuthError.credentials);
-        return const ProfilePage();
+        return const DeleteAccountHost();
       },
       'delete_account',
       size: const Size(390, 844),
@@ -174,7 +174,7 @@ void main() {
         t,
         (g) {
           g.api.failure = const AuthFailure(AuthError.credentials);
-          return const ProfilePage();
+          return const DeleteAccountHost();
         },
         'delete_account_error',
         dark: true,

@@ -3637,7 +3637,7 @@ class SVi extends S {
   }
 
   @override
-  String get meProfileEmailVerified => 'Email · đã xác thực';
+  String get meProfileVerifiedWord => 'đã xác thực';
 
   @override
   String get meProfileEmailUnverified => 'Email · chưa xác thực';
@@ -5174,7 +5174,7 @@ class SVi extends S {
   String get dataExportButton => 'Xuất file';
 
   @override
-  String get meImportData => 'Nhập từ app khác';
+  String get meImportData => 'Nhập dữ liệu';
 
   @override
   String get importTitle => 'Nhập giao dịch';
@@ -5196,13 +5196,7 @@ class SVi extends S {
   String get importSourceMisaHint => 'Xuất file CSV trong app MISA';
 
   @override
-  String get importSourceFreeva => 'Freeva';
-
-  @override
-  String get importSourceFreevaHint => 'File bạn đã xuất từ Freeva';
-
-  @override
-  String get importSourceOther => 'Nơi khác';
+  String get importSourceOther => 'Nguồn dữ liệu khác';
 
   @override
   String get importSourceOtherHint => 'Bạn chọn cột ngày, số tiền';
@@ -5425,16 +5419,10 @@ class SVi extends S {
   String get importUndoError => 'Chưa hoàn tác được';
 
   @override
-  String get meGroupAssets => 'Tài sản';
-
-  @override
-  String get meGroupPlans => 'Kế hoạch';
+  String get meGroupFinance => 'Quản lý tài chính';
 
   @override
   String get meGroupDataHelp => 'Dữ liệu và hỗ trợ';
-
-  @override
-  String get meGroupSetup => 'Thiết lập';
 
   @override
   String get meBudgetShort => 'Ngân sách';

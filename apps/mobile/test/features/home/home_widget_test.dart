@@ -143,7 +143,7 @@ void main() {
     expect(find.text('Giao dịch sẽ hiện ở đây'), findsOneWidget);
     expect(find.text('Ghi thu'), findsNothing);
     expect(find.byTooltip('Tìm giao dịch'), findsNothing);
-    expect(find.byTooltip('Ẩn số dư'), findsNothing);
+    expect(find.byTooltip('Ẩn số dư'), findsOneWidget);
     expect(find.text('Thu tháng 10'), findsNothing);
   });
 

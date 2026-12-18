@@ -8,6 +8,7 @@ import '../../../../core/theme/theme_context.dart';
 import '../../../../core/theme/tokens.g.dart';
 import '../../../../core/widgets/freeva_dialog.dart';
 import '../../../../core/widgets/freeva_top_bar.dart';
+import '../../../../core/widgets/settings_group.dart';
 import '../../../auth/presentation/viewmodels/auth_view_model.dart';
 import '../../../auto_suggest/presentation/viewmodels/auto_suggest_view_model.dart';
 import '../../../auth/presentation/widgets/session_alert_banner.dart';
@@ -23,8 +24,8 @@ import '../widgets/money_setup_group.dart';
 import '../widgets/profile_card.dart';
 import '../../../../core/app_version/app_version.dart';
 
-/// Cá nhân: the tab root. Profile card, Tài sản and Kế hoạch tiles, three
-/// groups of rows, log out and version.
+/// Cá nhân: the tab root. Profile card, "Quản lý tài chính" (tiles and setup
+/// rows), two more groups of rows, log out and version.
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
 
@@ -108,7 +109,9 @@ class _SettingsPageState extends State<SettingsPage> {
               email: settings.email,
               image: avatar.image,
             ),
+            SectionHeader(s.meGroupFinance),
             const ManageGrid(),
+            const SizedBox(height: FreevaSpace.s3),
             MoneySetupGroup(
               profile: profile,
               tagCount: tagCount,

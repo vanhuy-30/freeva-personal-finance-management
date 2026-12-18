@@ -3688,7 +3688,7 @@ class SEn extends S {
   }
 
   @override
-  String get meProfileEmailVerified => 'Email · verified';
+  String get meProfileVerifiedWord => 'verified';
 
   @override
   String get meProfileEmailUnverified => 'Email · not verified';
@@ -5267,7 +5267,7 @@ class SEn extends S {
   String get dataExportButton => 'Export file';
 
   @override
-  String get meImportData => 'Import from another app';
+  String get meImportData => 'Import data';
 
   @override
   String get importTitle => 'Import transactions';
@@ -5289,13 +5289,7 @@ class SEn extends S {
   String get importSourceMisaHint => 'Export a CSV file in the MISA app';
 
   @override
-  String get importSourceFreeva => 'Freeva';
-
-  @override
-  String get importSourceFreevaHint => 'A file you exported from Freeva';
-
-  @override
-  String get importSourceOther => 'Somewhere else';
+  String get importSourceOther => 'Other data source';
 
   @override
   String get importSourceOtherHint => 'You pick the date and amount columns';
@@ -5519,16 +5513,10 @@ class SEn extends S {
   String get importUndoError => 'Couldn\'t undo';
 
   @override
-  String get meGroupAssets => 'Assets';
-
-  @override
-  String get meGroupPlans => 'Plans';
+  String get meGroupFinance => 'Manage finances';
 
   @override
   String get meGroupDataHelp => 'Data and help';
-
-  @override
-  String get meGroupSetup => 'Setup';
 
   @override
   String get meBudgetShort => 'Budget';

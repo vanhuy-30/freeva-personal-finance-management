@@ -6552,11 +6552,11 @@ abstract class S {
   /// **'{count} on'**
   String meNotifyOnCount(Object count);
 
-  /// No description provided for @meProfileEmailVerified.
+  /// No description provided for @meProfileVerifiedWord.
   ///
   /// In en, this message translates to:
-  /// **'Email · verified'**
-  String get meProfileEmailVerified;
+  /// **'verified'**
+  String get meProfileVerifiedWord;
 
   /// No description provided for @meProfileEmailUnverified.
   ///
@@ -9129,7 +9129,7 @@ abstract class S {
   /// No description provided for @meImportData.
   ///
   /// In en, this message translates to:
-  /// **'Import from another app'**
+  /// **'Import data'**
   String get meImportData;
 
   /// No description provided for @importTitle.
@@ -9168,22 +9168,10 @@ abstract class S {
   /// **'Export a CSV file in the MISA app'**
   String get importSourceMisaHint;
 
-  /// No description provided for @importSourceFreeva.
-  ///
-  /// In en, this message translates to:
-  /// **'Freeva'**
-  String get importSourceFreeva;
-
-  /// No description provided for @importSourceFreevaHint.
-  ///
-  /// In en, this message translates to:
-  /// **'A file you exported from Freeva'**
-  String get importSourceFreevaHint;
-
   /// No description provided for @importSourceOther.
   ///
   /// In en, this message translates to:
-  /// **'Somewhere else'**
+  /// **'Other data source'**
   String get importSourceOther;
 
   /// No description provided for @importSourceOtherHint.
@@ -9546,29 +9534,17 @@ abstract class S {
   /// **'Couldn\'t undo'**
   String get importUndoError;
 
-  /// No description provided for @meGroupAssets.
+  /// No description provided for @meGroupFinance.
   ///
   /// In en, this message translates to:
-  /// **'Assets'**
-  String get meGroupAssets;
-
-  /// No description provided for @meGroupPlans.
-  ///
-  /// In en, this message translates to:
-  /// **'Plans'**
-  String get meGroupPlans;
+  /// **'Manage finances'**
+  String get meGroupFinance;
 
   /// No description provided for @meGroupDataHelp.
   ///
   /// In en, this message translates to:
   /// **'Data and help'**
   String get meGroupDataHelp;
-
-  /// No description provided for @meGroupSetup.
-  ///
-  /// In en, this message translates to:
-  /// **'Setup'**
-  String get meGroupSetup;
 
   /// No description provided for @meBudgetShort.
   ///

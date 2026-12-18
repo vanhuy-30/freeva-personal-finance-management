@@ -81,15 +81,31 @@ class BalanceSummaryCard extends StatelessWidget {
             : FreevaTypography.moneyDisplay,
       ),
     );
+    // Row is the 44 touch box of the eye; its 36 circle sits flush
+    // with the card padding (the touch box overhangs it by 4).
+    final header = Row(
+      children: [
+        Expanded(child: labelText),
+        Transform.translate(
+          offset: Offset(
+            Directionality.of(context) == TextDirection.ltr ? 4 : -4,
+            0,
+          ),
+          child: FreevaIconButton(
+            kind: FreevaIconButtonKind.onCard,
+            iconSize: FreevaSize.iconChip,
+            icon: hidden ? LucideIcons.eyeOff : LucideIcons.eye,
+            label: hidden ? s.balanceShow : s.balanceHide,
+            onPressed: onToggleHidden,
+          ),
+        ),
+      ],
+    );
     if (compact) {
       return WashSurface(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            labelText,
-            const SizedBox(height: FreevaSpace.s1),
-            amount,
-          ],
+          children: [header, amount],
         ),
       );
     }
@@ -97,26 +113,7 @@ class BalanceSummaryCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Row is the 44 touch box of the eye; its 36 circle sits flush
-          // with the card padding (the touch box overhangs it by 4).
-          Row(
-            children: [
-              Expanded(child: labelText),
-              Transform.translate(
-                offset: Offset(
-                  Directionality.of(context) == TextDirection.ltr ? 4 : -4,
-                  0,
-                ),
-                child: FreevaIconButton(
-                  kind: FreevaIconButtonKind.onCard,
-                  iconSize: FreevaSize.iconChip,
-                  icon: hidden ? LucideIcons.eyeOff : LucideIcons.eye,
-                  label: hidden ? s.balanceShow : s.balanceHide,
-                  onPressed: onToggleHidden,
-                ),
-              ),
-            ],
-          ),
+          header,
           amount,
           for (final other in summary.others)
             Padding(

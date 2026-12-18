@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:mobile/core/theme/lucide_icons.g.dart';
 
 import '../../../../core/di/injection.dart';
@@ -19,14 +18,12 @@ import '../../../auth/domain/auth_repository.dart';
 import '../../../auth/presentation/viewmodels/auth_view_model.dart';
 import '../../../settings/presentation/viewmodels/settings_view_model.dart';
 import '../../../settings/presentation/widgets/avatar_letter.dart';
-import '../../../settings/presentation/widgets/danger_text_button.dart';
 import '../../../settings/presentation/widgets/profile_actions.dart';
 import '../../domain/avatar_picker.dart';
 import '../../../../core/widgets/freeva_banner.dart';
 import '../viewmodels/avatar_view_model.dart';
 import '../viewmodels/email_verification_controller.dart';
 import '../viewmodels/profile_view_model.dart';
-import '../widgets/delete_account_dialog.dart';
 import '../../../server_config/domain/app_limits.dart';
 
 /// Hồ sơ: information about you. Name is editable; the email changes later
@@ -160,22 +157,6 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
     if (message != null) showFreevaToast(context, message: message);
   }
 
-  Future<void> _delete() async {
-    final auth = getIt<AuthViewModel>();
-    final result = await showDeleteAccountDialog(
-      context,
-      onDelete: (password) async {
-        await auth.deleteAccount(password: password);
-        // On success (or an expired session) the stage is signedOut and
-        // AuthGate has left this page; otherwise the failure says why.
-        if (auth.stage == AuthStage.signedOut) return null;
-        return auth.failure ?? const AuthFailure(AuthError.unavailable);
-      },
-    );
-    if (!mounted || result != DeleteAccountResult.export) return;
-    unawaited(context.push('/me/export'));
-  }
-
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: Listenable.merge([profile, settings, name, avatar, emailSend]),
@@ -238,12 +219,6 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
                       ],
                     ],
                   ),
-                ),
-                const SizedBox(height: FreevaSpace.s2),
-                DangerTextButton(
-                  icon: LucideIcons.trash,
-                  label: s.meDeleteAccount,
-                  onPressed: _delete,
                 ),
                 const SizedBox(height: 14),
                 FreevaButton(
@@ -394,11 +369,21 @@ class _EmailField extends StatelessWidget {
                       Row(
                         children: [
                           Flexible(
-                            child: Text(
-                              // Unconfirmed shows a chip after "Email" instead.
-                              verified == true
-                                  ? s.meProfileEmailVerified
-                                  : s.meProfileEmail,
+                            child: Text.rich(
+                              TextSpan(
+                                children: [
+                                  TextSpan(text: s.meProfileEmail),
+                                  // Unconfirmed shows a chip after "Email"
+                                  // instead.
+                                  if (verified == true)
+                                    const TextSpan(text: ' · '),
+                                  if (verified == true)
+                                    TextSpan(
+                                      text: s.meProfileVerifiedWord,
+                                      style: TextStyle(color: c.moneyIncome),
+                                    ),
+                                ],
+                              ),
                               overflow: TextOverflow.ellipsis,
                               style: FreevaTypography.label.copyWith(
                                 fontWeight: FontWeight.w400,
