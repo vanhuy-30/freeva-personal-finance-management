@@ -1,3 +1,5 @@
+import 'package:mobile/features/budgets/domain/pace.dart';
+
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -123,5 +125,39 @@ void main() {
     );
     expect(find.text('Tháng này chưa có khoản chi nào'), findsOneWidget);
     expect(find.text('Lập ngân sách'), findsOneWidget);
+  });
+  testWidgets('an excluded expense takes no share of the budget', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      StubHomeViewModel(
+        data: overview(
+          flow: month(from: '2026-11-01', to: '2026-11-30', rows: _rows()),
+          budget: budgetOf(15000000, 3090000),
+          pace: paceOf(
+            spent: 3090000,
+            excluded: [
+              PaceExcluded(
+                name: 'Học phí',
+                amountMinor: b(6230000),
+                date: DateTime(2026, 11, 2),
+                categoryId: 'food',
+              ),
+              PaceExcluded(
+                name: 'Đặt cọc',
+                amountMinor: b(2236800),
+                date: DateTime(2026, 11, 3),
+                categoryId: 'home',
+              ),
+            ],
+          ),
+          loadedAt: DateTime(2026, 11, 10, 9),
+        ),
+      ),
+    );
+    expect(find.textContaining('0% ngân sách'), findsWidgets);
+    expect(find.textContaining('24% ngân sách'), findsNothing);
+    expect(find.textContaining('15% ngân sách'), findsNothing);
   });
 }

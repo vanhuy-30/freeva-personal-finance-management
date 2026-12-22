@@ -150,7 +150,12 @@ class ReportBody extends StatelessWidget {
         today: model.today,
       ),
       gap,
-      ReportBreakdownCard(report: data.report, currency: code, digits: digits),
+      ReportBreakdownCard(
+        report: data.report,
+        previous: model.previous,
+        currency: code,
+        digits: digits,
+      ),
       if (debt != null) ...[
         gap,
         ReportDebtCard(

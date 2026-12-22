@@ -243,8 +243,9 @@ class DefaultBudgetViewModel extends BudgetViewModel {
     pace = current.fold(
       (_) => null,
       (value) =>
-          applyTo == BudgetApplyTo.defaultTemplate &&
-              (value.budget?.isOverride ?? false)
+          value.period.from != period?.from ||
+              applyTo == BudgetApplyTo.defaultTemplate &&
+                  (value.budget?.isOverride ?? false)
           ? null
           : value.pace,
     );

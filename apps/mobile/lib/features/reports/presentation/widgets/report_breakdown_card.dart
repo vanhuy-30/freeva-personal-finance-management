@@ -27,10 +27,12 @@ class ReportBreakdownCard extends StatefulWidget {
     required this.report,
     required this.currency,
     required this.digits,
+    this.previous,
     super.key,
   });
 
   final CashflowReport report;
+  final CashflowReport? previous;
   final String currency;
   final int digits;
 
@@ -129,6 +131,7 @@ class _ReportBreakdownCardState extends State<ReportBreakdownCard> {
                 '/reports/breakdown',
                 extra: BreakdownPageArgs(
                   report: widget.report,
+                  previous: widget.previous,
                   currency: widget.currency,
                   digits: widget.digits,
                   kind: kind,

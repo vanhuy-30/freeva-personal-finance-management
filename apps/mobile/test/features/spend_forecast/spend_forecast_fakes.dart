@@ -28,6 +28,7 @@ BalanceOutlook boardBalance({bool runsOut = false}) => BalanceOutlook(
 
 /// Boards S.2 / S.3: ten days into a 30-day November, over the budget.
 SpendingForecast boardForecast({
+  int dailyAllowance = 480000,
   BigInt? budget,
   bool noBudget = false,
   BalanceOutlook? balance,
@@ -46,7 +47,7 @@ SpendingForecast boardForecast({
     budgetLimitMinor: noBudget ? null : (budget ?? b(15000000)),
     pace: pace ?? (noBudget ? null : boardPace()),
     overBudgetMinor: noBudget ? null : b(1200000),
-    dailyAllowanceMinor: noBudget ? null : b(480000),
+    dailyAllowanceMinor: noBudget ? null : b(dailyAllowance),
     previousMonthMinor: b(11480000),
     balance: noBalance ? null : (balance ?? boardBalance()),
     cumulative: [

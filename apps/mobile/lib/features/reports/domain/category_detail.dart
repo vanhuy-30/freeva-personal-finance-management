@@ -38,9 +38,13 @@ class BreakdownPageArgs {
     required this.currency,
     required this.digits,
     required this.kind,
+    this.previous,
   });
 
   final CashflowReport report;
+
+  /// The period before (same days while this one runs), for the change.
+  final CashflowReport? previous;
   final String currency;
   final int digits;
   final BreakdownKind kind;

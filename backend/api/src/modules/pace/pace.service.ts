@@ -60,9 +60,9 @@ export class PaceService {
     });
 
     const excluded = [
-      ...dues.filter(due => !due.counts && due.ruleId !== null).map(due => ({ name: due.name, amountMinor: due.amountMinor, date: due.date, ruleId: due.ruleId })),
+      ...dues.filter(due => !due.counts && due.ruleId !== null).map(due => ({ name: due.name, amountMinor: due.amountMinor, date: due.date, ruleId: due.ruleId, categoryId: null })),
       ...sources.ledger.filter((row: LedgerRow) => !row.counts && row.date >= month.from && row.amountMinor > 0n)
-        .map(row => ({ name: row.label ?? byId.get(row.categoryId ?? '')?.name ?? '', amountMinor: row.amountMinor, date: row.date, ruleId: null })),
+        .map(row => ({ name: row.label ?? byId.get(row.categoryId ?? '')?.name ?? '', amountMinor: row.amountMinor, date: row.date, ruleId: null, categoryId: root(row.categoryId) })),
     ];
     const top = result.topCategoryId ? byId.get(result.topCategoryId) : undefined;
     return {

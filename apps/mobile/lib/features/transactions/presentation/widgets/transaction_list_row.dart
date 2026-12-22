@@ -70,7 +70,9 @@ class TransactionListRow extends StatelessWidget {
     final time = row.occurredTime;
     final hasTime = time != null && time.isNotEmpty;
     final signed = switch (label.tone) {
-      MoneyTone.income when BalancesHiddenScope.of(context) =>
+      _
+          when (label.sensitive ?? label.tone == MoneyTone.income) &&
+              BalancesHiddenScope.of(context) =>
         s.balanceHiddenSemantics,
       MoneyTone.income => s.homeSpokenIncome(amount, currency),
       MoneyTone.expense => s.homeSpokenExpense(amount, currency),
@@ -115,6 +117,7 @@ class TransactionListRow extends StatelessWidget {
             currency: label.currency,
             minorDigits: digits,
             tone: label.tone,
+            sensitive: label.sensitive,
             muted: muted,
             style: FreevaTypography.titleM,
             showCurrency: showCurrency,

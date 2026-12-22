@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/widgets/balances_hidden_scope.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/money/money_text.dart';
 import '../../../../core/theme/theme_context.dart';
@@ -95,7 +96,13 @@ class SpendForecastSummary extends StatelessWidget {
           const SizedBox(height: 10),
           const _ChartLegend(),
           for (final item in pace?.excluded ?? const <PaceExcluded>[])
-            _Excluded(item: item, money: money(item.amountMinor)),
+            _Excluded(
+              item: item,
+              // Still to pay: hidden like the other dues.
+              money: item.ruleId == null
+                  ? money(item.amountMinor)
+                  : maskMoney(context, money(item.amountMinor)),
+            ),
         ],
       ),
     );

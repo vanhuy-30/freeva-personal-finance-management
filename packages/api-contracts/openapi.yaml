@@ -10391,7 +10391,7 @@ components:
         endHighMinor: { type: [string, 'null'] }
         runsOutOn: { type: [string, 'null'], format: date }
         dues: { type: array, items: { type: object, properties: { date: { type: string, format: date }, amountMinor: { type: string }, kind: { type: string, enum: [bill, recurring, card, loan] }, name: { type: string }, ruleId: { type: [string, 'null'] }, cash: { type: boolean } } } }
-        excluded: { type: array, items: { type: object, properties: { name: { type: string }, amountMinor: { type: string }, date: { type: string, format: date }, ruleId: { type: [string, 'null'] } } } }
+        excluded: { type: array, items: { type: object, properties: { name: { type: string }, amountMinor: { type: string }, date: { type: string, format: date }, ruleId: { type: [string, 'null'] }, categoryId: { type: [string, 'null'], description: Root category of an expense already paid } } } }
     CalendarMonth:
       type: object
       additionalProperties: false

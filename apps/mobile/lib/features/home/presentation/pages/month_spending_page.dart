@@ -125,7 +125,11 @@ class _MonthSpendingPageState extends State<MonthSpendingPage> {
           padding: EdgeInsets.zero,
           child: Column(
             children: [
-              for (final (i, slice) in breakdown.slices.indexed) ...[
+              // What is left out of the budget takes no share of it.
+              for (final (i, (slice, counted)) in [
+                for (final slice in breakdown.slices)
+                  (slice, _counted(slice, pace)),
+              ].indexed) ...[
                 if (i > 0)
                   Divider(height: 1, color: context.colors.borderDivider),
                 _CategoryRow(
@@ -134,10 +138,10 @@ class _MonthSpendingPageState extends State<MonthSpendingPage> {
                   count: slice.transactionCount,
                   share: budget == null
                       ? _share(slice.minor, breakdown.total)
-                      : _share(slice.minor, budget.limitMinor),
+                      : _share(counted, budget.limitMinor),
                   ofBudget: budget != null,
                   ratio: _ratio(
-                    slice.minor,
+                    budget == null ? slice.minor : counted,
                     budget?.limitMinor ?? breakdown.total,
                   ),
                   money: money(slice.minor),
@@ -173,6 +177,17 @@ class _MonthSpendingPageState extends State<MonthSpendingPage> {
   static double _ratio(BigInt part, BigInt whole) => whole <= BigInt.zero
       ? 0
       : (part * BigInt.from(10000) ~/ whole).toInt() / 10000;
+}
+
+/// The slice without its expenses that do not count toward the budget.
+BigInt _counted(BreakdownSlice slice, Pace? pace) {
+  var minor = slice.minor;
+  for (final item in pace?.excluded ?? const <PaceExcluded>[]) {
+    if (item.ruleId == null && slice.memberIds.contains(item.categoryId)) {
+      minor -= item.amountMinor;
+    }
+  }
+  return minor.isNegative ? BigInt.zero : minor;
 }
 
 class _SummaryCard extends StatelessWidget {

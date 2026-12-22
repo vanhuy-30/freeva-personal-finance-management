@@ -23,6 +23,7 @@ class TransactionLabel {
     required this.currency,
     required this.tone,
     required this.tags,
+    this.sensitive,
   });
 
   final IconData icon;
@@ -33,6 +34,9 @@ class TransactionLabel {
   final String currency;
   final MoneyTone tone;
   final List<String> tags;
+
+  /// Lent and invested money is hidden though it reads like spending.
+  final bool? sensitive;
 }
 
 class TransactionNaming {
@@ -131,6 +135,11 @@ class TransactionNaming {
                 ? MoneyTone.income
                 : MoneyTone.expense)
           : tone(row.type),
+      sensitive:
+          row.type == TransactionType.debt ||
+              row.type == TransactionType.investment
+          ? true
+          : null,
       tags: [
         for (final id in row.tagIds)
           if (_tags[id] != null) _tags[id]!,

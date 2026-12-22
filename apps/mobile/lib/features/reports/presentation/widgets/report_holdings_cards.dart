@@ -62,7 +62,7 @@ class ReportDebtCard extends StatelessWidget {
       subtitle: subtitle,
       onTap: () => context.push('/me/debts'),
       headlineLabel: s.reportDebtChange,
-      headline: signedMoney(delta, digits, locale),
+      headline: maskMoney(context, signedMoney(delta, digits, locale)),
       symbol: symbol,
       tone: tone,
       pill: flat ? null : (falling ? s.reportDebtFalling : s.reportDebtRising),
@@ -123,7 +123,7 @@ class ReportInvestCard extends StatelessWidget {
       subtitle: subtitle,
       onTap: () => context.push('/me/investments'),
       headlineLabel: s.reportInvestPnl,
-      headline: signedMoney(change.pnl, digits, locale),
+      headline: maskMoney(context, signedMoney(change.pnl, digits, locale)),
       symbol: MoneyDisplay.symbolFor(currency),
       tone: tone,
       pill: bps == null || flat

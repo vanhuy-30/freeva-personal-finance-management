@@ -1062,6 +1062,8 @@
   "reportCompareYearStart": "vs start of year",
   "reportCompareSpan": "{current}, compared with {previous}",
   "@reportCompareSpan": {"placeholders": {"current": {"type": "String"}, "previous": {"type": "String"}}},
+  "reportCompareChange": "{change} vs {previous}",
+  "@reportCompareChange": {"placeholders": {"change": {"type": "String"}, "previous": {"type": "String"}}},
   "reportCompareNoData": "No data for the period before",
   "reportCompareNoneRange": "A custom range is not compared with an earlier period.",
   "reportTrendPartial": "* {elapsed} of {total} days so far, left out of the average",

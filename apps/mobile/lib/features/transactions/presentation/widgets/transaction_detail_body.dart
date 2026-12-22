@@ -135,6 +135,7 @@ class _TransactionDetailBodyState extends State<TransactionDetailBody> {
                 currency: label.currency,
                 minorDigits: digits,
                 tone: label.tone,
+                sensitive: label.sensitive,
                 style: FreevaTypography.moneyL,
               ),
               _ConvertedLine(model: model, bundle: bundle),

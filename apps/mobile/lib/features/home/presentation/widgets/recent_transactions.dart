@@ -108,6 +108,7 @@ class RecentTransactions extends StatelessWidget {
                           currency: row.currency,
                           minorDigits: digitsOf(row.currency),
                           tone: row.tone,
+                          sensitive: row.sensitive,
                           style: FreevaTypography.titleM,
                           showCurrency: false,
                         ),

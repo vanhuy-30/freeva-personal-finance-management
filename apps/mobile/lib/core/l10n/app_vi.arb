@@ -556,6 +556,8 @@
   "reportCompareYearStart": "so đầu năm",
   "reportCompareSpan": "{current}, so với {previous}",
   "@reportCompareSpan": {"placeholders": {"current": {"type": "String"}, "previous": {"type": "String"}}},
+  "reportCompareChange": "{change} so với {previous}",
+  "@reportCompareChange": {"placeholders": {"change": {"type": "String"}, "previous": {"type": "String"}}},
   "reportCompareNoData": "Chưa có dữ liệu kỳ trước",
   "reportCompareNoneRange": "Khoảng tuỳ chọn không có so sánh với kỳ trước.",
   "reportTrendPartial": "* Mới qua {elapsed}/{total} ngày, chưa tính vào trung bình",

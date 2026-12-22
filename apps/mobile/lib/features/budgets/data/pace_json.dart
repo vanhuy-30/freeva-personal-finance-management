@@ -69,6 +69,7 @@ Pace _pace(Map<String, dynamic> json) {
           amountMinor: BigInt.parse(row['amountMinor'] as String),
           date: DateTime.parse(row['date'] as String),
           ruleId: row['ruleId'] as String?,
+          categoryId: row['categoryId'] as String?,
         ),
     ],
   );

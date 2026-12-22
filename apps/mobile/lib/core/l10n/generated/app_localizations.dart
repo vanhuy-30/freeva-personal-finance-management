@@ -3343,6 +3343,12 @@ abstract class S {
   /// **'{current}, compared with {previous}'**
   String reportCompareSpan(String current, String previous);
 
+  /// No description provided for @reportCompareChange.
+  ///
+  /// In en, this message translates to:
+  /// **'{change} vs {previous}'**
+  String reportCompareChange(String change, String previous);
+
   /// No description provided for @reportCompareNoData.
   ///
   /// In en, this message translates to:

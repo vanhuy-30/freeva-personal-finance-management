@@ -1852,6 +1852,11 @@ class SEn extends S {
   }
 
   @override
+  String reportCompareChange(String change, String previous) {
+    return '$change vs $previous';
+  }
+
+  @override
   String get reportCompareNoData => 'No data for the period before';
 
   @override

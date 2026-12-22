@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mobile/features/reports/domain/category_detail.dart';
+import 'package:mobile/features/reports/domain/report_breakdown.dart';
+import 'package:mobile/features/reports/presentation/pages/report_breakdown_page.dart';
 import 'package:mobile/core/di/injection.dart';
 import 'package:mobile/core/widgets/balances_hidden_scope.dart';
 import 'package:mobile/features/reports/presentation/pages/report_page.dart';
@@ -37,7 +40,15 @@ void main() {
 
   testWidgets('month: only spending stays readable', (t) async {
     await show(t);
-    gone(t, ['18.500.000', '9.180.000', '48.250.000', '18,5tr', '9,18tr']);
+    gone(t, [
+      '18.500.000',
+      '9.180.000',
+      '48.250.000',
+      '18,5tr',
+      '9,18tr',
+      '3.600.000',
+      '1.350.000',
+    ]);
     expect(find.textContaining('9.320.000'), findsWidgets);
   });
 
@@ -53,5 +64,24 @@ void main() {
     await t.tap(find.text('Ví'));
     await t.pump(const Duration(milliseconds: 400));
     gone(t, ['18.500.000']);
+  });
+
+  testWidgets('the full breakdown compares with the period before', (t) async {
+    final before = await StubReportCases().loadPrevious(october().period);
+    await t.pumpWidget(
+      await f1App(
+        ReportBreakdownPage(
+          args: BreakdownPageArgs(
+            report: october(),
+            previous: before.getOrElse(() => throw StateError('no report')),
+            currency: 'VND',
+            digits: 0,
+            kind: BreakdownKind.expense,
+          ),
+        ),
+      ),
+    );
+    await t.pump();
+    expect(find.textContaining('so với 01/09 – 21/09'), findsOneWidget);
   });
 }

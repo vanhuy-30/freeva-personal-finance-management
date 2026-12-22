@@ -64,7 +64,8 @@ class _CalendarPageState extends State<CalendarPage> {
           estimated: s.calendarEstimated,
         ),
         formatAmount: (minor, code) =>
-            maskMoney(context, formatMoneyText(minor, _digits(code), locale)),
+            formatMoneyText(minor, _digits(code), locale),
+        mask: (amount) => maskMoney(context, amount),
       ),
     );
   }
@@ -370,11 +371,13 @@ class _DaySheet extends StatelessWidget {
     required this.day,
     required this.labels,
     required this.formatAmount,
+    required this.mask,
   });
 
   final CalendarDay day;
   final _DayLabels labels;
   final String Function(BigInt minor, String currencyCode) formatAmount;
+  final String Function(String) mask;
 
   @override
   Widget build(BuildContext context) {
@@ -389,7 +392,10 @@ class _DaySheet extends StatelessWidget {
           for (final item in day.transactions)
             _Line(
               title: item.categoryName ?? labels.transfer,
-              amount: formatAmount(item.amountMinor, item.currencyCode),
+              // Only what was spent or moved stays readable.
+              amount: item.type == 'expense' || item.type == 'transfer'
+                  ? formatAmount(item.amountMinor, item.currencyCode)
+                  : mask(formatAmount(item.amountMinor, item.currencyCode)),
             ),
           const SizedBox(height: FreevaSpace.s4),
         ],
@@ -399,7 +405,7 @@ class _DaySheet extends StatelessWidget {
           for (final item in day.recurring)
             _Line(
               title: item.categoryName ?? labels.transfer,
-              amount: formatAmount(item.amountMinor, item.currencyCode),
+              amount: mask(formatAmount(item.amountMinor, item.currencyCode)),
             ),
           const SizedBox(height: FreevaSpace.s4),
         ],
@@ -409,7 +415,9 @@ class _DaySheet extends StatelessWidget {
           for (final item in day.bills)
             _Line(
               title: item.name,
-              amount: formatAmount(item.amountMinor, item.currencyCode),
+              amount: item.paid
+                  ? formatAmount(item.amountMinor, item.currencyCode)
+                  : mask(formatAmount(item.amountMinor, item.currencyCode)),
               subtitle: [
                 if (item.paid)
                   labels.paid

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/widgets/balances_hidden_scope.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/money/money_text.dart';
 import '../../../../core/theme/theme_context.dart';
@@ -174,6 +175,29 @@ class BudgetProgressCard extends StatelessWidget {
               ),
             ],
           ),
+          if (title != null)
+            for (final item in p?.excluded ?? const <PaceExcluded>[]) ...[
+              const SizedBox(height: FreevaSpace.s2),
+              Text(
+                s.spendForecastExcluded(
+                  item.name,
+                  item.ruleId == null
+                      ? formatMoneyText(item.amountMinor, minorDigits, locale)
+                      : maskMoney(
+                          context,
+                          formatMoneyText(
+                            item.amountMinor,
+                            minorDigits,
+                            locale,
+                          ),
+                        ),
+                ),
+                style: FreevaTypography.label.copyWith(
+                  fontWeight: FontWeight.w400,
+                  color: c.textSecondary,
+                ),
+              ),
+            ],
           if (title == null) ...[
             const SizedBox(height: FreevaSpace.s2),
             Text(

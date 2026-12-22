@@ -51,7 +51,7 @@ String forecastCompare(S s, SpendingForecast f, String Function(BigInt) money) {
     return (s.spendForecastBudgetLeft, money(remaining), ForecastTone.neutral);
   }
   final allowance = f.dailyAllowanceMinor;
-  if (allowance == null) {
+  if (allowance == null || allowance <= BigInt.zero) {
     return (
       s.spendForecastLastMonth,
       money(f.previousMonthMinor),

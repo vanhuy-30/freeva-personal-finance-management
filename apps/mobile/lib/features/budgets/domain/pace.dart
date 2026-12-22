@@ -33,6 +33,7 @@ class PaceExcluded {
     required this.amountMinor,
     required this.date,
     this.ruleId,
+    this.categoryId,
   });
 
   final String name;
@@ -41,6 +42,9 @@ class PaceExcluded {
 
   /// Set while the rule is still due, so it can be edited.
   final String? ruleId;
+
+  /// Root category of an expense already paid.
+  final String? categoryId;
 }
 
 class Pace {

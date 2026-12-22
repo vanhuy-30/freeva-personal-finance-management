@@ -508,4 +508,61 @@ void main() {
       expect(find.text('Xem lại sau vài ngày.'), findsOneWidget);
     });
   });
+  group('review', () {
+    tearDown(() => getIt.reset());
+
+    testWidgets('Phân tích says how far over and hides the balance', (t) async {
+      _tall(t);
+      getIt
+        ..registerSingleton<InsightsViewModel>(StubInsightsViewModel())
+        ..registerSingleton<SpendForecastViewModel>(
+          StubSpendForecastViewModel(forecast: boardForecast()),
+        );
+      await t.pumpWidget(
+        _app(const BalancesHiddenScope(hidden: true, child: InsightsPage())),
+      );
+      await t.pump();
+      expect(find.text('Vượt ngân sách khoảng 1.200.000'), findsOneWidget);
+      expect(find.textContaining('52.750.000'), findsNothing);
+      expect(find.textContaining('••••••'), findsOneWidget);
+    });
+
+    testWidgets('an excluded bill still to pay is hidden', (t) async {
+      _tall(t);
+      getIt.registerSingleton<SpendForecastViewModel>(
+        StubSpendForecastViewModel(
+          forecast: boardForecast(
+            pace: boardPace(
+              excluded: [
+                PaceExcluded(
+                  name: 'Học phí',
+                  amountMinor: b(6230000),
+                  date: DateTime(2026, 11, 15),
+                  ruleId: 'tuition',
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await t.pumpWidget(
+        _app(
+          const BalancesHiddenScope(hidden: true, child: SpendForecastPage()),
+        ),
+      );
+      await t.pump();
+      expect(find.textContaining('6.230.000'), findsNothing);
+    });
+
+    testWidgets('over budget: last month instead of "under 0"', (t) async {
+      await t.pumpWidget(_app(const SizedBox()));
+      final s = S.of(t.element(find.byType(SizedBox)));
+      final side = forecastSideTile(
+        s,
+        boardForecast(dailyAllowance: 0),
+        (v) => '$v',
+      );
+      expect(side.$1, s.spendForecastLastMonth);
+    });
+  });
 }

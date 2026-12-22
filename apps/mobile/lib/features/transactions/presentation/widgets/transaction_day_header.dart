@@ -92,8 +92,12 @@ class TransactionDayHeader extends StatelessWidget {
         ifAbsent: () => leg.amountMinor,
       );
     }
-    // A net that counts income would give it away.
-    final earned = rows.any((row) => row.type == TransactionType.income);
+    // A net that counts anything but spending would give it away.
+    final earned = rows.any(
+      (row) =>
+          row.type != TransactionType.expense &&
+          row.type != TransactionType.transfer,
+    );
     String sign(BigInt v) => v > BigInt.zero
         ? '+'
         : v < BigInt.zero

@@ -1813,6 +1813,11 @@ class SVi extends S {
   }
 
   @override
+  String reportCompareChange(String change, String previous) {
+    return '$change so với $previous';
+  }
+
+  @override
   String get reportCompareNoData => 'Chưa có dữ liệu kỳ trước';
 
   @override

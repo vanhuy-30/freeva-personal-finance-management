@@ -395,6 +395,7 @@ Pace paceOf({
   int? shortfall,
   String? top,
   List<PaceDue>? dues,
+  List<PaceExcluded> excluded = const [],
 }) => Pace(
   currencyCode: 'VND',
   periodTo: DateTime(2026, 11, 30),
@@ -420,6 +421,7 @@ Pace paceOf({
   perDayMinor: b(perDay),
   shortfallMinor: shortfall == null ? null : b(shortfall),
   dues: dues ?? pa3Dues(),
+  excluded: excluded,
 );
 
 List<PaceDue> pa3Dues() => [
