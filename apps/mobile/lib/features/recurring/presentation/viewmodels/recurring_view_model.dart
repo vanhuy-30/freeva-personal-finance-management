@@ -230,6 +230,7 @@ class RecurringViewModel extends ChangeNotifier {
       name: draft.name,
       amountKind: draft.amountKind,
       remindDaysBefore: draft.mode == 'remind' ? draft.remindDaysBefore : null,
+      countsTowardBudget: draft.countsTowardBudget,
     );
     return result.fold(
       (error) {

@@ -79,6 +79,7 @@ class _FakeRepo implements RecurringRepository {
     String? name,
     String? amountKind,
     int? remindDaysBefore,
+    bool? countsTowardBudget,
   }) async => right(rule);
 
   RecurringConfirm? confirmed;

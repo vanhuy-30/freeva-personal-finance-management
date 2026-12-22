@@ -2387,6 +2387,9 @@
   "recPayFrom": "Pay from",
   "recPause": "Pause",
   "recPauseSub": "Nothing is posted or reminded until you turn it back on",
+  "recCountsBudget": "Count toward budget",
+  "recCountsBudgetRepeat": "Repeating items usually count",
+  "recCountsBudgetOnce": "One-off items usually don't count",
   "recRemove": "Delete recurring",
   "recPaidTitle": "Paid {name}?",
   "@recPaidTitle": {

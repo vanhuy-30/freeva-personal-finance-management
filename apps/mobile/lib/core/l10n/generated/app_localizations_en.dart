@@ -4395,6 +4395,15 @@ class SEn extends S {
       'Nothing is posted or reminded until you turn it back on';
 
   @override
+  String get recCountsBudget => 'Count toward budget';
+
+  @override
+  String get recCountsBudgetRepeat => 'Repeating items usually count';
+
+  @override
+  String get recCountsBudgetOnce => 'One-off items usually don\'t count';
+
+  @override
   String get recRemove => 'Delete recurring';
 
   @override

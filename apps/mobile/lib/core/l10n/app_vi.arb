@@ -1450,6 +1450,9 @@
   "recPayFrom": "Trả từ ví",
   "recPause": "Tạm dừng",
   "recPauseSub": "Không ghi, không nhắc cho đến khi bật lại",
+  "recCountsBudget": "Tính vào ngân sách",
+  "recCountsBudgetRepeat": "Khoản lặp lại thường tính vào ngân sách",
+  "recCountsBudgetOnce": "Khoản một lần thường không tính",
   "recRemove": "Xoá định kỳ",
   "recPaidTitle": "Đã trả {name}?",
   "@recPaidTitle": {

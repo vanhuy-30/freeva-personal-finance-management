@@ -36,7 +36,10 @@ void main() {
     expect(find.text('Bằng 27% tài sản'), findsOneWidget);
     expect(find.text('Ghi thu'), findsOneWidget);
     expect(find.text('Đã chi tháng 11'), findsOneWidget);
-    expect(find.textContaining('5.400.000', findRichText: true), findsOneWidget);
+    expect(
+      find.textContaining('5.400.000', findRichText: true),
+      findsOneWidget,
+    );
     expect(find.text('Còn lại 9.600.000'), findsOneWidget);
     expect(find.text('Đúng nhịp'), findsOneWidget);
     expect(find.text('457.142/ngày'), findsOneWidget);

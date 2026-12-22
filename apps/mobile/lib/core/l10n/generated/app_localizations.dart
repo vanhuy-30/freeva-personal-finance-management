@@ -7710,6 +7710,24 @@ abstract class S {
   /// **'Nothing is posted or reminded until you turn it back on'**
   String get recPauseSub;
 
+  /// No description provided for @recCountsBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'Count toward budget'**
+  String get recCountsBudget;
+
+  /// No description provided for @recCountsBudgetRepeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeating items usually count'**
+  String get recCountsBudgetRepeat;
+
+  /// No description provided for @recCountsBudgetOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'One-off items usually don\'t count'**
+  String get recCountsBudgetOnce;
+
   /// No description provided for @recRemove.
   ///
   /// In en, this message translates to:

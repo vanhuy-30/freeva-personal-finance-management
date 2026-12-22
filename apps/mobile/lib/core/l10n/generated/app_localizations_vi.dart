@@ -4322,6 +4322,15 @@ class SVi extends S {
   String get recPauseSub => 'Không ghi, không nhắc cho đến khi bật lại';
 
   @override
+  String get recCountsBudget => 'Tính vào ngân sách';
+
+  @override
+  String get recCountsBudgetRepeat => 'Khoản lặp lại thường tính vào ngân sách';
+
+  @override
+  String get recCountsBudgetOnce => 'Khoản một lần thường không tính';
+
+  @override
   String get recRemove => 'Xoá định kỳ';
 
   @override

@@ -29,6 +29,7 @@ abstract class RecurringRepository {
     String? name,
     String? amountKind,
     int? remindDaysBefore,
+    bool? countsTowardBudget,
   });
   Future<Either<AuthFailure, Unit>> delete(RecurringRule rule);
   Future<Either<AuthFailure, RecurringConfirmResult>> confirm(
