@@ -1,3 +1,4 @@
+import 'package:mobile/features/budgets/domain/budget.dart';
 import 'package:flutter/material.dart';
 
 import '../../support/server_config_fixture.dart';
@@ -110,6 +111,12 @@ StubHomeViewModel homeState(String name) => switch (name) {
       ],
       flow: month(extra: [usdSpend()]),
       budget: budgetOf(15000000, 9320000),
+      pace: paceOf(
+        spent: 9320000,
+        forecast: 14400000,
+        perDay: 284000,
+        dues: const [],
+      ),
     ),
   ),
   'debt' => StubHomeViewModel(
@@ -124,6 +131,14 @@ StubHomeViewModel homeState(String name) => switch (name) {
         ),
       ],
       budget: budgetOf(15000000, 9320000),
+      pace: paceOf(
+        spent: 9320000,
+        label: PaceLabel.fast,
+        forecast: 15600000,
+        perDay: 210000,
+        top: 'Ăn uống',
+        dues: const [],
+      ),
       wallets: [
         wallet('vcb', 'Vietcombank'),
         wallet('cash', 'Tiền mặt', type: WalletType.cash),
@@ -174,7 +189,15 @@ StubHomeViewModel homeState(String name) => switch (name) {
   'loading' => StubHomeViewModel(status: HomeStatus.loading),
   'offline' => StubHomeViewModel(
     status: HomeStatus.offline,
-    data: overview(budget: budgetOf(15000000, 9320000)),
+    data: overview(
+      budget: budgetOf(15000000, 9320000),
+      pace: paceOf(
+        spent: 9320000,
+        forecast: 14400000,
+        perDay: 284000,
+        dues: const [],
+      ),
+    ),
     pending: [highlands()],
   ),
   'error' => StubHomeViewModel(status: HomeStatus.error),

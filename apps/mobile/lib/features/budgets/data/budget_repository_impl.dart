@@ -5,6 +5,7 @@ import '../../auth/data/authorized_api.dart';
 import '../../auth/domain/auth_repository.dart';
 import '../domain/budget.dart';
 import '../domain/budget_repository.dart';
+import 'pace_json.dart';
 
 @LazySingleton(as: BudgetRepository)
 class BudgetRepositoryImpl implements BudgetRepository {
@@ -89,6 +90,7 @@ BudgetCurrent _current(Map<String, dynamic> json) {
   return BudgetCurrent(
     budget: budget == null ? null : _summary(budget as Map<String, dynamic>),
     period: _period(json['period'] as Map<String, dynamic>),
+    pace: parsePace(json['pace']),
   );
 }
 

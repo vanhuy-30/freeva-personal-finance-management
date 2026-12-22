@@ -42,7 +42,8 @@ void main() {
     );
     expect(find.text('Còn lại 9.600.000'), findsOneWidget);
     expect(find.text('Đúng nhịp'), findsOneWidget);
-    expect(find.text('457.142/ngày'), findsOneWidget);
+    expect(find.text('Nên chi dưới 480.000/ngày'), findsOneWidget);
+    expect(find.text('Dự báo cả tháng 86%'), findsOneWidget);
     expect(find.text('31.030.000'), findsOneWidget);
     expect(find.text('3 khoản đến 30/11'), findsOneWidget);
     expect(find.text('Học phí còn 5 ngày'), findsOneWidget);

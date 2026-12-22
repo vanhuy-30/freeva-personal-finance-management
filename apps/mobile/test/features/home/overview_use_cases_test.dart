@@ -7,8 +7,6 @@ import 'package:mobile/features/auth/domain/auth_repository.dart';
 import 'package:mobile/features/budgets/domain/budget.dart';
 import 'package:mobile/features/budgets/domain/budget_use_cases.dart';
 import 'package:mobile/features/categories/domain/category_repository.dart';
-import 'package:mobile/features/calendar/domain/calendar_month.dart';
-import 'package:mobile/features/calendar/domain/calendar_use_cases.dart';
 import 'package:mobile/features/categories/domain/finance_category.dart';
 import 'package:mobile/features/investments/domain/investment.dart';
 import 'package:mobile/features/investments/domain/investment_use_cases.dart';
@@ -54,7 +52,6 @@ void main() {
       glance.netWorth,
       glance.investments,
       glance.loans,
-      glance.calendar,
     );
   });
 
@@ -65,11 +62,9 @@ void main() {
       currency: 'VND',
     )).getOrElse(() => throw StateError('load'));
     expect(glance.trendCurrency, 'VND');
-    expect(glance.months, ['2026-10']);
     expect(data.netWorthTrend?.currency, 'VND');
     expect(data.investments, isNotNull);
     expect(data.loans, isEmpty);
-    expect(data.calendar, hasLength(1));
 
     glance.fail = true;
     final partial = (await cases.load(
@@ -79,7 +74,6 @@ void main() {
     expect(partial.netWorthTrend, isNull);
     expect(partial.investments, isNull);
     expect(partial.loans, isNull);
-    expect(partial.calendar, isNull);
     expect(partial.wallets, isNotEmpty);
   });
 
@@ -307,15 +301,13 @@ class _Budgets implements BudgetUseCases {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-/// Net worth trend, investments, loans and calendar for the PA 3 tiles.
+/// Net worth trend, investments and loans for the PA 3 tiles.
 class _Glance {
   bool fail = false;
   String? trendCurrency;
-  final months = <String>[];
   late final netWorth = _NetWorth(this);
   late final investments = _Investments(this);
   late final loans = _Loans(this);
-  late final calendar = _Calendar(this);
 
   Either<AuthFailure, T> result<T>(T value) =>
       fail ? left(const AuthFailure(AuthError.network)) : right(value);
@@ -359,17 +351,4 @@ class _Loans implements LoanUseCases {
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-class _Calendar implements CalendarUseCases {
-  _Calendar(this.glance);
-  final _Glance glance;
-
-  @override
-  Future<Either<AuthFailure, CalendarMonth>> month(String month) async {
-    glance.months.add(month);
-    return glance.result(
-      CalendarMonth(month: month, timezone: 'UTC', today: '', days: const []),
-    );
-  }
 }

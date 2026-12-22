@@ -11179,8 +11179,74 @@ abstract class S {
   /// No description provided for @homeMonthPerDay.
   ///
   /// In en, this message translates to:
-  /// **'{amount}/day'**
+  /// **'Spend under {amount}/day'**
   String homeMonthPerDay(String amount);
+
+  /// No description provided for @paceShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough money'**
+  String get paceShort;
+
+  /// No description provided for @paceOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Over budget'**
+  String get paceOver;
+
+  /// No description provided for @paceLikelyOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Likely over'**
+  String get paceLikelyOver;
+
+  /// No description provided for @paceFast.
+  ///
+  /// In en, this message translates to:
+  /// **'A bit fast'**
+  String get paceFast;
+
+  /// No description provided for @paceOnTrack.
+  ///
+  /// In en, this message translates to:
+  /// **'On track'**
+  String get paceOnTrack;
+
+  /// No description provided for @paceForecastShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Month forecast {percent}%'**
+  String paceForecastShare(String percent);
+
+  /// No description provided for @paceForecastOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Forecast {percent}% over'**
+  String paceForecastOver(String percent);
+
+  /// No description provided for @paceForecastOverTop.
+  ///
+  /// In en, this message translates to:
+  /// **'Forecast {percent}% over, mostly {category}'**
+  String paceForecastOverTop(String percent, String category);
+
+  /// No description provided for @paceShortfallLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} short for what is due'**
+  String paceShortfallLine(String amount);
+
+  /// No description provided for @paceForecastUnder.
+  ///
+  /// In en, this message translates to:
+  /// **'Month forecast {amount}, {gap} under budget'**
+  String paceForecastUnder(String amount, String gap);
+
+  /// No description provided for @paceForecastAbove.
+  ///
+  /// In en, this message translates to:
+  /// **'Month forecast {amount}, {gap} over budget'**
+  String paceForecastAbove(String amount, String gap);
 
   /// No description provided for @homeMonthUsed.
   ///

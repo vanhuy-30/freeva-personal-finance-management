@@ -16,7 +16,7 @@ import '../../../../core/widgets/progress_bar.dart';
 import '../../../../core/widgets/settings_group.dart';
 import '../../../../core/widgets/skeleton.dart';
 import '../../../budgets/domain/budget.dart';
-import '../../../budgets/presentation/widgets/budget_progress_card.dart';
+import '../../../budgets/presentation/widgets/pace_labels.dart';
 import '../../../reports/domain/report_breakdown.dart';
 import '../../domain/overview.dart';
 import '../../domain/overview_summary.dart';
@@ -97,18 +97,9 @@ class _MonthSpendingPageState extends State<MonthSpendingPage> {
     String money(BigInt v) => formatMoneyText(v, digits, locale);
     final spent = monthFlow(data.month, main).expense;
     final period = data.month.period;
-    final from = DateTime.parse(period.from);
-    final to = DateTime.parse(period.to);
-    final today = DateTime(
-      data.loadedAt.year,
-      data.loadedAt.month,
-      data.loadedAt.day,
-    );
-    final total = to.difference(from).inDays + 1;
-    final passed = (today.difference(from).inDays + 1).clamp(1, total);
-    final daysLeft = total - passed + 1;
     final found = data.budget;
     final budget = found != null && found.currencyCode == main ? found : null;
+    final pace = data.pace?.currencyCode == main ? data.pace : null;
     final breakdown = reportBreakdown(
       data.month,
       main,
@@ -118,10 +109,9 @@ class _MonthSpendingPageState extends State<MonthSpendingPage> {
     const gap = SizedBox(height: FreevaSpace.s4);
     return [
       _SummaryCard(
-        spent: spent,
+        spent: budget == null || pace == null ? spent : pace.spentMinor,
         budget: budget,
-        daysLeft: daysLeft,
-        elapsed: passed / total,
+        pace: pace,
         currency: main,
         digits: digits,
       ),
@@ -189,16 +179,14 @@ class _SummaryCard extends StatelessWidget {
   const _SummaryCard({
     required this.spent,
     required this.budget,
-    required this.daysLeft,
-    required this.elapsed,
+    required this.pace,
     required this.currency,
     required this.digits,
   });
 
   final BigInt spent;
   final BudgetSummary? budget;
-  final int daysLeft;
-  final double elapsed;
+  final Pace? pace;
   final String currency;
   final int digits;
 
@@ -210,7 +198,11 @@ class _SummaryCard extends StatelessWidget {
     final symbol = MoneyDisplay.symbolFor(currency);
     String money(BigInt v) => '${formatMoneyText(v, digits, locale)} $symbol';
     final b = budget;
-    final remaining = b?.remainingMinor;
+    final p = pace;
+    final label = p?.label;
+    final remaining = p?.remainingMinor ?? b?.remainingMinor;
+    final perDay = p?.perDayMinor;
+    final daysLeft = p?.daysLeft;
     final over = remaining != null && remaining < BigInt.zero;
     Widget stat(String label, String value, {Color? color}) => Expanded(
       child: Column(
@@ -254,11 +246,11 @@ class _SummaryCard extends StatelessWidget {
                   ),
                 ),
               ),
-              if (b != null)
+              if (label != null)
                 GlanceTag(
-                  text: budgetStatusLabel(s, b.status),
-                  bg: _tagBg(context, b.status),
-                  fg: budgetStatusColor(context, b.status),
+                  text: paceLabelText(s, label),
+                  bg: paceColors(context, label).$1,
+                  fg: paceColors(context, label).$2,
                 ),
             ],
           ),
@@ -279,12 +271,14 @@ class _SummaryCard extends StatelessWidget {
             const SizedBox(height: FreevaSpace.s3),
             FreevaProgressBar(
               value: b.ratio,
-              color: budgetStatusColor(context, b.status),
+              color: label == null
+                  ? c.roleProgress
+                  : paceColors(context, label).$2,
             ),
             const SizedBox(height: FreevaSpace.s2),
             Text(
-              '${s.spendingOfBudget('${(b.percentBps / 100).round()}')} · '
-              '${s.budgetHomeLine(money(b.spentMinor), money(b.limitMinor))}',
+              '${s.spendingOfBudget('${((p?.usedBps ?? b.percentBps) / 100).round()}')} · '
+              '${s.budgetHomeLine(money(spent), money(b.limitMinor))}',
               style: FreevaTypography.label.copyWith(
                 fontWeight: FontWeight.w400,
                 color: c.textSecondary,
@@ -299,26 +293,33 @@ class _SummaryCard extends StatelessWidget {
                   money(remaining!.abs()),
                   color: over ? c.statusDanger : null,
                 ),
-                if (!over && daysLeft > 0)
-                  stat(
-                    s.spendingPerDay,
-                    money(remaining ~/ BigInt.from(daysLeft)),
-                  ),
-                stat(s.spendingDaysLeft, '$daysLeft'),
+                if (perDay != null) stat(s.spendingPerDay, money(perDay)),
+                if (daysLeft != null) stat(s.spendingDaysLeft, '$daysLeft'),
               ],
             ),
+            if (p != null && label != null) ...[
+              const SizedBox(height: FreevaSpace.s3),
+              Text(
+                p.forecastMinor > b.limitMinor
+                    ? s.paceForecastAbove(
+                        money(p.forecastMinor),
+                        money(p.forecastMinor - b.limitMinor),
+                      )
+                    : s.paceForecastUnder(
+                        money(p.forecastMinor),
+                        money(b.limitMinor - p.forecastMinor),
+                      ),
+                style: FreevaTypography.label.copyWith(
+                  fontWeight: FontWeight.w400,
+                  color: c.textSecondary,
+                ),
+              ),
+            ],
           ],
         ],
       ),
     );
   }
-
-  static Color _tagBg(BuildContext context, BudgetStatus status) =>
-      switch (status) {
-        BudgetStatus.healthy => context.colors.statusSuccessBg,
-        BudgetStatus.warning => context.colors.statusWarningBg,
-        _ => context.colors.statusDangerBg,
-      };
 }
 
 class _CategoryRow extends StatelessWidget {

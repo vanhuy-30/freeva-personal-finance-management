@@ -6716,7 +6716,52 @@ class SEn extends S {
 
   @override
   String homeMonthPerDay(String amount) {
-    return '$amount/day';
+    return 'Spend under $amount/day';
+  }
+
+  @override
+  String get paceShort => 'Not enough money';
+
+  @override
+  String get paceOver => 'Over budget';
+
+  @override
+  String get paceLikelyOver => 'Likely over';
+
+  @override
+  String get paceFast => 'A bit fast';
+
+  @override
+  String get paceOnTrack => 'On track';
+
+  @override
+  String paceForecastShare(String percent) {
+    return 'Month forecast $percent%';
+  }
+
+  @override
+  String paceForecastOver(String percent) {
+    return 'Forecast $percent% over';
+  }
+
+  @override
+  String paceForecastOverTop(String percent, String category) {
+    return 'Forecast $percent% over, mostly $category';
+  }
+
+  @override
+  String paceShortfallLine(String amount) {
+    return '$amount short for what is due';
+  }
+
+  @override
+  String paceForecastUnder(String amount, String gap) {
+    return 'Month forecast $amount, $gap under budget';
+  }
+
+  @override
+  String paceForecastAbove(String amount, String gap) {
+    return 'Month forecast $amount, $gap over budget';
   }
 
   @override

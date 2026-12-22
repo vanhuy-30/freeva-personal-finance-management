@@ -62,6 +62,7 @@ void main() {
         data: overview(
           flow: month(from: '2026-11-01', to: '2026-11-30', rows: _rows()),
           budget: budgetOf(15000000, 9320000),
+          pace: paceOf(spent: 9320000, forecast: 14400000, perDay: 284000),
           loadedAt: DateTime(2026, 11, 10, 9),
         ),
       ),
@@ -69,7 +70,13 @@ void main() {
     expect(find.text('Chi tiêu tháng 11'), findsOneWidget);
     expect(find.text('Đã chi'), findsOneWidget);
     expect(find.text('Còn lại'), findsOneWidget);
-    expect(find.text('Mỗi ngày'), findsOneWidget);
+    expect(find.text('Nên chi/ngày'), findsOneWidget);
+    expect(find.text('284.000 ₫'), findsOneWidget);
+    expect(find.text('Đúng nhịp'), findsOneWidget);
+    expect(
+      find.text('Dự báo cả tháng 14.400.000 ₫, còn dưới ngân sách 600.000 ₫'),
+      findsOneWidget,
+    );
     expect(find.text('Ngày còn lại'), findsOneWidget);
     expect(find.text('THEO DANH MỤC'), findsOneWidget);
     expect(find.textContaining('% ngân sách'), findsWidgets);

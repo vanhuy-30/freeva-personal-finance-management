@@ -7,7 +7,7 @@ import '../../../../core/theme/theme_context.dart';
 import '../../../../core/theme/tokens.g.dart';
 import '../../../../core/widgets/money_display.dart';
 import '../../../budgets/domain/budget.dart';
-import '../../../budgets/presentation/widgets/budget_progress_card.dart';
+import '../../../budgets/presentation/widgets/pace_labels.dart';
 import 'glance_painters.dart';
 import 'glance_tile.dart';
 
@@ -24,6 +24,7 @@ class MonthTile extends StatelessWidget {
     required this.periodFrom,
     required this.periodTo,
     this.budget,
+    this.pace,
     super.key,
   });
 
@@ -38,6 +39,9 @@ class MonthTile extends StatelessWidget {
   final DateTime periodTo;
   final BudgetSummary? budget;
 
+  /// The server's verdict on this month; the tile works nothing out itself.
+  final Pace? pace;
+
   @override
   Widget build(BuildContext context) {
     final s = S.of(context);
@@ -45,17 +49,23 @@ class MonthTile extends StatelessWidget {
     final locale = Localizations.localeOf(context).toString();
     String money(BigInt v) => formatMoneyText(v, digits, locale);
     final b = budget;
+    final p = pace;
     final total = periodTo.difference(periodFrom).inDays + 1;
     final passed = today.difference(periodFrom).inDays + 1;
-    // Today counts: what is left can still be spent today (owner, 12/12).
-    final daysLeft = total - passed + 1;
-    final remaining = b?.remainingMinor;
+    final label = p?.label;
+    final remaining = p?.remainingMinor ?? b?.remainingMinor;
     final over = remaining != null && remaining < BigInt.zero;
-    final percent = b == null ? null : (b.percentBps / 100).round();
+    final usedBps = p?.usedBps ?? b?.percentBps;
+    final percent = b == null || usedBps == null
+        ? null
+        : (usedBps / 100).round();
     final title = b == null
         ? s.homeExpenseMonth(monthLabel)
         : s.homeMonthSpent(monthLabel);
-    final big = b == null ? spentMinor : b.spentMinor;
+    final big = b == null ? spentMinor : p?.spentMinor ?? b.spentMinor;
+    final perDay = p?.perDayMinor;
+    final shortfall = p?.shortfallMinor;
+    final forecast = p == null ? null : paceForecastLine(s, p);
     final note = glanceNote(context);
     return GlanceTile(
       minHeight: 0,
@@ -69,9 +79,9 @@ class MonthTile extends StatelessWidget {
             size: context.isCompactScreen ? 72 : 88,
             stroke: context.isCompactScreen ? 8 : 9,
             value: b?.ratio ?? 0,
-            color: b == null
+            color: b == null || label == null
                 ? c.roleProgress
-                : budgetStatusColor(context, b.status),
+                : paceColors(context, label).$2,
             track: c.bgTrack,
             marker: b == null ? null : (passed / total).clamp(0, 1).toDouble(),
             markerColor: c.textPrimary,
@@ -118,11 +128,11 @@ class MonthTile extends StatelessWidget {
                           color: c.textSecondary,
                         ),
                       ),
-                      if (b != null)
+                      if (label != null)
                         GlanceTag(
-                          text: budgetStatusLabel(s, b.status),
-                          bg: _tagBg(context, b.status),
-                          fg: _tagFg(context, b.status),
+                          text: paceLabelText(s, label),
+                          bg: paceColors(context, label).$1,
+                          fg: paceColors(context, label).$2,
                         ),
                     ],
                   ),
@@ -152,7 +162,7 @@ class MonthTile extends StatelessWidget {
                       color: c.textLink,
                     ),
                   )
-                else ...[
+                else
                   Text(
                     over
                         ? s.homeMonthOverLine(money(remaining.abs()))
@@ -162,15 +172,15 @@ class MonthTile extends StatelessWidget {
                       color: over ? c.statusDanger : c.textPrimary,
                     ),
                   ),
-                  if (!over && daysLeft > 0) ...[
-                    const SizedBox(height: FreevaSpace.s1),
-                    Text(
-                      s.homeMonthPerDay(
-                        money(remaining ~/ BigInt.from(daysLeft)),
-                      ),
-                      style: note,
-                    ),
-                  ],
+                for (final (line, color) in [
+                  if (shortfall != null)
+                    (s.paceShortfallLine(money(shortfall)), c.statusDanger)
+                  else if (b != null && perDay != null && perDay > BigInt.zero)
+                    (s.homeMonthPerDay(money(perDay)), null),
+                  if (b != null && forecast != null) (forecast, null),
+                ]) ...[
+                  const SizedBox(height: FreevaSpace.s1),
+                  Text(line, style: note.copyWith(color: color)),
                 ],
               ],
             ),
@@ -179,18 +189,4 @@ class MonthTile extends StatelessWidget {
       ),
     );
   }
-
-  static Color _tagBg(BuildContext context, BudgetStatus status) =>
-      switch (status) {
-        BudgetStatus.healthy => context.colors.statusSuccessBg,
-        BudgetStatus.warning => context.colors.statusWarningBg,
-        _ => context.colors.statusDangerBg,
-      };
-
-  static Color _tagFg(BuildContext context, BudgetStatus status) =>
-      switch (status) {
-        BudgetStatus.healthy => context.colors.statusSuccess,
-        BudgetStatus.warning => context.colors.statusWarning,
-        _ => context.colors.statusDanger,
-      };
 }

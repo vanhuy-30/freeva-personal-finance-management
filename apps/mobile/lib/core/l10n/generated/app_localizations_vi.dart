@@ -6579,7 +6579,52 @@ class SVi extends S {
 
   @override
   String homeMonthPerDay(String amount) {
-    return '$amount/ngày';
+    return 'Nên chi dưới $amount/ngày';
+  }
+
+  @override
+  String get paceShort => 'Thiếu tiền';
+
+  @override
+  String get paceOver => 'Đã vượt';
+
+  @override
+  String get paceLikelyOver => 'Dễ vượt';
+
+  @override
+  String get paceFast => 'Hơi nhanh';
+
+  @override
+  String get paceOnTrack => 'Đúng nhịp';
+
+  @override
+  String paceForecastShare(String percent) {
+    return 'Dự báo cả tháng $percent%';
+  }
+
+  @override
+  String paceForecastOver(String percent) {
+    return 'Dự báo vượt $percent%';
+  }
+
+  @override
+  String paceForecastOverTop(String percent, String category) {
+    return 'Dự báo vượt $percent%, chủ yếu $category';
+  }
+
+  @override
+  String paceShortfallLine(String amount) {
+    return 'Thiếu $amount cho khoản sắp đến';
+  }
+
+  @override
+  String paceForecastUnder(String amount, String gap) {
+    return 'Dự báo cả tháng $amount, còn dưới ngân sách $gap';
+  }
+
+  @override
+  String paceForecastAbove(String amount, String gap) {
+    return 'Dự báo cả tháng $amount, vượt ngân sách $gap';
   }
 
   @override
@@ -6606,7 +6651,7 @@ class SVi extends S {
   String get spendingOverBy => 'Vượt';
 
   @override
-  String get spendingPerDay => 'Mỗi ngày';
+  String get spendingPerDay => 'Nên chi/ngày';
 
   @override
   String get spendingDaysLeft => 'Ngày còn lại';

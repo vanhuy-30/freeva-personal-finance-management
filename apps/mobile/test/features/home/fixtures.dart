@@ -1,5 +1,4 @@
 import 'package:mobile/features/budgets/domain/budget.dart';
-import 'package:mobile/features/calendar/domain/calendar_month.dart';
 import 'package:mobile/features/investments/domain/investment.dart';
 import 'package:mobile/features/loans/domain/loan.dart';
 import 'package:mobile/features/net_worth/domain/net_worth_history.dart';
@@ -206,7 +205,7 @@ OverviewData overview({
   NetWorthSeries? trend,
   InvestmentSummary? investments,
   List<Loan>? loans,
-  List<CalendarMonth>? calendar,
+  Pace? pace,
   DateTime? loadedAt,
 }) => OverviewData(
   netWorth: NetWorthReport(items: net ?? [worth('VND', 48250000)]),
@@ -218,7 +217,7 @@ OverviewData overview({
   netWorthTrend: trend,
   investments: investments,
   loans: loans,
-  calendar: calendar,
+  pace: pace,
   wallets:
       wallets ??
       [
@@ -380,33 +379,66 @@ OverviewData pa3Overview() {
         nextDueDate: '2026-11-25',
       ),
     ],
-    calendar: [
-      CalendarMonth(
-        month: '2026-11',
-        timezone: 'Asia/Ho_Chi_Minh',
-        today: '2026-11-10',
-        days: [
-          CalendarDay(
-            date: '2026-11-15',
-            transactions: const [],
-            recurring: const [],
-            bills: [
-              CalendarBillItem(
-                id: 'tuition',
-                name: 'Học phí',
-                dueOn: '2026-11-15',
-                amountMinor: b(6230000),
-                amountKind: 'fixed',
-                currencyCode: 'VND',
-                paid: false,
-                overdue: false,
-              ),
-            ],
-          ),
-        ],
-      ),
-    ],
+    pace: paceOf(),
     rows: recent(salary: 'Lương tháng 11'),
     loadedAt: DateTime(2026, 11, 10, 9, 30),
   );
 }
+
+/// The pace of board BHome: 15 tr budget, 5,4 tr spent on 10/11, 20 days to go.
+Pace paceOf({
+  int limit = 15000000,
+  int spent = 5400000,
+  PaceLabel? label = PaceLabel.onTrack,
+  int forecast = 12900000,
+  int perDay = 480000,
+  int? shortfall,
+  String? top,
+  List<PaceDue>? dues,
+}) => Pace(
+  currencyCode: 'VND',
+  periodTo: DateTime(2026, 11, 30),
+  label: label,
+  daysLeft: 20,
+  limitMinor: b(limit),
+  spentMinor: b(spent),
+  remainingMinor: b(limit - spent),
+  usedBps: spent * 10000 ~/ limit,
+  forecastMinor: b(forecast),
+  forecastBps: forecast * 10000 ~/ limit,
+  overPercent: forecast > limit
+      ? ((forecast - limit) * 100 / limit).round()
+      : null,
+  topCategoryName: top,
+  dailyRegularMinor: b(330000),
+  upcomingMinor: (dues ?? pa3Dues()).fold(
+    BigInt.zero,
+    (sum, due) => sum + due.amountMinor,
+  ),
+  upcomingCountedMinor: BigInt.zero,
+  incomeAheadMinor: BigInt.zero,
+  perDayMinor: b(perDay),
+  shortfallMinor: shortfall == null ? null : b(shortfall),
+  dues: dues ?? pa3Dues(),
+);
+
+List<PaceDue> pa3Dues() => [
+  PaceDue(
+    dueOn: DateTime(2026, 11, 15),
+    amountMinor: b(6230000),
+    kind: PaceDueKind.bill,
+    name: 'Học phí',
+  ),
+  PaceDue(
+    dueOn: DateTime(2026, 11, 25),
+    amountMinor: b(15600000),
+    kind: PaceDueKind.card,
+    name: 'Thẻ chính',
+  ),
+  PaceDue(
+    dueOn: DateTime(2026, 11, 25),
+    amountMinor: b(9200000),
+    kind: PaceDueKind.loan,
+    name: 'Vay mua nhà',
+  ),
+];
