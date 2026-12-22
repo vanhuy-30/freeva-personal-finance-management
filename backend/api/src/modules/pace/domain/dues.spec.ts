@@ -1,0 +1,55 @@
+import { buildDues, type CardRow, type DueInput, type RuleRow } from './dues';
+
+const rule = (patch: Partial<RuleRow> = {}): RuleRow => ({
+  id: 'r', type: 'expense', mode: 'remind', name: 'Điện', amountMinor: -100n, unit: 'month', interval: 1,
+  startDate: '2026-11-05', endDate: null, nextExecutionDate: '2026-11-15', onCreditAccount: false, countsTowardBudget: true, ...patch,
+});
+const card = (patch: Partial<CardRow> = {}): CardRow => ({
+  name: 'Thẻ chính', paymentDueDay: 25, debtMinor: 10_400n, statementRemainingMinor: null, plans: [], ...patch,
+});
+const plan = (firstDueOn: string) => ({ totalMinor: 3000n, installmentMinor: 500n, installmentCount: 6, firstDueOn });
+const input = (patch: Partial<DueInput> = {}): DueInput => ({ today: '2026-11-10', to: '2026-11-30', rules: [], loans: [], cards: [], ...patch });
+
+describe('buildDues', () => {
+  it('keeps an overdue bill with its date and lists every weekly occurrence', () => {
+    const { dues } = buildDues(input({ rules: [rule({ nextExecutionDate: '2026-11-01', unit: 'week' })] }));
+    expect(dues.map(d => d.date)).toEqual(['2026-11-01', '2026-11-08', '2026-11-15', '2026-11-22', '2026-11-29']);
+    expect(dues[0]).toMatchObject({ amountMinor: 100n, kind: 'bill', cash: true, counts: true });
+  });
+
+  it('counts a recurring card expense in the forecast but not as cash', () => {
+    const { dues } = buildDues(input({ rules: [rule({ mode: 'auto', onCreditAccount: true })] }));
+    expect(dues).toMatchObject([{ kind: 'recurring', cash: false, counts: true }]);
+  });
+
+  it('lists income apart and leaves transfers out', () => {
+    const result = buildDues(input({ rules: [
+      rule({ mode: 'auto', type: 'income', amountMinor: 900n }), rule({ mode: 'auto', type: 'transfer' }),
+    ] }));
+    expect(result).toEqual({ dues: [], incomes: [{ date: '2026-11-15', amountMinor: 900n }] });
+  });
+
+  it('takes one loan instalment due by the end of the period, never more than what is left', () => {
+    const loan = { name: 'Vay', installmentMinor: 6500n, outstandingMinor: 5000n, nextDueDate: '2026-11-25' };
+    expect(buildDues(input({ loans: [loan, { ...loan, nextDueDate: '2026-12-25' }] })).dues)
+      .toEqual([{ date: '2026-11-25', amountMinor: 5000n, kind: 'loan', name: 'Vay', ruleId: null, counts: false, cash: true }]);
+  });
+
+  it('asks the card only for this period: later instalments stay out, this one is inside the debt', () => {
+    // Periods of 500 from 25/11: four are after the November due day, so 10 400 - 2 000.
+    const { dues } = buildDues(input({ cards: [card({ plans: [{ ...plan('2026-10-25'), installmentCount: 6 }] })] }));
+    expect(dues).toMatchObject([{ date: '2026-11-25', amountMinor: 8400n, kind: 'card', counts: false, cash: true }]);
+  });
+
+  it('after the due day only an unpaid statement is still owed, today', () => {
+    expect(buildDues(input({ cards: [card({ paymentDueDay: 5 })] })).dues).toEqual([]);
+    expect(buildDues(input({ cards: [card({ paymentDueDay: 5, statementRemainingMinor: 700n })] })).dues)
+      .toMatchObject([{ date: '2026-11-10', amountMinor: 700n }]);
+    expect(buildDues(input({ cards: [card({ debtMinor: 0n })] })).dues).toEqual([]);
+  });
+
+  it('clamps day 31 to the end of a 30-day month inside a period starting on the 25th', () => {
+    const { dues } = buildDues(input({ today: '2026-11-26', to: '2026-12-24', cards: [card({ paymentDueDay: 31 })] }));
+    expect(dues).toMatchObject([{ date: '2026-11-30' }]);
+  });
+});
