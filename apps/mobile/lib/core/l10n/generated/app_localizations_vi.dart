@@ -6530,18 +6530,47 @@ class SVi extends S {
   String get homeDebtsNone => 'Chưa có khoản nợ';
 
   @override
-  String homeMonthLeft(String month) {
-    return 'Tháng $month còn';
+  String get homeAssetsBreakdownHint => 'Xem chi tiết';
+
+  @override
+  String get homeAssetsPartsTitle => 'Có gồm';
+
+  @override
+  String get homeDebtsPartsTitle => 'Nợ gồm';
+
+  @override
+  String get homePartLent => 'Tiền cho mượn';
+
+  @override
+  String get homePartCards => 'Thẻ tín dụng';
+
+  @override
+  String get homePartLoans => 'Khoản vay';
+
+  @override
+  String get homePartBorrowed => 'Tiền đang mượn';
+
+  @override
+  String get homePartsTotal => 'Tổng';
+
+  @override
+  String homeMonthSpent(String month) {
+    return 'Đã chi tháng $month';
   }
 
   @override
-  String homeMonthOver(String month) {
-    return 'Tháng $month vượt';
+  String homeMonthLeftLine(String amount) {
+    return 'Còn lại $amount';
+  }
+
+  @override
+  String homeMonthOverLine(String amount) {
+    return 'Vượt $amount';
   }
 
   @override
   String homeMonthPerDay(String amount) {
-    return 'Khoảng $amount mỗi ngày';
+    return '$amount/ngày';
   }
 
   @override
@@ -6549,6 +6578,62 @@ class SVi extends S {
 
   @override
   String get homeMonthSetBudget => 'Đặt ngân sách';
+
+  @override
+  String get homeMonthSeeCategories => 'Xem theo danh mục';
+
+  @override
+  String spendingTitle(String month) {
+    return 'Chi tiêu tháng $month';
+  }
+
+  @override
+  String get spendingSpent => 'Đã chi';
+
+  @override
+  String get spendingLeft => 'Còn lại';
+
+  @override
+  String get spendingOverBy => 'Vượt';
+
+  @override
+  String get spendingPerDay => 'Mỗi ngày';
+
+  @override
+  String get spendingDaysLeft => 'Ngày còn lại';
+
+  @override
+  String spendingOfBudget(String percent) {
+    return '$percent% ngân sách';
+  }
+
+  @override
+  String spendingOfTotal(String percent) {
+    return '$percent% chi tiêu';
+  }
+
+  @override
+  String get spendingByCategory => 'Theo danh mục';
+
+  @override
+  String get spendingOpenBudget => 'Ngân sách tháng này';
+
+  @override
+  String get spendingNoBudgetTitle => 'Chưa có ngân sách tháng này';
+
+  @override
+  String get spendingNoBudgetBody => 'Đặt ngân sách để kiểm soát chi tiêu.';
+
+  @override
+  String get spendingMakeBudget => 'Lập ngân sách';
+
+  @override
+  String get spendingEmpty => 'Tháng này chưa có khoản chi nào';
+
+  @override
+  String spendingTransactions(int count) {
+    return '$count giao dịch';
+  }
 
   @override
   String get homeUpcomingTitle => 'Sắp phải trả';

@@ -170,7 +170,11 @@ describe('BE-P4-E02 net worth history HTTP + PostgreSQL', () => {
 
   it('the latest point is the live net worth', async () => {
     await story();
-    const live = (await request('GET', '/reports/net-worth')).body.items;
+    const report = (await request('GET', '/reports/net-worth')).body.items;
+    expect(report[0].parts).toEqual({
+      walletsMinor: '76000000', lentMinor: '3000000', investmentsMinor: '48000000', cardsMinor: '-5000000', loansMinor: '0', borrowedMinor: '0',
+    });
+    const live = report.map(({ parts: _parts, ...item }: Item & { parts?: unknown }) => item);
     for (const window of ['7d', '30d', '3m', '1y', 'all']) {
       const points = (await history(`window=${window}`)).points;
       expect(points.at(-1)!.items).toEqual(live);

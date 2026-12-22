@@ -5,6 +5,7 @@ import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/money/money_text.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/theme/tokens.g.dart';
+import '../../../../core/widgets/money_display.dart';
 import '../../../budgets/domain/budget.dart';
 import '../../../budgets/presentation/widgets/budget_progress_card.dart';
 import 'glance_painters.dart';
@@ -17,6 +18,7 @@ class MonthTile extends StatelessWidget {
   const MonthTile({
     required this.monthLabel,
     required this.spentMinor,
+    required this.currency,
     required this.digits,
     required this.today,
     required this.periodFrom,
@@ -29,6 +31,7 @@ class MonthTile extends StatelessWidget {
 
   /// This month's spending in the main currency.
   final BigInt spentMinor;
+  final String currency;
   final int digits;
   final DateTime today;
   final DateTime periodFrom;
@@ -51,16 +54,14 @@ class MonthTile extends StatelessWidget {
     final percent = b == null ? null : (b.percentBps / 100).round();
     final title = b == null
         ? s.homeExpenseMonth(monthLabel)
-        : over
-        ? s.homeMonthOver(monthLabel)
-        : s.homeMonthLeft(monthLabel);
-    final big = b == null ? spentMinor : remaining!.abs();
+        : s.homeMonthSpent(monthLabel);
+    final big = b == null ? spentMinor : b.spentMinor;
     final note = glanceNote(context);
     return GlanceTile(
       minHeight: 0,
       padding: const EdgeInsets.all(FreevaSpace.s4),
       semanticsLabel: '$title ${money(big)}',
-      onTap: () => context.push('/budgets'),
+      onTap: () => context.push('/spending'),
       child: Row(
         children: [
           // 72 on 320 pt screens so the text column keeps its tag.
@@ -130,37 +131,46 @@ class MonthTile extends StatelessWidget {
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: AlignmentDirectional.centerStart,
-                  child: Text(
-                    money(big),
+                  child: MoneyDisplay(
+                    minor: big,
+                    currency: currency,
+                    minorDigits: digits,
                     style: FreevaTypography.headline.copyWith(
                       letterSpacing: -0.5,
-                      color: over ? c.statusDanger : c.textPrimary,
+                      color: c.textPrimary,
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
+                    semanticsLabel: '$title ${money(big)}',
                   ),
                 ),
                 const SizedBox(height: FreevaSpace.s1),
                 if (b == null)
                   Text(
-                    s.homeMonthSetBudget,
+                    s.homeMonthSeeCategories,
                     style: note.copyWith(
                       fontWeight: FontWeight.w600,
                       color: c.textLink,
                     ),
                   )
                 else ...[
-                  if (!over && daysLeft > 0)
+                  Text(
+                    over
+                        ? s.homeMonthOverLine(money(remaining.abs()))
+                        : s.homeMonthLeftLine(money(remaining!)),
+                    style: note.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: over ? c.statusDanger : c.textPrimary,
+                    ),
+                  ),
+                  if (!over && daysLeft > 0) ...[
+                    const SizedBox(height: FreevaSpace.s1),
                     Text(
                       s.homeMonthPerDay(
-                        money(remaining! ~/ BigInt.from(daysLeft)),
+                        money(remaining ~/ BigInt.from(daysLeft)),
                       ),
                       style: note,
                     ),
-                  const SizedBox(height: FreevaSpace.s1),
-                  Text(
-                    s.budgetHomeLine(money(b.spentMinor), money(b.limitMinor)),
-                    style: note,
-                  ),
+                  ],
                 ],
               ],
             ),

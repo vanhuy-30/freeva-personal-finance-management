@@ -9,6 +9,7 @@ import '../../features/consent/presentation/pages/privacy_page.dart';
 import '../../features/consent/presentation/widgets/consent_gate.dart';
 import '../../features/categories/presentation/pages/hidden_categories_page.dart';
 import '../../features/home/presentation/pages/home_page.dart';
+import '../../features/home/presentation/pages/month_spending_page.dart';
 import '../../features/home/presentation/pages/notifications_page.dart';
 import '../../features/insights/presentation/pages/insights_page.dart';
 import '../../features/spend_forecast/presentation/pages/spend_forecast_page.dart';
@@ -450,6 +451,10 @@ GoRouter _createAppRouter(Listenable refresh, AppLogger logger) {
       GoRoute(
         path: '/me/tags',
         builder: (context, state) => const AuthGate(child: TagPage()),
+      ),
+      GoRoute(
+        path: '/spending',
+        builder: (context, state) => const AuthGate(child: MonthSpendingPage()),
       ),
       GoRoute(
         path: '/budgets',

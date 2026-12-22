@@ -199,18 +199,42 @@ class CashflowReport {
   );
 }
 
+/// What "Có" and "Nợ" are made of. Assets are positive, debts negative; the
+/// first three add up to "Có", the last three to "Nợ".
+class NetWorthParts {
+  const NetWorthParts({
+    required this.walletsMinor,
+    required this.lentMinor,
+    required this.investmentsMinor,
+    required this.cardsMinor,
+    required this.loansMinor,
+    required this.borrowedMinor,
+  });
+
+  final BigInt walletsMinor;
+  final BigInt lentMinor;
+  final BigInt investmentsMinor;
+  final BigInt cardsMinor;
+  final BigInt loansMinor;
+  final BigInt borrowedMinor;
+}
+
 class NetWorthTotal {
   const NetWorthTotal({
     required this.currency,
     required this.assetsMinor,
     required this.liabilitiesMinor,
     required this.netWorthMinor,
+    this.parts,
   });
 
   final String currency;
   final BigInt assetsMinor;
   final BigInt liabilitiesMinor;
   final BigInt netWorthMinor;
+
+  /// Null from older servers.
+  final NetWorthParts? parts;
 }
 
 /// Display-only totals in one currency; see [CashflowConverted].
@@ -221,6 +245,7 @@ class NetWorthConverted {
     required this.liabilitiesMinor,
     required this.netWorthMinor,
     required this.unconverted,
+    this.parts,
   });
 
   final String currency;
@@ -228,6 +253,9 @@ class NetWorthConverted {
   final BigInt liabilitiesMinor;
   final BigInt netWorthMinor;
   final List<UnconvertedCurrency> unconverted;
+
+  /// Null from older servers or when a part did not convert exactly.
+  final NetWorthParts? parts;
 }
 
 class NetWorthReport {

@@ -282,6 +282,14 @@ OverviewData pa3Overview() {
         assetsMinor: b(966009734),
         liabilitiesMinor: b(-262400000),
         netWorthMinor: b(703609734),
+        parts: NetWorthParts(
+          walletsMinor: b(72530000),
+          lentMinor: BigInt.zero,
+          investmentsMinor: b(893479734),
+          cardsMinor: b(-12400000),
+          loansMinor: b(-250000000),
+          borrowedMinor: BigInt.zero,
+        ),
       ),
     ],
     wallets: [

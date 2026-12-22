@@ -6,9 +6,9 @@ import { FxRateService } from '../fx-rates/fx-rate.service';
 import { ReportService } from './report.service';
 import type { ReportRepository } from './domain/report.repository';
 import {
-  buildCashflow, buildMonthReview, buildNetWorth, buildSeries, buildTrend, convertCashflow, convertNetWorth, expenseDeltaBps, previousPeriod, ReportError,
+  buildCashflow, buildMonthReview, buildNetWorth, buildNetWorthParts, buildSeries, convertNetWorthParts, buildTrend, convertCashflow, convertNetWorth, expenseDeltaBps, previousPeriod, ReportError,
   resolvePeriod, savingsRateBps, seriesBuckets, todayInTimeZone, trendBuckets,
-  type CashflowSource, type ReportProfile,
+  type CashflowSource, type NetWorthAggregate, type ReportProfile,
 } from './domain/report';
 
 const profile = (fiscalMonthStartDay = 1, timezone = 'Asia/Ho_Chi_Minh'): ReportProfile => ({ timezone, fiscalMonthStartDay });
@@ -131,6 +131,27 @@ describe('BE-P1-007 report totals', () => {
     expect(report.byAccount).toEqual([{
       accountId: idle, currency: 'VND', incomeMinor: '0', expenseMinor: '0', transferMinor: '0', adjustmentMinor: '0', debtMinor: '0', investmentMinor: '0', refundMinor: '0', netMinor: '0',
     }]);
+  });
+
+  it('splits Có and Nợ into what they are made of, and converts the parts exactly or not at all', () => {
+    const rows: NetWorthAggregate[] = [
+      { currency: 'VND', bucket: 'asset', total: 10_000_000n, part: 'wallets' },
+      { currency: 'VND', bucket: 'asset', total: 2_000_000n, part: 'lent' },
+      { currency: 'VND', bucket: 'asset', total: 5_000_000n, part: 'investments' },
+      { currency: 'VND', bucket: 'liability', total: -1_000_000n, part: 'cards' },
+      { currency: 'VND', bucket: 'liability', total: -3_000_000n, part: 'loans' },
+      { currency: 'USD', bucket: 'asset', total: 10_000n, part: 'wallets' },
+      { currency: 'USD', bucket: 'liability', total: -2_000n, part: 'borrowed' },
+    ];
+    const parts = buildNetWorthParts(rows);
+    expect(parts.get('VND')).toEqual({
+      walletsMinor: '10000000', lentMinor: '2000000', investmentsMinor: '5000000', cardsMinor: '-1000000', loansMinor: '-3000000', borrowedMinor: '0',
+    });
+    const book = { rate: (from: string, to: string) => (from === 'USD' && to === 'VND' ? { rate: '25000', quotedAt: '2026-10-30T02:00:00.000Z' } : null), digits: (code: string) => (code === 'VND' ? 0 : 2) };
+    expect(convertNetWorthParts(parts, [], 'VND', book)).toEqual({
+      walletsMinor: '12500000', lentMinor: '2000000', investmentsMinor: '5000000', cardsMinor: '-1000000', loansMinor: '-3000000', borrowedMinor: '-500000',
+    });
+    expect(convertNetWorthParts(parts, [], 'USD', book)).toBeNull();
   });
 
   it('keeps overdraft in assets and credit overpayment in liabilities', () => {

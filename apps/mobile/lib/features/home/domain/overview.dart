@@ -90,6 +90,7 @@ class CurrencyBalance {
     required this.walletCount,
     BigInt? assetsMinor,
     BigInt? liabilitiesMinor,
+    this.parts,
   }) : _assets = assetsMinor,
        _liabilities = liabilitiesMinor;
 
@@ -100,6 +101,9 @@ class CurrencyBalance {
   final int walletCount;
   final BigInt? _assets;
   final BigInt? _liabilities;
+
+  /// What "Có" and "Nợ" are made of; null when the server did not say.
+  final NetWorthParts? parts;
 
   /// "Có" on the net worth card.
   BigInt get assetsMinor => _assets ?? minor;

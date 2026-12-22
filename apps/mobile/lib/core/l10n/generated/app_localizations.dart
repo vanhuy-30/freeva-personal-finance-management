@@ -11092,22 +11092,76 @@ abstract class S {
   /// **'No debts'**
   String get homeDebtsNone;
 
-  /// No description provided for @homeMonthLeft.
+  /// No description provided for @homeAssetsBreakdownHint.
   ///
   /// In en, this message translates to:
-  /// **'Left in {month}'**
-  String homeMonthLeft(String month);
+  /// **'See breakdown'**
+  String get homeAssetsBreakdownHint;
 
-  /// No description provided for @homeMonthOver.
+  /// No description provided for @homeAssetsPartsTitle.
   ///
   /// In en, this message translates to:
-  /// **'Over in {month}'**
-  String homeMonthOver(String month);
+  /// **'Assets include'**
+  String get homeAssetsPartsTitle;
+
+  /// No description provided for @homeDebtsPartsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Debts include'**
+  String get homeDebtsPartsTitle;
+
+  /// No description provided for @homePartLent.
+  ///
+  /// In en, this message translates to:
+  /// **'Money lent'**
+  String get homePartLent;
+
+  /// No description provided for @homePartCards.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit cards'**
+  String get homePartCards;
+
+  /// No description provided for @homePartLoans.
+  ///
+  /// In en, this message translates to:
+  /// **'Loans'**
+  String get homePartLoans;
+
+  /// No description provided for @homePartBorrowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Money borrowed'**
+  String get homePartBorrowed;
+
+  /// No description provided for @homePartsTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get homePartsTotal;
+
+  /// No description provided for @homeMonthSpent.
+  ///
+  /// In en, this message translates to:
+  /// **'Spent in {month}'**
+  String homeMonthSpent(String month);
+
+  /// No description provided for @homeMonthLeftLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} left'**
+  String homeMonthLeftLine(String amount);
+
+  /// No description provided for @homeMonthOverLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} over'**
+  String homeMonthOverLine(String amount);
 
   /// No description provided for @homeMonthPerDay.
   ///
   /// In en, this message translates to:
-  /// **'About {amount} a day'**
+  /// **'{amount}/day'**
   String homeMonthPerDay(String amount);
 
   /// No description provided for @homeMonthUsed.
@@ -11121,6 +11175,102 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Set a budget'**
   String get homeMonthSetBudget;
+
+  /// No description provided for @homeMonthSeeCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'See by category'**
+  String get homeMonthSeeCategories;
+
+  /// No description provided for @spendingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{month} spending'**
+  String spendingTitle(String month);
+
+  /// No description provided for @spendingSpent.
+  ///
+  /// In en, this message translates to:
+  /// **'Spent'**
+  String get spendingSpent;
+
+  /// No description provided for @spendingLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Left'**
+  String get spendingLeft;
+
+  /// No description provided for @spendingOverBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Over by'**
+  String get spendingOverBy;
+
+  /// No description provided for @spendingPerDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Per day'**
+  String get spendingPerDay;
+
+  /// No description provided for @spendingDaysLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Days left'**
+  String get spendingDaysLeft;
+
+  /// No description provided for @spendingOfBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% of budget'**
+  String spendingOfBudget(String percent);
+
+  /// No description provided for @spendingOfTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% of spending'**
+  String spendingOfTotal(String percent);
+
+  /// No description provided for @spendingByCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'By category'**
+  String get spendingByCategory;
+
+  /// No description provided for @spendingOpenBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'This month\'s budget'**
+  String get spendingOpenBudget;
+
+  /// No description provided for @spendingNoBudgetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No budget this month'**
+  String get spendingNoBudgetTitle;
+
+  /// No description provided for @spendingNoBudgetBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a budget to keep your spending in check.'**
+  String get spendingNoBudgetBody;
+
+  /// No description provided for @spendingMakeBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a budget'**
+  String get spendingMakeBudget;
+
+  /// No description provided for @spendingEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing spent this month yet'**
+  String get spendingEmpty;
+
+  /// No description provided for @spendingTransactions.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 transaction} other{{count} transactions}}'**
+  String spendingTransactions(int count);
 
   /// No description provided for @homeUpcomingTitle.
   ///

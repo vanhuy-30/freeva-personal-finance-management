@@ -6667,18 +6667,47 @@ class SEn extends S {
   String get homeDebtsNone => 'No debts';
 
   @override
-  String homeMonthLeft(String month) {
-    return 'Left in $month';
+  String get homeAssetsBreakdownHint => 'See breakdown';
+
+  @override
+  String get homeAssetsPartsTitle => 'Assets include';
+
+  @override
+  String get homeDebtsPartsTitle => 'Debts include';
+
+  @override
+  String get homePartLent => 'Money lent';
+
+  @override
+  String get homePartCards => 'Credit cards';
+
+  @override
+  String get homePartLoans => 'Loans';
+
+  @override
+  String get homePartBorrowed => 'Money borrowed';
+
+  @override
+  String get homePartsTotal => 'Total';
+
+  @override
+  String homeMonthSpent(String month) {
+    return 'Spent in $month';
   }
 
   @override
-  String homeMonthOver(String month) {
-    return 'Over in $month';
+  String homeMonthLeftLine(String amount) {
+    return '$amount left';
+  }
+
+  @override
+  String homeMonthOverLine(String amount) {
+    return '$amount over';
   }
 
   @override
   String homeMonthPerDay(String amount) {
-    return 'About $amount a day';
+    return '$amount/day';
   }
 
   @override
@@ -6686,6 +6715,69 @@ class SEn extends S {
 
   @override
   String get homeMonthSetBudget => 'Set a budget';
+
+  @override
+  String get homeMonthSeeCategories => 'See by category';
+
+  @override
+  String spendingTitle(String month) {
+    return '$month spending';
+  }
+
+  @override
+  String get spendingSpent => 'Spent';
+
+  @override
+  String get spendingLeft => 'Left';
+
+  @override
+  String get spendingOverBy => 'Over by';
+
+  @override
+  String get spendingPerDay => 'Per day';
+
+  @override
+  String get spendingDaysLeft => 'Days left';
+
+  @override
+  String spendingOfBudget(String percent) {
+    return '$percent% of budget';
+  }
+
+  @override
+  String spendingOfTotal(String percent) {
+    return '$percent% of spending';
+  }
+
+  @override
+  String get spendingByCategory => 'By category';
+
+  @override
+  String get spendingOpenBudget => 'This month\'s budget';
+
+  @override
+  String get spendingNoBudgetTitle => 'No budget this month';
+
+  @override
+  String get spendingNoBudgetBody =>
+      'Set a budget to keep your spending in check.';
+
+  @override
+  String get spendingMakeBudget => 'Set a budget';
+
+  @override
+  String get spendingEmpty => 'Nothing spent this month yet';
+
+  @override
+  String spendingTransactions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count transactions',
+      one: '1 transaction',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get homeUpcomingTitle => 'To pay soon';

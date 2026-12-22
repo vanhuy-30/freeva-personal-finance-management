@@ -14,8 +14,8 @@ class NetWorthSplit extends StatelessWidget {
     required this.balance,
     required this.digits,
     required this.hidden,
-    required this.onOpenAssets,
-    required this.onOpenDebts,
+    required this.onShowAssets,
+    required this.onShowDebts,
     this.investedMinor,
     super.key,
   });
@@ -24,8 +24,8 @@ class NetWorthSplit extends StatelessWidget {
   final int digits;
   final bool hidden;
   final BigInt? investedMinor;
-  final VoidCallback onOpenAssets;
-  final VoidCallback onOpenDebts;
+  final VoidCallback onShowAssets;
+  final VoidCallback onShowDebts;
 
   @override
   Widget build(BuildContext context) {
@@ -52,7 +52,7 @@ class NetWorthSplit extends StatelessWidget {
             digits: digits,
             hidden: hidden,
             note: investShare == null
-                ? s.homeAssetsWallets(balance.walletCount)
+                ? s.homeAssetsBreakdownHint
                 : s.homeAssetsInvestShare(investShare),
             bar: [
               if (investShare == null)
@@ -62,7 +62,7 @@ class NetWorthSplit extends StatelessWidget {
                 (investShare / 100, c.roleProgress),
               ],
             ],
-            onTap: onOpenAssets,
+            onTap: onShowAssets,
           ),
         ),
         const SizedBox(width: FreevaSpace.s2),
@@ -86,7 +86,7 @@ class NetWorthSplit extends StatelessWidget {
                 c.roleNeutral,
               ),
             ],
-            onTap: onOpenDebts,
+            onTap: onShowDebts,
           ),
         ),
       ],

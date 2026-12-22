@@ -107,6 +107,7 @@ class _OverviewTilesState extends State<OverviewTiles> {
             Localizations.localeOf(context).toString(),
           ).format(from),
           spentMinor: monthFlow(data.month, main).expense,
+          currency: main,
           digits: digits,
           today: today,
           periodFrom: from,

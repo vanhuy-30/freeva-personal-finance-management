@@ -275,7 +275,17 @@ NetWorthConverted _netWorthConverted(Map<String, dynamic> json) =>
       liabilitiesMinor: _money(json['liabilitiesMinor']),
       netWorthMinor: _money(json['netWorthMinor']),
       unconverted: _rows(json['unconverted'], _unconverted),
+      parts: _converted(json['parts'], _netWorthParts),
     );
+
+NetWorthParts _netWorthParts(Map<String, dynamic> json) => NetWorthParts(
+  walletsMinor: _money(json['walletsMinor']),
+  lentMinor: _money(json['lentMinor']),
+  investmentsMinor: _money(json['investmentsMinor']),
+  cardsMinor: _money(json['cardsMinor']),
+  loansMinor: _money(json['loansMinor']),
+  borrowedMinor: _money(json['borrowedMinor']),
+);
 
 CashflowConverted _cashflowConverted(Map<String, dynamic> json) =>
     CashflowConverted(
@@ -300,6 +310,7 @@ NetWorthTotal _netWorthTotal(Map<String, dynamic> json) => NetWorthTotal(
   assetsMinor: _money(json['assetsMinor']),
   liabilitiesMinor: _money(json['liabilitiesMinor']),
   netWorthMinor: _money(json['netWorthMinor']),
+  parts: _converted(json['parts'], _netWorthParts),
 );
 
 List<T> _rows<T>(Object? value, T Function(Map<String, dynamic>) parse) =>

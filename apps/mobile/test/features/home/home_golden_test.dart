@@ -44,6 +44,30 @@ void main() {
     });
   }
 
+  for (final assets in [true, false]) {
+    testWidgets(
+      'overview parts ${assets ? 'assets' : 'debts'}',
+      skip: !Platform.isMacOS,
+      (tester) async {
+        tester.view.physicalSize = const Size(390, 900);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(
+          await homeApp(homeState('ready'), goals: homeGoals('ready')),
+        );
+        await tester.pump(const Duration(milliseconds: 300));
+        await tester.tap(find.text(assets ? 'Có' : 'Nợ'));
+        await tester.pumpAndSettle();
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile(
+            'goldens/overview_parts_${assets ? 'assets' : 'debts'}.png',
+          ),
+        );
+      },
+    );
+  }
+
   // B · 1d: the second row of quick actions, opened from the chip.
   testWidgets('overview quick open', skip: !Platform.isMacOS, (tester) async {
     tester.view.physicalSize = const Size(390, 1500);
