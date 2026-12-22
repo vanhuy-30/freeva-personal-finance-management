@@ -28,6 +28,7 @@ export class CreateRecurringDto {
   @ValidateIf(optional) @Type(() => Number) @IsInt() @Min(0) @Max(30) remindDaysBefore?: number;
   /** false = one-off (bill): ends on startDate. */
   @ValidateIf(optional) @IsBoolean() repeat?: boolean;
+  @ValidateIf(optional) @IsBoolean() countsTowardBudget?: boolean;
   @ValidateIf(optional) @Transform(({ value }) => value === null ? null : typeof value === 'string' ? value.toLowerCase() : value)
   @IsUUID() categoryId?: string | null;
   @ValidateIf(optional) @Transform(({ value }) => value === null ? null : typeof value === 'string' ? value.toLowerCase() : value)
@@ -65,6 +66,7 @@ export class UpdateRecurringDto {
   @ValidateIf(optional) @IsString() @day endDate?: string | null;
   @ValidateIf(optional) @IsString() @day nextExecutionDate?: string;
   @ValidateIf(optional) @IsBoolean() active?: boolean;
+  @ValidateIf(optional) @IsBoolean() countsTowardBudget?: boolean;
 }
 
 export class RecurringQueryDto {

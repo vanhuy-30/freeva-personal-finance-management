@@ -30,6 +30,7 @@ function base(patch: Partial<RecurringInput> = {}): RecurringInput {
     endDate: null,
     nextExecutionDate: day('2026-01-31'),
     active: true,
+    countsTowardBudget: true,
     ...patch,
   };
 }

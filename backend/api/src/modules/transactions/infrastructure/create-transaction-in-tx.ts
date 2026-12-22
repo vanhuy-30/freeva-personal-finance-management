@@ -77,6 +77,8 @@ async function loadBundle(tx: Prisma.TransactionClient, userId: string, id: stri
 
 export type CreateTransactionOptions = {
   recurringRuleId?: string | null;
+  /** Copied from the rule that posts the row; omitted means it counts. */
+  countsTowardBudget?: boolean;
   /** Set by POST /transactions/{id}/refunds only (BE-P3-008). */
   refundOfId?: string | null;
 };
@@ -145,6 +147,7 @@ export async function createTransactionInTx(
         ...item, userId, type: input.type, occurredOn: input.occurredOn, occurredTime: input.occurredTime,
         categoryId: input.categoryId, notes: input.notes, merchant: input.merchant,
         transferGroupId, fxQuoteId, recurringRuleId, refundOfId,
+        countsTowardBudget: options.countsTowardBudget ?? true,
         tags: { create: input.tagIds.map(tagId => ({ tagId })) },
       },
       include,

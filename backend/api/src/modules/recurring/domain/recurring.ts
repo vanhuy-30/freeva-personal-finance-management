@@ -45,6 +45,7 @@ export interface RecurringInput {
   endDate: Date | null;
   nextExecutionDate: Date;
   active: boolean;
+  countsTowardBudget: boolean;
 }
 
 export interface RecurringRule extends RecurringInput {
