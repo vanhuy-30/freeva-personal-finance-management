@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:mobile/core/theme/lucide_icons.g.dart';
 
+import '../../../../core/widgets/balances_hidden_scope.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/money/money_text.dart';
 import '../../../../core/theme/theme_context.dart';
@@ -79,7 +80,7 @@ class InstallmentPlansGroup extends StatelessWidget {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              _sub(s, plan, locale),
+                              _sub(context, s, plan, locale),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: FreevaTypography.label.copyWith(
@@ -109,7 +110,7 @@ class InstallmentPlansGroup extends StatelessWidget {
     );
   }
 
-  String _sub(S s, CardInstallment plan, String locale) {
+  String _sub(BuildContext context, S s, CardInstallment plan, String locale) {
     final index = plan.nextIndex;
     final on = plan.nextDueOn;
     final amount = plan.nextAmountMinor;
@@ -120,7 +121,10 @@ class InstallmentPlansGroup extends StatelessWidget {
       index,
       plan.installmentCount,
       dayMonth(on),
-      formatMoneyText(amount, digitsOf(plan.currencyCode), locale),
+      maskMoney(
+        context,
+        formatMoneyText(amount, digitsOf(plan.currencyCode), locale),
+      ),
     );
   }
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/widgets/balances_hidden_scope.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/money/money_text.dart';
 import '../../../../core/theme/theme_context.dart';
@@ -35,10 +36,13 @@ class DebtRow extends StatelessWidget {
       if (!debt.settled) due == null ? s.debtNoDue : s.debtDueOn(debtDay(due)),
     ].join(' · ');
     final tag = debt.settled ? null : dueTag(context, today, due);
-    final amount = formatMoneyText(
-      debt.settled ? debt.principalMinor : debt.outstandingMinor,
-      digits,
-      locale,
+    final amount = maskMoney(
+      context,
+      formatMoneyText(
+        debt.settled ? debt.principalMinor : debt.outstandingMinor,
+        digits,
+        locale,
+      ),
     );
     return Semantics(
       container: true,

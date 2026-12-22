@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/widgets/balances_hidden_scope.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/money/money_text.dart';
 import '../../../../core/theme/theme_context.dart';
@@ -27,7 +28,8 @@ class LoanScheduleRowTile extends StatelessWidget {
     final s = S.of(context);
     final c = context.colors;
     final locale = Localizations.localeOf(context).toString();
-    String money(BigInt v) => formatMoneyText(v, digits, locale);
+    String money(BigInt v) =>
+        maskMoney(context, formatMoneyText(v, digits, locale));
     final due = row.dueDate;
     return MergeSemantics(
       child: ConstrainedBox(

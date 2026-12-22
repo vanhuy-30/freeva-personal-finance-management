@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:mobile/core/theme/lucide_icons.g.dart';
 
+import '../../../../core/widgets/balances_hidden_scope.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/money/money_input_formatter.dart';
 import '../../../../core/money/money_text.dart';
@@ -192,10 +193,13 @@ class _PaySheetState extends State<_PaySheet> {
                 w.draft.name,
                 if (!hidden)
                   s.loanWalletLeft(
-                    formatMoneyText(
-                      w.balance,
-                      model.digitsOf(w.draft.currency),
-                      locale,
+                    maskMoney(
+                      context,
+                      formatMoneyText(
+                        w.balance,
+                        model.digitsOf(w.draft.currency),
+                        locale,
+                      ),
                     ),
                   ),
                 s.txToday.toLowerCase(),
