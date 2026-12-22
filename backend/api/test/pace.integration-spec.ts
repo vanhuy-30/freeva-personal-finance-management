@@ -144,4 +144,26 @@ describe('MOB-P6-015 pace HTTP + PostgreSQL', () => {
 
     expect((await request('GET', '/budgets/current?on=2020-01-15')).body.pace).toBeNull();
   });
+
+  it('does not count a hand-entered expense linked to a bill as day-to-day spending', async () => {
+    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date());
+    const account = await prisma.financialAccount.create({
+      data: { userId: owner, clientId: randomUUID(), name: 'Ví', type: 'cash', currencyCode: 'VND', initialBalanceMinor: 50_000_000n },
+    });
+    const paid = await prisma.transaction.create({
+      data: {
+        userId: owner, clientId: randomUUID(), type: 'expense', amountMinor: -6_000_000n, currencyCode: 'VND',
+        occurredOn: new Date(`${today}T00:00:00.000Z`), accountId: account.id,
+      },
+    });
+    const clientId = randomUUID();
+    const bill = await request('POST', '/recurring-transactions', {
+      clientId, type: 'expense', mode: 'remind', name: 'Tiền nhà', unit: 'month', interval: 1,
+      amountMinor: '-6000000', currencyCode: 'VND', startDate: today, nextExecutionDate: today,
+    }, token, { 'Idempotency-Key': clientId });
+    const confirmed = await request('POST', `/recurring-transactions/${bill.body.id}/confirm`,
+      { version: bill.body.version, occurredOn: today, transactionId: paid.id });
+    expect(confirmed.status).toBeLessThan(300);
+    expect((await request('GET', '/spending-forecast')).body.pace.dailyRegularMinor).toBe('0');
+  });
 });

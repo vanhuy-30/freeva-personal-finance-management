@@ -22,14 +22,14 @@ export class PrismaPaceRepository implements PaceRepository {
 
   async sources(userId: string, currencyCode: string, historyFrom: string, today: string): Promise<PaceSources> {
     const range = { gte: day(historyFrom), lte: day(today) };
-    const [expenses, refunds, categories, accounts, sums, rules, loans, plans] = await Promise.all([
+    const [expenses, refunds, categories, accounts, sums, rules, loans, plans, paidRules] = await Promise.all([
       this.prisma.transaction.findMany({
         where: { userId, deletedAt: null, type: 'expense', currencyCode, occurredOn: range },
-        select: { id: true, amountMinor: true, categoryId: true, occurredOn: true, countsTowardBudget: true, recurringRuleId: true, merchant: true, notes: true },
+        select: { id: true, clientId: true, amountMinor: true, categoryId: true, occurredOn: true, countsTowardBudget: true, recurringRuleId: true, merchant: true, notes: true },
       }),
       this.prisma.transaction.findMany({
         where: { userId, deletedAt: null, type: 'refund', currencyCode, refundOf: { type: 'expense', deletedAt: null, occurredOn: range } },
-        select: { id: true, amountMinor: true, refundOf: { select: { categoryId: true, occurredOn: true, countsTowardBudget: true, recurringRuleId: true } } },
+        select: { id: true, amountMinor: true, refundOf: { select: { clientId: true, categoryId: true, occurredOn: true, countsTowardBudget: true, recurringRuleId: true } } },
       }),
       this.prisma.category.findMany({ where: { userId }, select: { id: true, name: true, parentId: true } }),
       this.prisma.financialAccount.findMany({
@@ -53,25 +53,28 @@ export class PrismaPaceRepository implements PaceRepository {
       }),
       this.prisma.loan.findMany({
         where: { userId, archivedAt: null, currencyCode },
-        select: { name: true, installmentMinor: true, outstandingMinor: true, nextDueDate: true },
+        select: { name: true, installmentMinor: true, outstandingMinor: true, nextDueDate: true, frequency: true, interestRateBps: true },
       }),
       this.prisma.cardInstallmentPlan.findMany({
         where: { userId, status: 'active', currencyCode },
         select: { accountId: true, totalMinor: true, installmentMinor: true, installmentCount: true, firstDueOn: true },
       }),
+      this.prisma.recurringOccurrence.findMany({ where: { rule: { userId } }, select: { transactionClientId: true } }),
     ]);
 
     const byAccount = new Map(sums.map(row => [row.accountId, row]));
     const balance = (a: (typeof accounts)[number]) => a.initialBalanceMinor + BigInt(byAccount.get(a.id)?.total ?? 0);
     const wallets = accounts.filter(a => a.type !== 'credit');
+    // A hand-entered expense linked to a bill keeps no rule id of its own.
+    const linked = new Set(paidRules.map(row => row.transactionClientId));
     const ledger: LedgerRow[] = [
       ...expenses.map(row => ({
         id: row.id, amountMinor: magnitude(row.amountMinor), categoryId: row.categoryId, date: text(row.occurredOn),
-        counts: row.countsTowardBudget, recurring: row.recurringRuleId !== null, label: row.merchant ?? row.notes,
+        counts: row.countsTowardBudget, recurring: row.recurringRuleId !== null || linked.has(row.clientId), label: row.merchant ?? row.notes,
       })),
       ...refunds.map(({ id, amountMinor, refundOf }) => ({
         id, amountMinor: -magnitude(amountMinor), categoryId: refundOf!.categoryId, date: text(refundOf!.occurredOn),
-        counts: refundOf!.countsTowardBudget, recurring: refundOf!.recurringRuleId !== null, label: null,
+        counts: refundOf!.countsTowardBudget, recurring: refundOf!.recurringRuleId !== null || linked.has(refundOf!.clientId), label: null,
       })),
     ];
     return {

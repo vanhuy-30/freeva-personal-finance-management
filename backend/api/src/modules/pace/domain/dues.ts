@@ -1,5 +1,6 @@
 /** MOB-P6-015: everything still to pay (and to receive) before the period ends. Pure. */
 import { buildSchedule } from '../../card-installments/domain/card-installment';
+import { schedule, scheduleDueDates, type LoanFrequency } from '../../loans/domain/loan';
 import { occurrencesInRange } from '../../recurring/domain/calendar';
 import type { PaceDue, PaceInput } from './pace';
 
@@ -18,7 +19,14 @@ export interface RuleRow {
   onCreditAccount: boolean;
   countsTowardBudget: boolean;
 }
-export interface LoanRow { name: string; installmentMinor: bigint | null; outstandingMinor: bigint; nextDueDate: string | null }
+export interface LoanRow {
+  name: string;
+  installmentMinor: bigint | null;
+  outstandingMinor: bigint;
+  nextDueDate: string | null;
+  frequency: LoanFrequency;
+  interestRateBps: number;
+}
 export interface CardRow {
   name: string;
   paymentDueDay: number | null;
@@ -67,8 +75,16 @@ export function buildDues(input: DueInput): { dues: PaceDue[]; incomes: PaceInpu
     if (amountMinor > 0n) dues.push({ date, amountMinor, kind, name, ruleId: null, counts: false, cash: true });
   };
   for (const loan of input.loans) {
-    if (!loan.installmentMinor || !loan.nextDueDate || loan.nextDueDate > input.to) continue;
-    owed('loan', loan.name, loan.nextDueDate, loan.installmentMinor < loan.outstandingMinor ? loan.installmentMinor : loan.outstandingMinor);
+    if (!loan.installmentMinor || !loan.nextDueDate) continue;
+    const rows = schedule(loan.outstandingMinor, loan.interestRateBps, loan.frequency, loan.installmentMinor);
+    // A payment that never covers the interest has no plan: the next one is still owed.
+    const payments = rows?.map(row => row.paymentMinor)
+      ?? [loan.installmentMinor < loan.outstandingMinor ? loan.installmentMinor : loan.outstandingMinor];
+    const dates = scheduleDueDates(loan.nextDueDate, loan.frequency, payments.length);
+    for (const [index, date] of dates.entries()) {
+      if (date === null || date > input.to) break;
+      owed('loan', loan.name, date, payments[index]!);
+    }
   }
   for (const card of input.cards) {
     if (card.debtMinor <= 0n || card.paymentDueDay === null) continue;

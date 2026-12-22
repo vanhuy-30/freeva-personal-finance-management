@@ -29,8 +29,16 @@ describe('buildDues', () => {
     expect(result).toEqual({ dues: [], incomes: [{ date: '2026-11-15', amountMinor: 900n }] });
   });
 
-  it('takes one loan instalment due by the end of the period, never more than what is left', () => {
-    const loan = { name: 'Vay', installmentMinor: 6500n, outstandingMinor: 5000n, nextDueDate: '2026-11-25' };
+  it('takes every weekly instalment left in the period, an overdue month included', () => {
+    const loan = { name: 'Vay', installmentMinor: 1000n, outstandingMinor: 3500n, nextDueDate: '2026-11-03', frequency: 'weekly' as const, interestRateBps: 0 };
+    expect(buildDues(input({ loans: [loan] })).dues.map(due => [due.date, due.amountMinor]))
+      .toEqual([['2026-11-03', 1000n], ['2026-11-10', 1000n], ['2026-11-17', 1000n], ['2026-11-24', 500n]]);
+    const late = { ...loan, frequency: 'monthly' as const, nextDueDate: '2026-10-25' };
+    expect(buildDues(input({ loans: [late] })).dues.map(due => due.date)).toEqual(['2026-10-25', '2026-11-25']);
+  });
+
+  it('takes the loan instalment due by the end of the period, never more than what is left', () => {
+    const loan = { name: 'Vay', installmentMinor: 6500n, outstandingMinor: 5000n, nextDueDate: '2026-11-25', frequency: 'monthly' as const, interestRateBps: 0 };
     expect(buildDues(input({ loans: [loan, { ...loan, nextDueDate: '2026-12-25' }] })).dues)
       .toEqual([{ date: '2026-11-25', amountMinor: 5000n, kind: 'loan', name: 'Vay', ruleId: null, counts: false, cash: true }]);
   });
