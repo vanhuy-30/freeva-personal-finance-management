@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../../core/widgets/balances_hidden_scope.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
@@ -20,9 +19,11 @@ class SpendForecastSummary extends StatelessWidget {
     required this.forecast,
     required this.period,
     required this.digits,
+    required this.onChangeRule,
     super.key,
   });
 
+  final ValueChanged<String> onChangeRule;
   final SpendingForecast forecast;
   final SpendForecastPeriod? period;
   final int digits;
@@ -97,6 +98,7 @@ class SpendForecastSummary extends StatelessWidget {
           const _ChartLegend(),
           for (final item in pace?.excluded ?? const <PaceExcluded>[])
             _Excluded(
+              onChange: onChangeRule,
               item: item,
               // Still to pay: hidden like the other dues.
               money: item.ruleId == null
@@ -111,7 +113,13 @@ class SpendForecastSummary extends StatelessWidget {
 
 /// "Học phí 6.230.000 không tính vào ngân sách", with a way to change it.
 class _Excluded extends StatelessWidget {
-  const _Excluded({required this.item, required this.money});
+  const _Excluded({
+    required this.item,
+    required this.money,
+    required this.onChange,
+  });
+
+  final ValueChanged<String> onChange;
 
   final PaceExcluded item;
   final String money;
@@ -136,7 +144,7 @@ class _Excluded extends StatelessWidget {
           ),
           if (rule != null)
             TextButton(
-              onPressed: () => context.push('/me/recurring/$rule'),
+              onPressed: () => onChange(rule),
               child: Text(s.spendForecastExcludedChange),
             ),
         ],

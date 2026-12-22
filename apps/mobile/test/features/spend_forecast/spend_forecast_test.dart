@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mobile/core/di/injection.dart';
 import 'package:mobile/core/widgets/balances_hidden_scope.dart';
 import 'package:mobile/core/l10n/generated/app_localizations.dart';
@@ -525,6 +526,50 @@ void main() {
       expect(find.text('Vượt ngân sách khoảng 1.200.000'), findsOneWidget);
       expect(find.textContaining('52.750.000'), findsNothing);
       expect(find.textContaining('••••••'), findsOneWidget);
+    });
+
+    testWidgets('coming back from "Đổi" loads the forecast again', (t) async {
+      _tall(t);
+      final model = StubSpendForecastViewModel(
+        forecast: boardForecast(
+          pace: boardPace(
+            excluded: [
+              PaceExcluded(
+                name: 'Học phí',
+                amountMinor: b(6230000),
+                date: DateTime(2026, 11, 15),
+                ruleId: 'tuition',
+              ),
+            ],
+          ),
+        ),
+      );
+      getIt.registerSingleton<SpendForecastViewModel>(model);
+      final router = GoRouter(
+        routes: [
+          GoRoute(path: '/', builder: (_, _) => const SpendForecastPage()),
+          GoRoute(
+            path: '/me/recurring/:id',
+            builder: (_, _) => const Scaffold(),
+          ),
+        ],
+      );
+      await t.pumpWidget(
+        MaterialApp.router(
+          theme: AppTheme.light,
+          locale: const Locale('vi'),
+          localizationsDelegates: S.localizationsDelegates,
+          supportedLocales: S.supportedLocales,
+          routerConfig: router,
+        ),
+      );
+      await t.pumpAndSettle();
+      await t.tap(find.text('Đổi'));
+      await t.pumpAndSettle();
+      final before = model.loads;
+      router.pop();
+      await t.pumpAndSettle();
+      expect(model.loads, before + 1);
     });
 
     testWidgets('an excluded bill still to pay is hidden', (t) async {

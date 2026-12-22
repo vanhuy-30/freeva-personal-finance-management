@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
@@ -36,6 +37,11 @@ class _SpendForecastPageState extends State<SpendForecastPage> {
   void initState() {
     super.initState();
     if (!_model.loaded && !_model.loading) Future.microtask(_model.load);
+  }
+
+  Future<void> _changeRule(String id) async {
+    await context.push('/me/recurring/$id');
+    if (mounted) await _model.load();
   }
 
   @override
@@ -123,6 +129,7 @@ class _SpendForecastPageState extends State<SpendForecastPage> {
         forecast: forecast,
         period: _model.period,
         digits: digits,
+        onChangeRule: _changeRule,
       ),
       const SizedBox(height: 14),
       IntrinsicHeight(
