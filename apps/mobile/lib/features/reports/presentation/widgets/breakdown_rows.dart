@@ -58,6 +58,7 @@ class BreakdownLegend extends StatelessWidget {
 /// One line per slice with its exact amount, and its share when [showShare].
 class BreakdownRows extends StatelessWidget {
   const BreakdownRows({
+    required this.sensitive,
     required this.slices,
     required this.currency,
     required this.digits,
@@ -71,6 +72,9 @@ class BreakdownRows extends StatelessWidget {
   final int digits;
   final ValueChanged<BreakdownSlice> onOpen;
   final bool showShare;
+
+  /// Income figures, which "ẩn số dư" covers.
+  final bool sensitive;
 
   @override
   Widget build(BuildContext context) {
@@ -119,6 +123,7 @@ class BreakdownRows extends StatelessWidget {
                       minor: slices[i].minor,
                       currency: currency,
                       minorDigits: digits,
+                      sensitive: sensitive,
                       showCurrency: false,
                       style: FreevaTypography.titleM,
                     ),

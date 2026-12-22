@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/core/di/injection.dart';
+import 'package:mobile/core/widgets/balances_hidden_scope.dart';
 import 'package:mobile/core/l10n/generated/app_localizations.dart';
 import 'package:mobile/core/money/money_text.dart';
 import 'package:mobile/core/theme/app_theme.dart';
@@ -427,6 +428,35 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Đổi'), findsOneWidget);
+    });
+
+    testWidgets('hidden balances: wallet money goes, the budget stays', (
+      t,
+    ) async {
+      _tall(t);
+      getIt.registerSingleton<SpendForecastViewModel>(
+        StubSpendForecastViewModel(
+          forecast: boardForecast(
+            balance: boardBalance(runsOut: true),
+            pace: boardPace(label: PaceLabel.short, shortfall: 1200000),
+          ),
+        ),
+      );
+      await t.pumpWidget(
+        _app(
+          const BalancesHiddenScope(hidden: true, child: SpendForecastPage()),
+        ),
+      );
+      await t.pump();
+      for (final secret in [
+        '12.000.000',
+        '2.000.000',
+        'bạn vẫn thiếu 1.200.000',
+      ]) {
+        expect(find.textContaining(secret), findsNothing, reason: secret);
+      }
+      // The budget card below keeps its figures.
+      expect(find.text('16.200.000'), findsOneWidget);
     });
 
     testWidgets('too early for the pace: still shows what is certain', (

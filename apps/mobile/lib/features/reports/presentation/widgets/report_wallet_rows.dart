@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/widgets/balances_hidden_scope.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/money/money_text.dart';
 import '../../../../core/theme/theme_context.dart';
@@ -40,13 +41,13 @@ class _WalletRow extends StatelessWidget {
   /// Hairline above every row but the first.
   final bool divided;
 
-  String _flow(S s, String locale) {
+  String _flow(BuildContext context, S s, String locale) {
     String amount(BigInt minor) => formatMoneyText(minor.abs(), digits, locale);
     final move = row.transferMinor;
     // Only the " · " between parts may wrap, never the space inside one.
     return [
       if (row.incomeMinor != BigInt.zero)
-        s.reportFlowIn(amount(row.incomeMinor)),
+        s.reportFlowIn(maskMoney(context, amount(row.incomeMinor))),
       if (row.expenseMinor != BigInt.zero)
         s.reportFlowOut(amount(row.expenseMinor)),
       if (move != BigInt.zero)
@@ -58,6 +59,7 @@ class _WalletRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final flow = _flow(
+      context,
       S.of(context),
       Localizations.localeOf(context).toString(),
     );

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:mobile/core/theme/lucide_icons.g.dart';
 
+import '../../../../core/widgets/balances_hidden_scope.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/money/money_text.dart';
 import '../../../../core/theme/theme_context.dart';
@@ -43,7 +44,8 @@ class ReportTotalCard extends StatelessWidget {
     final s = S.of(context);
     final c = context.colors;
     final locale = Localizations.localeOf(context).toString();
-    String money(BigInt v) => formatMoneyText(v, digits, locale);
+    String spending(BigInt v) => formatMoneyText(v, digits, locale);
+    String money(BigInt v) => maskMoney(context, spending(v));
     final symbol = MoneyDisplay.symbolFor(currency);
     Widget? change(
       int? bps, {
@@ -82,7 +84,7 @@ class ReportTotalCard extends StatelessWidget {
               iconBg: c.bgSubtle,
               iconFg: c.textPrimary,
               label: s.reportTotalExpense,
-              value: money(summary.expense),
+              value: spending(summary.expense),
               symbol: symbol,
               change: change(summary.expenseChangeBps, better: false),
             );
@@ -101,8 +103,9 @@ class ReportTotalCard extends StatelessWidget {
                 Text(s.reportSavings, style: _label(c)),
                 const SizedBox(height: 2),
                 _Amount(
-                  text:
-                      '${savings.isNegative ? '−' : ''}${money(savings.abs())}',
+                  text: BalancesHiddenScope.of(context)
+                      ? maskedMoney
+                      : '${savings.isNegative ? '−' : ''}${money(savings.abs())}',
                   symbol: symbol,
                   size: 24,
                 ),
@@ -143,7 +146,7 @@ class ReportTotalCard extends StatelessWidget {
                     label: s.reportAverageDay,
                     value: summary.averagePerDay == null
                         ? null
-                        : money(summary.averagePerDay!),
+                        : spending(summary.averagePerDay!),
                     change: change(summary.averageChangeBps, better: false),
                   ),
                 ),

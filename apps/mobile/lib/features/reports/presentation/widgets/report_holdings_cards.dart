@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:mobile/core/theme/lucide_icons.g.dart';
 
+import '../../../../core/widgets/balances_hidden_scope.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/money/money_text.dart';
 import '../../../../core/money/signed_money.dart';
@@ -53,7 +54,7 @@ class ReportDebtCard extends StatelessWidget {
         : due!.amount == null
         ? s.reportDebtDueNoAmount(_day(s, due!.dueOn, locale))
         : s.reportDebtDue(
-            '${formatMoneyText(due!.amount!, digits, locale)} $symbol',
+            '${maskMoney(context, formatMoneyText(due!.amount!, digits, locale))} $symbol',
             _day(s, due!.dueOn, locale),
           );
     return _HoldingsCard(
@@ -67,13 +68,19 @@ class ReportDebtCard extends StatelessWidget {
       pill: flat ? null : (falling ? s.reportDebtFalling : s.reportDebtRising),
       pillTone: tone,
       stats: [
-        (s.reportDebtPaid, formatMoneyText(change.paid, digits, locale)),
+        (
+          s.reportDebtPaid,
+          maskMoney(context, formatMoneyText(change.paid, digits, locale)),
+        ),
         (
           s.reportDebtBorrowed,
-          formatMoneyText(
-            change.borrowed.isNegative ? BigInt.zero : change.borrowed,
-            digits,
-            locale,
+          maskMoney(
+            context,
+            formatMoneyText(
+              change.borrowed.isNegative ? BigInt.zero : change.borrowed,
+              digits,
+              locale,
+            ),
           ),
         ),
       ],
@@ -124,10 +131,13 @@ class ReportInvestCard extends StatelessWidget {
           : '${loss ? '▼' : '▲'} ${percentText(bps, locale)}',
       pillTone: tone,
       stats: [
-        (s.reportInvestAdded, formatMoneyText(change.invested, digits, locale)),
+        (
+          s.reportInvestAdded,
+          maskMoney(context, formatMoneyText(change.invested, digits, locale)),
+        ),
         (
           s.reportInvestWithdrawn,
-          formatMoneyText(change.withdrawn, digits, locale),
+          maskMoney(context, formatMoneyText(change.withdrawn, digits, locale)),
         ),
       ],
     );

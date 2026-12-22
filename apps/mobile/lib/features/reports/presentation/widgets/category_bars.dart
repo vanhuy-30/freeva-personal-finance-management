@@ -12,6 +12,7 @@ import '../../domain/category_detail.dart';
 /// transactions read "Ăn uống (chung)" when it also has children.
 class CategoryBars extends StatelessWidget {
   const CategoryBars({
+    required this.sensitive,
     required this.detail,
     required this.currency,
     required this.digits,
@@ -25,6 +26,9 @@ class CategoryBars extends StatelessWidget {
   final CategoryDetail detail;
   final String currency;
   final int digits;
+
+  /// Income figures, which "ẩn số dư" covers.
+  final bool sensitive;
 
   @override
   Widget build(BuildContext context) {
@@ -72,6 +76,7 @@ class CategoryBars extends StatelessWidget {
                           minor: bar.minor,
                           currency: currency,
                           minorDigits: digits,
+                          sensitive: sensitive,
                           showCurrency: false,
                           style: FreevaTypography.bodyM.copyWith(
                             fontWeight: FontWeight.w600,

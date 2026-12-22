@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mobile/core/widgets/balances_hidden_scope.dart';
 import 'package:mobile/core/di/injection.dart';
 import 'package:mobile/features/auth/domain/auth_repository.dart';
 import 'package:mobile/features/transactions/domain/transaction_filter.dart';
@@ -35,6 +36,25 @@ void main() {
     expect(find.text('Nạp MoMo'), findsOneWidget);
     expect(find.text('Vietcombank → MoMo'), findsOneWidget);
     expect(find.text('#Đi làm'.substring(1)), findsOneWidget);
+  });
+
+  testWidgets('hidden balances: income and nets with income are masked', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      await c1App(
+        const BalancesHiddenScope(hidden: true, child: TransactionPage()),
+        model: StubTransactionViewModel(),
+      ),
+    );
+    await tester.pump();
+    final handle = tester.ensureSemantics();
+    expect(rich('18.500.000'), findsNothing);
+    expect(find.bySemanticsLabel(RegExp(r'18\.500\.000')), findsNothing);
+    // Spending stays.
+    expect(rich('−880.000'), findsOneWidget);
+    expect(find.text('−168.000'), findsOneWidget);
+    handle.dispose();
   });
 
   testWidgets('list load fails offline: calm offline card, not an error', (

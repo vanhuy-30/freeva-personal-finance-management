@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/widgets/balances_hidden_scope.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/router/nav_back.dart';
@@ -70,7 +71,13 @@ class _SyncComparePageState extends State<SyncComparePage> {
         });
         return const Scaffold();
       }
-      final fields = compareFields(s, item, transactions, locale);
+      final fields = compareFields(
+        s,
+        item,
+        transactions,
+        locale,
+        hideIncome: BalancesHiddenScope.of(context),
+      );
       final name = syncItemView(s, item, transactions).title;
       final now = DateTime.now();
       final saved = item.server!;

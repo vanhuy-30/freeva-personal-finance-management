@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:mobile/core/theme/lucide_icons.g.dart';
 
+import '../../../../core/widgets/balances_hidden_scope.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/money/money_text.dart';
 import '../../../../core/theme/theme_context.dart';
@@ -43,7 +44,9 @@ class SpendForecastBalance extends StatelessWidget {
     final s = S.of(context);
     final c = context.colors;
     final locale = Localizations.localeOf(context).toString();
-    String money(BigInt v) => balanceMoney(v, digits, locale);
+    // Wallet money and what follows from it; the spending estimate stays.
+    String spending(BigInt v) => balanceMoney(v, digits, locale);
+    String money(BigInt v) => maskMoney(context, spending(v));
     final out = balance.runsOutOn;
     final low = balance.endMinor.isNegative;
     final variable = balance.variableAheadMinor;
@@ -145,11 +148,11 @@ class SpendForecastBalance extends StatelessWidget {
               value: money(due.amountMinor),
             ),
           if (variable != null) ...[
-            _Line(label: s.spendBalanceDaily, value: '−${money(variable)}'),
+            _Line(label: s.spendBalanceDaily, value: '−${spending(variable)}'),
             if (p != null)
               _Due(
                 label: s.spendPerDayFormula(
-                  money(p.dailyRegularMinor),
+                  spending(p.dailyRegularMinor),
                   p.daysLeft,
                 ),
               ),

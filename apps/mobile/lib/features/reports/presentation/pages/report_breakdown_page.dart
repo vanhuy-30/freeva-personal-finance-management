@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/widgets/balances_hidden_scope.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/money/money_text.dart';
 import '../../../../core/router/nav_back.dart';
@@ -76,17 +77,19 @@ class ReportBreakdownPage extends StatelessWidget {
                   child: Semantics(
                     container: true,
                     label:
-                        '${formatMoneyText(breakdown.total, args.digits, locale)} $symbol',
+                        '${!expense && BalancesHiddenScope.of(context) ? maskedMoney : formatMoneyText(breakdown.total, args.digits, locale)} $symbol',
                     excludeSemantics: true,
                     child: Text.rich(
                       TextSpan(
                         children: [
                           TextSpan(
-                            text: formatMoneyText(
-                              breakdown.total,
-                              args.digits,
-                              locale,
-                            ),
+                            text: !expense && BalancesHiddenScope.of(context)
+                                ? maskedMoney
+                                : formatMoneyText(
+                                    breakdown.total,
+                                    args.digits,
+                                    locale,
+                                  ),
                             style: FreevaTypography.titleL.copyWith(
                               fontSize: 28,
                               letterSpacing: -0.6,
@@ -172,6 +175,7 @@ class ReportBreakdownPage extends StatelessWidget {
                   ),
                   const SizedBox(height: FreevaSpace.s2),
                   BreakdownRows(
+                    sensitive: !expense,
                     slices: slices,
                     currency: args.currency,
                     digits: args.digits,
