@@ -1835,6 +1835,50 @@ class SEn extends S {
   String get reportWalletTotal => 'Wallet balance';
 
   @override
+  String get reportCompareSame => 'vs same period';
+
+  @override
+  String get reportCompareWeekStart => 'vs start of week';
+
+  @override
+  String get reportCompareMonthStart => 'vs start of month';
+
+  @override
+  String get reportCompareYearStart => 'vs start of year';
+
+  @override
+  String reportCompareSpan(String current, String previous) {
+    return '$current, compared with $previous';
+  }
+
+  @override
+  String get reportCompareNoData => 'No data for the period before';
+
+  @override
+  String get reportCompareNoneRange =>
+      'A custom range is not compared with an earlier period.';
+
+  @override
+  String reportTrendPartial(int elapsed, int total) {
+    return '* $elapsed of $total days so far, left out of the average';
+  }
+
+  @override
+  String reportTrendSameWeek(int days) {
+    return 'Same days last week ($days): ';
+  }
+
+  @override
+  String reportTrendSameMonth(String month, int days) {
+    return 'Same days of month $month ($days): ';
+  }
+
+  @override
+  String reportTrendSameYear(String year, int days) {
+    return 'Same days of $year ($days): ';
+  }
+
+  @override
   String get reportCompareWeek => 'vs last week';
 
   @override
@@ -1927,21 +1971,6 @@ class SEn extends S {
 
   @override
   String get reportTrendOngoing => 'In progress';
-
-  @override
-  String reportTrendPartialMonth(String month, int elapsed, int total) {
-    return '* Month $month: $elapsed of $total days so far';
-  }
-
-  @override
-  String reportTrendPartialWeek(int elapsed, int total) {
-    return '* This week: $elapsed of $total days so far';
-  }
-
-  @override
-  String reportTrendPartialYear(String year, int elapsed, int total) {
-    return '* $year: $elapsed of $total days so far';
-  }
 
   @override
   String get reportBreakdownTitle => 'Breakdown';

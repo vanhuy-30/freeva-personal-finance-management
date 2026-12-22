@@ -469,6 +469,81 @@ void main() {
     });
   });
 
+  group('same-day comparison', () {
+    test('income, spending, saving and rate of the spec', () {
+      final s = reportSummary(
+        report([
+          total(26000000, 22960000),
+        ], period: month('2026-11-01', '2026-11-30')),
+        'VND',
+        '2026-11-21',
+        previous: report([
+          total(18500000, 14400000),
+        ], period: month('2026-10-01', '2026-10-21')),
+      );
+      expect((s.incomeChangeBps, s.expenseChangeBps), (4054, 5944));
+      expect(s.savingsChangeBps, -2585);
+      expect((s.savingsRateBps, s.savingsRateChangeBps), (1169, -1047));
+    });
+
+    test('a running period is held against as many days of the last one', () {
+      final query = comparableRange(
+        month('2026-10-01', '2026-10-31'),
+        month('2026-11-01', '2026-11-30'),
+        '2026-11-21',
+      );
+      expect((query!.from, query.to), ('2026-10-01', '2026-10-21'));
+    });
+
+    test('a shorter previous period stops at its last day', () {
+      final query = comparableRange(
+        month('2026-02-01', '2026-02-28'),
+        month('2026-03-01', '2026-03-31'),
+        '2026-03-31',
+      );
+      expect((query!.from, query.to), ('2026-02-01', '2026-02-28'));
+    });
+
+    test('a finished period keeps the whole previous one', () {
+      expect(
+        comparableRange(
+          month('2026-09-01', '2026-09-30'),
+          month('2026-10-01', '2026-10-31'),
+          '2026-11-21',
+        ),
+        isNull,
+      );
+    });
+
+    test('the running bar stays out of the average', () {
+      TrendBucket bucket(String from, String to, int expense) => TrendBucket(
+        from: from,
+        to: to,
+        totals: [
+          TrendTotal(
+            currency: 'VND',
+            incomeMinor: b(0),
+            expenseMinor: b(-expense),
+          ),
+        ],
+      );
+      final series = trendSeries(
+        TrendReport(
+          kind: ReportPeriodKind.month,
+          buckets: [
+            bucket('2026-09-01', '2026-09-30', 200),
+            bucket('2026-10-01', '2026-10-31', 400),
+            bucket('2026-11-01', '2026-11-30', 9000),
+          ],
+        ),
+        'VND',
+        today: '2026-11-21',
+      );
+      expect(series.average, b(300));
+      expect(series.averageCount, 2);
+    });
+  });
+
   group('compact money', () {
     const units = CompactUnits(thousand: 'k', million: 'tr', billion: 'tỷ');
     String short(int minor, [int digits = 0]) =>

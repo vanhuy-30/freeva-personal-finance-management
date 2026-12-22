@@ -76,8 +76,8 @@ void main() {
       ); // income
       expect(
         find.textContaining('5,9%', findRichText: true),
-        findsOneWidget,
-      ); // spending went down
+        findsNWidgets(2),
+      ); // spending and its daily average, over the same 21 days
       expect(
         find.textContaining('29,3%', findRichText: true),
         findsOneWidget,
@@ -87,15 +87,19 @@ void main() {
         findsOneWidget,
       ); // wallets
       expect(
-        find.textContaining('34,5%', findRichText: true),
-        findsOneWidget,
-      ); // average per day
-      expect(
         find.textContaining('7,9 điểm', findRichText: true),
         findsOneWidget,
       ); // savings rate
       expect(find.text('49,6%'), findsOneWidget); // the ring
-      expect(find.text('so với tháng trước'), findsNWidgets(5));
+      expect(find.text('so cùng kỳ'), findsNWidgets(4));
+      expect(find.text('so đầu tháng'), findsOneWidget);
+      expect(
+        find.textContaining(
+          'Cùng kỳ tháng 9 (21 ngày): 9.900.000',
+          findRichText: true,
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('a custom range shows the figures and no comparison', (
@@ -111,14 +115,18 @@ void main() {
         find.text('49,6%'),
         findsOneWidget,
       ); // the ring is not a comparison
-      for (final change in ['8,8%', '5,9%', '29,3%', '23,5%', '34,5%']) {
+      for (final change in ['8,8%', '5,9%', '29,3%', '23,5%']) {
         expect(
           find.textContaining(change, findRichText: true),
           findsNothing,
           reason: change,
         );
       }
-      expect(find.textContaining('so với tháng trước'), findsNothing);
+      expect(find.textContaining('so cùng kỳ'), findsNothing);
+      expect(
+        find.text('Khoảng tuỳ chọn không có so sánh với kỳ trước.'),
+        findsOneWidget,
+      );
       expect(find.textContaining('điểm'), findsNothing);
       // The budget is the month's.
       expect(find.text('Đặt ngân sách tháng'), findsNothing);

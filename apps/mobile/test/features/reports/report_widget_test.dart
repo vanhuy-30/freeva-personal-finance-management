@@ -181,7 +181,10 @@ void main() {
     // October is still running on the 23rd: its bar is marked and says so.
     expect(find.text('T10*'), findsOneWidget);
     expect(find.text('Đang diễn ra'), findsOneWidget);
-    expect(find.text('* Tháng 10 đã qua 23/31 ngày'), findsOneWidget);
+    expect(
+      find.text('* Mới qua 23/31 ngày, chưa tính vào trung bình'),
+      findsOneWidget,
+    );
     expect(find.text('Đặt ngân sách tháng'), findsOneWidget);
   });
 
@@ -191,14 +194,15 @@ void main() {
     tall(tester);
     await tester.pumpWidget(app(const ReportPage()));
     await tester.pumpAndSettle();
+    expect(
+      api.paths,
+      contains('reports/cashflow?period=range&from=2026-09-01&to=2026-09-23'),
+    );
     final next = find.bySemanticsLabel('Kỳ sau');
     expect(tester.getSemantics(next).flagsCollection.isEnabled.name, 'isFalse');
     await tester.tap(find.byTooltip('Kỳ trước'));
     await tester.pumpAndSettle();
-    expect(
-      api.paths.where((p) => p.startsWith('reports/cashflow')).last,
-      contains('on=2026-09-30'),
-    );
+    expect(api.paths, contains('reports/cashflow?period=month&on=2026-09-30'));
   });
 
   testWidgets('Tuỳ chọn opens the calendar and loads the picked range', (
@@ -317,7 +321,17 @@ class ReportTransport implements AuthorizedApi {
           ? left(const AuthFailure(AuthError.unavailable))
           : right(body);
     }
-    if (path.startsWith('reports/cashflow')) return right(_cashflow);
+    if (path.startsWith('reports/cashflow')) {
+      return right({
+        ..._cashflow,
+        if (path.endsWith('on=2026-09-30'))
+          'period': {
+            ..._cashflow['period'] as Map<String, dynamic>,
+            'from': '2026-09-01',
+            'to': '2026-09-30',
+          },
+      });
+    }
     if (path.startsWith('financial-accounts')) {
       return right({
         'items': [
@@ -516,6 +530,13 @@ final Map<String, dynamic> _cashflow = {
 final Map<String, dynamic> _trend = {
   'kind': 'month',
   'buckets': [
+    {
+      'from': '2026-08-01',
+      'to': '2026-08-31',
+      'totals': [
+        {'currency': 'VND', 'incomeMinor': '0', 'expenseMinor': '-250000'},
+      ],
+    },
     {
       'from': '2026-09-01',
       'to': '2026-09-30',

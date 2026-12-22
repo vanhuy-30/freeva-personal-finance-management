@@ -33,14 +33,46 @@ PeriodTitle periodTitle(S s, ReportPeriod period, String locale) {
   }
 }
 
-/// "so tháng trước", "so tuần trước", "so năm trước": the grey words after a
-/// change. A custom range has no comparison, so it has no words either.
-String? compareLabel(S s, ReportPeriodKind kind) => switch (kind) {
-  ReportPeriodKind.week => s.reportCompareWeek,
-  ReportPeriodKind.month => s.reportCompareMonth,
-  ReportPeriodKind.year => s.reportCompareYear,
+/// "so cùng kỳ" while the period runs, else "so tháng trước"…: the grey words
+/// after a change. A custom range has no comparison, so it has no words either.
+String? compareLabel(S s, ReportPeriodKind kind, {required bool running}) =>
+    switch (kind) {
+      ReportPeriodKind.range => null,
+      _ when running => s.reportCompareSame,
+      ReportPeriodKind.week => s.reportCompareWeek,
+      ReportPeriodKind.month => s.reportCompareMonth,
+      ReportPeriodKind.year => s.reportCompareYear,
+    };
+
+/// The wallet total is a balance at a moment: held against the start.
+String? balanceCompareLabel(S s, ReportPeriodKind kind) => switch (kind) {
   ReportPeriodKind.range => null,
+  ReportPeriodKind.week => s.reportCompareWeekStart,
+  ReportPeriodKind.month => s.reportCompareMonthStart,
+  ReportPeriodKind.year => s.reportCompareYearStart,
 };
+
+/// "01/11 – 21/11, so với 01/10 – 21/10", or why nothing is compared. Null
+/// while the period before is still unknown.
+String? comparisonLine(
+  S s,
+  String locale,
+  ReportPeriod period,
+  ReportPeriod? previous, {
+  required String today,
+  required bool hasData,
+}) {
+  if (period.kind == ReportPeriodKind.range) return s.reportCompareNoneRange;
+  if (previous == null) return null;
+  if (!hasData) return s.reportCompareNoData;
+  String day(String value) =>
+      DateFormat('dd/MM', locale).format(DateTime.parse(value));
+  final end = today.compareTo(period.to) < 0 ? today : period.to;
+  return s.reportCompareSpan(
+    '${day(period.from)} – ${day(end)}',
+    '${day(previous.from)} – ${day(previous.to)}',
+  );
+}
 
 /// "Trong tháng 11", "Trong tuần", "Trong năm 2026": which period a card's
 /// figures are about.

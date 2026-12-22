@@ -1796,6 +1796,50 @@ class SVi extends S {
   String get reportWalletTotal => 'Tổng số dư ví';
 
   @override
+  String get reportCompareSame => 'so cùng kỳ';
+
+  @override
+  String get reportCompareWeekStart => 'so đầu tuần';
+
+  @override
+  String get reportCompareMonthStart => 'so đầu tháng';
+
+  @override
+  String get reportCompareYearStart => 'so đầu năm';
+
+  @override
+  String reportCompareSpan(String current, String previous) {
+    return '$current, so với $previous';
+  }
+
+  @override
+  String get reportCompareNoData => 'Chưa có dữ liệu kỳ trước';
+
+  @override
+  String get reportCompareNoneRange =>
+      'Khoảng tuỳ chọn không có so sánh với kỳ trước.';
+
+  @override
+  String reportTrendPartial(int elapsed, int total) {
+    return '* Mới qua $elapsed/$total ngày, chưa tính vào trung bình';
+  }
+
+  @override
+  String reportTrendSameWeek(int days) {
+    return 'Cùng kỳ tuần trước ($days ngày): ';
+  }
+
+  @override
+  String reportTrendSameMonth(String month, int days) {
+    return 'Cùng kỳ tháng $month ($days ngày): ';
+  }
+
+  @override
+  String reportTrendSameYear(String year, int days) {
+    return 'Cùng kỳ năm $year ($days ngày): ';
+  }
+
+  @override
   String get reportCompareWeek => 'so với tuần trước';
 
   @override
@@ -1888,21 +1932,6 @@ class SVi extends S {
 
   @override
   String get reportTrendOngoing => 'Đang diễn ra';
-
-  @override
-  String reportTrendPartialMonth(String month, int elapsed, int total) {
-    return '* Tháng $month đã qua $elapsed/$total ngày';
-  }
-
-  @override
-  String reportTrendPartialWeek(int elapsed, int total) {
-    return '* Tuần này đã qua $elapsed/$total ngày';
-  }
-
-  @override
-  String reportTrendPartialYear(String year, int elapsed, int total) {
-    return '* Năm $year đã qua $elapsed/$total ngày';
-  }
 
   @override
   String get reportBreakdownTitle => 'Cơ cấu';

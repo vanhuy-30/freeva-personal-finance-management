@@ -24,6 +24,7 @@ class ReportTotalCard extends StatelessWidget {
     required this.currency,
     required this.digits,
     required this.compare,
+    this.balanceCompare,
     super.key,
   });
 
@@ -34,6 +35,9 @@ class ReportTotalCard extends StatelessWidget {
   /// "so tháng trước"; null when there is nothing to compare with.
   final String? compare;
 
+  /// "so đầu tháng", under the wallet total.
+  final String? balanceCompare;
+
   @override
   Widget build(BuildContext context) {
     final s = S.of(context);
@@ -41,13 +45,17 @@ class ReportTotalCard extends StatelessWidget {
     final locale = Localizations.localeOf(context).toString();
     String money(BigInt v) => formatMoneyText(v, digits, locale);
     final symbol = MoneyDisplay.symbolFor(currency);
-    Widget? change(int? bps, {required bool better, bool points = false}) =>
-        bps == null
+    Widget? change(
+      int? bps, {
+      required bool better,
+      bool points = false,
+      String? words,
+    }) => bps == null
         ? null
         : ChangeLine(
             bps: bps,
             higherIsBetter: better,
-            compare: points ? null : compare,
+            compare: points ? null : words ?? compare,
             points: points,
           );
     final savings = summary.savings;
@@ -117,7 +125,11 @@ class ReportTotalCard extends StatelessWidget {
                   child: _Stat(
                     label: s.reportWalletTotal,
                     value: balance == null ? null : money(balance),
-                    change: change(summary.walletChangeBps, better: true),
+                    change: change(
+                      summary.walletChangeBps,
+                      better: true,
+                      words: balanceCompare,
+                    ),
                   ),
                 ),
                 Container(

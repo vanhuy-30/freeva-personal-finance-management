@@ -3313,6 +3313,72 @@ abstract class S {
   /// **'Wallet balance'**
   String get reportWalletTotal;
 
+  /// No description provided for @reportCompareSame.
+  ///
+  /// In en, this message translates to:
+  /// **'vs same period'**
+  String get reportCompareSame;
+
+  /// No description provided for @reportCompareWeekStart.
+  ///
+  /// In en, this message translates to:
+  /// **'vs start of week'**
+  String get reportCompareWeekStart;
+
+  /// No description provided for @reportCompareMonthStart.
+  ///
+  /// In en, this message translates to:
+  /// **'vs start of month'**
+  String get reportCompareMonthStart;
+
+  /// No description provided for @reportCompareYearStart.
+  ///
+  /// In en, this message translates to:
+  /// **'vs start of year'**
+  String get reportCompareYearStart;
+
+  /// No description provided for @reportCompareSpan.
+  ///
+  /// In en, this message translates to:
+  /// **'{current}, compared with {previous}'**
+  String reportCompareSpan(String current, String previous);
+
+  /// No description provided for @reportCompareNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'No data for the period before'**
+  String get reportCompareNoData;
+
+  /// No description provided for @reportCompareNoneRange.
+  ///
+  /// In en, this message translates to:
+  /// **'A custom range is not compared with an earlier period.'**
+  String get reportCompareNoneRange;
+
+  /// No description provided for @reportTrendPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'* {elapsed} of {total} days so far, left out of the average'**
+  String reportTrendPartial(int elapsed, int total);
+
+  /// No description provided for @reportTrendSameWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Same days last week ({days}): '**
+  String reportTrendSameWeek(int days);
+
+  /// No description provided for @reportTrendSameMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Same days of month {month} ({days}): '**
+  String reportTrendSameMonth(String month, int days);
+
+  /// No description provided for @reportTrendSameYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Same days of {year} ({days}): '**
+  String reportTrendSameYear(String year, int days);
+
   /// No description provided for @reportCompareWeek.
   ///
   /// In en, this message translates to:
@@ -3474,24 +3540,6 @@ abstract class S {
   /// In en, this message translates to:
   /// **'In progress'**
   String get reportTrendOngoing;
-
-  /// No description provided for @reportTrendPartialMonth.
-  ///
-  /// In en, this message translates to:
-  /// **'* Month {month}: {elapsed} of {total} days so far'**
-  String reportTrendPartialMonth(String month, int elapsed, int total);
-
-  /// No description provided for @reportTrendPartialWeek.
-  ///
-  /// In en, this message translates to:
-  /// **'* This week: {elapsed} of {total} days so far'**
-  String reportTrendPartialWeek(int elapsed, int total);
-
-  /// No description provided for @reportTrendPartialYear.
-  ///
-  /// In en, this message translates to:
-  /// **'* {year}: {elapsed} of {total} days so far'**
-  String reportTrendPartialYear(String year, int elapsed, int total);
 
   /// No description provided for @reportBreakdownTitle.
   ///
