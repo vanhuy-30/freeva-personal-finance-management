@@ -235,6 +235,14 @@ export const CONFIG_DEFINITIONS = {
     type: 'integer', default: 100, min: 50, max: 200,
     description: 'Dự báo chi vượt mức này (% ngân sách tháng) là rủi ro "Cao".',
   },
+  'pace.fastPercent': {
+    type: 'integer', default: 100, min: 50, max: 200,
+    description: 'Dự báo chi vượt mức này (% ngân sách tháng) là "Hơi nhanh".',
+  },
+  'pace.overPercent': {
+    type: 'integer', default: 115, min: 50, max: 300,
+    description: 'Dự báo chi vượt mức này (% ngân sách tháng) là "Dễ vượt".',
+  },
   'goalForecast.months': {
     type: 'integer', default: 3, min: 1, max: 12,
     description: 'Số tháng đã qua dùng để tính mức góp trung bình khi dự kiến ngày đạt mục tiêu.',
@@ -306,6 +314,9 @@ export function crossCheckConfig(values: Record<ConfigKey, ConfigValue>): string
   }
   if (v('spendForecast.mediumRiskPercent') >= v('spendForecast.highRiskPercent')) {
     return 'spendForecast.mediumRiskPercent must be below spendForecast.highRiskPercent';
+  }
+  if (v('pace.fastPercent') >= v('pace.overPercent')) {
+    return 'pace.fastPercent must be below pace.overPercent';
   }
   if (v('insights.minMonths') > v('insights.outlierMonths')) {
     return 'insights.minMonths must be at most insights.outlierMonths';
