@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/widgets/balances_hidden_scope.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/money/money_input_formatter.dart';
 import '../../../../core/money/money_text.dart';
@@ -13,7 +14,7 @@ import '../../../../core/widgets/money_display.dart';
 import '../../../../core/widgets/settings_group.dart';
 import '../../../auth/presentation/widgets/auth_message.dart';
 import '../../../net_worth/presentation/widgets/net_worth_labels.dart';
-import 'shown_balances.dart';
+import '../../../settings/presentation/widgets/balances_hidden_builder.dart';
 import '../../../transactions/presentation/widgets/composer/date_picker_sheet.dart';
 import '../../domain/investment.dart';
 import '../viewmodels/investment_view_model.dart';
@@ -126,7 +127,7 @@ class _WithdrawSheetState extends State<_WithdrawSheet> {
     final value = _value(locale);
     final ok =
         !saving && walletId != null && value != null && value > BigInt.zero;
-    return ShownBalances(
+    return BalancesHiddenBuilder(
       builder: (context, hidden) => Padding(
         padding: EdgeInsets.fromLTRB(
           20,
@@ -178,7 +179,7 @@ class _WithdrawSheetState extends State<_WithdrawSheet> {
               label: value == null
                   ? s.depositWithdraw
                   : s.depositWithdrawButton(
-                      '${formatMoneyText(value, digits, locale)} ${MoneyDisplay.symbolFor(deposit.currencyCode)}',
+                      '${maskMoney(context, formatMoneyText(value, digits, locale))} ${MoneyDisplay.symbolFor(deposit.currencyCode)}',
                     ),
               size: FreevaButtonSize.l,
               expand: true,
@@ -417,7 +418,7 @@ class _EditSheetState extends State<_EditSheet> {
         .firstOrNull
         ?.draft
         .name;
-    return ShownBalances(
+    return BalancesHiddenBuilder(
       builder: (context, hidden) => Padding(
         padding: EdgeInsets.fromLTRB(
           20,

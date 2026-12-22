@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:mobile/core/theme/lucide_icons.g.dart';
 
+import '../../../../core/widgets/balances_hidden_scope.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/money/money_text.dart';
 import '../../../../core/theme/theme_context.dart';
@@ -41,15 +42,27 @@ class InvestmentWalletList extends StatelessWidget {
 
   /// A credit card shows what can still be used (the owed part when it has
   /// no limit); other wallets show their balance.
-  static String _subtitle(S s, Wallet w, int digits, String locale) {
+  static String _subtitle(
+    BuildContext context,
+    S s,
+    Wallet w,
+    int digits,
+    String locale,
+  ) {
     if (w.draft.type != WalletType.credit) {
-      return s.investmentWalletLeft(formatMoneyText(w.balance, digits, locale));
+      return s.investmentWalletLeft(
+        maskMoney(context, formatMoneyText(w.balance, digits, locale)),
+      );
     }
     final status = CreditCardStatus.of(w, DateTime.now());
     final left = status.available;
     return left == null
-        ? s.walletCreditDebt(formatMoneyText(status.used, digits, locale))
-        : s.walletCreditAvailable(formatMoneyText(left, digits, locale));
+        ? s.walletCreditDebt(
+            maskMoney(context, formatMoneyText(status.used, digits, locale)),
+          )
+        : s.walletCreditAvailable(
+            maskMoney(context, formatMoneyText(left, digits, locale)),
+          );
   }
 
   @override
@@ -128,7 +141,7 @@ class InvestmentWalletList extends StatelessWidget {
           title: w.draft.name,
           subtitle: hidden
               ? '••••••'
-              : _subtitle(s, w, digitsOf(w.draft.currency), locale),
+              : _subtitle(context, s, w, digitsOf(w.draft.currency), locale),
           on: selected == w.id,
           onTap: () => onChanged(w.id),
         ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/widgets/balances_hidden_scope.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/money/money_text.dart';
 import '../../../../core/theme/theme_context.dart';
@@ -28,7 +29,8 @@ class GoalCard extends StatelessWidget {
     final s = S.of(context);
     final c = context.colors;
     final locale = Localizations.localeOf(context).toString();
-    String money(BigInt value) => formatMoneyText(value, digits, locale);
+    String money(BigInt value) =>
+        maskMoney(context, formatMoneyText(value, digits, locale));
     final tag = switch (goal.status) {
       GoalStatus.overdue => (s.goalsOverdue, c.statusDangerBg, c.statusDanger),
       GoalStatus.reached => (
@@ -93,7 +95,13 @@ class GoalCard extends StatelessWidget {
           ),
           const SizedBox(height: FreevaSpace.s3),
           Text(
-            goalLine(s, goal, digits, locale),
+            goalLine(
+              s,
+              goal,
+              digits,
+              locale,
+              hidden: BalancesHiddenScope.of(context),
+            ),
             style: FreevaTypography.label.copyWith(
               fontWeight: FontWeight.w400,
               color: c.textSecondary,

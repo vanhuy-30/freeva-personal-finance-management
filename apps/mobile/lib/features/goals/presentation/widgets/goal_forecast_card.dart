@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/widgets/balances_hidden_scope.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/money/money_text.dart';
 import '../../../../core/theme/theme_context.dart';
@@ -72,7 +73,7 @@ class GoalForecastCard extends StatelessWidget {
       s,
       f,
       goal,
-      (v) => formatMoneyText(v, digits, locale),
+      (v) => maskMoney(context, formatMoneyText(v, digits, locale)),
     );
     return FreevaCard(
       padding: const EdgeInsets.all(18),

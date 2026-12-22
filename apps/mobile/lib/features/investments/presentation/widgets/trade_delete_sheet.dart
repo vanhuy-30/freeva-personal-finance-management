@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:mobile/core/theme/lucide_icons.g.dart';
 
+import '../../../../core/widgets/balances_hidden_scope.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/theme/tokens.g.dart';
@@ -78,7 +79,10 @@ Future<bool> showTradeDeleteSheet(
                       ),
                     ),
                     Text(
-                      investmentSigned(amountMinor, digits, locale),
+                      maskMoney(
+                        context,
+                        investmentSigned(amountMinor, digits, locale),
+                      ),
                       style: FreevaTypography.bodyM.copyWith(
                         fontWeight: FontWeight.w600,
                         color: c.moneyIncome,

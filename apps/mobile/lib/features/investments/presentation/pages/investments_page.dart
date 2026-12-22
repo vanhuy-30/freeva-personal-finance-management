@@ -16,7 +16,7 @@ import '../../../../core/widgets/settings_group.dart';
 import '../../../../core/widgets/skeleton.dart';
 import '../../../net_worth/presentation/widgets/net_worth_labels.dart';
 import '../../../reports/presentation/widgets/report_labels.dart';
-import '../widgets/shown_balances.dart';
+import '../../../settings/presentation/widgets/balances_hidden_builder.dart';
 import '../../domain/investment.dart';
 import '../viewmodels/investment_view_model.dart';
 import '../widgets/investment_labels.dart';
@@ -78,7 +78,7 @@ class _InvestmentsPageState extends State<InvestmentsPage> {
   Widget build(BuildContext context) {
     final s = S.of(context);
     final margin = context.screenMargin;
-    return ShownBalances(
+    return BalancesHiddenBuilder(
       builder: (context, hidden) => ListenableBuilder(
         listenable: model,
         builder: (context, _) => Scaffold(

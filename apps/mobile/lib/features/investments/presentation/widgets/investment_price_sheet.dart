@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/widgets/balances_hidden_scope.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/money/money_input_formatter.dart';
 import '../../../../core/money/money_text.dart';
@@ -140,7 +141,7 @@ class _PriceSheetState extends State<_PriceSheet> {
               padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
               child: Text(
                 s.investmentPricePrev(
-                  formatMoneyText(previous, digits, locale),
+                  maskMoney(context, formatMoneyText(previous, digits, locale)),
                   netWorthDate(
                     '${at.year}-${at.month.toString().padLeft(2, '0')}-${at.day.toString().padLeft(2, '0')}',
                     locale,

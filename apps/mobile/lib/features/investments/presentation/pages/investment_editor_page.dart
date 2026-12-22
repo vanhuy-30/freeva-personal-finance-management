@@ -19,7 +19,7 @@ import '../../../../core/widgets/money_display.dart';
 import '../../../../core/widgets/settings_group.dart';
 import '../../../auth/presentation/widgets/auth_message.dart';
 import '../../../net_worth/presentation/widgets/net_worth_labels.dart';
-import '../widgets/shown_balances.dart';
+import '../../../settings/presentation/widgets/balances_hidden_builder.dart';
 import '../../../transactions/presentation/widgets/composer/date_picker_sheet.dart';
 import '../../../wallets/domain/wallet.dart';
 import '../../../wallets/presentation/widgets/editor/form_pair.dart';
@@ -259,7 +259,7 @@ class _InvestmentEditorPageState extends State<InvestmentEditorPage> {
     final s = S.of(context);
     final margin = context.screenMargin;
     final locale = Localizations.localeOf(context).toString();
-    return ShownBalances(
+    return BalancesHiddenBuilder(
       builder: (context, hidden) => Scaffold(
         appBar: FreevaTopBar(
           title: s.investmentNewTitle,
