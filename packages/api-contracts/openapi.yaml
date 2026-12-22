@@ -10593,6 +10593,9 @@ components:
       - createdAt
       - updatedAt
       properties:
+        countsTowardBudget:
+          type: boolean
+          description: false leaves it out of budget percent and forecast. Expense only; defaults to false for one-off items, true otherwise.
         id:
           type: string
           format: uuid
@@ -10683,6 +10686,9 @@ components:
       - startDate
       - nextExecutionDate
       properties:
+        countsTowardBudget:
+          type: boolean
+          description: false leaves it out of budget percent and forecast. Expense only; defaults to false for one-off items, true otherwise.
         clientId:
           type: string
           format: uuid
@@ -10755,6 +10761,9 @@ components:
       required:
       - version
       properties:
+        countsTowardBudget:
+          type: boolean
+          description: false leaves it out of budget percent and forecast. Expense only; defaults to false for one-off items, true otherwise.
         version:
           type: integer
           minimum: 1
