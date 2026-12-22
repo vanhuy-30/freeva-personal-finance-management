@@ -6420,15 +6420,6 @@ class SEn extends S {
   }
 
   @override
-  String get spendForecastRiskLow => 'Low risk';
-
-  @override
-  String get spendForecastRiskMedium => 'Medium risk';
-
-  @override
-  String get spendForecastRiskHigh => 'High risk';
-
-  @override
   String spendForecastSpent(String amount) {
     return 'Spent $amount';
   }
@@ -6488,7 +6479,7 @@ class SEn extends S {
 
   @override
   String get spendForecastNote =>
-      'Estimated from your average daily spending since the start of the month, not money already spent.';
+      'Day-to-day spending leaves out rent, bills and unusual expenses.';
 
   @override
   String get spendForecastEmpty => 'Not enough data yet';
@@ -6526,6 +6517,51 @@ class SEn extends S {
   }
 
   @override
+  String spendForecastUnder(String amount) {
+    return 'About $amount under budget';
+  }
+
+  @override
+  String spendForecastShortInBudget(String amount) {
+    return 'Still within the $amount budget, but the money in your wallets is not enough';
+  }
+
+  @override
+  String spendForecastExcluded(String name, String amount) {
+    return '$name $amount does not count toward the budget';
+  }
+
+  @override
+  String get spendForecastExcludedChange => 'Change';
+
+  @override
+  String get spendForecastBudgetLeft => 'Budget left';
+
+  @override
+  String spendDueLine(String name, String date) {
+    return '$name · $date';
+  }
+
+  @override
+  String spendPerDayFormula(String amount, int days) {
+    return '$amount × $days days';
+  }
+
+  @override
+  String get spendShortTitle => 'You can spend per day';
+
+  @override
+  String spendShortBody(String amount) {
+    return 'Even without spending more, you are $amount short for what is due.';
+  }
+
+  @override
+  String get spendShortDues => 'See what is due';
+
+  @override
+  String get spendShortIncome => 'Add income on the way';
+
+  @override
   String spendBalanceHeadline(String month) {
     return 'You may have about this left at the end of $month';
   }
@@ -6547,7 +6583,7 @@ class SEn extends S {
   String get spendBalanceIncome => 'Recurring income to come';
 
   @override
-  String get spendBalanceBills => 'Recurring bills to come';
+  String get spendBalanceBills => 'Still to pay';
 
   @override
   String get spendBalanceDaily => 'Day-to-day spending (estimate)';
@@ -6558,7 +6594,7 @@ class SEn extends S {
 
   @override
   String get spendBalanceNote =>
-      'A prediction. Credit-card payments, installments and loans are not included.';
+      'Card, instalment and loan payments due this month are included.';
 
   @override
   String spendBalanceCard(String amount) {

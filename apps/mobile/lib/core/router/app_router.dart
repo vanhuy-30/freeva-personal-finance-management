@@ -467,8 +467,11 @@ GoRouter _createAppRouter(Listenable refresh, AppLogger logger) {
         routes: [
           GoRoute(
             path: 'new',
-            builder: (context, state) =>
-                const AuthGate(child: RecurringEditorPage()),
+            builder: (context, state) => AuthGate(
+              child: RecurringEditorPage(
+                initialType: state.uri.queryParameters['type'],
+              ),
+            ),
           ),
           GoRoute(
             path: ':id',

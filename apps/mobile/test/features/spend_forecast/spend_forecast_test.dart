@@ -16,6 +16,9 @@ import 'package:mobile/features/spend_forecast/presentation/widgets/spend_foreca
 
 import '../auto_suggest/auto_suggest_fakes.dart' show FakeAuth, FakeFlags;
 import '../insights/insights_fakes.dart';
+
+import 'package:mobile/features/budgets/domain/pace.dart';
+
 import 'spend_forecast_fakes.dart';
 
 Widget _app(Widget home) => MaterialApp(
@@ -77,7 +80,6 @@ void main() {
       expect(r.period?.today, '2026-11-10');
       expect(f.ready, isTrue);
       expect(f.forecastMinor, BigInt.from(16200000));
-      expect(f.risk, SpendRisk.high);
       expect(f.dailyAllowanceMinor, BigInt.from(480000));
       expect(f.cumulative.single.spentMinor, BigInt.from(300000));
       expect(f.topCategories.single.name, 'Ăn uống');
@@ -166,7 +168,6 @@ void main() {
       expect(f.status, SpendForecastStatus.insufficient);
       expect(f.ready, isFalse);
       expect(f.forecastMinor, isNull);
-      expect(f.risk, isNull);
       expect(f.budgetLimitMinor, isNull);
     });
 
@@ -222,14 +223,14 @@ void main() {
     final s = lookupS(const Locale('vi'));
     String money(BigInt v) => formatMoneyText(v, 0, 'vi');
 
-    test('risk chip per level, none without a budget', () {
-      expect(riskChip(s, SpendRisk.low), ('Rủi ro thấp', ForecastTone.success));
-      expect(riskChip(s, SpendRisk.medium), (
-        'Rủi ro vừa',
-        ForecastTone.warning,
+    test('pace chip per label, none without one', () {
+      expect(paceChip(s, PaceLabel.onTrack), (
+        'Đúng nhịp',
+        ForecastTone.success,
       ));
-      expect(riskChip(s, SpendRisk.high), ('Rủi ro cao', ForecastTone.danger));
-      expect(riskChip(s, null), isNull);
+      expect(paceChip(s, PaceLabel.fast), ('Hơi nhanh', ForecastTone.warning));
+      expect(paceChip(s, PaceLabel.short), ('Thiếu tiền', ForecastTone.danger));
+      expect(paceChip(s, null), isNull);
     });
 
     test('allowance tile, else last month', () {
@@ -284,7 +285,7 @@ void main() {
       await t.pump();
       expect(find.text('Dự báo chi cuối tháng 11'), findsOneWidget);
       expect(find.text('16.200.000'), findsOneWidget);
-      expect(find.text('Rủi ro cao'), findsOneWidget);
+      expect(find.text('Dễ vượt'), findsOneWidget);
       expect(find.text('Chưa có điều gì đáng chú ý'), findsOneWidget);
       expect(forecast.loads, 1);
     });
@@ -319,7 +320,7 @@ void main() {
         find.text('Chưa đủ dữ liệu, xem lại sau vài ngày'),
         findsOneWidget,
       );
-      expect(find.text('Rủi ro cao'), findsNothing);
+      expect(find.text('Dễ vượt'), findsNothing);
     });
   });
 
@@ -373,6 +374,59 @@ void main() {
         find.text('Với nhịp này, bạn sẽ hết tiền vào ngày 14/11'),
         findsOneWidget,
       );
+    });
+
+    testWidgets('short of money: says by how much, not how much to spend', (
+      t,
+    ) async {
+      _tall(t);
+      getIt.registerSingleton<SpendForecastViewModel>(
+        StubSpendForecastViewModel(
+          forecast: boardForecast(
+            balance: boardBalance(runsOut: true),
+            pace: boardPace(
+              label: PaceLabel.short,
+              shortfall: 1200000,
+              dues: [
+                PaceDue(
+                  dueOn: DateTime(2026, 11, 25),
+                  amountMinor: b(2700000),
+                  kind: PaceDueKind.loan,
+                  name: 'Khoản vay',
+                ),
+              ],
+              excluded: [
+                PaceExcluded(
+                  name: 'Học phí',
+                  amountMinor: b(6230000),
+                  date: DateTime(2026, 11, 15),
+                  ruleId: 'tuition',
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await t.pumpWidget(_app(const SpendForecastPage()));
+      await t.pump();
+      expect(find.text('Thiếu tiền'), findsWidgets);
+      expect(find.text('Khoản vay · 25/11'), findsOneWidget);
+      expect(find.text('0 ₫'), findsOneWidget);
+      expect(
+        find.text(
+          'Dù không chi thêm, bạn vẫn thiếu 1.200.000 ₫ để trả các khoản sắp đến.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Xem khoản sắp phải trả'), findsOneWidget);
+      expect(find.text('Thêm khoản thu sắp về'), findsOneWidget);
+      expect(find.text('Ngân sách còn lại'), findsOneWidget);
+      expect(find.textContaining('dưới 480.000'), findsNothing);
+      expect(
+        find.text('Học phí 6.230.000 không tính vào ngân sách'),
+        findsOneWidget,
+      );
+      expect(find.text('Đổi'), findsOneWidget);
     });
 
     testWidgets('too early for the pace: still shows what is certain', (

@@ -10769,24 +10769,6 @@ abstract class S {
   /// **'Month-end spending, {month}'**
   String spendForecastCardLabel(String month);
 
-  /// No description provided for @spendForecastRiskLow.
-  ///
-  /// In en, this message translates to:
-  /// **'Low risk'**
-  String get spendForecastRiskLow;
-
-  /// No description provided for @spendForecastRiskMedium.
-  ///
-  /// In en, this message translates to:
-  /// **'Medium risk'**
-  String get spendForecastRiskMedium;
-
-  /// No description provided for @spendForecastRiskHigh.
-  ///
-  /// In en, this message translates to:
-  /// **'High risk'**
-  String get spendForecastRiskHigh;
-
   /// No description provided for @spendForecastSpent.
   ///
   /// In en, this message translates to:
@@ -10880,7 +10862,7 @@ abstract class S {
   /// No description provided for @spendForecastNote.
   ///
   /// In en, this message translates to:
-  /// **'Estimated from your average daily spending since the start of the month, not money already spent.'**
+  /// **'Day-to-day spending leaves out rent, bills and unusual expenses.'**
   String get spendForecastNote;
 
   /// No description provided for @spendForecastEmpty.
@@ -10911,6 +10893,72 @@ abstract class S {
     String forecast,
     String budget,
   );
+
+  /// No description provided for @spendForecastUnder.
+  ///
+  /// In en, this message translates to:
+  /// **'About {amount} under budget'**
+  String spendForecastUnder(String amount);
+
+  /// No description provided for @spendForecastShortInBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'Still within the {amount} budget, but the money in your wallets is not enough'**
+  String spendForecastShortInBudget(String amount);
+
+  /// No description provided for @spendForecastExcluded.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} {amount} does not count toward the budget'**
+  String spendForecastExcluded(String name, String amount);
+
+  /// No description provided for @spendForecastExcludedChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get spendForecastExcludedChange;
+
+  /// No description provided for @spendForecastBudgetLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Budget left'**
+  String get spendForecastBudgetLeft;
+
+  /// No description provided for @spendDueLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · {date}'**
+  String spendDueLine(String name, String date);
+
+  /// No description provided for @spendPerDayFormula.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} × {days} days'**
+  String spendPerDayFormula(String amount, int days);
+
+  /// No description provided for @spendShortTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You can spend per day'**
+  String get spendShortTitle;
+
+  /// No description provided for @spendShortBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Even without spending more, you are {amount} short for what is due.'**
+  String spendShortBody(String amount);
+
+  /// No description provided for @spendShortDues.
+  ///
+  /// In en, this message translates to:
+  /// **'See what is due'**
+  String get spendShortDues;
+
+  /// No description provided for @spendShortIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Add income on the way'**
+  String get spendShortIncome;
 
   /// No description provided for @spendBalanceHeadline.
   ///
@@ -10945,7 +10993,7 @@ abstract class S {
   /// No description provided for @spendBalanceBills.
   ///
   /// In en, this message translates to:
-  /// **'Recurring bills to come'**
+  /// **'Still to pay'**
   String get spendBalanceBills;
 
   /// No description provided for @spendBalanceDaily.
@@ -10963,7 +11011,7 @@ abstract class S {
   /// No description provided for @spendBalanceNote.
   ///
   /// In en, this message translates to:
-  /// **'A prediction. Credit-card payments, installments and loans are not included.'**
+  /// **'Card, instalment and loan payments due this month are included.'**
   String get spendBalanceNote;
 
   /// No description provided for @spendBalanceCard.

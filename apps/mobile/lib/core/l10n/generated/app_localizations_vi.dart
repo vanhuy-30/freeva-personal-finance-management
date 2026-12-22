@@ -6292,15 +6292,6 @@ class SVi extends S {
   }
 
   @override
-  String get spendForecastRiskLow => 'Rủi ro thấp';
-
-  @override
-  String get spendForecastRiskMedium => 'Rủi ro vừa';
-
-  @override
-  String get spendForecastRiskHigh => 'Rủi ro cao';
-
-  @override
   String spendForecastSpent(String amount) {
     return 'Đã chi $amount';
   }
@@ -6359,7 +6350,7 @@ class SVi extends S {
 
   @override
   String get spendForecastNote =>
-      'Dự đoán theo mức chi trung bình mỗi ngày từ đầu tháng, chưa phải số đã chi.';
+      'Chi thường ngày không gồm tiền nhà, hóa đơn và khoản bất thường.';
 
   @override
   String get spendForecastEmpty => 'Chưa đủ dữ liệu';
@@ -6394,6 +6385,51 @@ class SVi extends S {
   }
 
   @override
+  String spendForecastUnder(String amount) {
+    return 'Còn dưới ngân sách khoảng $amount';
+  }
+
+  @override
+  String spendForecastShortInBudget(String amount) {
+    return 'Vẫn trong ngân sách $amount, nhưng tiền trong ví không đủ';
+  }
+
+  @override
+  String spendForecastExcluded(String name, String amount) {
+    return '$name $amount không tính vào ngân sách';
+  }
+
+  @override
+  String get spendForecastExcludedChange => 'Đổi';
+
+  @override
+  String get spendForecastBudgetLeft => 'Ngân sách còn lại';
+
+  @override
+  String spendDueLine(String name, String date) {
+    return '$name · $date';
+  }
+
+  @override
+  String spendPerDayFormula(String amount, int days) {
+    return '$amount × $days ngày';
+  }
+
+  @override
+  String get spendShortTitle => 'Có thể chi mỗi ngày';
+
+  @override
+  String spendShortBody(String amount) {
+    return 'Dù không chi thêm, bạn vẫn thiếu $amount để trả các khoản sắp đến.';
+  }
+
+  @override
+  String get spendShortDues => 'Xem khoản sắp phải trả';
+
+  @override
+  String get spendShortIncome => 'Thêm khoản thu sắp về';
+
+  @override
   String spendBalanceHeadline(String month) {
     return 'Cuối tháng $month còn khoảng';
   }
@@ -6415,7 +6451,7 @@ class SVi extends S {
   String get spendBalanceIncome => 'Thu định kỳ sắp về';
 
   @override
-  String get spendBalanceBills => 'Chi định kỳ sắp đến';
+  String get spendBalanceBills => 'Sắp phải trả';
 
   @override
   String get spendBalanceDaily => 'Chi thường ngày (ước tính)';
@@ -6426,7 +6462,7 @@ class SVi extends S {
 
   @override
   String get spendBalanceNote =>
-      'Dự đoán, chưa gồm thanh toán thẻ tín dụng, trả góp và khoản vay.';
+      'Đã trừ thẻ tín dụng, trả góp và khoản vay đến hạn trong tháng.';
 
   @override
   String spendBalanceCard(String amount) {

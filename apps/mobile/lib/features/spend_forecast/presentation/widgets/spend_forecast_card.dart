@@ -37,7 +37,7 @@ class SpendForecastCard extends StatelessWidget {
     final locale = Localizations.localeOf(context).toString();
     String money(BigInt v) => formatMoneyText(v, digits, locale);
     final label = s.spendForecastCardLabel(forecastMonth(s, locale, period));
-    final chip = riskChip(s, forecast.risk);
+    final chip = paceChip(s, forecast.pace?.label);
     final total = forecast.forecastMinor;
     final head = Row(
       children: [

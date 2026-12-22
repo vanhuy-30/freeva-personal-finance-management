@@ -43,9 +43,12 @@ import '../../../server_config/domain/app_limits.dart';
 /// recorded (auto, or ask first for a bill); an existing rule keeps both
 /// (the API cannot change them).
 class RecurringEditorPage extends StatefulWidget {
-  const RecurringEditorPage({this.ruleId, super.key});
+  const RecurringEditorPage({this.ruleId, this.initialType, super.key});
 
   final String? ruleId;
+
+  /// Tab a new rule opens on.
+  final String? initialType;
 
   @override
   State<RecurringEditorPage> createState() => _RecurringEditorPageState();
@@ -114,6 +117,7 @@ class _RecurringEditorPageState extends State<RecurringEditorPage> {
       );
     }
     accountId ??= model.wallets.firstOrNull?.id;
+    if (rule == null && widget.initialType == 'income') _pickType('income');
     setState(() => ready = true);
   }
 

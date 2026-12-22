@@ -86,6 +86,7 @@ class _SpendForecastPageState extends State<SpendForecastPage> {
         if (balance != null) ...[
           SpendForecastBalance(
             balance: balance,
+            pace: forecast?.pace,
             period: _model.period,
             digits: digits,
           ),
@@ -112,6 +113,7 @@ class _SpendForecastPageState extends State<SpendForecastPage> {
       if (balance != null) ...[
         SpendForecastBalance(
           balance: balance,
+          pace: forecast.pace,
           period: _model.period,
           digits: digits,
         ),

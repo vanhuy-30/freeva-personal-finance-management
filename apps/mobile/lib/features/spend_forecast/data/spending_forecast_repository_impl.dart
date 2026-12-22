@@ -3,6 +3,8 @@ import 'package:injectable/injectable.dart';
 
 import '../../auth/data/authorized_api.dart';
 import '../../auth/domain/auth_repository.dart';
+import '../../budgets/data/pace_json.dart';
+import '../../budgets/domain/pace.dart';
 import '../domain/spending_forecast.dart';
 import '../domain/spending_forecast_repository.dart';
 
@@ -37,47 +39,82 @@ class SpendingForecastRepositoryImpl implements SpendingForecastRepository {
               to: period['to'] as String,
               today: period['today'] as String,
             ),
-      forecast: forecast == null ? null : _forecast(forecast),
+      forecast: forecast == null
+          ? null
+          : _forecast(forecast, parsePace(json['pace'])),
     );
   }
 
-  static SpendingForecast _forecast(Map<String, dynamic> json) =>
-      SpendingForecast(
-        status: switch (json['status']) {
-          'ok' => SpendForecastStatus.ok,
-          'insufficient' => SpendForecastStatus.insufficient,
-          final other => throw FormatException('status $other'),
-        },
-        daysElapsed: (json['daysElapsed'] as num).toInt(),
-        daysInPeriod: (json['daysInPeriod'] as num).toInt(),
-        spentMinor: _money(json['spentMinor']),
-        forecastMinor: _maybe(json['forecastMinor']),
-        dailyAverageMinor: _money(json['dailyAverageMinor']),
-        budgetLimitMinor: _maybe(json['budgetLimitMinor']),
-        risk: switch (json['risk']) {
-          'low' => SpendRisk.low,
-          'medium' => SpendRisk.medium,
-          'high' => SpendRisk.high,
-          _ => null,
-        },
-        overBudgetMinor: _maybe(json['overBudgetMinor']),
-        dailyAllowanceMinor: _maybe(json['dailyAllowanceMinor']),
-        previousMonthMinor: _money(json['previousMonthMinor']),
-        cumulative: List.unmodifiable([
-          for (final raw in json['cumulative'] as List? ?? const [])
-            SpendPoint(
-              date: (raw as Map<String, dynamic>)['date'] as String,
-              spentMinor: _money(raw['spentMinor']),
-            ),
-        ]),
-        topCategories: List.unmodifiable([
-          for (final raw in json['topCategories'] as List? ?? const [])
-            _top(raw as Map<String, dynamic>),
-        ]),
-        balance: json['balance'] == null
-            ? null
-            : _balance(json['balance'] as Map<String, dynamic>),
-      );
+  /// With a [pace], its numbers replace the older ones so every screen says
+  /// the same thing.
+  static SpendingForecast _forecast(Map<String, dynamic> json, Pace? pace) {
+    final status = switch (json['status']) {
+      'ok' => SpendForecastStatus.ok,
+      'insufficient' => SpendForecastStatus.insufficient,
+      final other => throw FormatException('status $other'),
+    };
+    final limit = pace == null
+        ? _maybe(json['budgetLimitMinor'])
+        : pace.limitMinor;
+    final total = status == SpendForecastStatus.ok && pace != null
+        ? pace.forecastMinor
+        : _maybe(json['forecastMinor']);
+    return SpendingForecast(
+      status: status,
+      daysElapsed: (json['daysElapsed'] as num).toInt(),
+      daysInPeriod: (json['daysInPeriod'] as num).toInt(),
+      spentMinor: pace?.spentMinor ?? _money(json['spentMinor']),
+      forecastMinor: total,
+      dailyAverageMinor:
+          pace?.dailyRegularMinor ?? _money(json['dailyAverageMinor']),
+      budgetLimitMinor: limit,
+      overBudgetMinor: pace == null
+          ? _maybe(json['overBudgetMinor'])
+          : limit != null && total != null && total > limit
+          ? total - limit
+          : null,
+      dailyAllowanceMinor: pace == null
+          ? _maybe(json['dailyAllowanceMinor'])
+          : limit == null
+          ? null
+          : pace.perDayMinor,
+      pace: pace,
+      previousMonthMinor: _money(json['previousMonthMinor']),
+      cumulative: List.unmodifiable([
+        for (final raw in json['cumulative'] as List? ?? const [])
+          SpendPoint(
+            date: (raw as Map<String, dynamic>)['date'] as String,
+            spentMinor: _money(raw['spentMinor']),
+          ),
+      ]),
+      topCategories: List.unmodifiable([
+        for (final raw in json['topCategories'] as List? ?? const [])
+          _top(raw as Map<String, dynamic>),
+      ]),
+      balance: pace != null
+          ? _outlook(pace)
+          : json['balance'] == null
+          ? null
+          : _balance(json['balance'] as Map<String, dynamic>),
+    );
+  }
+
+  static BalanceOutlook? _outlook(Pace pace) {
+    final wallet = pace.walletMinor;
+    final end = pace.endMinor;
+    if (wallet == null || end == null) return null;
+    final out = pace.runsOutOn;
+    return BalanceOutlook(
+      balanceMinor: wallet,
+      incomeAheadMinor: pace.incomeAheadMinor,
+      billsAheadMinor: pace.upcomingMinor,
+      variableAheadMinor: pace.dailyRegularMinor * BigInt.from(pace.daysLeft),
+      endMinor: end,
+      endLowMinor: pace.endLowMinor ?? end,
+      endHighMinor: pace.endHighMinor ?? end,
+      runsOutOn: out?.toIso8601String().substring(0, 10),
+    );
+  }
 
   static BalanceOutlook _balance(Map<String, dynamic> json) => BalanceOutlook(
     balanceMinor: _money(json['balanceMinor']),

@@ -232,7 +232,11 @@ class _BudgetPageState extends State<BudgetPage> {
               ],
               const SizedBox(height: FreevaSpace.s4),
               if (model.summary case final summary?) ...[
-                BudgetProgressCard(summary: summary, minorDigits: _digits),
+                BudgetProgressCard(
+                  summary: summary,
+                  minorDigits: _digits,
+                  pace: model.pace,
+                ),
                 const SizedBox(height: FreevaSpace.s4),
               ],
               FreevaCard(
