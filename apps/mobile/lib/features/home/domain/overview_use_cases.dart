@@ -108,10 +108,18 @@ class DefaultOverviewUseCases implements OverviewUseCases {
       final current = (await budgetF).fold((_) => null, (value) => value);
       final previous = await _previousIfEmpty(month);
       final older = previous == null ? null : await _olderThan(previous);
+      final byId = {for (final c in categories.all) c.id: c};
       return right(
         OverviewData(
           netWorth: worth,
-          month: month,
+          // The report answers with ids only.
+          month: month.withRows([
+            for (final row in month.byCategory)
+              row.withNames(
+                byId[row.categoryId]?.name,
+                byId[row.parentId]?.name,
+              ),
+          ], month.byAccount),
           previousMonth: previous,
           monthBefore: older?.$1,
           previousBudget: older?.$2,

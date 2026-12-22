@@ -91,6 +91,26 @@ void main() {
     },
   );
 
+  test('the month rows carry their category names', () async {
+    reports.months = [
+      month(
+        rows: [
+          CashflowCategoryRow(
+            categoryId: 'pho',
+            parentId: 'food',
+            currency: 'VND',
+            incomeMinor: BigInt.zero,
+            expenseMinor: BigInt.from(-65000),
+          ),
+        ],
+      ),
+    ];
+    final data = (await cases.load(DateTime(2026, 10, 21)))
+        .getOrElse(() => throw StateError('load'));
+    final row = data.month.byCategory.single;
+    expect((row.name, row.parentName), ('Phở', 'Ăn uống'));
+  });
+
   test('loads the current month only, hides archived wallets', () async {
     reports.months = [month()];
     final data = (await cases.load(DateTime(2026, 10, 21)))
