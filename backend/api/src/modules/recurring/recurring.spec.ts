@@ -4,7 +4,7 @@ import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
 import { occurrenceClientId } from './domain/occurrence-id';
 import { RecurringError, remindFlags, validateRecurringInput, type RecurringInput } from './domain/recurring';
-import { CreateRecurringDto } from './recurring.dto';
+import { CreateRecurringDto, UpdateRecurringDto } from './recurring.dto';
 
 const day = (value: string) => new Date(`${value}T00:00:00.000Z`);
 
@@ -136,4 +136,12 @@ describe('BE-P2-E01 recurring validation', () => {
       expect(remindFlags({ ...rule, mode: 'auto' }, '2026-03-01')).toEqual({ pending: false, overdue: false });
     });
   });
+});
+
+it('an update may clear optional fields with null', () => {
+  const body = {
+    version: 1, accountId: null, categoryId: null, counterAccountId: null,
+    counterAmountMinor: null, counterCurrencyCode: null, fxRate: null, endDate: null,
+  };
+  expect(validateSync(plainToInstance(UpdateRecurringDto, body)).map(e => e.property)).toEqual([]);
 });
