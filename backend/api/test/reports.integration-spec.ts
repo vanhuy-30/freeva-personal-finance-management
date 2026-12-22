@@ -227,11 +227,16 @@ describe('BE-P1-007 / BE-P2-E06 / BE-P2-E08 HTTP + PostgreSQL', () => {
     expect(report.status).toBe(200);
     // Hidden (archived) wallets stay out of the total; USD has no active wallet.
     expect(report.body).toEqual({ items: [
-      { currency: 'VND', assetsMinor: (huge - 150n - 20n).toString(), liabilitiesMinor: '-700', netWorthMinor: (huge - 150n - 20n - 700n).toString() },
+      { currency: 'VND', assetsMinor: (huge - 150n - 20n).toString(), liabilitiesMinor: '-700', netWorthMinor: (huge - 150n - 20n - 700n).toString(), parts: {
+          walletsMinor: (huge - 150n - 20n).toString(), investmentsMinor: '0', lentMinor: '0',
+          cardsMinor: '-700', loansMinor: '0', borrowedMinor: '0',
+        } },
     ] });
     expect(JSON.stringify(report.body)).not.toContain(foreign.id);
     expect((await request('/net-worth', otherToken)).body).toEqual({ items: [
-      { currency: 'VND', assetsMinor: '999999', liabilitiesMinor: '0', netWorthMinor: '999999' },
+      { currency: 'VND', assetsMinor: '999999', liabilitiesMinor: '0', netWorthMinor: '999999', parts: {
+        walletsMinor: '999999', investmentsMinor: '0', lentMinor: '0', cardsMinor: '0', loansMinor: '0', borrowedMinor: '0',
+      } },
     ] });
     for (const secret of [token, walletName, 'Private report note', huge.toString(), '999999']) expect(logs).not.toContain(secret);
   });
