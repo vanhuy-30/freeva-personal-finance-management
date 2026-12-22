@@ -48,7 +48,7 @@ export class PrismaPaceRepository implements PaceRepository {
         where: { userId, active: true, currencyCode, type: { in: ['income', 'expense'] } },
         select: {
           id: true, type: true, mode: true, name: true, amountMinor: true, unit: true, interval: true, startDate: true, endDate: true,
-          nextExecutionDate: true, countsTowardBudget: true, account: { select: { type: true } },
+          nextExecutionDate: true, countsTowardBudget: true, account: { select: { type: true } }, category: { select: { name: true } },
         },
       }),
       this.prisma.loan.findMany({
@@ -78,8 +78,8 @@ export class PrismaPaceRepository implements PaceRepository {
       ledger,
       categories,
       walletMinor: wallets.length ? wallets.reduce((sum, a) => sum + balance(a), 0n) : null,
-      rules: rules.map(({ account, ...rule }) => ({
-        ...rule, startDate: text(rule.startDate), endDate: rule.endDate ? text(rule.endDate) : null,
+      rules: rules.map(({ account, category, ...rule }) => ({
+        ...rule, name: rule.name ?? category?.name ?? null, startDate: text(rule.startDate), endDate: rule.endDate ? text(rule.endDate) : null,
         nextExecutionDate: text(rule.nextExecutionDate), onCreditAccount: account?.type === 'credit',
       })),
       loans: loans.map(loan => ({ ...loan, nextDueDate: loan.nextDueDate ? text(loan.nextDueDate) : null })),
