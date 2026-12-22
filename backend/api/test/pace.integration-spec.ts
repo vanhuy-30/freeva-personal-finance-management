@@ -10,6 +10,7 @@ import { FinancialAccountModule } from '../src/modules/financial-accounts/financ
 import { AuthMailWorker } from '../src/modules/auth/infrastructure/auth-mail.worker';
 import { httpRequestSerializer } from '../src/core/logging/http-request.serializer';
 import { pinoRedactOptions } from '../src/core/logging/pino-redact';
+import { PrismaSpendForecastRepository } from '../src/modules/spend-forecast/infrastructure/prisma-spend-forecast.repository';
 import { SpendForecastModule } from '../src/modules/spend-forecast/spend-forecast.module';
 import { BudgetModule } from '../src/modules/budgets/budget.module';
 import { RecurringModule } from '../src/modules/recurring/recurring.module';
@@ -127,11 +128,19 @@ describe('MOB-P6-015 pace HTTP + PostgreSQL', () => {
     });
     expect(budget.budget.spentMinor).toBe(budget.pace.spentMinor);
 
+    await prisma.transaction.create({
+      data: {
+        userId: owner, clientId: randomUUID(), type: 'expense', amountMinor: -999n, currencyCode: 'VND',
+        occurredOn: new Date(`${today}T00:00:00.000Z`), accountId: account.id, countsTowardBudget: false,
+      },
+    });
+    const ledger = await new PrismaSpendForecastRepository(prisma as never).ledger(owner, 'VND', today, today);
+    expect(ledger.transactions.map(row => row.amountMinor)).toEqual([400000n]);
     await request('PATCH', `/recurring-transactions/${bill.body.id}`, { version: bill.body.version, countsTowardBudget: true });
     const after = (await request('GET', '/budgets/current')).body.pace;
     expect(BigInt(after.forecastMinor) - BigInt(budget.pace.forecastMinor)).toBe(6000000n);
-    expect(after.endMinor).toBe(budget.pace.endMinor);
-    expect(after.excluded).toEqual([]);
+    expect(BigInt(budget.pace.endMinor) - BigInt(after.endMinor)).toBe(999n);
+    expect(after.excluded).toEqual([expect.objectContaining({ amountMinor: '999', ruleId: null })]);
 
     expect((await request('GET', '/budgets/current?on=2020-01-15')).body.pace).toBeNull();
   });
