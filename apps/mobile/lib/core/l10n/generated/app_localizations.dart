@@ -1258,7 +1258,7 @@ abstract class S {
   /// No description provided for @balanceHiddenSemantics.
   ///
   /// In en, this message translates to:
-  /// **'balance hidden'**
+  /// **'Hidden'**
   String get balanceHiddenSemantics;
 
   /// No description provided for @keypadDelete.

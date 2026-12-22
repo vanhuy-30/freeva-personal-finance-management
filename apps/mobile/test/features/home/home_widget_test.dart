@@ -105,10 +105,17 @@ void main() {
     expect(find.text('966.009.734'), findsNothing);
     expect(find.text('262.400.000'), findsNothing);
     final handle = tester.ensureSemantics();
-    expect(find.bySemanticsLabel('số dư đã ẩn'), findsNWidgets(3));
+    // Upcoming, investments and the salary row, on top of the card's figures.
+    for (final secret in ['31.030.000', '893.479.734', '18.500.000']) {
+      expect(find.textContaining(secret), findsNothing, reason: secret);
+      expect(
+        find.bySemanticsLabel(RegExp(RegExp.escape(secret))),
+        findsNothing,
+        reason: secret,
+      );
+    }
     handle.dispose();
     expect(find.text('Còn lại 9.600.000'), findsOneWidget);
-    expect(find.text('31.030.000'), findsOneWidget);
     expect(find.text('−65.000'), findsOneWidget);
   });
 

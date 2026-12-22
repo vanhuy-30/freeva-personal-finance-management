@@ -644,7 +644,7 @@ class SEn extends S {
   String get commonCancel => 'Cancel';
 
   @override
-  String get balanceHiddenSemantics => 'balance hidden';
+  String get balanceHiddenSemantics => 'Hidden';
 
   @override
   String get keypadDelete => 'Delete';

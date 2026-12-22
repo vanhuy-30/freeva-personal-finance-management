@@ -108,7 +108,16 @@ class RecentRowNames {
 }
 
 /// Spoken form for screen readers: "trừ 65.000 đồng, Phở Thìn, Ăn uống · Tiền mặt".
-String spoken(S s, RecentRowData row, int digits, String locale) {
+String spoken(
+  S s,
+  RecentRowData row,
+  int digits,
+  String locale, {
+  bool hideIncome = false,
+}) {
+  if (hideIncome && row.tone == MoneyTone.income) {
+    return s.homeSpokenRow(s.balanceHiddenSemantics, row.title, row.detail);
+  }
   final amount = formatMoneyText(row.minor, digits, locale);
   final currency = row.currency == 'VND' ? s.homeSpokenVnd : row.currency;
   final signed = switch (row.tone) {

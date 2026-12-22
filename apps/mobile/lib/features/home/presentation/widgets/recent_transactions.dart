@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mobile/core/theme/lucide_icons.g.dart';
 
+import '../../../../core/widgets/balances_hidden_scope.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/theme/tokens.g.dart';
@@ -14,7 +15,7 @@ import '../../../transactions/domain/transaction.dart';
 import 'recent_row_data.dart';
 
 /// "Gần đây": up to 3 rows (queued ones first, marked "Chờ đồng bộ") and
-/// "Xem giao dịch". Amounts stay visible when balances are hidden.
+/// "Xem giao dịch". Hidden balances mask income only.
 class RecentTransactions extends StatelessWidget {
   const RecentTransactions({
     required this.rows,
@@ -97,6 +98,7 @@ class RecentTransactions extends StatelessWidget {
                           row,
                           digitsOf(row.currency),
                           locale,
+                          hideIncome: BalancesHiddenScope.of(context),
                         ),
                         onTap: row.bundle == null
                             ? null

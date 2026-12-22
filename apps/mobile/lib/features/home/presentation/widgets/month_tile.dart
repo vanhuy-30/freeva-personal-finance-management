@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/widgets/balances_hidden_scope.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/money/money_text.dart';
 import '../../../../core/theme/theme_context.dart';
@@ -145,6 +146,7 @@ class MonthTile extends StatelessWidget {
                     minor: big,
                     currency: currency,
                     minorDigits: digits,
+                    sensitive: false,
                     style: FreevaTypography.headline.copyWith(
                       letterSpacing: -0.5,
                       color: c.textPrimary,
@@ -174,7 +176,10 @@ class MonthTile extends StatelessWidget {
                   ),
                 for (final (line, color) in [
                   if (shortfall != null)
-                    (s.paceShortfallLine(money(shortfall)), c.statusDanger)
+                    (
+                      s.paceShortfallLine(maskMoney(context, money(shortfall))),
+                      c.statusDanger,
+                    )
                   else if (b != null && perDay != null && perDay > BigInt.zero)
                     (s.homeMonthPerDay(money(perDay)), null),
                   if (b != null && forecast != null) (forecast, null),

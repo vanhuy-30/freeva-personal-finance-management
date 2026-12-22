@@ -77,7 +77,7 @@ void main() {
       ),
     );
     expect(find.textContaining('48'), findsNothing);
-    expect(find.bySemanticsLabel('số dư đã ẩn'), findsOneWidget);
+    expect(find.bySemanticsLabel('Đã ẩn'), findsOneWidget);
   });
 
   testWidgets('income is signed + and expense −, without ₫ in lists', (

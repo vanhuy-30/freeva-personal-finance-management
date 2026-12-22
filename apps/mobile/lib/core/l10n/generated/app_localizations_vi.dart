@@ -637,7 +637,7 @@ class SVi extends S {
   String get commonCancel => 'Huỷ';
 
   @override
-  String get balanceHiddenSemantics => 'số dư đã ẩn';
+  String get balanceHiddenSemantics => 'Đã ẩn';
 
   @override
   String get keypadDelete => 'Xoá';

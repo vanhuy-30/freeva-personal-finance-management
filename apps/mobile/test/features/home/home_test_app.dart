@@ -6,6 +6,7 @@ import '../../support/server_config_fixture.dart';
 import 'package:mobile/core/di/injection.dart';
 import 'package:mobile/core/l10n/generated/app_localizations.dart';
 import 'package:mobile/core/theme/app_theme.dart';
+import 'package:mobile/core/widgets/balances_hidden_scope.dart';
 import 'package:mobile/features/auth/data/auth_repository_impl.dart';
 import 'package:mobile/features/auth/domain/auth_repository.dart';
 import 'package:mobile/features/auth/domain/auth_use_cases.dart';
@@ -71,7 +72,10 @@ Future<Widget> homeApp(
     home: MediaQuery.withClampedTextScaling(
       minScaleFactor: scale,
       maxScaleFactor: scale,
-      child: const HomePage(),
+      child: BalancesHiddenScope(
+        hidden: model.balancesHidden,
+        child: const HomePage(),
+      ),
     ),
   );
 }

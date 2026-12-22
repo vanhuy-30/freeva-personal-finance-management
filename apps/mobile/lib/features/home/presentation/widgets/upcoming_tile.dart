@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:mobile/core/theme/lucide_icons.g.dart';
 
+import '../../../../core/widgets/balances_hidden_scope.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/money/money_text.dart';
 import '../../../../core/theme/theme_context.dart';
@@ -39,7 +40,10 @@ class UpcomingTile extends StatelessWidget {
         : days == 0
         ? s.homeUpcomingToday(name)
         : s.homeUpcomingDays(name, days);
-    final total = formatMoneyText(pace.upcomingMinor, digits, locale);
+    final total = maskMoney(
+      context,
+      formatMoneyText(pace.upcomingMinor, digits, locale),
+    );
     final count = s.homeUpcomingCount(
       pace.cashDues.length,
       DateFormat('dd/MM', locale).format(pace.periodTo),

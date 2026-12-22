@@ -22,6 +22,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 
+import 'core/widgets/balances_hidden_scope.dart';
 import 'core/di/injection.dart';
 import 'core/config/app_config.dart';
 import 'core/l10n/freeva_material_localizations.dart';
@@ -130,17 +131,19 @@ class _FreevaAppState extends State<FreevaApp> with WidgetsBindingObserver {
                       darkTheme: AppTheme.dark,
                       themeMode: themeModeFor(settings.theme),
                       routerConfig: appRouter,
-                      builder: (context, child) =>
-                          MediaQuery.withClampedTextScaling(
-                            maxScaleFactor: FreevaTypography.maxTextScale,
-                            child: MoneyKeyAccessory(
-                              child: KeyboardDismissOnTap(
-                                child: QuickRecordShortcutsHost(
-                                  child: ServerConfigBoundary(child: child!),
-                                ),
+                      builder: (context, child) => BalancesHiddenScope(
+                        hidden: settings.balancesHidden,
+                        child: MediaQuery.withClampedTextScaling(
+                          maxScaleFactor: FreevaTypography.maxTextScale,
+                          child: MoneyKeyAccessory(
+                            child: KeyboardDismissOnTap(
+                              child: QuickRecordShortcutsHost(
+                                child: ServerConfigBoundary(child: child!),
                               ),
                             ),
                           ),
+                        ),
+                      ),
                       locale: Locale(profile.locale),
                       supportedLocales: S.supportedLocales,
                       localizationsDelegates: const [

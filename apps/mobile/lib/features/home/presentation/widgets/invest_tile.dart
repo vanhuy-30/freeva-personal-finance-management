@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:mobile/core/theme/lucide_icons.g.dart';
 
+import '../../../../core/widgets/balances_hidden_scope.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/money/money_text.dart';
 import '../../../../core/theme/theme_context.dart';
@@ -37,11 +38,13 @@ class InvestTile extends StatelessWidget {
     final percent = bps == null
         ? null
         : '${loss ? '▼' : '▲'} ${NumberFormat('#,##0.0', locale).format(bps.abs() / 100)}%';
-    final value = formatMoneyText(glance.valueMinor, digits, locale);
-    final amount = formatMoneyText(
-      glance.unrealizedMinor.abs(),
-      digits,
-      locale,
+    final value = maskMoney(
+      context,
+      formatMoneyText(glance.valueMinor, digits, locale),
+    );
+    final amount = maskMoney(
+      context,
+      formatMoneyText(glance.unrealizedMinor.abs(), digits, locale),
     );
     final line = s.homeInvestVsCost(loss ? '−$amount' : '+$amount');
     final kinds = glance.kinds.where((k) => k.kind != null).take(3).toList();
@@ -101,7 +104,10 @@ class InvestTile extends StatelessWidget {
                   children: [
                     Text(s.investmentsCost, style: glanceNote(context)),
                     Text(
-                      formatMoneyText(glance.costMinor, digits, locale),
+                      maskMoney(
+                        context,
+                        formatMoneyText(glance.costMinor, digits, locale),
+                      ),
                       style: FreevaTypography.bodyM.copyWith(
                         fontWeight: FontWeight.w600,
                         color: c.textPrimary,
