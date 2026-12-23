@@ -3,8 +3,11 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
+import '../../../../core/theme/theme_context.dart';
 import '../../../../core/widgets/empty_state.dart';
+import '../../../../core/widgets/error_retry.dart';
 import '../../../../core/widgets/freeva_top_bar.dart';
+import '../../../auth/domain/auth_repository.dart';
 import '../../domain/transaction.dart';
 import '../viewmodels/transaction_view_model.dart';
 import '../widgets/transaction_editor.dart';
@@ -53,22 +56,39 @@ class _RecordTransactionPageState extends State<RecordTransactionPage> {
           toAccountId: widget.toAccountId,
         );
       }
-      final waiting = !model.composerReady && model.failure == null;
       return Scaffold(
         appBar: FreevaTopBar(
           title: s.transactionRecord,
           kind: FreevaTopBarKind.modal,
         ),
-        body: waiting
-            ? const SkeletonForm()
-            : Center(
-                child: EmptyState(
-                  title: s.transactionNoWallet,
-                  actionLabel: s.transactionCreateWallet,
-                  onAction: () => context.pushReplacement('/wallets'),
-                ),
-              ),
+        body: _placeholder(context, s),
       );
     },
   );
+
+  Widget _placeholder(BuildContext context, S s) {
+    if (model.composerReady) {
+      return Center(
+        child: EmptyState(
+          title: s.transactionNoWallet,
+          actionLabel: s.transactionCreateWallet,
+          onAction: () => context.pushReplacement('/wallets'),
+        ),
+      );
+    }
+    final failure = model.failure;
+    if (failure == null) return const SkeletonForm();
+    final offline = failure.code == AuthError.network;
+    return Center(
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: context.screenMargin),
+        child: ErrorRetry(
+          title: offline ? s.offlineNoticeTitle : s.txLoadFailed,
+          message: s.homeErrorBody,
+          calm: offline,
+          onRetry: model.load,
+        ),
+      ),
+    );
+  }
 }
