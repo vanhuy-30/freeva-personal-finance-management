@@ -194,7 +194,7 @@
 - Module: 01
 - Gate: v1
 - Depends: MOB-P6-013
-- DoD: ở giao diện tối, splash và màn chờ dùng bản tối của board (nền navy, cảnh đêm có trăng và sao, logo chữ sáng); màn khởi động iOS/Android đổi nền tối khi máy để giao diện tối; bản sáng không đổi (golden cũ giữ nguyên); giảm chuyển động thì đứng yên.
+- DoD: ở giao diện tối, splash và màn chờ dùng bản tối của board (nền navy, cảnh đêm có trăng và sao, logo chữ sáng); màn khởi động iOS/Android đổi nền tối khi máy để giao diện tối; bản sáng không đổi (golden cũ giữ nguyên); giảm chuyển động thì đứng yên. Giao diện mặc định khi mới cài là "Theo máy" (trước là Sáng), đổi được trong Cài đặt; ngôn ngữ vẫn theo máy như trước. Câu dưới logo trên splash có bản tiếng Việt.
 - Làm: `LoadingScenePainter(dark:)` với bảng màu ngày/đêm, `FreevaLoadingScreen`, `SplashBackground`, `SplashBrandContent`, `AnimatedBrandSymbol` đọc độ sáng của theme; asset `freeva-logo-lockup-dark.png`; iOS `LaunchBackground.colorset`, Android `launch_background` (values, values-night, v31). Golden `splash_dark.png`, `loading_screen_dark.png`, `loading_screen_dark_small.png`.
 
 ### MOB-P6-013 — Màn chờ khi mở app và bỏ vòng xoay

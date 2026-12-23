@@ -11,7 +11,7 @@ class SettingsFailure {
 
 class AppPreferences {
   const AppPreferences({
-    this.theme = AppThemePreference.light,
+    this.theme = AppThemePreference.system,
     this.onboardingCompleted = false,
     this.balancesHidden = false,
     this.sessionAlertsEnabled = true,
