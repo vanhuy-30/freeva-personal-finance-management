@@ -66,3 +66,5 @@ Có trong `GET /account/export` (`budget`, `budgetMonths`) và xóa theo user. K
 ## Mobile
 
 Feature `lib/features/budgets/`. Màn `/budgets` (tuỳ chọn `?on=`) từ Cài đặt và Báo cáo (kỳ Tháng). Chọn **Mọi tháng** / **Tháng này**. Tổng quan dùng hiệu lực tháng hiện tại. Draft onboarding `PUT` template mặc định.
+
+Mỗi danh mục có hạn mức hiện thanh đã dùng, "Đã dùng N%" và "Còn …" / "Vượt …" (`MOB-P6-019`), vàng từ 80%, đỏ khi vượt, cùng màu với Chi tiêu tháng. Hạn mức đang sửa tính theo số mới; danh mục vừa thêm chưa lưu thì chưa có số đã chi. Ở "Mọi tháng", tháng này đang có hạn mức riêng thì không hiện.
