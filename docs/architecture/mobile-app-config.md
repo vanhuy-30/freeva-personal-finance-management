@@ -11,14 +11,14 @@ App lấy cờ tính năng và các số cấu hình từ `GET /api/v1/app-confi
 - **Boot:** đọc bản đã lưu trên máy (`flutter_secure_storage`, khóa `freeva.server_config.v1`) trước khi vẽ màn đầu, nên cờ đúng ngay cả khi chưa có mạng.
 - **Mở khóa:** `ServerConfigListener` tải từ server khi app vào trạng thái `unlocked`; vừa đăng nhập (từ `signedOut` hoặc `setup`) thì tải ngay.
 - **Quay lại app:** tải lại nếu lần tải thành công gần nhất đã hơn 1 giờ (`ServerConfigViewModel.refreshEvery`).
-- **`version` đổi:** thay bản trong bộ nhớ và ghi lại bản trên máy; cùng `version` thì không ghi.
+- **Nội dung đổi:** thay bản trong bộ nhớ và ghi lại bản trên máy; giống hệt thì không ghi. So nội dung chứ không so `version`, vì server lên bản mới có thêm khóa mà không tăng `version` (`MOB-P6-017`).
 - **Đăng xuất:** xóa bản trên máy và trong bộ nhớ (cờ tính theo từng user). Câu trả lời đang chờ lúc đăng xuất bị bỏ.
 - **Lỗi mạng:** giữ bản đang có. Chưa từng có bản nào thì mọi cờ coi là tắt và `missing = true`.
 
 ## App chỉ chạy khi có cấu hình (MOB-P5-001)
 
 - `ServerConfigBoundary` bọc nội dung app (trong `MaterialApp.router.builder`): khi đã đăng nhập (`setup` hoặc `unlocked`, onboarding cũng cần số) mà chưa có bản cấu hình nào thì hiện vòng chờ, tải lỗi thì hiện một màn "Chưa tải được cài đặt / Thử lại". Màn đăng nhập không chờ cấu hình. Vì vậy bên trong app luôn có số từ server, không có số dự phòng.
-- `AppLimits` (domain `server_config`): mọi số sản phẩm có kiểu, dựng từ `ServerConfig` một lần cho mỗi `version`; thiếu khóa nào thì `null` (boundary hiện Thử lại). Use case đọc qua interface `AppLimitsSource.requireLimits`; view đọc `getIt<AppLimitsSource>().requireLimits`; view model dựng tay nhận `AppLimitsSource` qua constructor.
+- `AppLimits` (domain `server_config`): mọi số sản phẩm có kiểu, dựng một lần cho mỗi bản `ServerConfig`; thiếu khóa nào thì `null` (boundary hiện Thử lại). Use case đọc qua interface `AppLimitsSource.requireLimits`; view đọc `getIt<AppLimitsSource>().requireLimits`; view model dựng tay nhận `AppLimitsSource` qua constructor.
 - Tải cấu hình chạy sau frame khi trạng thái đăng nhập đổi, để không đánh dấu widget bẩn giữa lúc dựng.
 - Test: `test/support/server_config_fixture.dart` (`testLimits`, `testServerConfigModel`, `registerTestServerConfig` sau `getIt.reset()`), giá trị bằng mặc định backend.
 
@@ -37,7 +37,7 @@ App lấy cờ tính năng và các số cấu hình từ `GET /api/v1/app-confi
 - Khi đã đăng nhập, bản cấu hình tải kèm danh mục tiền tệ từ `GET /profile/options` (`code`, `minorDigits`, `symbol`, `isDefault`), lưu cùng bản trên máy. `CurrencyCatalog.current` là danh mục dùng chung: `digits(code)`, `symbol(code)` (ký hiệu server, không có thì hiện mã), `defaultCode` (tiền tệ tài khoản mới, server đánh `isDefault`).
 - Lớp chặn khi có phiên chờ cả danh mục. Đăng xuất giữ danh mục (không phụ thuộc user).
 - Đã bỏ: quy tắc `VND ? 0 : 2`, ký hiệu `₫` viết cứng, `?? 'VND'` (thay bằng `defaultCode` khi hồ sơ chưa tải). Mã không có trong danh mục hiện không có số lẻ.
-- Còn có chủ đích: tên đọc màn hình "đồng" và tên tiền tệ (l10n), mốc khoảng thu nhập theo từng tiền tệ (`AppLimits.incomeBoundsFor(code)` đọc mọi khóa `onboarding.incomeBands…`, `MOB-P6-005`), hình minh họa `₫` ở Welcome, gallery dev.
+- Còn có chủ đích: tên đọc màn hình "đồng" và tên tiền tệ (l10n), mốc khoảng thu nhập theo từng tiền tệ (`AppLimits.incomeBoundsFor(code)` đọc mọi khóa `onboarding.incomeBands…`, `budgetOptionsFor(code)` đọc `onboarding.budgetOptions…`), hình minh họa `₫` ở Welcome, gallery dev.
 - Test: `test/flutter_test_config.dart` nạp danh mục mẫu cho mọi test.
 
 ## Dùng trong code

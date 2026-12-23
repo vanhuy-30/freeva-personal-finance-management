@@ -2,6 +2,10 @@
 
 Nhật ký repo/process — không phải App Store release notes.
 
+## 2026-12-23
+
+- `MOB-P6-017` / `BE-P6-007`: onboarding còn hai bước (mục đích; tiền tệ kèm ngân sách tháng), bỏ câu thu nhập và mục tiêu, "Thiết lập sau", quay lại được. 22 tiền tệ. Tổng quan xếp nút và ô theo mục đích, danh sách "Bắt đầu nào" thành thẻ việc kế tiếp, bỏ bố cục riêng cho lần đầu. Cá nhân → Thiết lập tài chính sửa được mục đích.
+
 ## 2026-12-17
 
 - Chịu được mất mạng (nhánh `feat/MOB-offline-resilience`, chưa có mã task): (1) mở khóa PIN/Face ID khi mất mạng trong 3 ngày kể từ lần server xác nhận phiên, chặn khi phiên hết hạn hoặc đồng hồ máy bị chỉnh lùi quá 5 phút, thông báo "Cần kết nối mạng để mở khóa" (không tính sai PIN); mốc ghi kèm các lần lưu sẵn có, probe 4 giây khi đủ điều kiện offline. (2) Hàng đợi sync được giữ khi phiên hết hạn tự nhiên (cả khi app đang tắt), gắn với email, gửi tiếp khi cùng tài khoản đăng nhập lại, xóa nếu khác; thu hồi, PIN sai quá giới hạn và đăng xuất vẫn xóa. (3) Home lần tải đầu và danh sách giao dịch hiện thẻ "Không có mạng" thay cho lỗi chung, kèm số thay đổi chờ gửi. Hàng đợi giữ bản đã giải mã trong bộ nhớ. Thiết kế: [spec](../superpowers/specs/2026-12-17-offline-resilience-design.md). Chưa kiểm chứng trên máy thật (mất mạng thật, Face ID thật, khởi động lạnh offline).
