@@ -97,6 +97,44 @@ describe('pace edges', () => {
     expect(result).toMatchObject({ label: null, shortfallMinor: null, perDayMinor: 74_074n });
   });
 
+  it('the expected shortfall adds day-to-day spending and its parts add up', () => {
+    const card = due(day(11, 25), 500_000n, { kind: 'card' });
+    const loan = due(day(11, 25), 2_700_000n, { kind: 'loan' });
+    expect(pace(input({ walletMinor: 2n * M, dues: [card, loan] })).expectedShortfall).toEqual({
+      on: day(11, 30), amountMinor: 7_800_000n, duesMinor: 3_200_000n, incomeMinor: 0n, dailyMinor: 6_600_000n, days: 20,
+    });
+  });
+
+  it('the expected shortfall is taken on the worst day, before a later salary', () => {
+    const result = pace(input({
+      walletMinor: 2n * M, incomes: [{ date: day(11, 12), amountMinor: M }, { date: day(11, 28), amountMinor: 20n * M }],
+      dues: [due(day(11, 9), 200_000n), due(day(11, 25), 6n * M, { kind: 'loan' }), due(day(11, 29), 100_000n)],
+    }));
+    // 2.0 + 1.0 - 0.2 (overdue) - 6.0 - 17 days of 330k, the evening before the salary.
+    expect(result.expectedShortfall).toEqual({
+      on: day(11, 27), amountMinor: 8_810_000n, duesMinor: 6_200_000n, incomeMinor: M, dailyMinor: 5_610_000n, days: 17,
+    });
+  });
+
+  it('day-to-day spending alone can make it short', () => {
+    const result = pace(input({ walletMinor: 2n * M }));
+    expect(result).toMatchObject({ label: 'short', shortfallMinor: null, runsOutOn: day(11, 17), perDayMinor: 100_000n });
+    expect(result.expectedShortfall).toEqual({
+      on: day(11, 30), amountMinor: 4_600_000n, duesMinor: 0n, incomeMinor: 0n, dailyMinor: 6_600_000n, days: 20,
+    });
+  });
+
+  it('the first 7 days look at what is due only', () => {
+    const early = { today: day(11, 5), walletMinor: 2n * M, spends: month(11, 5, 330_000n, 0n) };
+    expect(pace(input(early))).toMatchObject({ label: null, expectedShortfall: null });
+    expect(pace(input({ ...early, dues: debts }))).toMatchObject({ label: 'short', shortfallMinor: 14_900_000n });
+  });
+
+  it('no expected shortfall when the money lasts, or without a wallet', () => {
+    expect(pace(input()).expectedShortfall).toBeNull();
+    expect(pace(input({ walletMinor: null, dues: debts })).expectedShortfall).toBeNull();
+  });
+
   it('no wallet: never short, per day from the budget alone, no end balance', () => {
     expect(pace(input({ walletMinor: null, dues: debts }))).toMatchObject({ label: 'on_track', perDayMinor: 480_000n, endMinor: null, runsOutOn: null });
   });

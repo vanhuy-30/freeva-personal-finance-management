@@ -11,8 +11,6 @@ import '../../features/categories/presentation/pages/hidden_categories_page.dart
 import '../../features/home/presentation/pages/home_page.dart';
 import '../../features/home/presentation/pages/month_spending_page.dart';
 import '../../features/home/presentation/pages/notifications_page.dart';
-import '../../features/insights/presentation/pages/insights_page.dart';
-import '../../features/spend_forecast/presentation/pages/spend_forecast_page.dart';
 import '../../features/transactions/domain/transaction.dart';
 import '../../features/profile/presentation/pages/data_export_page.dart';
 import '../../features/settings/presentation/pages/money_settings_page.dart';
@@ -29,7 +27,6 @@ import '../../features/investments/presentation/pages/investments_page.dart';
 import '../../features/investments/presentation/pages/trade_edit_page.dart';
 import '../../features/investments/presentation/pages/trade_page.dart';
 import '../../features/net_worth/presentation/pages/net_worth_page.dart';
-import '../../features/reports/presentation/pages/month_review_page.dart';
 import '../../features/reports/presentation/pages/report_breakdown_page.dart';
 import '../../features/reports/presentation/pages/report_category_page.dart';
 import '../../features/reports/presentation/pages/report_page.dart';
@@ -178,7 +175,8 @@ GoRouter _createAppRouter(Listenable refresh, AppLogger logger) {
             routes: [
               GoRoute(
                 path: '/reports',
-                builder: (context, state) => const ReportPage(),
+                builder: (context, state) =>
+                    ReportPage(on: state.uri.queryParameters['on']),
               ),
             ],
           ),
@@ -207,20 +205,6 @@ GoRouter _createAppRouter(Listenable refresh, AppLogger logger) {
         builder: (context, state) => AuthGate(
           child: ReportBreakdownPage(args: state.extra! as BreakdownPageArgs),
         ),
-      ),
-      GoRoute(
-        path: '/reports/month-review',
-        builder: (context, state) => AuthGate(
-          child: MonthReviewPage(on: state.uri.queryParameters['on']),
-        ),
-      ),
-      GoRoute(
-        path: '/insights',
-        builder: (context, state) => const AuthGate(child: InsightsPage()),
-      ),
-      GoRoute(
-        path: '/insights/spending-forecast',
-        builder: (context, state) => const AuthGate(child: SpendForecastPage()),
       ),
       GoRoute(
         path: '/me/investments',
@@ -454,7 +438,11 @@ GoRouter _createAppRouter(Listenable refresh, AppLogger logger) {
       ),
       GoRoute(
         path: '/spending',
-        builder: (context, state) => const AuthGate(child: MonthSpendingPage()),
+        builder: (context, state) => AuthGate(
+          child: MonthSpendingPage(
+            openNotes: state.uri.queryParameters['notes'] == '1',
+          ),
+        ),
       ),
       GoRoute(
         path: '/budgets',

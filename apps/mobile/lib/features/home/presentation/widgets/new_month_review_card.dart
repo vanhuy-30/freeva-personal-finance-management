@@ -39,7 +39,7 @@ class NewMonthReviewCard extends StatelessWidget {
     String money(BigInt v) => formatMoneyText(v, minorDigits, locale);
     return FreevaCard(
       list: true,
-      onTap: () => context.push('/reports/month-review?on=$on'),
+      onTap: () => context.go('/reports?on=$on'),
       padding: const EdgeInsets.symmetric(
         horizontal: FreevaSpace.s4,
         vertical: 14,

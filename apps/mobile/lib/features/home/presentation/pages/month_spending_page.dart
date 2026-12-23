@@ -4,31 +4,37 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
-import '../../../../core/money/money_text.dart';
 import '../../../../core/router/nav_back.dart';
+import '../../../../core/router/top_location.dart';
+import '../../../../core/theme/lucide_icons.g.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/theme/tokens.g.dart';
 import '../../../../core/widgets/freeva_button.dart';
 import '../../../../core/widgets/freeva_card.dart';
 import '../../../../core/widgets/freeva_top_bar.dart';
-import '../../../../core/widgets/money_display.dart';
-import '../../../../core/widgets/progress_bar.dart';
 import '../../../../core/widgets/settings_group.dart';
 import '../../../../core/widgets/skeleton.dart';
-import '../../../budgets/domain/budget.dart';
-import '../../../budgets/presentation/widgets/pace_labels.dart';
+import '../../../../core/widgets/total_card.dart';
+import '../../../insights/presentation/viewmodels/insights_view_model.dart';
+import '../../../insights/presentation/widgets/insight_highlights.dart';
+import '../../../insights/presentation/widgets/insights_sheet.dart';
 import '../../../reports/domain/report_breakdown.dart';
+import '../../../spend_forecast/presentation/viewmodels/spend_forecast_view_model.dart';
 import '../../domain/overview.dart';
 import '../../domain/overview_summary.dart';
 import '../viewmodels/home_view_model.dart';
-import '../widgets/glance_tile.dart';
+import '../widgets/spending_categories.dart';
+import '../widgets/spending_shortfall_card.dart';
+import '../widgets/spending_summary_card.dart';
 
-/// Opened from the month tile on Overview: what was spent this fiscal month,
-/// by category. With a budget it also shows what is left, the daily amount
-/// and each category's share of the budget, plus the way into the budget;
-/// without one it suggests making one.
+/// Chi tiêu tháng (boards MgSpend, MgSpendOut, MgSpendNone): how this fiscal
+/// month's spending is going. Whether the money lasts, what was spent against
+/// the budget and where it is heading, what stands out, and by category.
 class MonthSpendingPage extends StatefulWidget {
-  const MonthSpendingPage({super.key});
+  const MonthSpendingPage({this.openNotes = false, super.key});
+
+  /// Opens the "Đáng chú ý" sheet once the insights are there.
+  final bool openNotes;
 
   @override
   State<MonthSpendingPage> createState() => _MonthSpendingPageState();
@@ -36,52 +42,87 @@ class MonthSpendingPage extends StatefulWidget {
 
 class _MonthSpendingPageState extends State<MonthSpendingPage> {
   late final HomeViewModel model = getIt<HomeViewModel>();
+  late final InsightsViewModel _insights = getIt<InsightsViewModel>();
+  late final SpendForecastViewModel _forecast = getIt<SpendForecastViewModel>();
+  GoRouter? _router;
+
+  /// Where this screen sits, and what is on top now.
+  String? _own;
+  String? _path;
 
   @override
   void initState() {
     super.initState();
-    if (model.data == null && model.status != HomeStatus.loading) {
-      Future.microtask(model.load);
-    }
+    Future.microtask(() {
+      // Always fresh, and together: the budget and shortfall come with the
+      // overview, the chart with the forecast, and they must agree.
+      if (model.status != HomeStatus.loading) model.load();
+      _forecast.load();
+      _loadInsights();
+    });
   }
+
+  Future<void> _loadInsights() async {
+    final loading = _insights.load();
+    // Tổng quan usually loaded them already.
+    if (_insights.items.isEmpty) await loading;
+    if (!widget.openNotes || !mounted || _insights.items.isEmpty) return;
+    await showInsightsSheet(context, _insights);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final router = GoRouter.maybeOf(context);
+    if (router == _router) return;
+    _router?.routerDelegate.removeListener(_routeChanged);
+    _router = router?..routerDelegate.addListener(_routeChanged);
+    _own = _path = router == null ? null : topLocation(router);
+  }
+
+  /// Coming back from the budget, a bill, a new income or a category reloads,
+  /// like Tổng quan and Báo cáo.
+  void _routeChanged() {
+    final path = topLocation(_router!);
+    if (path == _own && _path != _own) _refresh();
+    _path = path;
+  }
+
+  @override
+  void dispose() {
+    _router?.routerDelegate.removeListener(_routeChanged);
+    super.dispose();
+  }
+
+  Future<void> _refresh() =>
+      Future.wait([model.load(), _insights.load(), _forecast.load()]);
 
   @override
   Widget build(BuildContext context) {
     final s = S.of(context);
     final margin = context.screenMargin;
     return ListenableBuilder(
-      listenable: model,
+      listenable: Listenable.merge([model, _insights, _forecast]),
       builder: (context, _) {
         final data = model.data;
-        final locale = Localizations.localeOf(context).toString();
-        final from = data == null
-            ? null
-            : DateTime.parse(data.month.period.from);
+        final month = data == null ? null : _month(context, data);
         return Scaffold(
           appBar: FreevaTopBar(
-            title: from == null
-                ? s.budgetTitle
-                : s.spendingTitle(
-                    DateFormat(s.homeMonthPattern, locale).format(from),
-                  ),
+            title: month == null ? s.budgetTitle : s.spendingTitle(month),
             onLeading: () => context.popOrGo('/'),
           ),
           body: RefreshIndicator(
-            onRefresh: model.load,
+            onRefresh: _refresh,
             child: ListView(
-              padding: EdgeInsets.fromLTRB(
-                margin,
-                FreevaSpace.s2,
-                margin,
-                FreevaSpace.s8,
-              ),
+              // Board: 14 between the header row and the first block.
+              padding: EdgeInsets.fromLTRB(margin, 6, margin, FreevaSpace.s8),
               children: data == null
                   ? const [
-                      SkeletonBox(height: 150),
+                      SkeletonBox(height: 360, radius: FreevaRadius.xl),
                       SizedBox(height: FreevaSpace.s4),
-                      SkeletonBox(height: 220),
+                      SkeletonBox(height: 220, radius: FreevaRadius.lg),
                     ]
-                  : _body(context, data),
+                  : _body(context, data, month!),
             ),
           ),
         );
@@ -89,333 +130,83 @@ class _MonthSpendingPageState extends State<MonthSpendingPage> {
     );
   }
 
-  List<Widget> _body(BuildContext context, OverviewData data) {
+  static String _month(BuildContext context, OverviewData data) => DateFormat(
+    S.of(context).homeMonthPattern,
+    Localizations.localeOf(context).toString(),
+  ).format(DateTime.parse(data.month.period.from));
+
+  List<Widget> _body(BuildContext context, OverviewData data, String month) {
     final s = S.of(context);
-    final locale = Localizations.localeOf(context).toString();
     final main = balanceSummary(data, model.currency).main.currency;
     final digits = data.digitsOf(main);
-    String money(BigInt v) => formatMoneyText(v, digits, locale);
     final spent = monthFlow(data.month, main).expense;
-    final period = data.month.period;
+    final from = data.month.period.from;
     final found = data.budget;
     final budget = found != null && found.currencyCode == main ? found : null;
     final pace = data.pace?.currencyCode == main ? data.pace : null;
+    final shortfall = pace?.expectedShortfall;
+    final forecast = _forecast.currencyCode == main ? _forecast.forecast : null;
     final breakdown = reportBreakdown(
       data.month,
       main,
       BreakdownKind.expense,
       top: 1000,
     );
-    const gap = SizedBox(height: FreevaSpace.s4);
+    const gap = SizedBox(height: 14);
+    void openBudget() => context.push('/budgets?on=$from');
     return [
-      _SummaryCard(
+      if (pace != null && shortfall != null) ...[
+        SpendingShortfallCard(
+          pace: pace,
+          shortfall: shortfall,
+          month: month,
+          digits: digits,
+        ),
+        gap,
+      ],
+      SpendingSummaryCard(
         spent: budget == null || pace == null ? spent : pace.spentMinor,
         budget: budget,
         pace: pace,
+        forecast: forecast,
+        period: _forecast.period,
+        forecastLoading: !_forecast.loaded && _forecast.failure == null,
         currency: main,
         digits: digits,
+        showLabel: shortfall == null,
+        onChangeRule: (id) => context.push('/me/recurring/$id'),
       ),
-      gap,
-      if (breakdown.slices.isEmpty)
-        _Note(title: s.spendingEmpty)
-      else ...[
+      if (budget == null) ...[gap, _SuggestCard(onTap: openBudget)],
+      if (_insights.items.isNotEmpty) ...[
+        SectionHeader(s.insightsEyebrow),
+        InsightHighlights(model: _insights),
+      ],
+      if (breakdown.slices.isEmpty) ...[
+        gap,
+        _Note(title: s.spendingEmpty),
+      ] else ...[
         SectionHeader(s.spendingByCategory),
-        FreevaCard(
-          list: true,
-          padding: EdgeInsets.zero,
-          child: Column(
-            children: [
-              // What is left out of the budget takes no share of it.
-              for (final (i, (slice, counted)) in [
-                for (final slice in breakdown.slices)
-                  (slice, _counted(slice, pace)),
-              ].indexed) ...[
-                if (i > 0)
-                  Divider(height: 1, color: context.colors.borderDivider),
-                _CategoryRow(
-                  name: slice.name ?? s.reportOther,
-                  minor: slice.minor,
-                  count: slice.transactionCount,
-                  share: budget == null
-                      ? _share(slice.minor, breakdown.total)
-                      : _share(counted, budget.limitMinor),
-                  ofBudget: budget != null,
-                  ratio: _ratio(
-                    budget == null ? slice.minor : counted,
-                    budget?.limitMinor ?? breakdown.total,
-                  ),
-                  money: money(slice.minor),
-                  symbol: MoneyDisplay.symbolFor(main),
-                ),
-              ],
-            ],
-          ),
+        SpendingCategories(
+          report: data.month,
+          breakdown: breakdown,
+          categories: data.categories,
+          limits: budget?.categories ?? const [],
+          currency: main,
+          digits: digits,
         ),
       ],
-      gap,
-      if (budget == null)
-        _SuggestCard(onTap: () => context.push('/budgets?on=${period.from}'))
-      else
+      if (budget != null) ...[
+        const SizedBox(height: FreevaSpace.s4),
         FreevaButton(
-          label: s.spendingOpenBudget,
+          label: s.spendingEditBudget,
+          icon: LucideIcons.pencilLine,
           variant: FreevaButtonVariant.secondary,
           size: FreevaButtonSize.l,
           expand: true,
-          onPressed: () => context.push('/budgets?on=${period.from}'),
+          onPressed: openBudget,
         ),
+      ],
     ];
-  }
-
-  /// "12" or "<1" (a share of a budget or of the month's spending).
-  static String _share(BigInt part, BigInt whole) {
-    if (whole <= BigInt.zero) return '0';
-    final value = part * BigInt.from(100) ~/ whole;
-    if (value == BigInt.zero && part > BigInt.zero) return '<1';
-    return value.toString();
-  }
-
-  static double _ratio(BigInt part, BigInt whole) => whole <= BigInt.zero
-      ? 0
-      : (part * BigInt.from(10000) ~/ whole).toInt() / 10000;
-}
-
-/// The slice without its expenses that do not count toward the budget.
-BigInt _counted(BreakdownSlice slice, Pace? pace) {
-  var minor = slice.minor;
-  for (final item in pace?.excluded ?? const <PaceExcluded>[]) {
-    if (item.ruleId == null && slice.memberIds.contains(item.categoryId)) {
-      minor -= item.amountMinor;
-    }
-  }
-  return minor.isNegative ? BigInt.zero : minor;
-}
-
-class _SummaryCard extends StatelessWidget {
-  const _SummaryCard({
-    required this.spent,
-    required this.budget,
-    required this.pace,
-    required this.currency,
-    required this.digits,
-  });
-
-  final BigInt spent;
-  final BudgetSummary? budget;
-  final Pace? pace;
-  final String currency;
-  final int digits;
-
-  @override
-  Widget build(BuildContext context) {
-    final s = S.of(context);
-    final c = context.colors;
-    final locale = Localizations.localeOf(context).toString();
-    final symbol = MoneyDisplay.symbolFor(currency);
-    String money(BigInt v) => '${formatMoneyText(v, digits, locale)} $symbol';
-    final b = budget;
-    final p = pace;
-    final label = p?.label;
-    final remaining = p?.remainingMinor ?? b?.remainingMinor;
-    final perDay = p?.perDayMinor;
-    final daysLeft = p?.daysLeft;
-    final over = remaining != null && remaining < BigInt.zero;
-    Widget stat(String label, String value, {Color? color}) => Expanded(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: FreevaTypography.label.copyWith(
-              fontWeight: FontWeight.w400,
-              color: c.textSecondary,
-            ),
-          ),
-          const SizedBox(height: 2),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: AlignmentDirectional.centerStart,
-            child: Text(
-              value,
-              style: FreevaTypography.bodyM.copyWith(
-                fontWeight: FontWeight.w600,
-                color: color ?? c.textPrimary,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-    return FreevaCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  s.spendingSpent,
-                  style: FreevaTypography.bodyS.copyWith(
-                    fontWeight: FontWeight.w500,
-                    color: c.textSecondary,
-                  ),
-                ),
-              ),
-              if (label != null)
-                GlanceTag(
-                  text: paceLabelText(s, label),
-                  bg: paceColors(context, label).$1,
-                  fg: paceColors(context, label).$2,
-                ),
-            ],
-          ),
-          const SizedBox(height: FreevaSpace.s1),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: AlignmentDirectional.centerStart,
-            child: Text(
-              money(spent),
-              style: FreevaTypography.headline.copyWith(
-                letterSpacing: -0.5,
-                color: c.textPrimary,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
-            ),
-          ),
-          if (b != null) ...[
-            const SizedBox(height: FreevaSpace.s3),
-            FreevaProgressBar(
-              value: b.ratio,
-              color: label == null
-                  ? c.roleProgress
-                  : paceColors(context, label).$2,
-            ),
-            const SizedBox(height: FreevaSpace.s2),
-            Text(
-              '${s.spendingOfBudget('${((p?.usedBps ?? b.percentBps) / 100).round()}')} · '
-              '${s.budgetHomeLine(money(spent), money(b.limitMinor))}',
-              style: FreevaTypography.label.copyWith(
-                fontWeight: FontWeight.w400,
-                color: c.textSecondary,
-              ),
-            ),
-            const SizedBox(height: FreevaSpace.s4),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                stat(
-                  over ? s.spendingOverBy : s.spendingLeft,
-                  money(remaining!.abs()),
-                  color: over ? c.statusDanger : null,
-                ),
-                if (perDay != null) stat(s.spendingPerDay, money(perDay)),
-                if (daysLeft != null) stat(s.spendingDaysLeft, '$daysLeft'),
-              ],
-            ),
-            if (p != null && label != null) ...[
-              const SizedBox(height: FreevaSpace.s3),
-              Text(
-                p.forecastMinor > b.limitMinor
-                    ? s.paceForecastAbove(
-                        money(p.forecastMinor),
-                        money(p.forecastMinor - b.limitMinor),
-                      )
-                    : s.paceForecastUnder(
-                        money(p.forecastMinor),
-                        money(b.limitMinor - p.forecastMinor),
-                      ),
-                style: FreevaTypography.label.copyWith(
-                  fontWeight: FontWeight.w400,
-                  color: c.textSecondary,
-                ),
-              ),
-            ],
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _CategoryRow extends StatelessWidget {
-  const _CategoryRow({
-    required this.name,
-    required this.minor,
-    required this.count,
-    required this.share,
-    required this.ofBudget,
-    required this.ratio,
-    required this.money,
-    required this.symbol,
-  });
-
-  final String name;
-  final BigInt minor;
-  final int count;
-  final String share;
-  final bool ofBudget;
-  final double ratio;
-  final String money;
-  final String symbol;
-
-  @override
-  Widget build(BuildContext context) {
-    final s = S.of(context);
-    final c = context.colors;
-    final note = FreevaTypography.label.copyWith(
-      fontWeight: FontWeight.w400,
-      color: c.textSecondary,
-    );
-    return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: FreevaSpace.s4,
-        vertical: 14,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  name,
-                  style: FreevaTypography.bodyM.copyWith(
-                    fontWeight: FontWeight.w500,
-                    color: c.textPrimary,
-                  ),
-                ),
-              ),
-              const SizedBox(width: FreevaSpace.s2),
-              Text(
-                '$money $symbol',
-                style: FreevaTypography.bodyM.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: c.textPrimary,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: FreevaSpace.s2),
-          FreevaProgressBar(value: ratio, height: 6, color: c.roleProgress),
-          const SizedBox(height: 6),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  count > 0 ? s.spendingTransactions(count) : '',
-                  style: note,
-                ),
-              ),
-              Text(
-                ofBudget ? s.spendingOfBudget(share) : s.spendingOfTotal(share),
-                style: note,
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
   }
 }
 
@@ -428,21 +219,20 @@ class _SuggestCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = S.of(context);
     final c = context.colors;
-    return FreevaCard(
+    return Container(
+      decoration: totalCardDecoration(c),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
             s.spendingNoBudgetTitle,
-            style: FreevaTypography.bodyM.copyWith(
-              fontWeight: FontWeight.w600,
-              color: c.textPrimary,
-            ),
+            style: FreevaTypography.titleM.copyWith(color: c.textPrimary),
           ),
           const SizedBox(height: FreevaSpace.s1),
           Text(
             s.spendingNoBudgetBody,
-            style: FreevaTypography.bodyS.copyWith(color: c.textSecondary),
+            style: FreevaTypography.bodyM.copyWith(color: c.textSecondary),
           ),
           const SizedBox(height: FreevaSpace.s4),
           FreevaButton(

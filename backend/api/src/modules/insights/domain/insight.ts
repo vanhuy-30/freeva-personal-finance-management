@@ -107,7 +107,7 @@ export function buildInsights(input: InsightInput): Insight[] {
     const { line, share } = risky[0];
     items.push({
       kind: 'budget_risk', category: line.categoryId ? view(byId.get(line.categoryId)!) : null,
-      spentMinor: line.spentMinor, limitMinor: line.limitMinor, percent: Math.floor(share),
+      spentMinor: line.spentMinor, limitMinor: line.limitMinor, percent: Math.round(share),
       daysLeft: Math.max(0, daysBetween(input.today, input.current.to)),
     });
   }

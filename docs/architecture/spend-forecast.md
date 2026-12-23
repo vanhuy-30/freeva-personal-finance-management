@@ -1,6 +1,6 @@
 # Dự báo chi cuối tháng và ngày dự kiến đạt mục tiêu — BE-P5-E06 / MOB-P5-E06
 
-Contract: [OpenAPI](../../packages/api-contracts/openapi.yaml) `GET /api/v1/spending-forecast`, `GET /api/v1/goals/{id}/forecast`. Màn: board S.2 (thẻ đầu Phân tích), S.3 (Dự báo chi), T.1 (chi tiết mục tiêu) — [pattern](../brand/patterns/R-suggestions-insights.md). Màn Dự báo số dư cũ (`BE-P3-E04`, chỉ tính định kỳ) đã gỡ cùng endpoint `GET /forecast` (2026-11-21); phần "số dư cuối tháng" bên dưới thay nó.
+Contract: [OpenAPI](../../packages/api-contracts/openapi.yaml) `GET /api/v1/spending-forecast`, `GET /api/v1/goals/{id}/forecast`. Màn: Chi tiêu tháng (board `MgSpend*`, `MOB-P6-018`), T.1 (chi tiết mục tiêu) — [pattern](../brand/patterns/R-suggestions-insights.md). Màn Dự báo số dư cũ (`BE-P3-E04`, chỉ tính định kỳ) đã gỡ cùng endpoint `GET /forecast` (2026-11-21); phần "số dư cuối tháng" bên dưới thay nó.
 
 ## Chức năng
 
@@ -42,8 +42,7 @@ Module `spend-forecast`: domain thuần, repository Prisma, service (kỳ tài c
 
 ## App (MOB-P5-E06)
 
-- **S.2** (`lib/features/spend_forecast/`): thẻ ở đầu màn Phân tích, trên "ĐÁNG CHÚ Ý · N", hiện cả khi danh sách điều đáng chú ý trống. Chip rủi ro, số dự báo, thanh đã chi + phần dự báo sọc + vạch ngân sách; không có ngân sách thì bên phải chú thích là "Tháng trước". Chưa đủ ngày: "Chưa đủ dữ liệu, xem lại sau vài ngày", không chạm được. Tải lại mỗi lần mở màn và khi kéo làm mới; lỗi chỉ ẩn thẻ.
-- **S.3** `/insights/spending-forecast`: số dự báo, "Vượt ngân sách khoảng…", biểu đồ cộng dồn (vẽ tay, có nhãn đọc màn hình), "Trung bình mỗi ngày" và "Để không vượt, mỗi ngày dưới…" (không có thì "Tháng trước"), 3 danh mục chi nhiều nhất, dòng "Dự đoán… chưa phải số đã chi."; chưa đủ dữ liệu thì màn trống.
-- **Số dư cuối tháng:** đầu màn S.3 là thẻ "Cuối tháng N còn khoảng" (số, khoảng thấp–cao, ô đỏ "Với nhịp này, bạn sẽ hết tiền vào ngày …" khi `runsOutOn`, các dòng số dư ví / thu định kỳ / chi định kỳ / chi thường ngày). Chưa đủ ngày thì vẫn hiện thẻ (không có khoảng và dòng chi thường ngày) phía trên "Chưa đủ dữ liệu". Thẻ S.2 thêm một dòng "Cuối tháng còn khoảng …" hoặc "Hết tiền vào ngày …".
+- **Chi tiêu tháng** `/spending` (`MOB-P6-018`, thay màn Phân tích và Dự báo chi): đã chi, ngân sách còn, nên chi mỗi ngày, ngày còn lại; biểu đồ cộng dồn có nét đứt "Dự báo …" và vạch ngân sách (dữ liệu `GET /spending-forecast`; tắt hoặc lỗi thì còn thanh ngân sách); hai mục "Đáng chú ý" đầu và "Xem cả N" mở sheet; danh mục kèm hạn mức. `?notes=1` mở sẵn sheet (thẻ Đáng chú ý trên Tổng quan). Không hiện số dư cuối tháng vì dễ nhầm với ngân sách còn lại.
+- **Sẽ thiếu tiền:** thẻ đầu màn khi `pace.expectedShortfall` (từ `GET /budgets/current`) có giá trị: ví thiếu bao nhiêu và khi nào, gồm số trong ví, khoản sắp nhận, khoản phải trả và chi hằng ngày từ nay đến ngày thiếu nhiều nhất. Các dòng cộng đúng bằng số thiếu; app không tự tính. Thẻ tháng ở Tổng quan ghi cùng số này; `shortfallMinor` (chỉ khoản phải trả) giữ cho bản app cũ.
 - **T.1** (`goals`): ô "Ngày đạt" trên chi tiết đổi thành "Hạn" (form tạo/sửa giữ "Ngày đạt" theo board I.3). Thẻ "Với mức góp gần đây · Dự kiến đạt MM/yyyy", chip Trễ/Sớm N tháng hoặc Kịp hạn, dải mốc Hôm nay → Hạn → Dự kiến (sớm thì Dự kiến ở giữa), dòng mức góp trung bình và, khi trễ, "Góp X mỗi tháng để kịp hạn." Tải khi mở chi tiết và sau Góp thêm / Rút ra; đã đạt, tắt hoặc lỗi thì không có thẻ.
-- Golden S.2, S.3 sáng/tối, T.1; đối chiếu board bằng `design_compare` nhóm `S`, `T`.
+- Golden Chi tiêu tháng (`test/features/home/`) và T.1.

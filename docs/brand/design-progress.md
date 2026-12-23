@@ -92,6 +92,7 @@ Dọn trùng (2026-11-17): onboarding A3 (ObGoals3, ObIncome, ObSaving, ObBudget
 | **S** Đáng chú ý và dự báo chi | **Chốt** 2026-11-11 | [patterns/R-suggestions-insights.md](patterns/R-suggestions-insights.md) |
 | **T** Ngày dự kiến đạt mục tiêu | **Chốt** 2026-11-11 | [patterns/R-suggestions-insights.md](patterns/R-suggestions-insights.md) |
 | **U** Gợi ý tự động | **Chốt** 2026-11-11 | [patterns/R-suggestions-insights.md](patterns/R-suggestions-insights.md) |
+| **Gộp màn chi tiêu** (Chi tiêu tháng, Báo cáo, Ngân sách) | **Chốt** 2026-12-23 (`MOB-P6-018`, trang 16) | [patterns/F-reports.md](patterns/F-reports.md), [patterns/R-suggestions-insights.md](patterns/R-suggestions-insights.md) |
 
 Chủ dự án bỏ what-if ("Thử bớt chi") và nút "Không đúng" (2026-11-11).
 

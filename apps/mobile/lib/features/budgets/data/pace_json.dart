@@ -19,6 +19,17 @@ Pace? parsePace(Object? value) {
   }
 }
 
+ExpectedShortfall? _shortfall(Map<String, dynamic>? json) => json == null
+    ? null
+    : ExpectedShortfall(
+        on: DateTime.parse(json['on'] as String),
+        amountMinor: BigInt.parse(json['amountMinor'] as String),
+        duesMinor: BigInt.parse(json['duesMinor'] as String),
+        incomeMinor: BigInt.parse(json['incomeMinor'] as String),
+        dailyMinor: BigInt.parse(json['dailyMinor'] as String),
+        days: json['days'] as int,
+      );
+
 Pace _pace(Map<String, dynamic> json) {
   BigInt money(String key) => BigInt.parse(json[key] as String);
   BigInt? maybe(String key) => json[key] == null ? null : money(key);
@@ -45,6 +56,9 @@ Pace _pace(Map<String, dynamic> json) {
     upcomingCountedMinor: money('upcomingCountedMinor'),
     perDayMinor: maybe('perDayMinor'),
     shortfallMinor: maybe('shortfallMinor'),
+    expectedShortfall: _shortfall(
+      json['expectedShortfall'] as Map<String, dynamic>?,
+    ),
     walletMinor: maybe('walletMinor'),
     incomeAheadMinor: money('incomeAheadMinor'),
     endMinor: maybe('endMinor'),

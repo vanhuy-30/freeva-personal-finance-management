@@ -29,9 +29,6 @@ abstract class ReportUseCases {
   /// Debt and investment changes during [period]; the screen works without them.
   Future<Either<AuthFailure, HoldingsReport>> loadHoldings(ReportPeriod period);
 
-  /// Month review for the fiscal month that holds [on] (today when null).
-  Future<Either<AuthFailure, NamedMonthReview>> loadMonthReview({String? on});
-
   Future<Either<AuthFailure, TrendReport>> loadTrend(
     ReportPeriodKind kind, {
     String? on,
@@ -93,26 +90,6 @@ class DefaultReportUseCases implements ReportUseCases {
   Future<Either<AuthFailure, HoldingsReport>> loadHoldings(
     ReportPeriod period,
   ) => _reports.holdings(queryOf(period));
-
-  @override
-  Future<Either<AuthFailure, NamedMonthReview>> loadMonthReview({
-    String? on,
-  }) async {
-    if (on != null && invalidPeriod(ReportPeriodQuery.month(on: on)) != null) {
-      return left(const AuthFailure(AuthError.invalidInput));
-    }
-    final review = await _reports.monthReview(on: on);
-    return _and(review, (report) async {
-      final categories = await _categories.manage();
-      return _and(categories, (catalog) async {
-        final currencies = await _wallets.currencies();
-        return currencies.fold(
-          left,
-          (codes) => nameMonthReview(report, catalog.items, codes),
-        );
-      });
-    });
-  }
 
   @override
   Future<Either<AuthFailure, TrendReport>> loadTrend(

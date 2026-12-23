@@ -189,6 +189,17 @@
 - Làm: `resolveSystemLanguage`/`systemLanguage` (`core/l10n/system_language.dart`); `ProfileViewModel.followSystemLanguage`; đăng ký và OAuth gửi `locale` tùy chọn (`vi`|`en`, thiếu = vi); OpenAPI cập nhật.
 - Verification 2026-12-17: backend auth 106 test pass, tsc sạch; `flutter analyze` sạch, test mobile pass. Chưa chạy trên máy thật hay simulator.
 
+### MOB-P6-018 / BE-P6-008 — Gộp các màn chi tiêu còn ba
+- Status: in review — 2026-12-23 (nhánh `feat/MOB-P6-018-merge-spending-screens`, cắt từ `develop`; board trang 16 owner duyệt 2026-12-23).
+- Module: 07, 14
+- Gate: v1
+- Depends: MOB-P5-E06, MOB-P2-E08
+- DoD: Chi tiêu tháng, Báo cáo, Ngân sách mỗi màn trả lời một câu hỏi và không lặp số; mọi lối vào màn cũ dẫn tới màn mới; khớp board sáng/tối, dùng được ở 320 pt và chữ lớn.
+- Làm:
+  - Backend: báo thiếu tiền tính cả chi hằng ngày (owner chốt 2026-12-23), một số cho Tổng quan và Chi tiêu tháng; `Pace.expectedShortfall` (ngày và mức thiếu nhiều nhất, tách khoản phải trả, sắp nhận, chi hằng ngày); OpenAPI.
+  - App: `/spending` nhận phần Phân tích và Dự báo; Báo cáo sắp lại, nhận `?on=`; Ngân sách thay thẻ tiến độ bằng dòng dẫn sang Chi tiêu tháng; gỡ `InsightsPage`, `SpendForecastPage`, `MonthReviewPage` và phần chỉ các màn đó dùng.
+- Verification 2026-12-23: backend 736 unit pass, tsc và eslint (`pace`) sạch; `flutter analyze` sạch, toàn bộ test mobile pass; golden đối chiếu board `Mg*`. Đã chạy trên simulator iPhone 17 với backend cục bộ (sáng/tối, có và không có thẻ thiếu tiền); sửa: nhãn dự báo đè nét đứt cuối tháng, phần trăm lệch 87/88 giữa hai nhóm, màn không tải lại khi quay về. Integration backend 311/312, test gửi email lỗi một lần, chạy lại 2 lần đều 35/35. Chưa chạy trên máy thật.
+
 ### MOB-P6-017 / BE-P6-007 — Onboarding hai bước, Tổng quan theo mục đích
 - Status: in review — 2026-12-23 (nhánh `feat/MOB-P6-017-onboarding-two-steps`, cắt từ `develop`; board owner duyệt 2026-12-23).
 - Module: 01, 02

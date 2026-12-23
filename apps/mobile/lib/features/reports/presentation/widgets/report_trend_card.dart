@@ -58,16 +58,17 @@ class ReportTrendCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
+          // At large text the tag drops to its own line.
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: FreevaSpace.s2,
             children: [
-              Expanded(
-                child: Text(
-                  s.reportTrendTitle,
-                  style: FreevaTypography.titleM.copyWith(color: c.textPrimary),
-                ),
+              Text(
+                s.reportTrendTitle,
+                style: FreevaTypography.titleM.copyWith(color: c.textPrimary),
               ),
-              if (partial != null) ...[
-                const SizedBox(width: FreevaSpace.s2),
+              if (partial != null)
                 DecoratedBox(
                   decoration: BoxDecoration(
                     color: c.tintBlue,
@@ -87,7 +88,6 @@ class ReportTrendCard extends StatelessWidget {
                     ),
                   ),
                 ),
-              ],
             ],
           ),
           const SizedBox(height: 14),

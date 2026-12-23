@@ -13,7 +13,8 @@ import 'report_period_labels.dart';
 import '../../domain/report_range.dart';
 import 'range_picker_dialog.dart';
 
-/// Tuần · Tháng · Năm · Tuỳ chọn, then "‹ Tháng 10, 2026 ›" with the date span.
+/// Tuần · Tháng · Năm · Tuỳ chọn, then "‹ Tháng 10, 2026 ›" with what the period
+/// is compared with.
 /// The next button locks once the period reaches today.
 class ReportPeriodNav extends StatelessWidget {
   const ReportPeriodNav({required this.model, super.key});
@@ -73,14 +74,31 @@ class _Stepper extends StatelessWidget {
 
   final ReportViewModel model;
 
+  /// Nothing when the period is empty or the one before could not be loaded.
+  String? _comparison(S s, ReportPeriod period, String locale) {
+    final summary = model.summary;
+    if (summary == null) return null;
+    if (model.previous == null) {
+      if (!model.extrasLoading) return null;
+    } else if (summary.incomeChangeBps == null &&
+        summary.expenseChangeBps == null) {
+      return s.reportCompareNoData;
+    }
+    return comparisonLine(s, period, locale, today: model.today);
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = S.of(context);
     final c = context.colors;
     final period = model.data?.report.period;
-    final title = period == null
+    final locale = Localizations.localeOf(context).toString();
+    final title = period == null ? null : periodTitle(s, period, locale);
+    final note = period == null || title == null
         ? null
-        : periodTitle(s, period, Localizations.localeOf(context).toString());
+        : period.kind == ReportPeriodKind.range
+        ? title.subtitle
+        : _comparison(s, period, locale);
     return Row(
       children: [
         FreevaIconButton(
@@ -109,9 +127,10 @@ class _Stepper extends StatelessWidget {
                             color: c.textPrimary,
                           ),
                         ),
-                        if (title.subtitle != null)
+                        if (note != null)
                           Text(
-                            title.subtitle!,
+                            note,
+                            textAlign: TextAlign.center,
                             style: FreevaTypography.label.copyWith(
                               fontWeight: FontWeight.w400,
                               color: c.textSecondary,
