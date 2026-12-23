@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/core/di/injection.dart';
+import 'package:mobile/features/budgets/domain/pace.dart';
 import 'package:mobile/features/home/presentation/widgets/overview_states.dart';
 
+import 'fixtures.dart';
+import 'home_fakes.dart';
 import 'home_test_app.dart';
 
 void main() {
@@ -18,6 +21,36 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 300));
   }
+
+  testWidgets('not enough money: the same figure as Chi tiêu tháng', (
+    tester,
+  ) async {
+    final base = pa3Overview();
+    final model = StubHomeViewModel(
+      data: overview(
+        flow: base.month,
+        budget: base.budget,
+        pace: paceOf(
+          label: PaceLabel.short,
+          shortfall: 1200000,
+          expected: ExpectedShortfall(
+            on: DateTime(2026, 11, 30),
+            amountMinor: BigInt.from(7800000),
+            duesMinor: BigInt.from(3200000),
+            incomeMinor: BigInt.zero,
+            dailyMinor: BigInt.from(6600000),
+            days: 20,
+          ),
+        ),
+        loadedAt: DateTime(2026, 11, 10, 9),
+      ),
+    );
+    await tester.pumpWidget(await homeApp(model));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Thiếu tiền'), findsOneWidget);
+    expect(find.text('Sẽ thiếu khoảng 7.800.000'), findsOneWidget);
+    expect(find.textContaining('1.200.000'), findsNothing);
+  });
 
   testWidgets('PA 3 shows net worth, quick actions, tiles and recent', (
     tester,

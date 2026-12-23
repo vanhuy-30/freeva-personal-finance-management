@@ -6,8 +6,8 @@ import '../../../../core/theme/tokens.g.dart';
 import '../../domain/spending_forecast.dart';
 
 /// Maps days and amounts to chart points; shared by the painter and the
-/// labels laid over it so both agree. Board S.3: plot from x 14 to width−10,
-/// y 24 (the larger of forecast and budget) down to 150 (zero).
+/// labels laid over it so both agree. Board MgSpend: plot from x 14 to
+/// width−10, y 21 (the larger of forecast and budget) down to 120 (zero).
 class SpendChartGeometry {
   SpendChartGeometry._({
     required this.width,
@@ -31,8 +31,8 @@ class SpendChartGeometry {
           p.spentMinor,
         ),
     ];
-    final forecast = f.forecastMinor ?? f.spentMinor;
-    var top = forecast;
+    final forecast = f.ready ? f.forecastMinor : null;
+    var top = forecast ?? f.spentMinor;
     final budget = f.budgetLimitMinor;
     if (budget != null && budget > top) top = budget;
     for (final (_, v) in points) {
@@ -50,15 +50,17 @@ class SpendChartGeometry {
 
   static const left = 14.0;
   static const _rightInset = 10.0;
-  static const _plotTop = 24.0;
-  static const bottom = 150.0;
+  static const _plotTop = 21.0;
+  static const bottom = 120.0;
 
   final double width;
   final int days;
 
   /// (day index from the first day, spent so far).
   final List<(int, BigInt)> points;
-  final BigInt forecastMinor;
+
+  /// Null while the month is too young to forecast: no dashed line.
+  final BigInt? forecastMinor;
   final BigInt? budgetMinor;
 
   /// The amount drawn at the top of the plot.
@@ -79,7 +81,30 @@ class SpendChartGeometry {
       ? const Offset(left, bottom)
       : Offset(x(points.last.$1), y(points.last.$2));
 
-  Offset get end => Offset(right, y(forecastMinor));
+  Offset? get end => switch (forecastMinor) {
+    final minor? => Offset(right, y(minor)),
+    null => null,
+  };
+
+  /// Top of the forecast label, [width] wide and ending at [right]: under the
+  /// end point, or above it when the axis, today's dot or the dashed line would
+  /// run through it (late in the month the dashed line is short).
+  double endLabelTop(double width) {
+    final end = this.end!;
+    final under = end.dy + 19;
+    final from = today;
+    final labelLeft = right - width;
+    final lineY = labelLeft <= from.dx + 10
+        ? from.dy + 6
+        : from.dy +
+              (end.dy - from.dy) * (labelLeft - from.dx) / (end.dx - from.dx);
+    if (under + 11 <= bottom && under >= lineY + 4) return under;
+    final above = end.dy - 20;
+    final budget = budgetMinor;
+    if (budget == null) return above;
+    final budgetY = y(budget);
+    return budgetY > above - 3 && budgetY < above + 14 ? budgetY - 15 : above;
+  }
 
   static DateTime _utc(String day) => DateTime.parse('${day}T00:00:00Z');
 
@@ -122,7 +147,7 @@ class SpendChartColors {
     budget: c.textPrimary,
     area: c.tintBlue,
     line: c.actionPrimary,
-    forecast: c.statusDanger,
+    forecast: c.textSecondary,
     surface: c.cardBg,
   );
 
@@ -203,7 +228,7 @@ class SpendForecastPainter extends CustomPainter {
     }
     final today = g.today;
     final end = g.end;
-    if (end.dx > today.dx) {
+    if (end != null && end.dx > today.dx) {
       _dashed(
         canvas,
         today,

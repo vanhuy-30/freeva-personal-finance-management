@@ -246,6 +246,7 @@ BudgetSummary budgetOf(
   String currency = 'VND',
   String from = '2026-10-01',
   String to = '2026-10-31',
+  List<BudgetCategoryLine> categories = const [],
 }) => BudgetSummary(
   id: 'b1',
   currencyCode: currency,
@@ -256,7 +257,7 @@ BudgetSummary budgetOf(
   status: spent > limit ? BudgetStatus.over : BudgetStatus.healthy,
   alertThresholds: const [80, 100],
   crossedThresholds: const [],
-  categories: const [],
+  categories: categories,
   period: BudgetPeriod(
     from: from,
     to: to,
@@ -393,6 +394,9 @@ Pace paceOf({
   int forecast = 12900000,
   int perDay = 480000,
   int? shortfall,
+  ExpectedShortfall? expected,
+  int? wallet,
+  DateTime? runsOut,
   String? top,
   List<PaceDue>? dues,
   List<PaceExcluded> excluded = const [],
@@ -420,6 +424,9 @@ Pace paceOf({
   incomeAheadMinor: BigInt.zero,
   perDayMinor: b(perDay),
   shortfallMinor: shortfall == null ? null : b(shortfall),
+  expectedShortfall: expected,
+  walletMinor: wallet == null ? null : b(wallet),
+  runsOutOn: runsOut,
   dues: dues ?? pa3Dues(),
   excluded: excluded,
 );

@@ -132,7 +132,7 @@ void main() {
     await tester.pumpWidget(app(const ReportPage()));
     await tester.pumpAndSettle();
     expect(find.text('Tháng 10, 2026'), findsOneWidget);
-    expect(find.text('01/10 – 31/10'), findsOneWidget);
+    expect(find.text('So với 23 ngày đầu tháng 9'), findsOneWidget);
     expect(find.text('Ăn uống'), findsWidgets);
     expect(find.text('Cà phê'), findsNothing);
     expect(find.textContaining('1.000.000'), findsWidgets);

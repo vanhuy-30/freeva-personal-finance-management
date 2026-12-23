@@ -65,7 +65,7 @@ class MonthTile extends StatelessWidget {
         : s.homeMonthSpent(monthLabel);
     final big = b == null ? spentMinor : p?.spentMinor ?? b.spentMinor;
     final perDay = p?.perDayMinor;
-    final shortfall = p?.shortfallMinor;
+    final shortfall = p?.expectedShortfall?.amountMinor;
     final forecast = p == null ? null : paceForecastLine(s, p);
     final note = glanceNote(context);
     return GlanceTile(
@@ -177,7 +177,9 @@ class MonthTile extends StatelessWidget {
                 for (final (line, color) in [
                   if (shortfall != null)
                     (
-                      s.paceShortfallLine(maskMoney(context, money(shortfall))),
+                      s.spendingShortAmount(
+                        maskMoney(context, money(shortfall)),
+                      ),
                       c.statusDanger,
                     )
                   else if (b != null && perDay != null && perDay > BigInt.zero)

@@ -18,43 +18,6 @@ String sliceName(S s, BreakdownSlice slice, {bool withCount = false}) =>
     slice.name ??
     (withCount ? s.reportOtherCount(slice.categoryCount) : s.reportOther);
 
-/// "Ăn uống 38%" next to the ring.
-class BreakdownLegend extends StatelessWidget {
-  const BreakdownLegend({required this.slices, super.key});
-
-  final List<BreakdownSlice> slices;
-
-  @override
-  Widget build(BuildContext context) {
-    final s = S.of(context);
-    final c = context.colors;
-    final style = FreevaTypography.bodyS.copyWith(
-      color: c.textPrimary,
-      fontFeatures: const [FontFeature.tabularFigures()],
-    );
-    return Column(
-      children: [
-        for (var i = 0; i < slices.length; i++)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 3),
-            child: Row(
-              children: [
-                Dot(sliceColor(context, i, slices[i])),
-                const SizedBox(width: 8),
-                Expanded(child: Text(sliceName(s, slices[i]), style: style)),
-                const SizedBox(width: 8),
-                Text(
-                  '${slices[i].percent}%',
-                  style: style.copyWith(fontWeight: FontWeight.w600),
-                ),
-              ],
-            ),
-          ),
-      ],
-    );
-  }
-}
-
 /// One line per slice with its exact amount, and its share when [showShare].
 class BreakdownRows extends StatelessWidget {
   const BreakdownRows({
@@ -78,7 +41,8 @@ class BreakdownRows extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = S.of(context);
+    // At large text the figures take a line of their own.
+    final stacked = MediaQuery.textScalerOf(context).scale(1) > 1.2;
     final c = context.colors;
     return Column(
       children: [
@@ -100,32 +64,24 @@ class BreakdownRows extends StatelessWidget {
                     Dot(sliceColor(context, i, slices[i])),
                     const SizedBox(width: 10),
                     Expanded(
-                      child: Text(
-                        sliceName(s, slices[i], withCount: true),
-                        style: FreevaTypography.body.copyWith(
-                          color: c.textPrimary,
-                        ),
-                      ),
-                    ),
-                    if (showShare) ...[
-                      const SizedBox(width: 10),
-                      Text(
-                        '${slices[i].percent}%',
-                        style: FreevaTypography.label.copyWith(
-                          fontWeight: FontWeight.w400,
-                          color: c.textSecondary,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
-                      ),
-                    ],
-                    const SizedBox(width: 10),
-                    MoneyDisplay(
-                      minor: slices[i].minor,
-                      currency: currency,
-                      minorDigits: digits,
-                      sensitive: sensitive,
-                      showCurrency: false,
-                      style: FreevaTypography.titleM,
+                      child: stacked
+                          ? Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                _name(context, slices[i]),
+                                FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: AlignmentDirectional.centerEnd,
+                                  child: _figures(context, slices[i]),
+                                ),
+                              ],
+                            )
+                          : Row(
+                              children: [
+                                Expanded(child: _name(context, slices[i])),
+                                _figures(context, slices[i]),
+                              ],
+                            ),
                     ),
                     const SizedBox(width: 10),
                     Icon(
@@ -141,6 +97,37 @@ class BreakdownRows extends StatelessWidget {
       ],
     );
   }
+
+  Widget _name(BuildContext context, BreakdownSlice slice) => Text(
+    sliceName(S.of(context), slice, withCount: true),
+    style: FreevaTypography.body.copyWith(color: context.colors.textPrimary),
+  );
+
+  Widget _figures(BuildContext context, BreakdownSlice slice) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      if (showShare) ...[
+        const SizedBox(width: 10),
+        Text(
+          '${slice.percent}%',
+          style: FreevaTypography.label.copyWith(
+            fontWeight: FontWeight.w400,
+            color: context.colors.textSecondary,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+        ),
+      ],
+      const SizedBox(width: 10),
+      MoneyDisplay(
+        minor: slice.minor,
+        currency: currency,
+        minorDigits: digits,
+        sensitive: sensitive,
+        showCurrency: false,
+        style: FreevaTypography.titleM,
+      ),
+    ],
+  );
 }
 
 class Dot extends StatelessWidget {

@@ -35,7 +35,7 @@ class OverviewInsightSlot extends StatelessWidget {
             item: item,
             count: model.items.length,
             digits: CurrencyCatalog.current.digits(model.currencyCode),
-            onTap: () => context.push('/insights'),
+            onTap: () => context.push('/spending?notes=1'),
           ),
         );
       },

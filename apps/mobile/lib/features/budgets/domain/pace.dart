@@ -47,6 +47,28 @@ class PaceExcluded {
   final String? categoryId;
 }
 
+/// The wallets' worst day this month, day-to-day spending included. The parts
+/// run up to [on]: wallet + income − dues − daily = −[amountMinor].
+class ExpectedShortfall {
+  const ExpectedShortfall({
+    required this.on,
+    required this.amountMinor,
+    required this.duesMinor,
+    required this.incomeMinor,
+    required this.dailyMinor,
+    required this.days,
+  });
+
+  final DateTime on;
+  final BigInt amountMinor;
+  final BigInt duesMinor;
+  final BigInt incomeMinor;
+  final BigInt dailyMinor;
+
+  /// Days of day-to-day spending counted.
+  final int days;
+}
+
 class Pace {
   const Pace({
     required this.currencyCode,
@@ -67,6 +89,7 @@ class Pace {
     this.topCategoryName,
     this.perDayMinor,
     this.shortfallMinor,
+    this.expectedShortfall,
     this.walletMinor,
     this.endMinor,
     this.endLowMinor,
@@ -99,6 +122,10 @@ class Pace {
   final BigInt upcomingCountedMinor;
   final BigInt? perDayMinor;
   final BigInt? shortfallMinor;
+
+  /// Set when the wallet money will not last the month, day-to-day spending
+  /// included; null from an older server.
+  final ExpectedShortfall? expectedShortfall;
   final BigInt? walletMinor;
   final BigInt incomeAheadMinor;
 

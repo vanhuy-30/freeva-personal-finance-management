@@ -10,7 +10,7 @@ class AllocationPart {
   final Color color;
 }
 
-/// Allocation bar: rounded segments with a 3 pt gap, 10 high. Callers pass
+/// Allocation bar: one pill cut into segments with a 2 pt gap, 12 high. Callers pass
 /// colours in data order (data.1 → data.4, then `data.muted` for "Other").
 class AllocationBar extends StatelessWidget {
   const AllocationBar({required this.parts, this.semanticsLabel, super.key});
@@ -25,7 +25,7 @@ class AllocationBar extends StatelessWidget {
     return Semantics(
       label: semanticsLabel,
       child: SizedBox(
-        height: 10,
+        height: 12,
         child: visible.isEmpty
             ? DecoratedBox(
                 decoration: BoxDecoration(
@@ -34,27 +34,23 @@ class AllocationBar extends StatelessWidget {
                 ),
                 child: const SizedBox.expand(),
               )
-            : Row(
-                children: [
-                  for (var i = 0; i < visible.length; i++) ...[
-                    if (i > 0) const SizedBox(width: 3),
-                    Expanded(
-                      flex: (visible[i].weight * 1000).round().clamp(
-                        1,
-                        1 << 30,
-                      ),
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: visible[i].color,
-                          borderRadius: BorderRadius.circular(
-                            FreevaRadius.full,
-                          ),
+            : ClipRRect(
+                borderRadius: BorderRadius.circular(FreevaRadius.full),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var i = 0; i < visible.length; i++) ...[
+                      if (i > 0) const SizedBox(width: 2),
+                      Expanded(
+                        flex: (visible[i].weight * 1000).round().clamp(
+                          1,
+                          1 << 30,
                         ),
-                        child: const SizedBox.expand(),
+                        child: ColoredBox(color: visible[i].color),
                       ),
-                    ),
+                    ],
                   ],
-                ],
+                ),
               ),
       ),
     );

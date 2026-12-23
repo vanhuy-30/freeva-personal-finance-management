@@ -44,14 +44,18 @@ final appFeatures = <AppFeature>[
   AppFeature(LucideIcons.barChart3, '/reports', (s) => s.reportTitle, [
     'thong ke',
     'bieu do',
+    'tong ket',
+    'soat thang',
     'report',
+    'review',
   ]),
-  AppFeature(
-    LucideIcons.clipboardCheck,
-    '/reports/month-review',
-    (s) => s.monthReviewTitle,
-    ['tong ket', 'review'],
-  ),
+  AppFeature(LucideIcons.trendingUp, '/spending', (s) => s.spendingScreen, [
+    'phan tich',
+    'du bao',
+    'insight',
+    'forecast',
+    'spending',
+  ]),
   AppFeature(LucideIcons.repeat, '/me/recurring', (s) => s.recurringTitle, [
     'hoa don',
     'dinh ky',
@@ -80,10 +84,6 @@ final appFeatures = <AppFeature>[
   AppFeature(LucideIcons.landmark, '/me/net-worth', (s) => s.netWorthTitle, [
     'tai san',
     'net worth',
-  ]),
-  AppFeature(LucideIcons.lightbulb, '/insights', (s) => s.insightsTitle, [
-    'phan tich',
-    'insight',
   ]),
   AppFeature(LucideIcons.bell, '/me/notifications', (s) => s.meNotifications, [
     'nhac',

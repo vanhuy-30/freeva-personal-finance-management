@@ -439,27 +439,6 @@ class SVi extends S {
   String get reportLiabilities => 'Nợ';
 
   @override
-  String get reportIncome => 'Thu';
-
-  @override
-  String get reportExpense => 'Chi';
-
-  @override
-  String get monthReviewTitle => 'Soát tháng';
-
-  @override
-  String get monthReviewSavings => 'Tiết kiệm';
-
-  @override
-  String get monthReviewSavingsRate => 'Tỷ lệ tiết kiệm';
-
-  @override
-  String get monthReviewTopCategories => 'Danh mục hàng đầu';
-
-  @override
-  String get monthReviewNoCategories => 'Chưa có danh mục chi tháng này.';
-
-  @override
   String get reportWeek => 'Tuần';
 
   @override
@@ -1798,21 +1777,81 @@ class SVi extends S {
   String get reportCompareYearStart => 'so đầu năm';
 
   @override
-  String reportCompareSpan(String current, String previous) {
-    return '$current, so với $previous';
-  }
-
-  @override
   String reportCompareChange(String change, String previous) {
     return '$change so với $previous';
   }
 
   @override
-  String get reportCompareNoData => 'Chưa có dữ liệu kỳ trước';
+  String reportVsWeekDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'So với $days ngày đầu tuần trước',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get reportCompareNoneRange =>
-      'Khoảng tuỳ chọn không có so sánh với kỳ trước.';
+  String get reportVsWeek => 'So với tuần trước';
+
+  @override
+  String reportVsMonthDays(int days, String month) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'So với $days ngày đầu tháng $month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reportVsMonth(String month) {
+    return 'So với tháng $month';
+  }
+
+  @override
+  String reportVsPeriodDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'So với $days ngày đầu kỳ trước',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reportVsPeriod => 'So với kỳ trước';
+
+  @override
+  String reportVsYearSame(String year) {
+    return 'So với cùng kỳ $year';
+  }
+
+  @override
+  String reportVsYear(String year) {
+    return 'So với $year';
+  }
+
+  @override
+  String get reportComparePeriod => 'so kỳ trước';
+
+  @override
+  String reportBudgetUsed(String percent) {
+    return 'Đã dùng $percent% ngân sách';
+  }
+
+  @override
+  String reportBudgetLeft(String amount) {
+    return 'Còn $amount';
+  }
+
+  @override
+  String reportBudgetOver(String amount) {
+    return 'Vượt $amount';
+  }
+
+  @override
+  String get reportCompareNoData => 'Chưa có dữ liệu kỳ trước';
 
   @override
   String reportTrendPartial(int elapsed, int total) {
@@ -1835,35 +1874,20 @@ class SVi extends S {
   }
 
   @override
-  String get reportCompareWeek => 'so với tuần trước';
+  String get reportCompareWeek => 'so tuần trước';
 
   @override
-  String get reportCompareMonth => 'so với tháng trước';
+  String reportCompareMonth(String month) {
+    return 'so tháng $month';
+  }
 
   @override
-  String get reportCompareYear => 'so với năm trước';
+  String get reportCompareYear => 'so năm trước';
 
   @override
   String reportChangePoints(String points) {
     return '$points điểm';
   }
-
-  @override
-  String get reportBudgetTitle => 'Ngân sách tháng';
-
-  @override
-  String reportBudgetOf(String amount) {
-    return 'trên $amount';
-  }
-
-  @override
-  String get reportInsightsTitle => 'Nhận định';
-
-  @override
-  String get reportInsightsMonth => 'Tháng này';
-
-  @override
-  String get reportInsightsAll => 'Xem tất cả ở Phân tích';
 
   @override
   String get reportFlowTitleWeek => 'Dòng tiền trong tuần';
@@ -1932,21 +1956,6 @@ class SVi extends S {
   String get reportBreakdownTitle => 'Cơ cấu';
 
   @override
-  String get reportBreakdownSubExpense => 'Chi tiêu theo danh mục';
-
-  @override
-  String get reportBreakdownSubIncome => 'Thu nhập theo danh mục';
-
-  @override
-  String get reportBreakdownSubWallets => 'Thu chi theo ví';
-
-  @override
-  String get reportBreakdownAllExpense => 'Xem toàn bộ cơ cấu chi tiêu';
-
-  @override
-  String get reportBreakdownAllIncome => 'Xem toàn bộ cơ cấu thu nhập';
-
-  @override
   String get reportBreakdownPageExpense => 'Cơ cấu chi tiêu';
 
   @override
@@ -2010,6 +2019,9 @@ class SVi extends S {
 
   @override
   String get reportInvestTitle => 'Đầu tư';
+
+  @override
+  String get reportInvestPnlMonth => 'Lãi/lỗ trong tháng';
 
   @override
   String get reportInvestPnl => 'Lãi/lỗ trong kỳ';
@@ -2092,16 +2104,6 @@ class SVi extends S {
 
   @override
   String get reportUnitBillion => 'tỷ';
-
-  @override
-  String reportDonutSemantics(
-    String label,
-    String amount,
-    String currency,
-    String items,
-  ) {
-    return '$label $amount $currency: $items';
-  }
 
   @override
   String reportTrendSemantics(int count, String items) {
@@ -2352,20 +2354,12 @@ class SVi extends S {
   String get budgetClearAction => 'Xoá ngân sách';
 
   @override
-  String get budgetSpentLabel => 'Đã chi';
-
-  @override
-  String get budgetRemainingLabel => 'Còn lại';
-
-  @override
-  String budgetUsedPercent(String percent) {
-    return 'Đã dùng $percent%';
+  String budgetUsedThisMonth(String percent) {
+    return 'Tháng này đã dùng $percent%';
   }
 
   @override
-  String budgetLimitLine(String spent, String limit) {
-    return '$spent / $limit';
-  }
+  String get budgetSeeSpending => 'Xem chi tiêu';
 
   @override
   String get budgetThresholdsTitle => 'Ngưỡng cảnh báo';
@@ -2409,23 +2403,6 @@ class SVi extends S {
 
   @override
   String get budgetMonthCleared => 'Đã bỏ chỉnh tháng này';
-
-  @override
-  String get budgetStatusHealthy => 'Đúng nhịp';
-
-  @override
-  String get budgetStatusWarning => 'Hơi nhanh';
-
-  @override
-  String get budgetStatusCritical => 'Gần hết';
-
-  @override
-  String get budgetStatusOver => 'Vượt ngân sách';
-
-  @override
-  String budgetHomeLine(String spent, String limit) {
-    return 'Đã chi $spent / $limit';
-  }
 
   @override
   String get meFiscal => 'Tháng tính từ';
@@ -3620,12 +3597,6 @@ class SVi extends S {
 
   @override
   String get syncSectionSending => 'ĐANG GỬI';
-
-  @override
-  String get reportDonutTotalExpense => 'Tổng chi';
-
-  @override
-  String get reportDonutTotalIncome => 'Tổng thu';
 
   @override
   String get reportBarGeneralSuffix => '(chung)';
@@ -6218,18 +6189,10 @@ class SVi extends S {
   String get importPickDone => 'Xong';
 
   @override
-  String get insightsTitle => 'Phân tích';
-
-  @override
   String get insightsSettings => 'Cài đặt gợi ý';
 
   @override
   String get insightsEyebrow => 'Đáng chú ý';
-
-  @override
-  String insightsSection(int count) {
-    return 'Đáng chú ý · $count';
-  }
 
   @override
   String insightsSeeAll(int count) {
@@ -6241,9 +6204,6 @@ class SVi extends S {
     );
     return '$_temp0';
   }
-
-  @override
-  String get insightsFooter => 'Tính từ sổ của bạn, cập nhật mỗi ngày.';
 
   @override
   String get insightsEmpty => 'Chưa có điều gì đáng chú ý';
@@ -6335,11 +6295,6 @@ class SVi extends S {
   String get insightUsual => 'Thường';
 
   @override
-  String spendForecastCardLabel(String month) {
-    return 'Dự báo chi cuối tháng $month';
-  }
-
-  @override
   String spendForecastSpent(String amount) {
     return 'Đã chi $amount';
   }
@@ -6350,61 +6305,10 @@ class SVi extends S {
   }
 
   @override
-  String spendForecastPrevious(String amount) {
-    return 'Tháng trước $amount';
-  }
-
-  @override
-  String get spendForecastNotYet => 'Chưa đủ dữ liệu, xem lại sau vài ngày';
-
-  @override
-  String get spendForecastTitle => 'Dự báo chi';
-
-  @override
-  String spendForecastHeadline(String month) {
-    return 'Cuối tháng $month có thể chi khoảng';
-  }
-
-  @override
-  String spendForecastOver(String amount) {
-    return 'Vượt ngân sách khoảng $amount';
-  }
-
-  @override
   String get spendForecastToday => 'Hôm nay';
 
   @override
-  String get spendForecastLegendSpent => 'Đã chi';
-
-  @override
-  String get spendForecastLegendForecast => 'Dự báo';
-
-  @override
-  String get spendForecastDailyAverage => 'Trung bình mỗi ngày';
-
-  @override
-  String get spendForecastAllowance => 'Để không vượt, mỗi ngày';
-
-  @override
-  String spendForecastAllowanceValue(String amount) {
-    return 'dưới $amount';
-  }
-
-  @override
   String get spendForecastLastMonth => 'Tháng trước';
-
-  @override
-  String get spendForecastTop => 'Chi nhiều nhất tháng này';
-
-  @override
-  String get spendForecastNote =>
-      'Chi thường ngày không gồm tiền nhà, hóa đơn và khoản bất thường.';
-
-  @override
-  String get spendForecastEmpty => 'Chưa đủ dữ liệu';
-
-  @override
-  String get spendForecastEmptyBody => 'Xem lại sau vài ngày.';
 
   @override
   String spendForecastChart(int days, String spent, String forecast) {
@@ -6433,25 +6337,7 @@ class SVi extends S {
   }
 
   @override
-  String spendForecastUnder(String amount) {
-    return 'Còn dưới ngân sách khoảng $amount';
-  }
-
-  @override
-  String spendForecastShortInBudget(String amount) {
-    return 'Vẫn trong ngân sách $amount, nhưng tiền trong ví không đủ';
-  }
-
-  @override
-  String spendForecastExcluded(String name, String amount) {
-    return '$name $amount không tính vào ngân sách';
-  }
-
-  @override
   String get spendForecastExcludedChange => 'Đổi';
-
-  @override
-  String get spendForecastBudgetLeft => 'Ngân sách còn lại';
 
   @override
   String spendDueLine(String name, String date) {
@@ -6461,65 +6347,6 @@ class SVi extends S {
   @override
   String spendPerDayFormula(String amount, int days) {
     return '$amount × $days ngày';
-  }
-
-  @override
-  String get spendShortTitle => 'Có thể chi mỗi ngày';
-
-  @override
-  String spendShortBody(String amount) {
-    return 'Dù không chi thêm, bạn vẫn thiếu $amount để trả các khoản sắp đến.';
-  }
-
-  @override
-  String get spendShortDues => 'Xem khoản sắp phải trả';
-
-  @override
-  String get spendShortIncome => 'Thêm khoản thu sắp về';
-
-  @override
-  String spendBalanceHeadline(String month) {
-    return 'Cuối tháng $month còn khoảng';
-  }
-
-  @override
-  String spendBalanceRange(String low, String high) {
-    return 'Khoảng $low đến $high';
-  }
-
-  @override
-  String spendBalanceRunsOut(String date) {
-    return 'Với nhịp này, bạn sẽ hết tiền vào ngày $date';
-  }
-
-  @override
-  String get spendBalanceNow => 'Số dư các ví hiện tại';
-
-  @override
-  String get spendBalanceIncome => 'Thu định kỳ sắp về';
-
-  @override
-  String get spendBalanceBills => 'Sắp phải trả';
-
-  @override
-  String get spendBalanceDaily => 'Chi thường ngày (ước tính)';
-
-  @override
-  String get spendBalanceNoDaily =>
-      'Chưa gồm chi thường ngày, cần thêm vài ngày dữ liệu.';
-
-  @override
-  String get spendBalanceNote =>
-      'Đã trừ thẻ tín dụng, trả góp và khoản vay đến hạn trong tháng.';
-
-  @override
-  String spendBalanceCard(String amount) {
-    return 'Cuối tháng còn khoảng $amount';
-  }
-
-  @override
-  String spendBalanceCardOut(String date) {
-    return 'Hết tiền vào ngày $date';
   }
 
   @override
@@ -6697,21 +6524,6 @@ class SVi extends S {
   }
 
   @override
-  String paceShortfallLine(String amount) {
-    return 'Thiếu $amount cho khoản sắp đến';
-  }
-
-  @override
-  String paceForecastUnder(String amount, String gap) {
-    return 'Dự báo cả tháng $amount, còn dưới ngân sách $gap';
-  }
-
-  @override
-  String paceForecastAbove(String amount, String gap) {
-    return 'Dự báo cả tháng $amount, vượt ngân sách $gap';
-  }
-
-  @override
   String get homeMonthUsed => 'đã dùng';
 
   @override
@@ -6721,15 +6533,15 @@ class SVi extends S {
   String get homeMonthSeeCategories => 'Xem theo danh mục';
 
   @override
+  String get spendingScreen => 'Chi tiêu tháng';
+
+  @override
   String spendingTitle(String month) {
     return 'Chi tiêu tháng $month';
   }
 
   @override
   String get spendingSpent => 'Đã chi';
-
-  @override
-  String get spendingLeft => 'Còn lại';
 
   @override
   String get spendingOverBy => 'Vượt';
@@ -6741,20 +6553,115 @@ class SVi extends S {
   String get spendingDaysLeft => 'Ngày còn lại';
 
   @override
-  String spendingOfBudget(String percent) {
-    return '$percent% ngân sách';
+  String spendingOfTotal(String percent) {
+    return '$percent% tổng chi';
   }
 
   @override
-  String spendingOfTotal(String percent) {
-    return '$percent% chi tiêu';
+  String get spendingBudgetLeft => 'Ngân sách còn';
+
+  @override
+  String spendingOfBudgetAmount(String percent, String amount) {
+    return '$percent% ngân sách $amount';
+  }
+
+  @override
+  String get spendingFromWallet => 'theo tiền trong ví';
+
+  @override
+  String get spendingForecastMonth => 'Dự báo cả tháng';
+
+  @override
+  String spendingExcluded(String name, String amount) {
+    return 'Không tính $name $amount';
+  }
+
+  @override
+  String spendingOfLimit(String percent, String amount) {
+    return '$percent% hạn mức $amount';
+  }
+
+  @override
+  String spendingAllCategories(int count) {
+    return 'Xem cả $count danh mục';
+  }
+
+  @override
+  String get spendingEditBudget => 'Sửa ngân sách';
+
+  @override
+  String spendingShortMonth(String month) {
+    return 'Dự báo tháng $month';
+  }
+
+  @override
+  String spendingShortAmount(String amount) {
+    return 'Sẽ thiếu khoảng $amount';
+  }
+
+  @override
+  String spendingShortBefore(String date, String due) {
+    return 'Với mức chi hiện nay, ví sẽ hết tiền từ ngày $date, trước ngày đến hạn $due.';
+  }
+
+  @override
+  String spendingShortOn(String due) {
+    return 'Với mức chi hiện nay, ví sẽ không đủ tiền vào ngày đến hạn $due.';
+  }
+
+  @override
+  String spendingShortFrom(String date) {
+    return 'Với mức chi hiện nay, ví sẽ hết tiền từ ngày $date.';
+  }
+
+  @override
+  String get spendingShortWallet => 'Trong ví';
+
+  @override
+  String get spendingShortIncome => 'Sắp nhận';
+
+  @override
+  String spendingShortDue(String date) {
+    return 'Phải trả $date';
+  }
+
+  @override
+  String get spendingShortDues => 'Phải trả';
+
+  @override
+  String spendingShortMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Còn $count khoản khác',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spendingShortDaily => 'Chi hằng ngày';
+
+  @override
+  String spendingShortDailyLeft(String amount, int days) {
+    return '$amount × $days ngày còn lại';
+  }
+
+  @override
+  String get spendingShortTotal => 'Thiếu khoảng';
+
+  @override
+  String get spendingShortCalendar => 'Xem lịch trả';
+
+  @override
+  String get spendingShortAddIncome => 'Thêm thu';
+
+  @override
+  String spendForecastEnd(String amount) {
+    return 'Dự báo $amount';
   }
 
   @override
   String get spendingByCategory => 'Theo danh mục';
-
-  @override
-  String get spendingOpenBudget => 'Ngân sách tháng này';
 
   @override
   String get spendingNoBudgetTitle => 'Chưa có ngân sách tháng này';
@@ -6767,11 +6674,6 @@ class SVi extends S {
 
   @override
   String get spendingEmpty => 'Tháng này chưa có khoản chi nào';
-
-  @override
-  String spendingTransactions(int count) {
-    return '$count giao dịch';
-  }
 
   @override
   String get homeUpcomingTitle => 'Sắp phải trả';

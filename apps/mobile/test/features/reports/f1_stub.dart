@@ -14,7 +14,6 @@ import 'package:mobile/features/auth/domain/auth_use_cases.dart';
 import 'package:mobile/features/auth/presentation/viewmodels/auth_view_model.dart';
 import 'package:mobile/features/budgets/domain/budget.dart';
 import 'package:mobile/features/budgets/domain/budget_use_cases.dart';
-import 'package:mobile/features/insights/presentation/viewmodels/insights_view_model.dart';
 import 'package:mobile/features/reports/domain/report.dart';
 import 'package:mobile/features/reports/domain/report_flow.dart';
 import 'package:mobile/features/reports/domain/report_holdings.dart';
@@ -24,7 +23,7 @@ import 'package:mobile/features/wallets/domain/wallet.dart';
 
 import '../auth/fakes.dart';
 import '../home/home_fakes.dart' show FakeProfileViewModel, FakeSyncViewModel;
-import '../insights/insights_fakes.dart' show StubInsightsViewModel;
+import '../home/fixtures.dart' show budgetOf;
 
 BigInt _b(int v) => BigInt.from(v);
 
@@ -135,6 +134,15 @@ CashflowReport _asRange(CashflowReport report, String from, String to) =>
       walletBalances: report.walletBalances,
     );
 
+CashflowReport _asMonth(CashflowReport report, String from, String to) =>
+    CashflowReport(
+      period: _month(from, to),
+      totals: report.totals,
+      byCategory: report.byCategory,
+      byAccount: report.byAccount,
+      walletBalances: report.walletBalances,
+    );
+
 CashflowReport _empty(String from, String to) => CashflowReport(
   period: _month(from, to),
   totals: const [],
@@ -186,6 +194,7 @@ class StubReportCases implements ReportUseCases {
     this.flowFails = false,
     this.holdingsFail = false,
     this.noHoldings = false,
+    this.finished = false,
   });
 
   /// Buckets with nothing in them: the cash flow card says there is none.
@@ -196,6 +205,9 @@ class StubReportCases implements ReportUseCases {
   /// Holdings that answer with no debt and no investment.
   final bool noHoldings;
 
+  /// September has the same figures as October, as a month that is over.
+  final bool finished;
+
   /// How many times the totals were asked for.
   int cashflowCalls = 0;
 
@@ -205,7 +217,11 @@ class StubReportCases implements ReportUseCases {
   ) async {
     cashflowCalls++;
     final current = query.on == null || query.on!.startsWith('2026-10');
-    final report = current ? october() : _empty('2026-03-01', '2026-03-31');
+    final report = current
+        ? october()
+        : finished && query.on!.startsWith('2026-09')
+        ? _asMonth(october(), '2026-09-01', '2026-09-30')
+        : _empty('2026-03-01', '2026-03-31');
     return right(
       NamedCashflow(
         currencies: const [WalletCurrency('VND', 0)],
@@ -333,11 +349,6 @@ class StubReportCases implements ReportUseCases {
   }
 
   @override
-  Future<Either<AuthFailure, NamedMonthReview>> loadMonthReview({
-    String? on,
-  }) async => left(const AuthFailure(AuthError.unavailable));
-
-  @override
   Future<Either<AuthFailure, TrendReport>> loadTrend(
     ReportPeriodKind kind, {
     String? on,
@@ -354,8 +365,8 @@ Future<Widget> f1App(
   Widget page, {
   bool dark = false,
   double scale = 1,
-  StubInsightsViewModel? insights,
   StubReportCases? cases,
+  BudgetUseCases? budget,
 }) async {
   await getIt.reset();
   registerTestServerConfig();
@@ -375,8 +386,7 @@ Future<Widget> f1App(
         ..hasPin = true
         ..ready = true;
   getIt.registerSingleton<AuthViewModel>(auth);
-  getIt.registerSingleton<BudgetUseCases>(NoBudget());
-  if (insights != null) getIt.registerSingleton<InsightsViewModel>(insights);
+  getIt.registerSingleton<BudgetUseCases>(budget ?? NoBudget());
   getIt.registerSingleton<ReportViewModel>(
     DefaultReportViewModel(
       cases ?? StubReportCases(),
@@ -401,7 +411,25 @@ Future<Widget> f1App(
   );
 }
 
-/// No monthly budget set: the report shows no budget row.
+/// A month's budget of [limit] with [spent] used.
+class MonthBudget extends NoBudget {
+  MonthBudget({required this.limit, required this.spent});
+
+  final int limit;
+  final int spent;
+
+  @override
+  Future<Either<AuthFailure, BudgetCurrent>> current({
+    String? on,
+    BudgetApplyTo? applyTo,
+  }) async {
+    calls++;
+    final budget = budgetOf(limit, spent);
+    return right(BudgetCurrent(budget: budget, period: budget.period));
+  }
+}
+
+/// No monthly budget set: the report offers to set one.
 class NoBudget implements BudgetUseCases {
   /// How many times the month budget was asked for.
   int calls = 0;
