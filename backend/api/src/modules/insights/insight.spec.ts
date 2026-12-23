@@ -38,6 +38,11 @@ describe('BE-P5-E04 buildInsights', () => {
     expect(items[3]).toMatchObject({ kind: 'spend_trend', currentMinor: 3_410_000n, previousMinor: 1_600_000n, days: 10, direction: 'up' });
   });
 
+  it('rounds the budget percent like the category rows of the app', () => {
+    const [item] = buildInsights({ ...base, budget: [{ categoryId: 'shop', spentMinor: 1_755_000n, limitMinor: 2_000_000n }] });
+    expect(item).toMatchObject({ kind: 'budget_risk', percent: 88 });
+  });
+
   it('says nothing about changes below the threshold or without a base last month', () => {
     const quiet = buildInsights({ ...base, transactions: [...history, tx('2026-10-02', 1_000_000, 'food'), tx('2026-11-02', 1_100_000, 'food')] });
     expect(quiet.map(i => i.kind)).not.toContain('category_change');

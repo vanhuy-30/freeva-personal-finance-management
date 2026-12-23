@@ -45,6 +45,16 @@ export interface PaceInput {
   roundTo: bigint;
 }
 
+/** The worst day of the month for the wallet, day-to-day spending included; the parts are up to that day. */
+export interface ExpectedShortfall {
+  on: string;
+  amountMinor: bigint;
+  duesMinor: bigint;
+  incomeMinor: bigint;
+  dailyMinor: bigint;
+  days: number;
+}
+
 export interface Pace {
   label: PaceLabel | null;
   daysLeft: number;
@@ -60,7 +70,10 @@ export interface Pace {
   upcomingMinor: bigint;
   upcomingCountedMinor: bigint;
   perDayMinor: bigint | null;
+  /** What is due beyond the wallet money, day-to-day spending left out; for older apps. */
   shortfallMinor: bigint | null;
+  /** Set whenever the label is `short`. */
+  expectedShortfall: ExpectedShortfall | null;
   endMinor: bigint | null;
   endLowMinor: bigint | null;
   endHighMinor: bigint | null;
@@ -132,13 +145,27 @@ function walk(input: PaceInput, wallet: bigint, paceMinor: bigint) {
   for (const income of input.incomes) if (income.date >= input.today) add(income.date, income.amountMinor);
   let running = wallet;
   let lowest = wallet;
+  let lowestOn = input.today;
   let runsOutOn: string | null = null;
   for (let date = input.today; date <= input.to; date = addDays(date, 1)) {
     running += (flow.get(date) ?? 0n) - (date === input.today ? 0n : paceMinor);
-    lowest = min(lowest, running);
+    if (running < lowest) { lowest = running; lowestOn = date; }
     if (runsOutOn === null && running < 0n) runsOutOn = date;
   }
-  return { end: running, lowest, runsOutOn };
+  return { end: running, lowest, lowestOn, runsOutOn };
+}
+
+function expectedShortfall(input: PaceInput, balance: ReturnType<typeof walk>, regular: bigint): ExpectedShortfall {
+  const on = balance.lowestOn;
+  const days = between(input.today, on);
+  return {
+    on,
+    amountMinor: -balance.lowest,
+    duesMinor: sum(input.dues.filter(due => due.cash && due.date <= on)),
+    incomeMinor: sum(input.incomes.filter(income => income.date >= input.today && income.date <= on)),
+    dailyMinor: regular * BigInt(days),
+    days,
+  };
 }
 
 export function pace(input: PaceInput): Pace {
@@ -148,14 +175,18 @@ export function pace(input: PaceInput): Pace {
   const upcoming = sum(input.dues.filter(due => due.cash));
   const upcomingCounted = sum(input.dues.filter(due => due.counts));
   const cash = input.walletMinor === null ? null : walk(input, input.walletMinor, 0n);
-  const short = cash !== null && cash.lowest < 0n;
+  const balance = input.walletMinor === null ? null : walk(input, input.walletMinor, regular);
+  const early = between(input.from, input.today) < EARLY_DAYS;
+  const duesShort = cash !== null && cash.lowest < 0n;
+  // A few days are too few for a daily average: until then only what is due counts.
+  const short = duesShort || (!early && balance !== null && balance.lowest < 0n);
   const remaining = limit === null ? null : limit - spent;
 
   let label: PaceLabel | null = null;
   if (short) label = 'short';
   else if (limit !== null) {
     if (spent > limit) label = 'over';
-    else if (between(input.from, input.today) < EARLY_DAYS) label = spent * 100n >= limit * EARLY_USED_PERCENT ? 'fast' : null;
+    else if (early) label = spent * 100n >= limit * EARLY_USED_PERCENT ? 'fast' : null;
     else label = heldBand(input, limit);
   }
 
@@ -165,7 +196,6 @@ export function pace(input: PaceInput): Pace {
   ];
   const perDay = bounds.length ? positive(bounds.reduce(min)) / BigInt(Math.max(1, daysLeft)) : null;
 
-  const balance = input.walletMinor === null ? null : walk(input, input.walletMinor, regular);
   const spread = (regular * BigInt(daysLeft) * SPREAD_PERCENT) / 100n;
 
   const byRoot = new Map<string, bigint>();
@@ -190,7 +220,8 @@ export function pace(input: PaceInput): Pace {
     upcomingMinor: upcoming,
     upcomingCountedMinor: upcomingCounted,
     perDayMinor: perDay,
-    shortfallMinor: short ? -cash.lowest : null,
+    shortfallMinor: duesShort ? -cash.lowest : null,
+    expectedShortfall: short && balance ? expectedShortfall(input, balance, regular) : null,
     endMinor: balance?.end ?? null,
     endLowMinor: balance ? roundTo(balance.end - spread, input.roundTo) : null,
     endHighMinor: balance ? roundTo(balance.end + spread, input.roundTo) : null,

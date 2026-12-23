@@ -10365,7 +10365,7 @@ components:
           $ref: '#/components/schemas/CashflowPeriod'
     Pace:
       type: object
-      required: [currencyCode, period, label, daysLeft, limitMinor, spentMinor, remainingMinor, usedBps, forecastMinor, forecastBps, overPercent, topCategory, dailyRegularMinor, upcomingMinor, upcomingCountedMinor, perDayMinor, shortfallMinor, walletMinor, incomeAheadMinor, endMinor, endLowMinor, endHighMinor, runsOutOn, dues, excluded]
+      required: [currencyCode, period, label, daysLeft, limitMinor, spentMinor, remainingMinor, usedBps, forecastMinor, forecastBps, overPercent, topCategory, dailyRegularMinor, upcomingMinor, upcomingCountedMinor, perDayMinor, shortfallMinor, expectedShortfall, walletMinor, incomeAheadMinor, endMinor, endLowMinor, endHighMinor, runsOutOn, dues, excluded]
       properties:
         currencyCode: { type: string }
         period: { type: object, properties: { from: { type: string, format: date }, to: { type: string, format: date }, today: { type: string, format: date } } }
@@ -10383,7 +10383,12 @@ components:
         upcomingMinor: { type: string }
         upcomingCountedMinor: { type: string }
         perDayMinor: { type: [string, 'null'] }
-        shortfallMinor: { type: [string, 'null'] }
+        shortfallMinor: { type: [string, 'null'], description: What is due beyond the wallet money, day-to-day spending left out. }
+        expectedShortfall:
+          type: [object, 'null']
+          description: Set whenever label is short. The wallet's worst day this month with day-to-day spending included (in the first 7 days only when what is due alone exceeds the wallet money); walletMinor + incomeMinor - duesMinor - dailyMinor = -amountMinor.
+          required: [on, amountMinor, duesMinor, incomeMinor, dailyMinor, days]
+          properties: { on: { type: string, format: date }, amountMinor: { type: string }, duesMinor: { type: string }, incomeMinor: { type: string }, dailyMinor: { type: string }, days: { type: integer, description: Days of day-to-day spending counted } }
         walletMinor: { type: [string, 'null'] }
         incomeAheadMinor: { type: string }
         endMinor: { type: [string, 'null'] }
