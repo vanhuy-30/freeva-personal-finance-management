@@ -8,40 +8,39 @@ import '../../../../core/widgets/freeva_button_style.dart';
 import '../../../../core/widgets/press_scale.dart';
 import '../../../../core/widgets/freeva_icon_button.dart';
 
-/// Frame of the four question screens: back button, progress bar with
-/// "1/4", a left-aligned title, content, and "Để sau" with "Tiếp tục" at the
-/// foot. [pinned] sits between the content and the foot.
+/// Frame of the two first-run screens: back button, progress bar with "1/2",
+/// a left-aligned title, content, and "Thiết lập sau" with "Tiếp tục" at the
+/// foot.
 class OnboardingFrame extends StatelessWidget {
   const OnboardingFrame({
     required this.step,
     required this.title,
     required this.children,
-    required this.skipLabel,
     required this.onSkip,
     required this.onNext,
     this.onBack,
-    this.pinned,
+    this.loading = false,
     this.titleGap = FreevaSpace.s8,
-    this.pinnedGap = FreevaSpace.s3,
     super.key,
   });
 
-  static const total = 4;
+  static const total = 2;
 
   final int step;
   final String title;
   final List<Widget> children;
-  final String skipLabel;
-  final VoidCallback onSkip;
-  final VoidCallback onNext;
+  final VoidCallback? onSkip;
+
+  /// Null greys "Tiếp tục" out.
+  final VoidCallback? onNext;
   final VoidCallback? onBack;
-  final Widget? pinned;
 
-  /// Space between the progress row and the title: 32, or 30 on question 3.
+  /// "Tiếp tục" shows a spinner.
+  final bool loading;
+
+  /// Space between the progress row and the title: 32, or 22 under the taller
+  /// row with a back button.
   final double titleGap;
-
-  /// Space between [pinned] and the foot.
-  final double pinnedGap;
 
   @override
   Widget build(BuildContext context) {
@@ -89,18 +88,14 @@ class OnboardingFrame extends StatelessWidget {
                         ),
                         ...children,
                         const Spacer(),
-                        if (pinned != null) ...[
-                          pinned!,
-                          SizedBox(height: pinnedGap),
-                        ] else
-                          const SizedBox(height: FreevaSpace.s3),
+                        const SizedBox(height: FreevaSpace.s3),
                         Row(
                           children: [
                             Expanded(
                               child: Align(
                                 alignment: Alignment.centerLeft,
                                 child: OnboardingSkipLink(
-                                  label: skipLabel,
+                                  label: s.onbSetupLater,
                                   onPressed: onSkip,
                                 ),
                               ),
@@ -108,6 +103,7 @@ class OnboardingFrame extends StatelessWidget {
                             _NextButton(
                               label: s.authContinue,
                               onPressed: onNext,
+                              loading: loading,
                             ),
                           ],
                         ),
@@ -173,14 +169,14 @@ class _ProgressRow extends StatelessWidget {
         ),
       ],
     );
-    // Without a back button the row is only as tall as the bar and "1/3".
+    // Without a back button the row is only as tall as the bar and "1/2".
     return onBack == null
         ? row
         : SizedBox(height: FreevaSize.iconButton, child: row);
   }
 }
 
-/// "Để sau" / "Bỏ qua" text link of the setup screens: 15/600 secondary,
+/// "Thiết lập sau" / "Bỏ qua" text link of the setup screens: 15/600 secondary,
 /// 4 px side padding, 44 touch height.
 class OnboardingSkipLink extends StatelessWidget {
   const OnboardingSkipLink({
@@ -213,31 +209,54 @@ class OnboardingSkipLink extends StatelessWidget {
 
 /// Ink "Tiếp tục": 52 high, 16/600, 32 side padding.
 class _NextButton extends StatelessWidget {
-  const _NextButton({required this.label, required this.onPressed});
+  const _NextButton({
+    required this.label,
+    required this.onPressed,
+    required this.loading,
+  });
 
   final String label;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
+  final bool loading;
 
   @override
   Widget build(BuildContext context) {
-    final style =
-        freevaButtonStyle(
-          context.colors,
-          FreevaButtonVariant.ink,
-          FreevaButtonSize.m,
-        ).copyWith(
-          padding: const WidgetStatePropertyAll(
-            EdgeInsets.symmetric(horizontal: FreevaSpace.s8),
-          ),
-          textStyle: WidgetStatePropertyAll(
-            FreevaTypography.bodyL.copyWith(fontWeight: FontWeight.w600),
-          ),
-        );
+    final base = freevaButtonStyle(
+      context.colors,
+      FreevaButtonVariant.ink,
+      FreevaButtonSize.m,
+    );
+    final style = base.copyWith(
+      padding: const WidgetStatePropertyAll(
+        EdgeInsets.symmetric(horizontal: FreevaSpace.s8),
+      ),
+      textStyle: WidgetStatePropertyAll(
+        FreevaTypography.bodyL.copyWith(fontWeight: FontWeight.w600),
+      ),
+    );
     return PressScale(
+      enabled: onPressed != null,
       child: TextButton(
-        onPressed: onPressed,
+        onPressed: loading ? () {} : onPressed,
         style: style,
-        child: Text(label, maxLines: 1),
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            // Keeps the button's width while it saves.
+            Visibility.maintain(
+              visible: !loading,
+              child: Text(label, maxLines: 1),
+            ),
+            if (loading)
+              SizedBox.square(
+                dimension: FreevaSize.iconSm,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: base.foregroundColor?.resolve({}),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }

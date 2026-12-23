@@ -682,16 +682,6 @@ class SEn extends S {
   String get homeNotifications => 'Notifications';
 
   @override
-  String homeTotalBalance(int count) {
-    return 'Total balance · $count wallets';
-  }
-
-  @override
-  String homeTotalBalanceIn(int count, String currency) {
-    return 'Total balance · $count $currency wallets';
-  }
-
-  @override
   String homeOtherCurrency(String amount, String currency, int count) {
     return '$amount $currency · $count wallets';
   }
@@ -3266,47 +3256,30 @@ class SEn extends S {
   String get onbGoalsTitle => 'What would you like Freeva to help with?';
 
   @override
-  String get onbGoalsIntro =>
-      'Everyone manages money their own way. Tell us what matters most to you.';
+  String get onbGoalsIntro => 'Pick one or more.';
 
   @override
-  String get onbGoalsMulti => 'You can pick more than one';
+  String get onbGoalTrack => 'Spending and budget';
 
   @override
-  String get onbGoalTrack => 'Manage income and spending';
+  String get onbGoalSave => 'Saving';
 
   @override
-  String get onbGoalSave => 'Save money';
+  String get onbGoalDebt => 'Paying off debt';
 
   @override
-  String get onbGoalBudget => 'Stay on budget';
+  String get onbGoalAssets => 'Assets and investing';
 
   @override
-  String get onbGoalDebt => 'Manage debts';
+  String get onbSetupLater => 'Set up later';
 
   @override
-  String get onbGoalAssets => 'Track assets';
+  String get onbBudgetTitle => 'Set your currency and monthly budget';
 
   @override
-  String get onbGoalHabits => 'Build better money habits';
-
-  @override
-  String get onbCurrencyTitle => 'Set your default currency';
-
-  @override
-  String get onbCurrencySub =>
-      'Balances, budgets and goals show in this currency. You can change it later in Me.';
-
-  @override
-  String get onbIncomeTitle => 'What is your monthly income?';
-
-  @override
-  String get onbIncomeSub =>
-      'This helps Freeva suggest a budget and plans that fit you better.';
-
-  @override
-  String get onbIncomePrivacy =>
-      'Your answer stays private and is only used to personalise your experience.';
+  String onbBudgetMillion(String amount) {
+    return '${amount}M';
+  }
 
   @override
   String incomeBandUnder(String amount) {
@@ -3342,22 +3315,6 @@ class SEn extends S {
   String get incomeBandNone => 'Prefer not to say';
 
   @override
-  String get onbSavingTitle => 'Which money goal are you working towards?';
-
-  @override
-  String get onbSavingSub =>
-      'Small goals today make a big difference later. Pick what you want to reach.';
-
-  @override
-  String get onbSavingTarget => 'Amount';
-
-  @override
-  String get onbSavingDate => 'Deadline';
-
-  @override
-  String get onbSavingName => 'Goal name';
-
-  @override
   String get onbDoneTitle => 'Your money journey starts here!';
 
   @override
@@ -3375,20 +3332,6 @@ class SEn extends S {
 
   @override
   String get dailyLogAskOn => 'Turn on';
-
-  @override
-  String budgetAskTitle(String month) {
-    return 'Set your $month budget';
-  }
-
-  @override
-  String get budgetAskLimit => 'Spending limit';
-
-  @override
-  String get budgetAskHint => 'Suggested from the income you chose.';
-
-  @override
-  String get budgetAskSet => 'Set budget';
 
   @override
   String get meIncome => 'Monthly income';
@@ -3437,6 +3380,35 @@ class SEn extends S {
 
   @override
   String get checklistHide => 'Hide this card';
+
+  @override
+  String nextStepProgress(int done, int total) {
+    return '$done/$total done';
+  }
+
+  @override
+  String get nextStepWallet => 'Add a wallet to see your balance';
+
+  @override
+  String get nextStepExpenseHint => 'This morning’s coffee, for example.';
+
+  @override
+  String get nextStepPinHint => 'Only you can open Freeva.';
+
+  @override
+  String get nextStepBudgetSet => 'Set budget';
+
+  @override
+  String get nextStepGoalSet => 'Set goal';
+
+  @override
+  String get nextStepAssetsAdd => 'Add';
+
+  @override
+  String get nextStepPinSet => 'Set PIN';
+
+  @override
+  String get nextStepAll => 'See all';
 
   @override
   String authLockGreeting(String name) {
@@ -3929,17 +3901,48 @@ class SEn extends S {
   String get currencyNameGbp => 'British pound';
 
   @override
+  String get currencyNameChf => 'Swiss franc';
+
+  @override
+  String get currencyNameCad => 'Canadian dollar';
+
+  @override
+  String get currencyNameHkd => 'Hong Kong dollar';
+
+  @override
+  String get currencyNameInr => 'Indian rupee';
+
+  @override
+  String get currencyNameSek => 'Swedish krona';
+
+  @override
+  String get currencyNameMxn => 'Mexican peso';
+
+  @override
+  String get currencyNameNzd => 'New Zealand dollar';
+
+  @override
+  String get currencyNameNok => 'Norwegian krone';
+
+  @override
+  String get currencyNameTwd => 'Taiwan dollar';
+
+  @override
+  String get currencyNameBrl => 'Brazilian real';
+
+  @override
+  String get currencyNameZar => 'South African rand';
+
+  @override
+  String get currencyNamePln => 'Polish złoty';
+
+  @override
   String currencyCodeName(Object code, Object name) {
     return '$code · $name';
   }
 
   @override
   String get tagsViewTransactions => 'View transactions';
-
-  @override
-  String homeTotalConverted(int count, String currency) {
-    return 'Total in $currency · $count wallets';
-  }
 
   @override
   String homeDisplayCurrencyAction(String currency) {
@@ -5572,7 +5575,18 @@ class SEn extends S {
   String get meCalendarShort => 'Calendar';
 
   @override
-  String get meMoneyTitle => 'Income and period';
+  String get meMoneyTitle => 'Money setup';
+
+  @override
+  String get mePurpose => 'What you use Freeva for';
+
+  @override
+  String get mePurposeHint => 'Overview follows what you pick.';
+
+  @override
+  String mePurposeCount(int count) {
+    return '$count picked';
+  }
 
   @override
   String get meMoneyHint =>
@@ -6786,7 +6800,7 @@ class SEn extends S {
 
   @override
   String homeMonthPerDay(String amount) {
-    return 'Spend under $amount/day';
+    return 'About $amount/day';
   }
 
   @override

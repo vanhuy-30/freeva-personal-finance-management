@@ -41,7 +41,8 @@ Flutter. Adapter dùng AuthorizedApi để lấy session hiện tại, không lo
 
 Tiền ở domain là `BigInt`, HTTP là string integer. Input là đơn vị tiền tệ chính,
 không phân cách hàng nghìn; dấu thập phân theo locale (`vi`: dấu phẩy, `en`:
-dấu chấm). `minorDigits` lấy từ currency catalog; dư chữ số thập phân bị từ chối,
+dấu chấm), nhưng lúc gõ thì `,` và `.` đều mở phần lẻ vì phím thập phân theo vùng
+của máy, không theo ngôn ngữ app. `minorDigits` lấy từ currency catalog; dư chữ số thập phân bị từ chối,
 không làm tròn. Formatter tách phần nguyên/lẻ bằng chuỗi, lấy separator từ intl;
 không chuyển tiền qua `double`, kể cả balance derived vượt int64. Danh sách ví không cộng
 số dư khác tiền tệ. Chi tiết ví (không phải thẻ tín dụng) hiện thêm dòng "≈ số" quy về tiền tệ hồ sơ kèm tỷ giá và giờ nhập khi server trả `converted` (`MOB-P2-013`); ẩn cùng số dư.

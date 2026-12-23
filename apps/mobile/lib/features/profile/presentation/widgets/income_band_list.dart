@@ -7,8 +7,8 @@ import '../../../../core/widgets/freeva_card.dart';
 import '../../domain/declared_income.dart';
 import 'income_band_label.dart';
 
-/// Income bands as one radio list (board ObIncome), ending with "Không muốn
-/// chia sẻ". Used on the income question and in the Cá nhân income sheet.
+/// Income bands as one radio list in the Cá nhân income sheet, ending with
+/// "Không muốn chia sẻ".
 class IncomeBandList extends StatelessWidget {
   const IncomeBandList({
     required this.bands,
@@ -71,7 +71,7 @@ class IncomeBandList extends StatelessWidget {
   }
 }
 
-/// One row of a radio list (boards ObIncome, ObCurrency): 52 high, 8/16
+/// One row of a radio list (board ObBudgetCurrency): 52 high, 8/16
 /// padding, 15/500 label (600 when picked on a blue wash), 22 radio at the
 /// end. [leading] sits before the label, [detail] after it (12 gaps).
 class RadioRow extends StatelessWidget {

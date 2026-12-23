@@ -113,20 +113,69 @@ describe('BE-P5-E08 registry', () => {
     expect(CONFIG_DEFINITIONS['import.maxRows'].default).toBe(2000);
   });
 
+  const moneyList = (prefix: string, code: string) =>
+    CONFIG_DEFINITIONS[`onboarding.${prefix}${code[0]}${code.slice(1).toLowerCase()}` as keyof typeof CONFIG_DEFINITIONS];
+
   it('BE-P6-003 has income bands for every onboarding currency', () => {
     const expected: Record<string, string[]> = {
       VND: ['5000000', '10000000', '20000000', '40000000'],
       USD: ['100000', '250000', '500000', '1000000'],
       EUR: ['100000', '250000', '500000', '1000000'],
       JPY: ['200000', '300000', '500000', '800000'],
-      KRW: ['2000000', '3000000', '5000000', '8000000'],
+      GBP: ['100000', '200000', '400000', '800000'],
       CNY: ['500000', '1000000', '2000000', '4000000'],
+      CHF: ['300000', '500000', '800000', '1200000'],
+      AUD: ['200000', '400000', '700000', '1200000'],
+      CAD: ['200000', '400000', '700000', '1200000'],
+      HKD: ['1000000', '2000000', '4000000', '8000000'],
       SGD: ['300000', '500000', '800000', '1200000'],
+      INR: ['2500000', '5000000', '10000000', '20000000'],
+      KRW: ['2000000', '3000000', '5000000', '8000000'],
+      SEK: ['2000000', '3000000', '4500000', '7000000'],
+      MXN: ['800000', '1500000', '3000000', '6000000'],
+      NZD: ['250000', '450000', '750000', '1200000'],
+      NOK: ['2500000', '3500000', '5000000', '8000000'],
+      TWD: ['3000000', '5000000', '8000000', '15000000'],
+      BRL: ['200000', '400000', '800000', '1500000'],
+      ZAR: ['800000', '1500000', '3000000', '6000000'],
+      PLN: ['400000', '600000', '1000000', '1800000'],
       THB: ['1500000', '3000000', '5000000', '10000000'],
     };
+    expect(Object.keys(expected)).toHaveLength(22);
     for (const [code, bands] of Object.entries(expected)) {
-      const key = `onboarding.incomeBands${code[0]}${code.slice(1).toLowerCase()}` as keyof typeof CONFIG_DEFINITIONS;
-      expect(CONFIG_DEFINITIONS[key]).toMatchObject({ type: 'money_minor_list', currencyCode: code, default: bands, minItems: 1, maxItems: 8 });
+      expect(moneyList('incomeBands', code)).toMatchObject({ type: 'money_minor_list', currencyCode: code, default: bands, minItems: 1, maxItems: 8 });
+    }
+  });
+
+  it('BE-P6-007 offers four quick budget amounts for every onboarding currency', () => {
+    const expected: Record<string, string[]> = {
+      VND: ['5000000', '10000000', '15000000', '20000000'],
+      USD: ['100000', '200000', '300000', '500000'],
+      EUR: ['100000', '200000', '300000', '500000'],
+      JPY: ['150000', '200000', '300000', '400000'],
+      GBP: ['100000', '150000', '250000', '400000'],
+      CNY: ['300000', '500000', '800000', '1200000'],
+      CHF: ['200000', '300000', '500000', '700000'],
+      AUD: ['150000', '250000', '400000', '600000'],
+      CAD: ['150000', '250000', '400000', '600000'],
+      HKD: ['800000', '1500000', '2500000', '4000000'],
+      SGD: ['150000', '250000', '400000', '600000'],
+      INR: ['1500000', '3000000', '5000000', '10000000'],
+      KRW: ['1500000', '2000000', '3000000', '4000000'],
+      SEK: ['1000000', '1500000', '2500000', '3500000'],
+      MXN: ['800000', '1500000', '2500000', '4000000'],
+      NZD: ['150000', '250000', '400000', '600000'],
+      NOK: ['1200000', '2000000', '3000000', '4000000'],
+      TWD: ['1500000', '2500000', '4000000', '6000000'],
+      BRL: ['200000', '350000', '600000', '1000000'],
+      ZAR: ['500000', '1000000', '2000000', '3000000'],
+      PLN: ['300000', '500000', '700000', '1000000'],
+      THB: ['1500000', '2500000', '4000000', '6000000'],
+    };
+    expect(Object.keys(expected)).toHaveLength(22);
+    for (const [code, options] of Object.entries(expected)) {
+      // The app shows them in one row, so never more than four.
+      expect(moneyList('budgetOptions', code)).toMatchObject({ type: 'money_minor_list', currencyCode: code, default: options, minItems: 1, maxItems: 4 });
     }
   });
 

@@ -113,6 +113,21 @@ void main() {
       size: const Size(390, 844),
     );
   });
+  testWidgets('purposes sheet', skip: !Platform.isMacOS, (t) async {
+    await shot(
+      t,
+      (_) => const MoneySettingsPage(),
+      'purpose',
+      size: const Size(390, 844),
+      then: () async {
+        await t.tap(find.text('Mục đích sử dụng'));
+        await t.pumpAndSettle();
+        await t.tap(find.text('Chi tiêu và ngân sách'));
+        await t.tap(find.text('Trả nợ'));
+        await t.pumpAndSettle();
+      },
+    );
+  });
   testWidgets('profile', skip: !Platform.isMacOS, (t) async {
     await shot(
       t,

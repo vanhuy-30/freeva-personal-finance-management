@@ -3,10 +3,10 @@
 Trạng thái: **chốt thiết kế 2026-10-21**, **đã code 2026-10-22** (`lib/features/home/`). Task: `DS-P2-003` (màn Tổng quan).
 Canvas: trang **07 · Tổng quan, báo cáo, dự báo**, khối B. 
 (<https://claude.ai/artifact/SmyaVvz57doJiAM6Kn678T>, riêng tư). Spec chung:
-[design-system.md](../design-system.md). Màn lần đầu (checklist "Bắt đầu nào") ở
-[A-onboarding-auth.md](A-onboarding-auth.md) A1.7.
+[design-system.md](../design-system.md). Lần đầu dùng và thứ tự theo mục đích ở
+[A3-onboarding-three-questions.md](A3-onboarding-three-questions.md).
 
-**B · 1c (2026-12-12, `MOB-P6-003`):** đã có ví và giao dịch nhưng chưa xong bước PIN (chưa đặt PIN, chưa bấm "Để sau", chưa ✕) thì Tổng quan hiện đầy đủ, thẻ "Bắt đầu nào 2/3" nằm giữa thẻ tài sản và 4 ô nhanh (board `BHomePin`). Bố cục lần đầu (A1.7) chỉ dùng khi chưa có ví hoặc chưa ghi giao dịch nào.
+**B · 1c (`MOB-P6-017`, 2026-12-23):** còn việc thiết lập thì thẻ việc kế tiếp nằm dưới thẻ tài sản ròng, mỗi lần một việc (board `BHomePin`: chỉ còn PIN). Không còn bố cục riêng cho lần đầu: chưa có ví thì thẻ này thế chỗ thẻ số dư, mọi phần khác giữ nguyên. Khối tháng ghi "Khoảng n/ngày".
 
 ## PA 3 · Tài sản ròng + ô nhanh (`MOB-P6-005`, 2026-11-20)
 

@@ -7,6 +7,19 @@ import 'package:mobile/features/settings/domain/settings_use_cases.dart';
 import 'fakes.dart';
 
 void main() {
+  test(
+    'MOB-P6-017 settings stored before the onboarding rework still open',
+    () {
+      final old = decodePreferences(
+        '{"theme":"dark","onboardingCompleted":true,"budgetAsked":true,'
+        '"pendingGoal":{"clientId":"a","name":"Mua nhà"}}',
+      );
+      expect(old.theme, AppThemePreference.dark);
+      expect(old.onboardingCompleted, isTrue);
+      expect(encodePreferences(old), isNot(contains('pendingGoal')));
+    },
+  );
+
   test('preferences round-trip and reject unknown payloads', () {
     const saved = AppPreferences(
       theme: AppThemePreference.dark,

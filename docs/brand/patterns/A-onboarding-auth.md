@@ -27,7 +27,7 @@ Hàng A0 xếp theo thứ tự mở app: trên là bản sáng (`Splash`, `LoadS
 
 ## Thay đổi 2026-11-19 (`MOB-P6-004`)
 
-Onboarding mới ở [A3-onboarding-three-questions.md](A3-onboarding-three-questions.md): ba câu → Hoàn tất → vào app. Thiết lập tài chính (A1.6), gợi ý ngân sách và các bước PIN / Face ID không còn trong onboarding: thêm ví và khoá app nằm ở checklist trang chính, ngân sách hỏi bằng sheet lần đầu vào app. Màn A2.4–A2.6 giữ nguyên, mở từ checklist hoặc Bảo mật. A1.2 đổi câu phụ thành "Bắt đầu hành trình quản lý tài chính thông minh cùng Freeva."; A2.5 bỏ câu "Không khớp sẽ được nhập lại từ đầu."; A2.6 đổi câu phụ thành "Mở khoá Freeva nhanh hơn với Face ID". Bảng A1 và luồng bên dưới là bản cũ.
+Onboarding hiện tại ở [A3-onboarding-three-questions.md](A3-onboarding-three-questions.md): hai bước → Hoàn tất → vào app (`MOB-P6-017`, 2026-12-23). Thêm ví và khoá app nhắc bằng thẻ việc kế tiếp trên Tổng quan. Màn A2.4–A2.6 giữ nguyên, mở từ thẻ đó hoặc Bảo mật. A1.2 đổi câu phụ thành "Bắt đầu hành trình quản lý tài chính thông minh cùng Freeva."; A2.5 bỏ câu "Không khớp sẽ được nhập lại từ đầu."; A2.6 đổi câu phụ thành "Mở khoá Freeva nhanh hơn với Face ID". Bảng A1 và luồng bên dưới là bản cũ.
 
 ## Thay đổi chốt 2026-11-02 (`DS-P3-012`)
 

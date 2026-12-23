@@ -54,7 +54,7 @@ class OverviewBlocks extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        OverviewTiles(data: data, currency: main),
+        OverviewTiles(data: data, currency: main, purposes: model.purposes),
         gap,
         if (previous != null && !monthFlow(previous, main).isEmpty) ...[
           NewMonthReviewCard(

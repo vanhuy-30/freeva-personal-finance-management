@@ -66,6 +66,7 @@ class MemoryProfiles implements ProfileRepository {
     if (hold != null) await hold;
     if (failure != null) return left(failure!);
     onboarding.add(answers);
+    if (answers.goals case final goals?) value = value.withPurposes(goals);
     return right(unit);
   }
 

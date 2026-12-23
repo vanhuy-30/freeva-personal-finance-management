@@ -189,6 +189,18 @@
 - Làm: `resolveSystemLanguage`/`systemLanguage` (`core/l10n/system_language.dart`); `ProfileViewModel.followSystemLanguage`; đăng ký và OAuth gửi `locale` tùy chọn (`vi`|`en`, thiếu = vi); OpenAPI cập nhật.
 - Verification 2026-12-17: backend auth 106 test pass, tsc sạch; `flutter analyze` sạch, test mobile pass. Chưa chạy trên máy thật hay simulator.
 
+### MOB-P6-017 / BE-P6-007 — Onboarding hai bước, Tổng quan theo mục đích
+- Status: in review — 2026-12-23 (nhánh `feat/MOB-P6-017-onboarding-two-steps`, cắt từ `develop`; board owner duyệt 2026-12-23).
+- Module: 01, 02
+- Gate: v1
+- Depends: MOB-P6-005, MOB-P6-009
+- DoD: onboarding hai bước (mục đích; tiền tệ chọn sẵn theo máy kèm ngân sách tháng), "Thiết lập sau" và quay lại được; Tổng quan xếp nút và ô theo mục đích, hiện một việc kế tiếp; mục đích sửa được ở Cá nhân; tài khoản và cài đặt cũ vẫn đọc được. Chi tiết: [mobile-onboarding-three-questions.md](../docs/architecture/mobile-onboarding-three-questions.md).
+- Làm:
+  - Backend: migration `20261223090000_more_currencies` (22 tiền tệ), config `onboarding.budgetOptions…`, `incomeBands…` cho mọi tiền tệ; web admin có nhãn cho khoá mới.
+  - App: `BudgetStep`, `PurposeCards`, `NextStepCard`, `overview_order.dart`, `purpose_sheet.dart`; gỡ câu tiền tệ, thu nhập, mục tiêu, sheet ngân sách, mục tiêu nháp.
+  - Sửa kèm: app nhận cấu hình server đổi nội dung dù `version` giữ nguyên (trước đó khoá mới không tới app đã cài); ô tiền dùng chung hiểu cả `,` và `.` là dấu thập phân (app tiếng Anh, bàn phím vùng Việt Nam gõ `1234,56` từng thành 123.456); màn Ghi giao dịch tải lỗi thì hiện lỗi và "Thử lại" thay vì báo chưa có ví; thẻ `ErrorRetry` không còn giãn hết trang; ô tiền của khoản vay có phím thập phân theo tiền tệ; tài khoản mới luôn mở vào Tổng quan, không mở ở tab tài khoản trước vừa đăng xuất.
+- Verification 2026-12-23: backend 730 unit pass, integration 311/312 (`auth.integration-spec` "emails a link…" lỗi một lần, chạy lại 3/3 pass); web admin 50 test, tsc và lint sạch; `flutter analyze` sạch; 1519 test mobile, chạy chia hai phần có 3 lỗi và chạy lại theo file đều pass: hai test PIN hết 30 giây khi máy tải nặng, golden `V.6 paused` phụ thuộc thứ tự chạy (có sẵn trên `develop`), đã sửa: nạp font trước từng test để xoá bộ nhớ đệm dàn chữ, chụp lại ảnh mẫu. Simulator iPhone 17, app tiếng Anh, múi giờ Việt Nam: đi hết từ tạo tài khoản đến ghi khoản chi đầu tiên, sửa mục đích ở Cá nhân. Lỗi tải ở màn Ghi giao dịch, phím khoản vay và tab mở đầu mới kiểm bằng widget test. Chưa chạy trên máy thật và Android.
+
 ### MOB-P6-016 — Splash và màn chờ có giao diện tối
 - Status: in review — 2026-12-23 (nhánh `feat/MOB-P6-016-dark-launch`, cắt từ `develop`; board `SplashDark`, `LoadSplashDark` owner duyệt 2026-12-23).
 - Module: 01

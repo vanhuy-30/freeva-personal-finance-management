@@ -16,7 +16,9 @@ Future<T?> showFreevaSheet<T>({
   String? title,
   String? subtitle,
   bool form = false,
+  bool centerTitle = false,
   double titleGap = FreevaSheetBody.defaultTitleGap,
+  double? topGap,
 }) {
   return showModalBottomSheet<T>(
     context: context,
@@ -29,10 +31,17 @@ Future<T?> showFreevaSheet<T>({
     // FreevaSheetBody paints the surface and its shadow.
     backgroundColor: Colors.transparent,
     elevation: 0,
+    constraints: topGap == null
+        ? null
+        : BoxConstraints(
+            maxWidth: 640,
+            maxHeight: MediaQuery.sizeOf(context).height - topGap,
+          ),
     builder: (context) => FreevaSheetBody(
       title: title,
       subtitle: subtitle,
       titleGap: titleGap,
+      centerTitle: centerTitle,
       scrollContent: form,
       child: builder(context),
     ),
@@ -65,6 +74,7 @@ class FreevaSheetBody extends StatelessWidget {
     this.subtitle,
     this.titleGap = defaultTitleGap,
     this.scrollContent = false,
+    this.centerTitle = false,
     super.key,
   });
 
@@ -82,6 +92,9 @@ class FreevaSheetBody extends StatelessWidget {
   /// Wraps [child] in a scroll view (sheets with fields; not for a child that
   /// is itself a list).
   final bool scrollContent;
+
+  /// Title and subtitle in the middle (ObBudgetCurrency, MePurpose).
+  final bool centerTitle;
 
   @override
   Widget build(BuildContext context) {
@@ -120,6 +133,7 @@ class FreevaSheetBody extends StatelessWidget {
                   header: true,
                   child: Text(
                     title!,
+                    textAlign: centerTitle ? TextAlign.center : null,
                     style: FreevaTypography.titleL.copyWith(
                       color: c.textPrimary,
                     ),
@@ -130,6 +144,7 @@ class FreevaSheetBody extends StatelessWidget {
                     padding: const EdgeInsets.only(top: FreevaSpace.s1),
                     child: Text(
                       subtitle!,
+                      textAlign: centerTitle ? TextAlign.center : null,
                       style: FreevaTypography.bodyM.copyWith(
                         color: c.textSecondary,
                       ),

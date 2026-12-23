@@ -51,6 +51,7 @@ class ErrorRetry extends StatelessWidget {
           const SizedBox(width: FreevaSpace.s3),
           Expanded(
             child: Column(
+              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(

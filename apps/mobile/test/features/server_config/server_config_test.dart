@@ -16,6 +16,7 @@ import 'package:mobile/features/server_config/presentation/viewmodels/server_con
 import 'package:mobile/features/server_config/presentation/widgets/server_config_gate.dart';
 
 import '../../core/widgets/widget_test_app.dart';
+import '../../support/server_config_fixture.dart';
 
 Map<String, dynamic> _body({int version = 3, bool insights = false}) => {
   'version': version,
@@ -171,7 +172,22 @@ void main() {
       expect(repo.fetches, 3);
     });
 
-    test('rewrites the cache only when the version changes', () async {
+    test('MOB-P6-017 a server release adds a key without a new version: the '
+        'app takes it', () async {
+      repo.cached = testServerConfig();
+      await vm.loadCached();
+      expect(vm.limits!.budgetOptionsFor('IDR'), isEmpty);
+      final released = testServerConfig({
+        'onboarding.budgetOptionsIdr': ['3000000'],
+      });
+      expect(released.version, repo.cached!.version);
+      repo.next = right(released);
+      await vm.refresh(force: true);
+      expect(vm.limits!.budgetOptionsFor('IDR'), [BigInt.from(3000000)]);
+      expect(repo.written, [released]);
+    });
+
+    test('rewrites the cache only when the config changes', () async {
       repo.next = right(ServerConfig.fromJson(_body(version: 4)));
       await vm.refresh(force: true);
       await vm.refresh(force: true);

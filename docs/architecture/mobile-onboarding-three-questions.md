@@ -1,49 +1,28 @@
-# Onboarding bốn câu trên app — MOB-P3-012, làm lại ở MOB-P6-004, thêm câu Tiền tệ ở MOB-P6-005
+# Onboarding hai bước trên app — MOB-P6-017 (thay bốn câu của MOB-P3-012, MOB-P6-004, MOB-P6-005)
 
-Sau khi xác nhận email, app hỏi bốn câu, câu nào cũng "Để sau" được, rồi tới màn Hoàn tất và vào Tổng quan. Ví, mã PIN và ngân sách tháng làm trong app. Contract: `PATCH /profile/onboarding`, `PUT /profile/declared-income` (`BE-P6-002`, thay `/profile/monthly-income`), xem [mobile-profile.md](mobile-profile.md). Thiết kế: [patterns/A3-onboarding-three-questions.md](../brand/patterns/A3-onboarding-three-questions.md), các board `ObGoals3`, `ObCurrency`, `ObIncome`, `ObSaving`, `ObSavingOther`, `ObDone`, `ObHome`, `BudgetAsk`, `DailyLogAsk`.
+Sau khi xác nhận email, app hỏi hai bước, bước nào cũng "Thiết lập sau" được, rồi tới màn Hoàn tất và vào Tổng quan. Câu trả lời quyết định thứ tự nút và ô trên Tổng quan. Contract: `PATCH /profile/onboarding`, `PUT /budgets/current`, xem [mobile-profile.md](mobile-profile.md). Thiết kế: [patterns/A3-onboarding-three-questions.md](../brand/patterns/A3-onboarding-three-questions.md), các board `ObGoals3`, `ObBudget`, `ObBudgetCurrency`, `ObDone`, `ObHome`, `ObHomeBudget`, `ObHomeSteps`, `BHomePin`, `MePurpose`, `DailyLogAsk`.
 
 ## Hành vi
 
-- **1/4 Mục tiêu sử dụng:** sáu thẻ, chọn bao nhiêu cũng được (tối đa `onboarding.maxGoals`, mặc định 6): `track`, `budget`, `save`, `debt`, `assets`, `habits`. "Tiếp tục" gửi `goals` theo thứ tự trên board, không theo thứ tự chạm.
-- **2/4 Tiền tệ** (`CurrencyStep`, `CurrencyList`): danh mục tiền tệ của server, chọn sẵn tiền của tài khoản. "Tiếp tục" gửi `PATCH /profile/onboarding { currencyCode }` khi khác tiền đang lưu (không chờ); "Để sau" giữ tiền đang lưu. Đổi tiền thì khoảng thu nhập và số tiền đã chọn bị xoá. Tiền không có mốc khoảng thì đi thẳng tới câu 4.
-- **3/4 Thu nhập:** chọn một khoảng theo tiền đã chọn (`AppLimits.incomeBoundsFor(currency)`, ví dụ `onboarding.incomeBandsVnd` 5 / 10 / 20 / 40 triệu → năm khoảng) hoặc "Không muốn chia sẻ". Nhãn: VND theo "triệu", tiền khác hiện số và ký hiệu ở cuối. "Tiếp tục" gửi `declaredIncome { minMinor, maxMinor }` **kèm `currencyCode`** (không chờ; hai lần gửi có thể tới lệch thứ tự nên khoảng luôn mang tiền của nó); "Không muốn chia sẻ" và "Để sau" không gửi gì. Đây là thu nhập khai báo, tách với thu nhập thực tính từ giao dịch.
-- **4/4 Mục tiêu tài chính:** chọn loại (`onboarding.goalKinds`, thêm `children`, `business`, `health`), "Số tiền" (ký hiệu tiền đã chọn ở cuối ô) và "Thời hạn"; mục tiêu tạo theo tiền đã chọn. Chọn "Khác" (`custom`) thì hiện ô "Tên mục tiêu", bắt buộc. Không còn thẻ số cần để dành mỗi tháng. "Tiếp tục" khi chưa đủ thì coi như bỏ qua câu này.
-- **Mục tiêu chờ ví:** lúc này user chưa có ví nên app lưu nháp trên máy (`AppPreferences.pendingGoal`, có `clientId` cố định và mã băm SHA-256 của email). Tổng quan tạo mục tiêu mỗi lần tải lại khi đã có ví không phải thẻ tín dụng cùng tiền tệ. Nháp bị bỏ khi tài khoản khác đăng nhập trên máy hoặc server từ chối.
-- **Hoàn tất:** hình vẽ bằng `CustomPainter` (`JourneyIllustration`, từ SVG của board). "Khám phá Freeva" gọi `finishSetup` và mở app; không qua PIN. Cờ `onboardingCompleted` bật khi tới màn này.
-- **Tổng quan lần đầu:** checklist "Bắt đầu nào": "Thêm ví đầu tiên" có nút "Thêm ví" (mở `WalletEditorPage`, xong thì Tổng quan tải lại); khi đã có ví, "Ghi khoản chi đầu tiên" mới có nút "Ghi ngay". Chưa có ví thì nhãn số dư là "Tổng số dư", không ghi "· 0 ví".
-- **Đặt ngân sách tháng** (sheet trên Tổng quan, `FirstRunNudgesViewModel`):
-  - **Khi hiện:** lần tải Tổng quan đầu tiên mà tháng này chưa có ngân sách và cờ `budgetAsked` chưa bật. Hiện trước sheet nhắc ghi chi, không cùng lúc.
-  - **Số gợi ý:** giữa khoảng thu nhập × (100 − `onboarding.savingsSharePercent`)%; không có thu nhập, hoặc thu nhập khai báo theo tiền khác tiền của tài khoản (`Profile.incomeMidpointIn`), thì ô trống và không có dòng gợi ý.
-  - **"Đặt ngân sách":** `PUT /budgets/current` với mức đã nhập và mốc cảnh báo mặc định. Lỗi thì toast, sheet vẫn mở.
-  - Bấm nút nào (hoặc đóng sheet) cũng bật cờ, nên chỉ hỏi một lần.
-- **Mời bật nhắc ghi chi:** như cũ: đã chọn `track`, có ít nhất một giao dịch, cờ `dailyLogAsked` chưa bật.
-- **Cá nhân → Thu nhập hàng tháng:** dòng hiện khoảng theo tiền lúc khai (`declaredIncome.currencyCode`; số cũ [x, x] hiện thành tiền). Sheet là cùng danh sách khoảng theo tiền hiện tại của tài khoản (tiền không có mốc thì dòng không mở sheet); server lưu khoảng theo tiền hiện tại.
-- **Cá nhân → Tiền tệ mặc định:** sheet dùng `CurrencyList` như câu 2. chạm một khoảng là lưu, "Không muốn chia sẻ" xoá (`PUT /profile/declared-income`).
-- **Nút back hệ thống:** các màn câu hỏi không có nút quay lại (theo board); back hệ thống đưa về câu trước.
+- **1/2 Mục đích sử dụng:** bốn thẻ, chọn bao nhiêu cũng được: `track`, `save`, `debt`, `assets`. Gửi theo thứ tự trên board, không chờ. Tài khoản cũ: `budget` đọc thành `track`, bỏ `habits` (`OnboardingGoal.fromCodes`); server vẫn nhận hai mã này cho bản app cũ.
+- **2/2 Tiền tệ và ngân sách tháng:**
+  - **Tiền tệ chọn sẵn** (`localCurrency`): múi giờ máy → vùng máy → mặc định server, chỉ lấy trong danh mục server. Không dùng GPS hay IP. Đổi tiền thì xoá số đã nhập và đổi mức chọn nhanh.
+  - **Mức chọn nhanh:** `onboarding.budgetOptions…` theo tiền tệ (VND 5 / 10 / 15 / 20 triệu); server không gửi thì ẩn hàng này. Bàn phím và định dạng số theo `minorDigits` của tiền tệ.
+  - **"Tiếp tục":** khoá khi ô trống. Lưu tiền tệ xong mới `PUT /budgets/current` (server lấy tiền tệ của tài khoản khi lưu ngân sách). Lỗi thì toast, ở lại màn, giữ số đã nhập; `BUDGET_CONFLICT` thì đọc bản hiện có rồi gửi lại kèm `version`.
+  - **"Thiết lập sau":** lưu tiền tệ đang hiện, không tạo ngân sách.
+- **Quay lại:** bước 2 có nút quay lại; back hệ thống cũng về bước 1, giữ lựa chọn.
+- **Hoàn tất:** hình vẽ bằng `CustomPainter` (`JourneyIllustration`). "Khám phá Freeva" gọi `finishSetup` và mở app; không qua PIN. Cờ `onboardingCompleted` bật khi tới màn này.
+- **Thẻ việc kế tiếp** (`NextStepCard`, `FirstRunChecklist`): mỗi lần một việc, theo thứ tự thêm ví → ghi khoản chi → đặt ngân sách (`track`) → khoản nợ (`debt`) → tài sản (`assets`) → mục tiêu (`save`) → PIN. "Xem tất cả" mở sheet các bước. Chưa có ví thì thẻ thế chỗ thẻ số dư; có ví thì nằm dưới thẻ tài sản ròng. ✕ ẩn hẳn.
+- **Thứ tự trên Tổng quan** (`overview_order.dart`): Ghi thu, Chuyển tiền cố định; tiếp theo là nút của mục đích đã chọn, rồi các nút còn lại. Ô nhỏ của mục đích đã chọn lên trước, khối tháng luôn đầu. Không chọn gì thì theo thứ tự mặc định.
+- **Mời bật nhắc ghi chi:** đã chọn `track`, có ít nhất một giao dịch, cờ `dailyLogAsked` chưa bật.
+- **Cá nhân → Thiết lập tài chính** (`/me/money`): Mục đích sử dụng (sheet bốn thẻ, "Lưu" gửi `goals`, bỏ hết được), Thu nhập hàng tháng (khoảng theo tiền của tài khoản, chạm là lưu, "Không muốn chia sẻ" để xoá; tiền không có mốc thì dòng không mở sheet), Tiền tệ mặc định (cùng danh sách với bước 2), Tháng tính từ.
 
-## Layer
+## Dữ liệu cũ trên máy
 
-- **Domain:**
-  - `OnboardingGoal { track, budget, save, debt, assets, habits }`.
-  - `OnboardingAnswers { goals, declaredIncome, currencyCode }`.
-  - `DeclaredIncome { minMinor, maxMinor, midpointMinor, currencyCode }`, `incomeBandsFrom(bounds)`.
-  - `Profile.declaredIncomeCurrency`, `Profile.incomeMidpointIn(code)` (gợi ý ngân sách, "% thu nhập" của mục tiêu: chỉ khi cùng tiền, không quy đổi).
-  - `PendingGoal`, `PendingGoalUseCases` (`keep`, `flush`).
-  - `ProfileUseCases.saveDeclaredIncome`.
-- **ViewModel:** `OnboardingViewModel` (bốn câu; `pickCurrency`, `skipCurrency`, `saveCurrency`, `hasIncomeQuestion`), `FirstRunNudgesViewModel` (mục tiêu chờ ví, sheet ngân sách, sheet nhắc ghi chi), `ProfileViewModel.saveDeclaredIncome`.
-- **Widget dùng chung:** `IncomeBandList`, `incomeBandLabel` (onboarding và Cá nhân).
-- **Tiền:** dùng `BigInt` trong toàn bộ luồng.
-
-## Khác biệt có chủ ý so với board
-
-- Màn hẹp với chữ lớn: hai ô "Số tiền" / "Thời hạn" xếp chồng.
-- Mốc khoảng thu nhập cấu hình bằng VND; tài khoản có tiền tệ khác vẫn thấy các khoảng theo triệu.
+`pendingGoal` và `budgetAsked` không còn dùng nhưng vẫn nằm trong `_preferenceKeys`: gặp khoá lạ là toàn bộ cài đặt trên máy bị từ chối.
 
 ## Test
 
-- `onboarding_view_model_test.dart`: sáu mục tiêu gửi theo thứ tự board; chỉ gửi khoảng thu nhập khi đã chọn; "Khác" cần tên; nháp mục tiêu chờ ví, không gắn vào thẻ, bị bỏ khi đổi tài khoản.
-- `daily_log_ask_test.dart`: sheet ngân sách hỏi một lần, trước nhắc ghi chi, số gợi ý từ giữa khoảng, không có thu nhập thì trống; "Đặt ngân sách" lưu đúng; golden sáng/tối cho cả hai sheet.
-- `profile_test.dart`: gửi / đọc `declaredIncome`, điểm giữa, khoảng từ mốc.
-- `auth_golden_test.dart`: `a1_a3_goals`, `a1_a3_income`, `a1_a3_saving`, `a1_a3_saving_other`, `a1_a3_done` (sáng/tối).
-- `auth_gate_test` / `auth_entry_widget_test`: đi hết luồng tới Hoàn tất, back hệ thống, 320 pt ở chữ 1.3×.
-- Đối chiếu board với golden: `apps/mobile/tool/design_compare` nhóm `A`.
+- Unit: `local_currency_test`, `onboarding_goal_test`, `onboarding_view_model_test`, `overview_order_test`, `first_run_checklist_test`, `settings_test`.
+- Widget: `auth_gate_test`, `auth_entry_widget_test` (đi hết luồng, quay lại, 320 pt ở chữ 1.3×), `home_widget_test`, `me_widget_test`.
+- Golden: `a1_a3_goals`, `a1_a3_budget`, `a1_a3_budget_currency`, `overview_firstRun`, `overview_firstRunWallets`, `overview_pin`, `first_run_steps`, `g1_purpose`. Đối chiếu board: `apps/mobile/tool/design_compare`.

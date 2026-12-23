@@ -458,12 +458,15 @@ describe('BE-P1-001 / BE-P1-002 HTTP + PostgreSQL', () => {
     expect((await request('profile', { ...changes, version: current.body.version + 1 }, owner.accessToken, 'PUT')).status).toBe(401);
   });
 
-  it('BE-P6-003 seeds eight currencies in display order', async () => {
+  it('BE-P6-007 seeds 22 currencies in display order', async () => {
     const user = await verified('currency-options@example.test');
     const res = await request('profile/options', undefined, user.accessToken, 'GET');
     expect(res.status).toBe(200);
     expect(res.body.currencies.map((c: { code: string }) => c.code))
-      .toEqual(['VND', 'USD', 'EUR', 'JPY', 'KRW', 'CNY', 'SGD', 'THB']);
+      .toEqual(['VND', 'USD', 'EUR', 'JPY', 'GBP', 'CNY', 'CHF', 'AUD', 'CAD', 'HKD', 'SGD',
+        'INR', 'KRW', 'SEK', 'MXN', 'NZD', 'NOK', 'TWD', 'BRL', 'ZAR', 'PLN', 'THB']);
+    expect(res.body.currencies.find((c: { code: string }) => c.code === 'TWD'))
+      .toMatchObject({ minorDigits: 2, symbol: 'NT$', isDefault: false });
     expect(res.body.currencies.find((c: { code: string }) => c.code === 'CNY'))
       .toMatchObject({ minorDigits: 2, symbol: 'CN¥', isDefault: false });
     expect(res.body.currencies.find((c: { code: string }) => c.code === 'VND'))

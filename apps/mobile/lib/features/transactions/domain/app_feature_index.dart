@@ -126,6 +126,8 @@ final appFeatures = <AppFeature>[
     'app khac',
   ]),
   AppFeature(LucideIcons.coins, '/me/money', (s) => s.meMoneyTitle, [
+    'muc dich',
+    'purpose',
     'thu nhap',
     'ky tinh',
     'tien te',

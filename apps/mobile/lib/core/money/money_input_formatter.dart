@@ -30,10 +30,13 @@ class MoneyInputFormatter extends TextInputFormatter {
     final whole = StringBuffer();
     final fraction = StringBuffer();
     var inFraction = false;
-    for (final char in text.split('')) {
+    final typed = _typedSeparator(oldValue, newValue);
+    for (final (index, char) in text.split('').indexed) {
       if (RegExp(r'[0-9]').hasMatch(char)) {
         (inFraction ? fraction : whole).write(char);
-      } else if (char == decimal && minorDigits > 0 && !inFraction) {
+      } else if ((char == decimal || index == typed) &&
+          minorDigits > 0 &&
+          !inFraction) {
         inFraction = true;
       }
     }
@@ -54,6 +57,29 @@ class MoneyInputFormatter extends TextInputFormatter {
       selection: TextSelection.collapsed(offset: text.length),
     );
   }
+
+  /// Where a typed "," or "." starts the cents, or null. The keyboard's
+  /// decimal key follows the phone region, so in another app language it is
+  /// the group separator; nobody types groups, so it always means cents.
+  int? _typedSeparator(TextEditingValue oldValue, TextEditingValue newValue) {
+    final text = newValue.text;
+    final added = _digitCount(text) - _digitCount(oldValue.text);
+    final index = newValue.selection.baseOffset - 1;
+    if (added < 0 || index < 0) return null;
+    if (_separators.hasMatch(text[index])) return index;
+    // Fast typing: the keyboard has not seen the regrouped text yet and still
+    // sends its own separator after the cents have started.
+    final decimal = _symbols.DECIMAL_SEP;
+    final lost = oldValue.text.contains(decimal) && !text.contains(decimal);
+    if (added == 0 || !lost) return null;
+    final last = text.lastIndexOf(_separators);
+    return last < 0 ? null : last;
+  }
+
+  static final _separators = RegExp('[,.]');
+
+  static int _digitCount(String text) =>
+      text.replaceAll(RegExp('[^0-9]'), '').length;
 }
 
 /// Minor units from text typed with [MoneyInputFormatter]; null when it is

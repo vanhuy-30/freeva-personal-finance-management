@@ -17,12 +17,14 @@ import 'fakes.dart';
 import 'setup_deps.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   late FakeApi api;
   late DefaultAuthViewModel model;
   late SetupDeps deps;
   setUp(() async {
     await getIt.reset();
     registerTestServerConfig();
+    mockTimeZone('Asia/Ho_Chi_Minh');
     deps = await registerSetupDeps();
     api = FakeApi();
     model = DefaultAuthViewModel(
@@ -148,13 +150,13 @@ void main() {
         await tester.tap(done);
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull, reason: '$locale goals');
-        // Goals (skip) → currency (continue) → income (10–20 million,
-        // continue) → saving ("Khác", then skip) → Hoàn tất.
+        // Purposes (pick one, continue) → currency sheet → quick amount →
+        // "Thiết lập sau" → Hoàn tất.
         final vi = locale == 'vi';
         final skips = vi
-            ? ['Để sau', 'Tiếp tục', '10 – 20 triệu', 'Tiếp tục', 'Khác']
-            : ['Later', 'Continue', '10 – 20 million', 'Continue', 'Other'];
-        skips.add(vi ? 'Để sau' : 'Later');
+            ? ['Trả nợ', 'Tiếp tục', 'Đồng Việt Nam', 'Baht Thái', '25.000']
+            : ['Saving', 'Continue', 'Vietnamese dong', 'Thai baht', '25,000'];
+        skips.add(vi ? 'Thiết lập sau' : 'Set up later');
         for (final (i, label) in skips.indexed) {
           final skip = find.text(label);
           await tester.ensureVisible(skip);

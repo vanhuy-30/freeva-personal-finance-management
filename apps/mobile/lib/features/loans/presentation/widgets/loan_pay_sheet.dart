@@ -237,7 +237,9 @@ class _PaySheetState extends State<_PaySheet> {
                 label: s.loanPrincipalPart,
                 controller: principal,
                 textInputAction: TextInputAction.next,
-                keyboardType: TextInputType.number,
+                keyboardType: TextInputType.numberWithOptions(
+                  decimal: digits > 0,
+                ),
                 inputFormatters: formatters,
                 tabular: true,
                 trailingIcon: LucideIcons.penLine,
@@ -247,7 +249,9 @@ class _PaySheetState extends State<_PaySheet> {
                 label: s.loanInterestPart,
                 controller: interest,
                 textInputAction: TextInputAction.done,
-                keyboardType: TextInputType.number,
+                keyboardType: TextInputType.numberWithOptions(
+                  decimal: digits > 0,
+                ),
                 inputFormatters: formatters,
                 tabular: true,
                 trailingIcon: LucideIcons.penLine,

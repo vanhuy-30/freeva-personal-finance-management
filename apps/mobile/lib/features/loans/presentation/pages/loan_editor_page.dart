@@ -306,6 +306,7 @@ class _LoanEditorPageState extends State<LoanEditorPage> {
     final c = context.colors;
     final locale = Localizations.localeOf(context).toString();
     final money = [MoneyInputFormatter(minorDigits: _digits, locale: locale)];
+    final moneyKeyboard = TextInputType.numberWithOptions(decimal: _digits > 0);
     final w = wallet;
     Widget label(String text) => Padding(
       padding: const EdgeInsets.fromLTRB(4, 6, 4, 0),
@@ -345,7 +346,7 @@ class _LoanEditorPageState extends State<LoanEditorPage> {
           textInputAction: TextInputAction.next,
           controller: principal,
           locked: editing,
-          keyboardType: TextInputType.number,
+          keyboardType: moneyKeyboard,
           inputFormatters: money,
           tabular: true,
           onChanged: (_) => setState(() {}),
@@ -355,7 +356,7 @@ class _LoanEditorPageState extends State<LoanEditorPage> {
           textInputAction: TextInputAction.next,
           controller: outstanding,
           hint: principal.text,
-          keyboardType: TextInputType.number,
+          keyboardType: moneyKeyboard,
           inputFormatters: money,
           tabular: true,
         ),
@@ -378,7 +379,7 @@ class _LoanEditorPageState extends State<LoanEditorPage> {
           label: s.loanInstallment,
           textInputAction: TextInputAction.done,
           controller: installment,
-          keyboardType: TextInputType.number,
+          keyboardType: moneyKeyboard,
           inputFormatters: money,
           tabular: true,
         ),

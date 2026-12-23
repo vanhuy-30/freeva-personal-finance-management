@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/features/home/domain/first_run_checklist.dart';
 import 'package:mobile/features/home/domain/overview.dart';
+import 'package:mobile/features/onboarding/domain/onboarding_answers.dart';
 
 import 'fixtures.dart';
 
@@ -12,7 +13,7 @@ void main() {
     bool hasPin = true,
     bool pinSkipped = false,
     bool hidden = false,
-    Set<String> goals = const {},
+    Set<OnboardingGoal> purposes = const {},
     Set<String> skipped = const {},
     bool hasDebt = false,
     bool hasGoal = false,
@@ -23,7 +24,7 @@ void main() {
     hasPin: hasPin,
     pinSkipped: pinSkipped,
     hidden: hidden,
-    goals: goals,
+    purposes: purposes,
     skipped: skipped,
     hasDebt: hasDebt,
     hasGoal: hasGoal,
@@ -53,11 +54,39 @@ void main() {
     expect((of(hasPin: false).done), 2);
   });
 
-  test('only the PIN left: full Overview with the card', () {
-    final list = of(hasPin: false);
-    expect(list.visible, isTrue);
-    expect(list.firstRunLayout, isFalse);
-    expect(of(rows: false, hasPin: false).firstRunLayout, isTrue);
+  test('MOB-P6-017 one step at a time: wallet, expense, what was picked, '
+      'then the PIN', () {
+    const purposes = {OnboardingGoal.track, OnboardingGoal.debt};
+    final budget = overview(rows: [], budget: budgetOf(15000000, 0));
+    expect(
+      of(wallets: false, rows: false, hasPin: false, purposes: purposes).next,
+      ChecklistStep.wallet,
+    );
+    expect(
+      of(data: budget, hasPin: false, purposes: purposes).next,
+      ChecklistStep.expense,
+    );
+    expect(of(hasPin: false, purposes: purposes).next, ChecklistStep.budget);
+    expect(
+      of(
+        data: overview(budget: budgetOf(15000000, 0)),
+        hasPin: false,
+        purposes: purposes,
+      ).next,
+      ChecklistStep.debt,
+    );
+    expect(of(hasPin: false).next, ChecklistStep.pin);
+    expect(of().next, isNull);
+  });
+
+  test('without a wallet the card stands in for the balance, until it is '
+      'hidden', () {
+    expect(of(wallets: false, rows: false).replacesBalance, isTrue);
+    expect(of(hasPin: false).replacesBalance, isFalse);
+    expect(
+      of(wallets: false, rows: false, hidden: true).replacesBalance,
+      isFalse,
+    );
   });
 
   test('"Để sau" on the PIN step counts it as done', () {
@@ -79,36 +108,44 @@ void main() {
       wallets: false,
       rows: false,
       hasPin: false,
-      goals: {'debt', 'assets', 'track'},
+      purposes: OnboardingGoal.values.toSet(),
     );
     expect(list.steps, [
       ChecklistStep.wallet,
       ChecklistStep.expense,
+      ChecklistStep.budget,
       ChecklistStep.debt,
       ChecklistStep.assets,
+      ChecklistStep.goal,
       ChecklistStep.pin,
     ]);
-    expect((list.done, list.total), (0, 5));
+    expect((list.done, list.total), (0, 7));
   });
 
   test('"Không có" or a real debt completes the debt row', () {
-    expect(of(goals: {'debt'}).visible, isTrue);
-    expect(of(goals: {'debt'}, skipped: {'debt'}).visible, isFalse);
-    expect(of(goals: {'debt'}, hasDebt: true).visible, isFalse);
-    expect(of(goals: {'assets'}, skipped: {'assets'}).visible, isFalse);
+    expect(of(purposes: {OnboardingGoal.debt}).visible, isTrue);
+    expect(
+      of(purposes: {OnboardingGoal.debt}, skipped: {'debt'}).visible,
+      isFalse,
+    );
+    expect(of(purposes: {OnboardingGoal.debt}, hasDebt: true).visible, isFalse);
+    expect(
+      of(purposes: {OnboardingGoal.assets}, skipped: {'assets'}).visible,
+      isFalse,
+    );
   });
 
   test('budget and saving rows follow what exists', () {
-    final budget = of(goals: {'budget'});
+    final budget = of(purposes: {OnboardingGoal.track});
     expect(budget.isDone(ChecklistStep.budget), isFalse);
     expect(
       of(
-        goals: {'budget'},
+        purposes: {OnboardingGoal.track},
         data: overview(budget: budgetOf(15000000, 0)),
       ).visible,
       isFalse,
     );
-    expect(of(goals: {'save'}).visible, isTrue);
-    expect(of(goals: {'save'}, hasGoal: true).visible, isFalse);
+    expect(of(purposes: {OnboardingGoal.save}).visible, isTrue);
+    expect(of(purposes: {OnboardingGoal.save}, hasGoal: true).visible, isFalse);
   });
 }

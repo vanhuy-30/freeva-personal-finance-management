@@ -1,3 +1,4 @@
+import 'package:mobile/features/onboarding/domain/onboarding_answers.dart';
 import 'package:mobile/features/budgets/domain/budget.dart';
 import 'package:flutter/material.dart';
 
@@ -205,20 +206,24 @@ StubHomeViewModel homeState(String name) => switch (name) {
     pending: [highlands()],
   ),
   'error' => StubHomeViewModel(status: HomeStatus.error),
+  // Board ObHome: picked "Chi tiêu và ngân sách" and "Trả nợ", set a budget at
+  // onboarding, no wallet yet.
   'firstRun' => StubHomeViewModel(
     hasPin: false,
-    // Board ObHome: picked "Trả nợ" and "Theo dõi tài sản", no wallet yet.
-    onboardingGoals: {'debt', 'assets'},
+    purposes: const [OnboardingGoal.track, OnboardingGoal.debt],
     data: overview(
       net: [worth('VND', 0)],
       wallets: const [],
       flow: month(income: 0, expense: 0, rows: const []),
       rows: const [],
+      budget: budgetOf(10000000, 0),
+      pace: _firstDayPace(),
     ),
   ),
-  // Board ObHomeBudget: picked "Kiểm soát ngân sách", 3 wallets, PIN set.
-  'firstRunBudget' => StubHomeViewModel(
-    onboardingGoals: {'budget'},
+  // Board ObHomeBudget: the same person with 3 wallets.
+  'firstRunWallets' => StubHomeViewModel(
+    hasPin: false,
+    purposes: const [OnboardingGoal.track, OnboardingGoal.debt],
     data: overview(
       net: [worth('VND', 38450000)],
       wallets: [
@@ -228,8 +233,15 @@ StubHomeViewModel homeState(String name) => switch (name) {
       ],
       flow: month(income: 0, expense: 0, rows: const []),
       rows: const [],
+      budget: budgetOf(10000000, 0),
+      pace: _firstDayPace(),
     ),
   ),
+  // Board BHomePin: set up except for the PIN.
+  'pin' => StubHomeViewModel(
+    hasPin: false,
+    data: pa3Overview(),
+  )..today = DateTime(2026, 11, 10, 9, 30),
   _ => StubHomeViewModel(
     data: pa3Overview(),
   )..today = DateTime(2026, 11, 10, 9, 30),
@@ -256,4 +268,14 @@ SyncQueueItem highlands() => SyncQueueItem(
   retryCount: 0,
   status: SyncItemStatus.pending,
   review: false,
+);
+
+/// Nothing spent yet: no verdict and no forecast.
+Pace _firstDayPace() => paceOf(
+  limit: 10000000,
+  spent: 0,
+  label: null,
+  forecast: 0,
+  perDay: 909000,
+  dues: const [],
 );
