@@ -2,6 +2,7 @@ import 'package:dartz/dartz.dart';
 import 'package:flutter/foundation.dart';
 import 'package:mobile/features/auth/domain/auth_repository.dart';
 import 'package:mobile/features/home/domain/overview.dart';
+import 'package:mobile/features/onboarding/domain/onboarding_answers.dart';
 import 'package:mobile/features/home/domain/overview_use_cases.dart';
 import 'package:mobile/features/home/presentation/viewmodels/home_view_model.dart';
 import 'package:mobile/features/profile/domain/declared_income.dart';
@@ -122,8 +123,7 @@ class StubHomeViewModel extends HomeViewModel {
     this.balancesHidden = false,
     this.pending = const [],
     this.hasPin = true,
-    this.trackGoal = false,
-    this.onboardingGoals = const {},
+    this.purposes = const [],
   });
 
   @override
@@ -148,8 +148,6 @@ class StubHomeViewModel extends HomeViewModel {
   List<SyncQueueItem> pending;
   @override
   bool loadFailedOffline = false;
-  @override
-  bool trackGoal;
   @override
   DateTime today = DateTime(2026, 10, 21, 9, 30);
   int loads = 0;
@@ -176,7 +174,7 @@ class StubHomeViewModel extends HomeViewModel {
   @override
   bool quickActionsExpanded = false;
   @override
-  Set<String> onboardingGoals;
+  List<OnboardingGoal> purposes;
   @override
   Set<String> checklistSkipped = {};
 

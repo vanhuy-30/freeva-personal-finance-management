@@ -18,9 +18,7 @@ const _preferenceKeys = {
   'notificationsOptInTracked',
   'welcomeSeen',
   'budgetDraftMinor',
-  'pendingGoal',
   'dailyLogAsked',
-  'budgetAsked',
   'pinStepSkipped',
   'checklistHidden',
   'quickActionsExpanded',
@@ -28,6 +26,10 @@ const _preferenceKeys = {
   'importOffered',
   'diagnosticsEnabled',
   'consentCache',
+  // No longer used (MOB-P6-017), but older versions stored them and an
+  // unknown key rejects every setting.
+  'pendingGoal',
+  'budgetAsked',
 };
 
 AppPreferences decodePreferences(String raw) {
@@ -58,9 +60,7 @@ AppPreferences decodePreferences(String raw) {
     ),
     welcomeSeen: _preferenceFlag(json, 'welcomeSeen', false),
     budgetDraftMinor: _preferenceNumber(json, 'budgetDraftMinor'),
-    pendingGoal: _preferenceStrings(json, 'pendingGoal'),
     dailyLogAsked: _preferenceFlag(json, 'dailyLogAsked', false),
-    budgetAsked: _preferenceFlag(json, 'budgetAsked', false),
     pinStepSkipped: _preferenceFlag(json, 'pinStepSkipped', false),
     checklistHidden: _preferenceFlag(json, 'checklistHidden', false),
     quickActionsExpanded: _preferenceFlag(json, 'quickActionsExpanded', false),
@@ -76,15 +76,6 @@ String? _preferenceText(Map<String, dynamic> json, String key) {
   if (value == null) return null;
   if (value is! String) throw const FormatException('preferences');
   return value;
-}
-
-Map<String, String>? _preferenceStrings(Map<String, dynamic> json, String key) {
-  final value = json[key];
-  if (value == null) return null;
-  if (value is! Map || value.values.any((v) => v is! String)) {
-    throw const FormatException('preferences');
-  }
-  return {for (final e in value.entries) '${e.key}': e.value as String};
 }
 
 Set<String> _preferenceList(Map<String, dynamic> json, String key) {
@@ -120,9 +111,7 @@ String encodePreferences(AppPreferences value) => jsonEncode({
   'welcomeSeen': value.welcomeSeen,
   if (value.budgetDraftMinor != null)
     'budgetDraftMinor': value.budgetDraftMinor,
-  if (value.pendingGoal != null) 'pendingGoal': value.pendingGoal,
   if (value.dailyLogAsked) 'dailyLogAsked': true,
-  if (value.budgetAsked) 'budgetAsked': true,
   if (value.pinStepSkipped) 'pinStepSkipped': true,
   if (value.checklistHidden) 'checklistHidden': true,
   if (value.quickActionsExpanded) 'quickActionsExpanded': true,

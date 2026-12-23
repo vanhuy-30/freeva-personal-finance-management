@@ -675,16 +675,6 @@ class SVi extends S {
   String get homeNotifications => 'Thông báo';
 
   @override
-  String homeTotalBalance(int count) {
-    return 'Tổng số dư · $count ví';
-  }
-
-  @override
-  String homeTotalBalanceIn(int count, String currency) {
-    return 'Tổng số dư · $count ví $currency';
-  }
-
-  @override
   String homeOtherCurrency(String amount, String currency, int count) {
     return '$amount $currency · $count ví';
   }
@@ -3216,47 +3206,30 @@ class SVi extends S {
   String get onbGoalsTitle => 'Bạn muốn Freeva giúp gì cho mình?';
 
   @override
-  String get onbGoalsIntro =>
-      'Mỗi người có một cách quản lý tài chính riêng. Hãy cho chúng tôi biết điều bạn quan tâm nhất.';
+  String get onbGoalsIntro => 'Chọn một hoặc nhiều mục.';
 
   @override
-  String get onbGoalsMulti => 'Bạn có thể chọn nhiều đáp án';
+  String get onbGoalTrack => 'Chi tiêu và ngân sách';
 
   @override
-  String get onbGoalTrack => 'Quản lý thu nhập và chi tiêu';
+  String get onbGoalSave => 'Tiết kiệm';
 
   @override
-  String get onbGoalSave => 'Tiết kiệm tiền';
+  String get onbGoalDebt => 'Trả nợ';
 
   @override
-  String get onbGoalBudget => 'Kiểm soát ngân sách';
+  String get onbGoalAssets => 'Tài sản và đầu tư';
 
   @override
-  String get onbGoalDebt => 'Quản lý các khoản nợ';
+  String get onbSetupLater => 'Thiết lập sau';
 
   @override
-  String get onbGoalAssets => 'Theo dõi tài sản';
+  String get onbBudgetTitle => 'Thiết lập loại tiền tệ và ngân sách tháng';
 
   @override
-  String get onbGoalHabits => 'Cải thiện thói quen tài chính';
-
-  @override
-  String get onbCurrencyTitle => 'Thiết lập loại tiền tệ mặc định cho bạn';
-
-  @override
-  String get onbCurrencySub =>
-      'Số dư, ngân sách và mục tiêu sẽ hiện theo tiền tệ này. Bạn có thể đổi lại trong Cá nhân.';
-
-  @override
-  String get onbIncomeTitle => 'Thu nhập hàng tháng của bạn là bao nhiêu?';
-
-  @override
-  String get onbIncomeSub =>
-      'Thông tin này giúp Freeva đưa ra những gợi ý ngân sách và kế hoạch tài chính phù hợp hơn với bạn.';
-
-  @override
-  String get onbIncomePrivacy =>
-      'Thông tin của bạn được bảo mật và chỉ sử dụng để cá nhân hóa trải nghiệm.';
+  String onbBudgetMillion(String amount) {
+    return '$amount triệu';
+  }
 
   @override
   String incomeBandUnder(String amount) {
@@ -3292,22 +3265,6 @@ class SVi extends S {
   String get incomeBandNone => 'Không muốn chia sẻ';
 
   @override
-  String get onbSavingTitle => 'Bạn đang hướng đến mục tiêu tài chính nào?';
-
-  @override
-  String get onbSavingSub =>
-      'Những mục tiêu nhỏ hôm nay sẽ tạo nên sự khác biệt lớn trong tương lai. Hãy chọn điều bạn muốn đạt được.';
-
-  @override
-  String get onbSavingTarget => 'Số tiền';
-
-  @override
-  String get onbSavingDate => 'Thời hạn';
-
-  @override
-  String get onbSavingName => 'Tên mục tiêu';
-
-  @override
   String get onbDoneTitle => 'Hành trình tài chính của bạn bắt đầu từ đây!';
 
   @override
@@ -3325,20 +3282,6 @@ class SVi extends S {
 
   @override
   String get dailyLogAskOn => 'Bật';
-
-  @override
-  String budgetAskTitle(String month) {
-    return 'Đặt ngân sách tháng $month';
-  }
-
-  @override
-  String get budgetAskLimit => 'Mức chi tối đa';
-
-  @override
-  String get budgetAskHint => 'Gợi ý theo thu nhập bạn chọn.';
-
-  @override
-  String get budgetAskSet => 'Đặt ngân sách';
 
   @override
   String get meIncome => 'Thu nhập hàng tháng';
@@ -3386,7 +3329,36 @@ class SVi extends S {
   String get checklistNone => 'Không có';
 
   @override
-  String get checklistHide => 'Ẩn thẻ Bắt đầu nào';
+  String get checklistHide => 'Ẩn thẻ này';
+
+  @override
+  String nextStepProgress(int done, int total) {
+    return 'Đã xong $done/$total';
+  }
+
+  @override
+  String get nextStepWallet => 'Thêm ví để xem số dư';
+
+  @override
+  String get nextStepExpenseHint => 'Ly cà phê sáng nay chẳng hạn.';
+
+  @override
+  String get nextStepPinHint => 'Chỉ mình bạn mở được Freeva.';
+
+  @override
+  String get nextStepBudgetSet => 'Đặt ngân sách';
+
+  @override
+  String get nextStepGoalSet => 'Đặt mục tiêu';
+
+  @override
+  String get nextStepAssetsAdd => 'Thêm';
+
+  @override
+  String get nextStepPinSet => 'Đặt PIN';
+
+  @override
+  String get nextStepAll => 'Xem tất cả';
 
   @override
   String authLockGreeting(String name) {
@@ -3875,17 +3847,48 @@ class SVi extends S {
   String get currencyNameGbp => 'Bảng Anh';
 
   @override
+  String get currencyNameChf => 'Franc Thụy Sĩ';
+
+  @override
+  String get currencyNameCad => 'Đô la Canada';
+
+  @override
+  String get currencyNameHkd => 'Đô la Hong Kong';
+
+  @override
+  String get currencyNameInr => 'Rupee Ấn Độ';
+
+  @override
+  String get currencyNameSek => 'Krona Thụy Điển';
+
+  @override
+  String get currencyNameMxn => 'Peso Mexico';
+
+  @override
+  String get currencyNameNzd => 'Đô la New Zealand';
+
+  @override
+  String get currencyNameNok => 'Krone Na Uy';
+
+  @override
+  String get currencyNameTwd => 'Đô la Đài Loan';
+
+  @override
+  String get currencyNameBrl => 'Real Brazil';
+
+  @override
+  String get currencyNameZar => 'Rand Nam Phi';
+
+  @override
+  String get currencyNamePln => 'Złoty Ba Lan';
+
+  @override
   String currencyCodeName(Object code, Object name) {
     return '$code · $name';
   }
 
   @override
   String get tagsViewTransactions => 'Xem giao dịch';
-
-  @override
-  String homeTotalConverted(int count, String currency) {
-    return 'Tổng quy đổi $currency · $count ví';
-  }
 
   @override
   String homeDisplayCurrencyAction(String currency) {
@@ -5478,7 +5481,18 @@ class SVi extends S {
   String get meCalendarShort => 'Lịch';
 
   @override
-  String get meMoneyTitle => 'Thu nhập và kỳ tính';
+  String get meMoneyTitle => 'Thiết lập tài chính';
+
+  @override
+  String get mePurpose => 'Mục đích sử dụng';
+
+  @override
+  String get mePurposeHint => 'Tổng quan sẽ xếp theo điều bạn chọn.';
+
+  @override
+  String mePurposeCount(int count) {
+    return '$count mục';
+  }
 
   @override
   String get meMoneyHint =>
@@ -6649,7 +6663,7 @@ class SVi extends S {
 
   @override
   String homeMonthPerDay(String amount) {
-    return 'Nên chi dưới $amount/ngày';
+    return 'Khoảng $amount/ngày';
   }
 
   @override

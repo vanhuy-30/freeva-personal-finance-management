@@ -32,7 +32,7 @@ void main() {
         for (final v in [100000, 250000, 500000, 1000000]) BigInt.from(v),
       ]);
       expect(limits.incomeBoundsFor('VND').first, BigInt.from(5000000));
-      expect(limits.incomeBoundsFor('GBP'), isEmpty);
+      expect(limits.incomeBoundsFor('IDR'), isEmpty);
       expect(incomeBandsKey('KRW'), 'onboarding.incomeBandsKrw');
       final onlyVnd = testConfigValues()
         ..removeWhere(
@@ -42,6 +42,20 @@ void main() {
         );
       final config = ServerConfig(version: 1, flags: const {}, values: onlyVnd);
       expect(AppLimits.from(config)!.incomeBoundsFor('USD'), isEmpty);
+    });
+
+    test('MOB-P6-017 quick budget amounts come per currency; an older server '
+        'has none', () {
+      final limits = testLimits();
+      expect(limits.budgetOptionsFor('VND'), [
+        for (final v in [5000000, 10000000, 15000000, 20000000]) BigInt.from(v),
+      ]);
+      expect(limits.budgetOptionsFor('GBP').first, BigInt.from(100000));
+      expect(limits.budgetOptionsFor('IDR'), isEmpty);
+      final old = testConfigValues()
+        ..removeWhere((k, _) => k.startsWith('onboarding.budgetOptions'));
+      final config = ServerConfig(version: 1, flags: const {}, values: old);
+      expect(AppLimits.from(config)!.budgetOptionsFor('VND'), isEmpty);
     });
 
     test('is null when a key is missing, so nothing is guessed', () {

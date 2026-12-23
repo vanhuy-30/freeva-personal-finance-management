@@ -232,7 +232,7 @@ void main() {
     api.method = null;
     // Only a currency the server lists.
     expect(
-      (await cases.saveOnboarding(const OnboardingAnswers(currencyCode: 'GBP')))
+      (await cases.saveOnboarding(const OnboardingAnswers(currencyCode: 'IDR')))
           .isLeft(),
       true,
     );
@@ -290,7 +290,7 @@ void main() {
       expect(
         (await cases.saveOnboarding(
           const OnboardingAnswers(
-            goals: [OnboardingGoal.save, OnboardingGoal.budget],
+            goals: [OnboardingGoal.save, OnboardingGoal.debt],
           ),
         )).isRight(),
         true,
@@ -298,7 +298,7 @@ void main() {
       expect(api.method, 'PATCH');
       expect(api.path, 'profile/onboarding');
       expect(api.body, {
-        'goals': ['save', 'budget'],
+        'goals': ['save', 'debt'],
       });
       api.method = null;
       expect(

@@ -42,7 +42,7 @@ void main() {
     );
     expect(find.text('Còn lại 9.600.000'), findsOneWidget);
     expect(find.text('Đúng nhịp'), findsOneWidget);
-    expect(find.text('Nên chi dưới 480.000/ngày'), findsOneWidget);
+    expect(find.text('Khoảng 480.000/ngày'), findsOneWidget);
     expect(find.text('Dự báo cả tháng 86%'), findsOneWidget);
     expect(find.text('31.030.000'), findsOneWidget);
     expect(find.text('3 khoản đến 30/11'), findsOneWidget);
@@ -160,65 +160,132 @@ void main() {
     );
   });
 
-  testWidgets('first run: greeting, compact balance, checklist, hint', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(390, 1000);
+  void phone(WidgetTester tester, {double height = 1000}) {
+    tester.view.physicalSize = Size(390, height);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
+  }
+
+  testWidgets('MOB-P6-017 first run: the real Overview, with the next step in '
+      'place of an empty balance', (tester) async {
+    phone(tester);
     await pump(tester, 'firstRun');
     expect(find.text('Chào Minh'), findsOneWidget);
-    expect(find.text('Tổng số dư'), findsOneWidget);
-    expect(find.text('Bắt đầu nào'), findsOneWidget);
-    expect(find.text('0/5'), findsOneWidget);
-    expect(find.text('Thêm các ví của bạn'), findsOneWidget);
-    expect(find.text('Ghi khoản nợ đang có'), findsOneWidget);
-    expect(find.text('Thêm tài sản đang có'), findsOneWidget);
-    expect(find.text('Không có'), findsNWidgets(2));
+    expect(find.text('Đã xong 1/5'), findsOneWidget);
+    expect(find.text('Thêm ví để xem số dư'), findsOneWidget);
     expect(find.text('Thêm ví'), findsOneWidget);
-    expect(find.text('Ghi ngay'), findsNothing);
-    expect(find.text('Khoá app bằng PIN'), findsOneWidget);
+    expect(find.text('Tài sản ròng'), findsNothing);
+    expect(find.text('Ghi khoản chi đầu tiên'), findsNothing);
+    expect(find.byTooltip('Tìm giao dịch'), findsOneWidget);
+    expect(find.text('Ghi thu'), findsOneWidget);
+    expect(find.text('Còn lại 10.000.000'), findsOneWidget);
+    expect(find.text('Gần đây'), findsOneWidget);
     expect(find.text('Giao dịch sẽ hiện ở đây'), findsOneWidget);
-    expect(find.text('Ghi thu'), findsNothing);
-    expect(find.byTooltip('Tìm giao dịch'), findsNothing);
-    expect(find.byTooltip('Ẩn số dư'), findsOneWidget);
-    expect(find.text('Thu tháng 10'), findsNothing);
+    expect(find.text('Xem giao dịch'), findsNothing);
   });
 
-  testWidgets('first run: "Để sau" and "Không có" tick their steps, ✕ hides '
-      'the card', (tester) async {
-    tester.view.physicalSize = const Size(390, 1000);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+  testWidgets('MOB-P6-017 picked purposes put their shortcut in the top row', (
+    tester,
+  ) async {
+    phone(tester);
+    await pump(tester, 'firstRun');
+    expect(find.text('Ngân sách'), findsOneWidget);
+    expect(find.text('Vay và nợ'), findsOneWidget);
+    expect(find.text('Đầu tư'), findsNothing);
+    await tester.tap(find.bySemanticsLabel('Xem thêm'));
+    await tester.pump();
+    expect(find.text('Đầu tư'), findsOneWidget);
+    expect(find.text('Ví của tôi'), findsOneWidget);
+  });
+
+  testWidgets('with wallets the net worth card is back, the next step sits '
+      'under it', (tester) async {
+    phone(tester, height: 1200);
+    await pump(tester, 'firstRunWallets');
+    expect(find.text('Đã xong 2/5'), findsOneWidget);
+    expect(find.text('Ghi ngay'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('Tài sản ròng')).dy,
+      lessThan(tester.getTopLeft(find.text('Ghi khoản chi đầu tiên')).dy),
+    );
+  });
+
+  testWidgets('✕ without a wallet brings the usual balance card back', (
+    tester,
+  ) async {
+    phone(tester);
     final model = homeState('firstRun');
     await tester.pumpWidget(await homeApp(model));
     await tester.pump();
-    await tester.tap(find.text('Để sau'));
+    await tester.tap(find.bySemanticsLabel('Ẩn thẻ này'));
     await tester.pump();
-    expect(find.text('1/5'), findsOneWidget);
-    await tester.tap(find.text('Không có').first);
-    await tester.pump();
-    expect(model.checklistSkipped, {'debt'});
-    expect(find.text('2/5'), findsOneWidget);
-    expect(find.text('Để sau'), findsNothing);
-    expect(find.text('Khoá app bằng PIN'), findsOneWidget);
-    await tester.tap(find.byTooltip('Ẩn thẻ Bắt đầu nào'));
-    await tester.pump();
-    expect(find.text('Bắt đầu nào'), findsNothing);
-    expect(find.text('Ghi thu'), findsOneWidget);
+    expect(model.checklistHidden, isTrue);
+    expect(find.text('Thêm ví để xem số dư'), findsNothing);
+    expect(find.text('Tài sản ròng'), findsOneWidget);
   });
 
-  testWidgets('only the PIN left: full Overview with the card', (tester) async {
-    tester.view.physicalSize = const Size(390, 1600);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    final model = homeState('ready')..hasPin = false;
+  testWidgets('only the PIN left: "Để sau" finishes the card', (tester) async {
+    phone(tester, height: 1600);
+    final model = homeState('pin');
     await tester.pumpWidget(await homeApp(model));
     await tester.pump();
+    expect(find.text('Đã xong 2/3'), findsOneWidget);
+    expect(find.text('Đặt PIN'), findsOneWidget);
+    await tester.tap(find.text('Để sau'));
+    await tester.pump();
+    expect(model.pinStepSkipped, isTrue);
+    expect(find.text('Khoá app bằng PIN'), findsNothing);
+  });
+
+  testWidgets('"Xem tất cả": passing a step ticks it, the card follows', (
+    tester,
+  ) async {
+    phone(tester);
+    final model = homeState('firstRun');
+    await tester.pumpWidget(await homeApp(model));
+    await tester.pump();
+    await tester.tap(find.text('Xem tất cả'));
+    await tester.pumpAndSettle();
     expect(find.text('Bắt đầu nào'), findsOneWidget);
-    expect(find.text('2/3'), findsOneWidget);
+    expect(find.text('1/5'), findsOneWidget);
+    expect(find.text('Đặt ngân sách tháng'), findsOneWidget);
+    await tester.tap(find.text('Không có'));
+    await tester.pumpAndSettle();
+    expect(model.checklistSkipped, {'debt'});
+    expect(find.text('2/5'), findsOneWidget);
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+    expect(find.text('Đã xong 2/5'), findsOneWidget);
+  });
+
+  testWidgets('"Xem tất cả": VoiceOver reads an open step as tappable', (
+    tester,
+  ) async {
+    phone(tester);
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(await homeApp(homeState('firstRun')));
+    await tester.pump();
+    await tester.tap(find.text('Xem tất cả'));
+    await tester.pumpAndSettle();
+    expect(
+      tester.getSemantics(find.text('Ghi khoản nợ đang có').last),
+      isSemantics(isButton: true, isEnabled: true, hasTapAction: true),
+    );
+    semantics.dispose();
+  });
+
+  testWidgets('"Xem tất cả" closes when the last step is passed', (
+    tester,
+  ) async {
+    phone(tester, height: 1600);
+    await tester.pumpWidget(await homeApp(homeState('pin')));
+    await tester.pump();
+    await tester.tap(find.text('Xem tất cả'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Để sau').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Bắt đầu nào'), findsNothing);
     expect(find.text('Ghi thu'), findsOneWidget);
-    expect(find.text('Giao dịch sẽ hiện ở đây'), findsNothing);
   });
 
   testWidgets('B6 loading keeps greeting and quick actions, no fake zero', (
@@ -297,6 +364,8 @@ void main() {
     'offline',
     'error',
     'firstRun',
+    'firstRunWallets',
+    'pin',
   ]) {
     testWidgets('$state fits 320 pt at 1.3× text', (tester) async {
       tester.view.physicalSize = const Size(320, 1800);

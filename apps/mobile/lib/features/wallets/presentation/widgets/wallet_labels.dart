@@ -36,6 +36,18 @@ String? currencyName(S s, String code) {
     'THB' => s.currencyNameThb,
     'AUD' => s.currencyNameAud,
     'GBP' => s.currencyNameGbp,
+    'CHF' => s.currencyNameChf,
+    'CAD' => s.currencyNameCad,
+    'HKD' => s.currencyNameHkd,
+    'INR' => s.currencyNameInr,
+    'SEK' => s.currencyNameSek,
+    'MXN' => s.currencyNameMxn,
+    'NZD' => s.currencyNameNzd,
+    'NOK' => s.currencyNameNok,
+    'TWD' => s.currencyNameTwd,
+    'BRL' => s.currencyNameBrl,
+    'ZAR' => s.currencyNameZar,
+    'PLN' => s.currencyNamePln,
     _ => null,
   };
 }

@@ -16,19 +16,19 @@ import '../../../wallets/domain/wallet.dart';
 import '../../../wallets/presentation/viewmodels/wallet_view_model.dart';
 import '../../../insights/presentation/viewmodels/insights_view_model.dart';
 import '../../../notifications/presentation/viewmodels/notification_view_model.dart';
+import '../../../onboarding/domain/onboarding_answers.dart';
 import '../../../onboarding/presentation/viewmodels/first_run_nudges_view_model.dart';
-import '../../../onboarding/presentation/widgets/budget_ask_sheet.dart';
 import '../../../onboarding/presentation/widgets/daily_log_ask_sheet.dart';
 import '../viewmodels/home_view_model.dart';
 import '../../domain/first_run_checklist.dart';
 import '../../domain/overview.dart';
 import '../widgets/balance_section.dart';
-import '../widgets/first_run_card.dart';
+import '../widgets/first_run_steps_sheet.dart';
+import '../widgets/next_step_card.dart';
 import '../widgets/overview_blocks.dart';
 import '../widgets/overview_header.dart';
 import '../widgets/overview_states.dart';
 import '../widgets/quick_actions.dart';
-import '../widgets/recent_transactions.dart';
 
 /// Tổng quan. Partial failures never block the greeting, quick actions or +.
 class HomePage extends StatefulWidget {
@@ -97,23 +97,21 @@ class _HomePageState extends State<HomePage> {
     insights.load();
   }
 
-  /// After each fresh load: create the waiting saving goal, maybe offer the
-  /// monthly budget or the daily log reminder.
+  /// After each fresh load: maybe offer the daily log reminder.
   Future<void> _modelChanged() async {
     final data = model.data;
-    final nudges = _nudges;
     if (data == null || identical(data, _checked)) return;
     _loadChecklistParts();
+    final nudges = _nudges;
     if (nudges == null) return;
     _checked = data;
-    final created = await nudges.check(
-      trackGoal: model.trackGoal,
-      budgetGoal: model.onboardingGoals.contains('budget'),
+    await nudges.check(
+      trackGoal: model.purposes.contains(OnboardingGoal.track),
       hasTransactions: data.recent.isNotEmpty,
-      incomeMidpointMinor: model.incomeMidpointMinor,
     );
-    if (created && model.saveGoal) getIt<GoalViewModel>().load();
   }
+
+  bool get _savePurpose => model.purposes.contains(OnboardingGoal.save);
 
   /// Debts are not part of Overview; load them only while the checklist
   /// still asks about them. Saving goals load with the goals block.
@@ -121,7 +119,7 @@ class _HomePageState extends State<HomePage> {
     final debts = _debts;
     if (debts == null || debts.loading || debts.all.isNotEmpty) return;
     if (model.checklistHidden ||
-        !model.onboardingGoals.contains('debt') ||
+        !model.purposes.contains(OnboardingGoal.debt) ||
         model.checklistSkipped.contains('debt')) {
       return;
     }
@@ -133,35 +131,63 @@ class _HomePageState extends State<HomePage> {
     if (!mounted || identical(wallets, _walletsSeen)) return;
     _walletsSeen = wallets;
     model.load();
-    if (model.saveGoal) getIt<GoalViewModel>().load();
+    if (_savePurpose) getIt<GoalViewModel>().load();
   }
 
   void _nudgesChanged() {
     final nudges = _nudges;
     if (nudges == null || _sheetOpen || !mounted) return;
-    if (!nudges.askBudget && !nudges.askDailyLog) return;
+    if (!nudges.askDailyLog) return;
     // Only over Tổng quan itself, not a screen pushed on top of it.
     if (_lastPath != null && _lastPath != '/home') return;
     _sheetOpen = true;
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
-      if (nudges.askBudget) {
-        await showBudgetAskSheet(
-          context,
-          nudges,
-          currency: model.currency,
-          today: model.today,
-        );
-        _sheetOpen = false;
-        await nudges.budgetAnswered();
-        // The budget block reads the new budget.
-        if (mounted) model.load();
-        return;
-      }
       await showDailyLogAskSheet(context, getIt<NotificationViewModel>());
       _sheetOpen = false;
       await nudges.dailyLogAnswered();
     });
+  }
+
+  FirstRunChecklist? _checklist() {
+    final data = model.data;
+    if (data == null) return null;
+    return FirstRunChecklist.of(
+      data,
+      pending: model.pending.length,
+      hasPin: model.hasPin,
+      pinSkipped: model.pinStepSkipped,
+      hidden: model.checklistHidden,
+      purposes: model.purposes,
+      skipped: model.checklistSkipped,
+      hasDebt: _debts?.all.isNotEmpty ?? false,
+      hasGoal: _goals?.active.isNotEmpty ?? false,
+    );
+  }
+
+  late final Listenable _checklistSources = Listenable.merge([
+    model,
+    ?_debts,
+    ?_goals,
+  ]);
+
+  void _skipStep(ChecklistStep step) => step == ChecklistStep.pin
+      ? model.skipPinStep()
+      : model.skipChecklistStep(step.name);
+
+  Future<void> _showSteps() async {
+    final step = await showFirstRunSteps(
+      context,
+      listenable: _checklistSources,
+      checklist: _checklist,
+      onSkip: _skipStep,
+    );
+    if (step == null || !mounted) return;
+    await openChecklistStep(
+      context,
+      step,
+      onReturn: step == ChecklistStep.wallet ? model.load : null,
+    );
   }
 
   @override
@@ -179,7 +205,7 @@ class _HomePageState extends State<HomePage> {
     final path = router == null ? null : topLocation(router);
     if (path == '/home' && _lastPath != null && _lastPath != '/home') {
       model.load();
-      if (model.saveGoal) getIt<GoalViewModel>().load();
+      if (_savePurpose) getIt<GoalViewModel>().load();
     }
     _lastPath = path;
   }
@@ -196,41 +222,22 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: Listenable.merge([
-      model,
-      if (_debts != null) _debts,
-      if (_goals != null) _goals,
-    ]),
+    listenable: _checklistSources,
     builder: (context, _) {
       final s = S.of(context);
       final data = model.data;
       final margin = context.screenMargin;
-      final checklist = data == null
-          ? null
-          : FirstRunChecklist.of(
-              data,
-              pending: model.pending.length,
-              hasPin: model.hasPin,
-              pinSkipped: model.pinStepSkipped,
-              hidden: model.checklistHidden,
-              goals: model.onboardingGoals,
-              skipped: model.checklistSkipped,
-              hasDebt: _debts?.all.isNotEmpty ?? false,
-              hasGoal: _goals?.active.isNotEmpty ?? false,
-            );
-      // First run (ObHome): greeting, compact balance, checklist and the
-      // empty "Gần đây" hint only.
-      final firstRun = checklist != null && checklist.firstRunLayout;
+      final checklist = _checklist();
       final card = checklist == null || !checklist.visible
           ? null
-          : FirstRunCard(
+          : NextStepCard(
               checklist: checklist,
+              onShowAll: _showSteps,
               onWalletAdded: model.load,
-              onSkipPin: model.skipPinStep,
-              onSkipStep: (step) => model.skipChecklistStep(step.name),
+              onSkip: _skipStep,
               onHide: model.hideChecklist,
             );
-      final gap = SizedBox(height: firstRun ? FreevaSpace.s5 : 22);
+      const gap = SizedBox(height: OverviewBlocks.gap);
       final offline = model.status == HomeStatus.offline && data != null;
       return Scaffold(
         body: SafeArea(
@@ -245,11 +252,7 @@ class _HomePageState extends State<HomePage> {
                 FreevaLayout.navReserve,
               ),
               children: [
-                OverviewHeader(
-                  name: model.displayName,
-                  today: model.today,
-                  actions: !firstRun,
-                ),
+                OverviewHeader(name: model.displayName, today: model.today),
                 // The offline banner sits 14 under the header, 22 above the card.
                 SizedBox(height: offline ? 14 : gap.height),
                 SessionAlertBanner(onReview: () => context.go('/me')),
@@ -263,24 +266,21 @@ class _HomePageState extends State<HomePage> {
                   ),
                   gap,
                 ],
-                BalanceSection(model: model, compact: firstRun),
-                gap,
-                if (firstRun) ...[
-                  card!,
+                if (checklist == null || !checklist.replacesBalance) ...[
+                  BalanceSection(model: model),
                   gap,
-                  const RecentEmptyHint(),
-                ] else ...[
-                  if (card != null) ...[card, gap],
-                  QuickActions(
-                    expanded: model.quickActionsExpanded,
-                    onExpandedChanged: model.setQuickActionsExpanded,
-                  ),
-                  const SizedBox(height: FreevaSpace.s4),
-                  if (data != null)
-                    OverviewBlocks(model: model, data: data)
-                  else if (model.status == HomeStatus.loading)
-                    const BlocksSkeleton(),
                 ],
+                if (card != null) ...[card, gap],
+                QuickActions(
+                  purposes: model.purposes,
+                  expanded: model.quickActionsExpanded,
+                  onExpandedChanged: model.setQuickActionsExpanded,
+                ),
+                const SizedBox(height: FreevaSpace.s4),
+                if (data != null)
+                  OverviewBlocks(model: model, data: data)
+                else if (model.status == HomeStatus.loading)
+                  const BlocksSkeleton(),
               ],
             ),
           ),

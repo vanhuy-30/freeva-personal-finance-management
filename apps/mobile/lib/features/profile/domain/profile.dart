@@ -1,3 +1,4 @@
+import '../../onboarding/domain/onboarding_answers.dart';
 import 'declared_income.dart';
 
 class Profile {
@@ -18,17 +19,19 @@ class Profile {
   /// Greeting name; null until the user sets one (Hồ sơ).
   final String? displayName;
 
-  /// Goals picked at first run; empty when skipped or when the
-  /// server does not send them.
+  /// Goal codes as the account has them; empty when skipped or when the
+  /// server does not send them. Screens read [purposes].
   final List<String> goals;
+
+  /// What the person uses Freeva for (first run, Cá nhân).
+  List<OnboardingGoal> get purposes => OnboardingGoal.fromCodes(goals);
 
   /// Currency the Overview converts into, saved on the account. Null means
   /// [currency]. Not part of the PUT body; see `saveDisplayCurrency`.
   final String? displayCurrency;
 
   /// Income band the user stated, in [declaredIncomeCurrency]; null when not
-  /// shared. Its midpoint feeds the budget suggestion and a goal's share of
-  /// income, only in that currency ([incomeMidpointIn]).
+  /// shared. Its midpoint feeds a goal's share of income, only in that currency ([incomeMidpointIn]).
   final DeclaredIncome? declaredIncome;
 
   /// MOB-P6-005: currency of [declaredIncome]; an older server sends none,
@@ -104,6 +107,20 @@ class Profile {
     goals: goals,
     displayCurrency: displayCurrency,
     declaredIncome: income,
+    autoSuggestEnabled: autoSuggestEnabled,
+    emailVerified: emailVerified,
+  );
+
+  Profile withPurposes(List<OnboardingGoal> purposes) => Profile(
+    locale: locale,
+    currency: currency,
+    timezone: timezone,
+    fiscalDay: fiscalDay,
+    version: version,
+    displayName: displayName,
+    goals: [for (final purpose in purposes) purpose.name],
+    displayCurrency: displayCurrency,
+    declaredIncome: declaredIncome,
     autoSuggestEnabled: autoSuggestEnabled,
     emailVerified: emailVerified,
   );

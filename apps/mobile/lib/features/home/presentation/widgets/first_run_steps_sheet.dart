@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:mobile/core/theme/lucide_icons.g.dart';
 
 import '../../../../core/l10n/generated/app_localizations.dart';
@@ -7,129 +6,114 @@ import '../../../../core/theme/theme_context.dart';
 import '../../../../core/theme/tokens.g.dart';
 import '../../../../core/widgets/check_mark.dart';
 import '../../../../core/widgets/freeva_button.dart';
+import '../../../../core/widgets/freeva_sheet.dart';
 import '../../../../core/widgets/progress_bar.dart';
 import '../../domain/first_run_checklist.dart';
 
-/// "Bắt đầu nào n/total" with a progress bar: what is left to set up (boards
-/// ObHome, ObHomeBudget). The first of wallet and expense not done carries
-/// the button ("Thêm ví" opens "Ví của bạn", then "Ghi ngay"); the other rows
-/// open where to do them. Debt and assets rows have "Không có", the PIN row
-/// "Để sau", and ✕ hides the card for good.
-class FirstRunCard extends StatelessWidget {
-  const FirstRunCard({
-    required this.checklist,
-    this.onWalletAdded,
-    this.onSkipPin,
-    this.onSkipStep,
-    this.onHide,
-    super.key,
-  });
+/// How a step can be passed without doing it; null when it cannot.
+String? checklistSkipLabel(S s, ChecklistStep step) => switch (step) {
+  ChecklistStep.debt || ChecklistStep.assets => s.checklistNone,
+  ChecklistStep.pin => s.checklistLater,
+  _ => null,
+};
+
+/// "Xem tất cả" (board ObHomeSteps): every step, done ones struck through.
+/// Returns the step to open. [checklist] is read again on every change of
+/// [listenable], so passing a step ticks it in place; the sheet closes when
+/// nothing is left.
+Future<ChecklistStep?> showFirstRunSteps(
+  BuildContext context, {
+  required Listenable listenable,
+  required FirstRunChecklist? Function() checklist,
+  required ValueChanged<ChecklistStep> onSkip,
+}) => showFreevaSheet<ChecklistStep>(
+  context: context,
+  builder: (context) => ListenableBuilder(
+    listenable: listenable,
+    builder: (context, _) {
+      final current = checklist();
+      if (current == null || !current.visible) return const _CloseSheet();
+      return _Steps(checklist: current, onSkip: onSkip);
+    },
+  ),
+);
+
+class _CloseSheet extends StatefulWidget {
+  const _CloseSheet();
+
+  @override
+  State<_CloseSheet> createState() => _CloseSheetState();
+}
+
+class _CloseSheetState extends State<_CloseSheet> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) Navigator.of(context).pop();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
+}
+
+class _Steps extends StatelessWidget {
+  const _Steps({required this.checklist, required this.onSkip});
 
   final FirstRunChecklist checklist;
+  final ValueChanged<ChecklistStep> onSkip;
 
-  /// Called after a wallet was added from here (Overview reloads).
-  final VoidCallback? onWalletAdded;
-
-  /// "Để sau" on the PIN row.
-  final VoidCallback? onSkipPin;
-
-  /// "Không có" on the debt or assets row.
-  final ValueChanged<ChecklistStep>? onSkipStep;
-
-  /// ✕ in the corner.
-  final VoidCallback? onHide;
-
-  Future<void> _addWallets(BuildContext context) async {
-    await context.push('/setup/wallets');
-    onWalletAdded?.call();
-  }
+  static String _label(S s, ChecklistStep step) => switch (step) {
+    ChecklistStep.wallet => s.checklistWallet,
+    ChecklistStep.expense => s.checklistExpense,
+    ChecklistStep.budget => s.checklistBudget,
+    ChecklistStep.debt => s.checklistDebt,
+    ChecklistStep.assets => s.checklistAssets,
+    ChecklistStep.goal => s.checklistGoal,
+    ChecklistStep.pin => s.checklistPin,
+  };
 
   Widget _row(BuildContext context, S s, ChecklistStep step) {
     final done = checklist.isDone(step);
-    Widget none(VoidCallback? onPressed) =>
-        _LaterButton(label: s.checklistNone, onPressed: onPressed);
-    return switch (step) {
-      ChecklistStep.wallet => _Item(
-        label: s.checklistWallet,
-        done: done,
-        weight: FontWeight.w600,
-        action: done
-            ? null
-            : FreevaButton(
-                label: s.checklistAddWallet,
-                size: FreevaButtonSize.compact,
-                onPressed: () => _addWallets(context),
-              ),
-      ),
-      ChecklistStep.expense => _Item(
-        label: s.checklistExpense,
-        done: done,
-        weight: checklist.walletDone ? FontWeight.w600 : FontWeight.w500,
-        onTap: () => context.push('/record'),
-        chevron: !checklist.walletDone && !done,
-        action: done || !checklist.walletDone
-            ? null
-            : FreevaButton(
-                label: s.checklistRecordNow,
-                size: FreevaButtonSize.compact,
-                onPressed: () => context.push('/record'),
-              ),
-      ),
-      ChecklistStep.debt => _Item(
-        label: s.checklistDebt,
-        done: done,
-        weight: FontWeight.w500,
-        onTap: () => context.push('/me/debts/new'),
-        action: done ? null : none(() => onSkipStep?.call(step)),
-      ),
-      ChecklistStep.assets => _Item(
-        label: s.checklistAssets,
-        done: done,
-        weight: FontWeight.w500,
-        onTap: () => context.push('/me/investments/new'),
-        action: done ? null : none(() => onSkipStep?.call(step)),
-      ),
-      ChecklistStep.budget => _Item(
-        label: s.checklistBudget,
-        done: done,
-        weight: FontWeight.w500,
-        onTap: () => context.push('/budgets'),
-        chevron: !done,
-      ),
-      ChecklistStep.goal => _Item(
-        label: s.checklistGoal,
-        done: done,
-        weight: FontWeight.w500,
-        onTap: () => context.push('/me/goals/new'),
-        chevron: !done,
-      ),
-      ChecklistStep.pin => _Item(
-        label: s.checklistPin,
-        done: done,
-        weight: FontWeight.w500,
-        onTap: () => context.push('/me/security/pin-setup'),
-        action: done
-            ? null
-            : _LaterButton(label: s.checklistLater, onPressed: onSkipPin),
-      ),
+    void open() => Navigator.of(context).pop(step);
+    final button = switch (step) {
+      ChecklistStep.wallet => s.checklistAddWallet,
+      // One blue button at a time: recording waits for a wallet.
+      ChecklistStep.expense when checklist.walletDone => s.checklistRecordNow,
+      _ => null,
     };
+    final skip = checklistSkipLabel(s, step);
+    final action = done
+        ? null
+        : button != null
+        ? FreevaButton(
+            label: button,
+            size: FreevaButtonSize.compact,
+            onPressed: open,
+          )
+        : skip != null
+        ? ChecklistSkipButton(label: skip, onPressed: () => onSkip(step))
+        : null;
+    return _Item(
+      label: _label(s, step),
+      done: done,
+      weight: FontWeight.w500,
+      onTap: open,
+      action: action,
+      chevron: !done && action == null,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final s = S.of(context);
     final c = context.colors;
-    final items = [for (final step in checklist.steps) _row(context, s, step)];
-    return Container(
-      padding: const EdgeInsets.fromLTRB(18, 18, 18, FreevaSpace.s2),
-      decoration: BoxDecoration(
-        color: c.cardBg,
-        borderRadius: BorderRadius.circular(FreevaComponent.cardRadius),
-        boxShadow: FreevaElevation.raised,
-      ),
+    return SingleChildScrollView(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          const SizedBox(height: FreevaSpace.s1),
           Row(
             children: [
               Expanded(
@@ -138,7 +122,6 @@ class FirstRunCard extends StatelessWidget {
                   child: Text(
                     s.checklistTitle,
                     style: FreevaTypography.titleL.copyWith(
-                      height: 1.2,
                       color: c.textPrimary,
                     ),
                   ),
@@ -152,8 +135,6 @@ class FirstRunCard extends StatelessWidget {
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
-              const SizedBox(width: FreevaSpace.s1),
-              _HideButton(label: s.checklistHide, onPressed: onHide),
             ],
           ),
           const SizedBox(height: FreevaSpace.s3),
@@ -164,9 +145,9 @@ class FirstRunCard extends StatelessWidget {
             trackColor: c.borderDivider,
           ),
           const SizedBox(height: 6),
-          for (final (i, item) in items.indexed) ...[
+          for (final (i, step) in checklist.steps.indexed) ...[
             if (i > 0) Divider(height: 1, thickness: 1, color: c.listDivider),
-            item,
+            _row(context, s, step),
           ],
         ],
       ),
@@ -199,6 +180,7 @@ class _Item extends StatelessWidget {
     final tap = done ? null : onTap;
     return Semantics(
       button: tap != null,
+      enabled: tap != null,
       checked: done,
       container: true,
       child: InkWell(
@@ -272,9 +254,13 @@ class _Item extends StatelessWidget {
   }
 }
 
-/// "Để sau": grey 13/600 text, 36 high (board ObHome).
-class _LaterButton extends StatelessWidget {
-  const _LaterButton({required this.label, required this.onPressed});
+/// "Để sau" / "Không có": grey 13/600 text, 36 high.
+class ChecklistSkipButton extends StatelessWidget {
+  const ChecklistSkipButton({
+    required this.label,
+    required this.onPressed,
+    super.key,
+  });
 
   final String label;
   final VoidCallback? onPressed;
@@ -293,41 +279,6 @@ class _LaterButton extends StatelessWidget {
         textStyle: FreevaTypography.bodyS.copyWith(fontWeight: FontWeight.w600),
       ),
       child: Text(label),
-    );
-  }
-}
-
-/// ✕ in the card's corner: 32 glyph area, 44 touch area, no fill.
-class _HideButton extends StatelessWidget {
-  const _HideButton({required this.label, required this.onPressed});
-
-  final String label;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return Tooltip(
-      message: label,
-      child: Semantics(
-        button: true,
-        label: label,
-        child: InkResponse(
-          onTap: onPressed,
-          radius: 22,
-          child: SizedBox(
-            width: FreevaSize.touch,
-            height: FreevaSize.touch,
-            child: ExcludeSemantics(
-              child: Icon(
-                LucideIcons.x,
-                size: FreevaSize.iconChip,
-                color: c.textSecondary,
-              ),
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

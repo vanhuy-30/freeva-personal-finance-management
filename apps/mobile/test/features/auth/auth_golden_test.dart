@@ -35,6 +35,7 @@ void main() {
     void Function(DefaultAuthViewModel m)? prepare,
     Future<void> Function()? then,
   }) async {
+    mockTimeZone('Asia/Ho_Chi_Minh');
     t.view.physicalSize = size;
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
@@ -259,119 +260,49 @@ void main() {
     await t.pumpAndSettle();
   }
 
-  final today = DateTime(2026, 11, 5);
-
   testWidgets('a3 goals', skip: !Platform.isMacOS, (t) async {
     await shot(
       t,
       'a3_goals',
-      (m) => SetupPage(model: m, today: today),
+      (m) => SetupPage(model: m),
       prepare: (m) => m.stage = AuthStage.setup,
       then: () async {
         await toQuestions(t);
-        await t.tap(find.text('Quản lý thu nhập và chi tiêu'));
-        await t.tap(find.text('Tiết kiệm tiền'));
+        await t.tap(find.text('Chi tiêu và ngân sách'));
+        await t.tap(find.text('Trả nợ'));
         await t.pump();
       },
     );
   });
 
-  Future<void> toCurrency(WidgetTester t) async {
+  Future<void> toBudget(WidgetTester t) async {
     await toQuestions(t);
-    await t.tap(find.text('Để sau'));
+    await t.tap(find.text('Thiết lập sau'));
     await t.pumpAndSettle();
   }
 
-  testWidgets('a3 currency', skip: !Platform.isMacOS, (t) async {
-    await shot(
-      t,
-      'a3_currency',
-      (m) => SetupPage(model: m, today: today),
-      prepare: (m) => m.stage = AuthStage.setup,
-      then: () => toCurrency(t),
-    );
-  });
-
-  Future<void> toIncome(WidgetTester t) async {
-    await toCurrency(t);
-    await t.tap(find.text('Tiếp tục'));
+  Future<void> a3Budget(WidgetTester t) async {
+    await toBudget(t);
+    await t.tap(find.text('10 triệu'));
     await t.pumpAndSettle();
   }
 
-  testWidgets('a3 income', skip: !Platform.isMacOS, (t) async {
-    await shot(
-      t,
-      'a3_income',
-      (m) => SetupPage(model: m, today: today),
-      prepare: (m) => m.stage = AuthStage.setup,
-      then: () async {
-        await toIncome(t);
-        await t.tap(find.text('10 – 20 triệu'));
-        await t.pump();
-      },
-    );
-  });
-
-  Future<void> toSaving(WidgetTester t, {String kind = 'Mua nhà'}) async {
-    await toIncome(t);
-    await t.tap(find.text('10 – 20 triệu'));
-    await t.pump();
-    await t.tap(find.text('Tiếp tục'));
-    await t.pumpAndSettle();
-    await t.tap(find.text(kind));
-    await t.pump();
-    if (kind == 'Khác') {
-      await t.enterText(find.byType(TextField).first, 'Mua laptop mới');
-      await t.pump();
-    }
-    await t.enterText(find.byType(TextField).last, '60000000');
-    await t.pump();
-    await t.tap(find.text('Thời hạn'));
-    await t.pumpAndSettle();
-    await t.tap(find.text('5'));
+  Future<void> a3BudgetCurrency(WidgetTester t) async {
+    await toBudget(t);
+    await t.tap(find.text('Đồng Việt Nam'));
     await t.pumpAndSettle();
   }
-
-  testWidgets('a3 saving', skip: !Platform.isMacOS, (t) async {
-    await shot(
-      t,
-      'a3_saving',
-      (m) => SetupPage(model: m, today: today),
-      prepare: (m) => m.stage = AuthStage.setup,
-      then: () async {
-        await toSaving(t);
-        FocusManager.instance.primaryFocus?.unfocus();
-        await t.pump();
-      },
-    );
-  });
-
-  testWidgets('a3 saving other', skip: !Platform.isMacOS, (t) async {
-    await shot(
-      t,
-      'a3_saving_other',
-      (m) => SetupPage(model: m, today: today),
-      prepare: (m) => m.stage = AuthStage.setup,
-      then: () async {
-        await toSaving(t, kind: 'Khác');
-        FocusManager.instance.primaryFocus?.unfocus();
-        await t.pump();
-      },
-    );
-  });
 
   testWidgets('a3 done', skip: !Platform.isMacOS, (t) async {
     await shot(
       t,
       'a3_done',
-      (m) => SetupPage(model: m, today: today),
+      (m) => SetupPage(model: m),
       prepare: (m) => m.stage = AuthStage.setup,
       then: () async {
-        await toQuestions(t);
-        for (var i = 0; i < 4; i++) {
-          await t.tap(find.text('Để sau'));
-          await t.pumpAndSettle();
-        }
+        await toBudget(t);
+        await t.tap(find.text('Thiết lập sau'));
+        await t.pumpAndSettle();
       },
     );
   });
@@ -379,37 +310,22 @@ void main() {
     await shot(
       t,
       'a3_done_dark',
-      (m) => SetupPage(model: m, today: today),
+      (m) => SetupPage(model: m),
       dark: true,
       prepare: (m) => m.stage = AuthStage.setup,
       then: () async {
-        await toQuestions(t);
-        for (var i = 0; i < 4; i++) {
-          await t.tap(find.text('Để sau'));
-          await t.pumpAndSettle();
-        }
+        await toBudget(t);
+        await t.tap(find.text('Thiết lập sau'));
+        await t.pumpAndSettle();
       },
     );
   });
 
-  // MOB-P6-004: the questions in dark, and the two densest ones at 320 pt with
-  // 1.3× text.
+  // Both screens in dark, and at 320 pt with 1.3× text.
   Future<void> a3Goals(WidgetTester t) async {
     await toQuestions(t);
-    await t.tap(find.text('Quản lý thu nhập và chi tiêu'));
-    await t.tap(find.text('Tiết kiệm tiền'));
-    await t.pump();
-  }
-
-  Future<void> a3Income(WidgetTester t) async {
-    await toIncome(t);
-    await t.tap(find.text('10 – 20 triệu'));
-    await t.pump();
-  }
-
-  Future<void> a3Saving(WidgetTester t, String kind) async {
-    await toSaving(t, kind: kind);
-    FocusManager.instance.primaryFocus?.unfocus();
+    await t.tap(find.text('Chi tiêu và ngân sách'));
+    await t.tap(find.text('Trả nợ'));
     await t.pump();
   }
 
@@ -423,7 +339,7 @@ void main() {
       await shot(
         t,
         'a3_$name',
-        (m) => SetupPage(model: m, today: today),
+        (m) => SetupPage(model: m),
         dark: dark,
         scale: compact ? 1.3 : 1,
         size: compact ? const Size(320, 1100) : const Size(390, 844),
@@ -433,18 +349,11 @@ void main() {
     });
   }
 
-  Future<void> a3CurrencyUsd(WidgetTester t) async {
-    await toCurrency(t);
-    await t.tap(find.text('Đô la Mỹ'));
-    await t.pump();
-  }
-
   a3('goals_dark', a3Goals, dark: true);
-  a3('currency_dark', a3CurrencyUsd, dark: true);
-  a3('currency_compact', a3CurrencyUsd, compact: true);
-  a3('income_dark', a3Income, dark: true);
-  a3('saving_dark', (t) => a3Saving(t, 'Mua nhà'), dark: true);
-  a3('saving_other_dark', (t) => a3Saving(t, 'Khác'), dark: true);
   a3('goals_compact', a3Goals, compact: true);
-  a3('saving_other_compact', (t) => a3Saving(t, 'Khác'), compact: true);
+  a3('budget', a3Budget);
+  a3('budget_dark', a3Budget, dark: true);
+  a3('budget_compact', a3Budget, compact: true);
+  a3('budget_currency', a3BudgetCurrency);
+  a3('budget_currency_dark', a3BudgetCurrency, dark: true);
 }

@@ -173,9 +173,6 @@ void main() {
       expect(summary.others.single.currency, 'USD');
       expect(summary.others.single.minor, b(125000));
       expect(summary.unconverted, isEmpty);
-      final flow = monthFlowFor(data, summary);
-      expect(flow.income, b(40000000));
-      expect(flow.expense, b(12000000));
     });
 
     test('a currency left out is listed and its wallets are not counted', () {
@@ -224,7 +221,6 @@ void main() {
       expect(summary.main.currency, 'USD');
       expect(summary.main.minor, b(5));
       expect(summary.unconverted.single.currency, 'USD');
-      expect(monthFlowFor(data, summary).isEmpty, isTrue);
     });
 
     test('without a converted block nothing changes', () {

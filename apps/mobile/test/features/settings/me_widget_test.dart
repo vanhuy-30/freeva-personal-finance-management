@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/core/widgets/freeva_switch.dart';
 import 'package:mobile/core/di/injection.dart';
 import 'package:mobile/features/auth/domain/auth_repository.dart';
+import 'package:mobile/features/onboarding/domain/onboarding_answers.dart';
 import 'package:mobile/features/profile/domain/declared_income.dart';
 import 'package:mobile/features/profile/presentation/pages/profile_page.dart';
 import 'package:mobile/features/settings/domain/app_preferences.dart';
@@ -94,6 +95,78 @@ void main() {
       expect(g.profiles.saves, 2);
     });
 
+    testWidgets('MOB-P6-017 purposes can be changed after onboarding', (
+      tester,
+    ) async {
+      tall(tester);
+      g.profiles.value = g.profiles.value.withPurposes([OnboardingGoal.track]);
+      await g.profile.load();
+      await tester.pumpWidget(g.app(const MoneySettingsPage()));
+      await tester.pumpAndSettle();
+      expect(find.text('Thiết lập tài chính'), findsOneWidget);
+      expect(find.text('1 mục'), findsOneWidget);
+      await tester.tap(find.text('Mục đích sử dụng'));
+      await tester.pumpAndSettle();
+      expect(
+        tester.getSemantics(find.text('Chi tiêu và ngân sách')),
+        isSemantics(isChecked: true),
+      );
+      await tester.tap(find.text('Trả nợ'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Lưu'));
+      await tester.pumpAndSettle();
+      expect(g.profiles.onboarding.single.toJson(), {
+        'goals': ['track', 'debt'],
+      });
+      expect(find.text('2 mục'), findsOneWidget);
+      expect(find.text('Lưu'), findsNothing);
+    });
+
+    testWidgets('MOB-P6-017 every purpose can be cleared; nothing changed '
+        'sends nothing', (tester) async {
+      tall(tester);
+      g.profiles.value = g.profiles.value.withPurposes([OnboardingGoal.save]);
+      await g.profile.load();
+      await tester.pumpWidget(g.app(const MoneySettingsPage()));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Mục đích sử dụng'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Lưu'));
+      await tester.pumpAndSettle();
+      expect(g.profiles.onboarding, isEmpty);
+      await tester.tap(find.text('Mục đích sử dụng'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Tiết kiệm'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Lưu'));
+      await tester.pumpAndSettle();
+      expect(g.profiles.onboarding.single.toJson(), {'goals': <String>[]});
+      expect(find.text('Chưa đặt'), findsNWidgets(2));
+    });
+
+    testWidgets('MOB-P6-017 a failed save keeps the sheet and the picks', (
+      tester,
+    ) async {
+      tall(tester);
+      await tester.pumpWidget(g.app(const MoneySettingsPage()));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Mục đích sử dụng'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Trả nợ'));
+      await tester.pumpAndSettle();
+      g.profiles.failure = const AuthFailure(AuthError.network);
+      await tester.tap(find.text('Lưu'));
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('Chưa lưu được. Thử lại nhé.'), findsOneWidget);
+      expect(
+        tester.getSemantics(find.text('Trả nợ')),
+        isSemantics(isChecked: true),
+      );
+      expect(g.profile.saved?.purposes, isEmpty);
+      await tester.pumpAndSettle(const Duration(seconds: 5));
+    });
+
     testWidgets('MOB-P6-005 the currency sheet lists names, codes and '
         'symbols in the server order', (tester) async {
       tall(tester);
@@ -145,6 +218,7 @@ void main() {
       tester,
     ) async {
       tall(tester);
+      registerTestServerConfig({'onboarding.incomeBandsGbp': 0});
       g.profiles.value = g.profiles.value.copyWith(currency: 'GBP');
       await g.profile.load();
       await tester.pumpWidget(g.app(const MoneySettingsPage()));
@@ -157,6 +231,7 @@ void main() {
     testWidgets('MOB-P6-005 a band kept from before can still be cleared in a '
         'currency without bands', (tester) async {
       tall(tester);
+      registerTestServerConfig({'onboarding.incomeBandsGbp': 0});
       g.profiles.value = g.profiles.value
           .withDeclaredIncome(
             DeclaredIncome(
@@ -177,7 +252,8 @@ void main() {
       await tester.tap(find.text('Không muốn chia sẻ'));
       await tester.pumpAndSettle();
       expect(g.profiles.incomes, [null]);
-      expect(find.text('Chưa đặt'), findsOneWidget);
+      // Purposes and income.
+      expect(find.text('Chưa đặt'), findsNWidgets(2));
     });
 
     testWidgets('a failed save puts the old value back and says so', (

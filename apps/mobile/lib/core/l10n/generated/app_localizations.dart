@@ -1327,18 +1327,6 @@ abstract class S {
   /// **'Notifications'**
   String get homeNotifications;
 
-  /// No description provided for @homeTotalBalance.
-  ///
-  /// In en, this message translates to:
-  /// **'Total balance · {count} wallets'**
-  String homeTotalBalance(int count);
-
-  /// No description provided for @homeTotalBalanceIn.
-  ///
-  /// In en, this message translates to:
-  /// **'Total balance · {count} {currency} wallets'**
-  String homeTotalBalanceIn(int count, String currency);
-
   /// No description provided for @homeOtherCurrency.
   ///
   /// In en, this message translates to:
@@ -5829,80 +5817,50 @@ abstract class S {
   /// No description provided for @onbGoalsIntro.
   ///
   /// In en, this message translates to:
-  /// **'Everyone manages money their own way. Tell us what matters most to you.'**
+  /// **'Pick one or more.'**
   String get onbGoalsIntro;
-
-  /// No description provided for @onbGoalsMulti.
-  ///
-  /// In en, this message translates to:
-  /// **'You can pick more than one'**
-  String get onbGoalsMulti;
 
   /// No description provided for @onbGoalTrack.
   ///
   /// In en, this message translates to:
-  /// **'Manage income and spending'**
+  /// **'Spending and budget'**
   String get onbGoalTrack;
 
   /// No description provided for @onbGoalSave.
   ///
   /// In en, this message translates to:
-  /// **'Save money'**
+  /// **'Saving'**
   String get onbGoalSave;
-
-  /// No description provided for @onbGoalBudget.
-  ///
-  /// In en, this message translates to:
-  /// **'Stay on budget'**
-  String get onbGoalBudget;
 
   /// No description provided for @onbGoalDebt.
   ///
   /// In en, this message translates to:
-  /// **'Manage debts'**
+  /// **'Paying off debt'**
   String get onbGoalDebt;
 
   /// No description provided for @onbGoalAssets.
   ///
   /// In en, this message translates to:
-  /// **'Track assets'**
+  /// **'Assets and investing'**
   String get onbGoalAssets;
 
-  /// No description provided for @onbGoalHabits.
+  /// No description provided for @onbSetupLater.
   ///
   /// In en, this message translates to:
-  /// **'Build better money habits'**
-  String get onbGoalHabits;
+  /// **'Set up later'**
+  String get onbSetupLater;
 
-  /// No description provided for @onbCurrencyTitle.
+  /// No description provided for @onbBudgetTitle.
   ///
   /// In en, this message translates to:
-  /// **'Set your default currency'**
-  String get onbCurrencyTitle;
+  /// **'Set your currency and monthly budget'**
+  String get onbBudgetTitle;
 
-  /// No description provided for @onbCurrencySub.
+  /// No description provided for @onbBudgetMillion.
   ///
   /// In en, this message translates to:
-  /// **'Balances, budgets and goals show in this currency. You can change it later in Me.'**
-  String get onbCurrencySub;
-
-  /// No description provided for @onbIncomeTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'What is your monthly income?'**
-  String get onbIncomeTitle;
-
-  /// No description provided for @onbIncomeSub.
-  ///
-  /// In en, this message translates to:
-  /// **'This helps Freeva suggest a budget and plans that fit you better.'**
-  String get onbIncomeSub;
-
-  /// No description provided for @onbIncomePrivacy.
-  ///
-  /// In en, this message translates to:
-  /// **'Your answer stays private and is only used to personalise your experience.'**
-  String get onbIncomePrivacy;
+  /// **'{amount}M'**
+  String onbBudgetMillion(String amount);
 
   /// No description provided for @incomeBandUnder.
   ///
@@ -5946,36 +5904,6 @@ abstract class S {
   /// **'Prefer not to say'**
   String get incomeBandNone;
 
-  /// No description provided for @onbSavingTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Which money goal are you working towards?'**
-  String get onbSavingTitle;
-
-  /// No description provided for @onbSavingSub.
-  ///
-  /// In en, this message translates to:
-  /// **'Small goals today make a big difference later. Pick what you want to reach.'**
-  String get onbSavingSub;
-
-  /// No description provided for @onbSavingTarget.
-  ///
-  /// In en, this message translates to:
-  /// **'Amount'**
-  String get onbSavingTarget;
-
-  /// No description provided for @onbSavingDate.
-  ///
-  /// In en, this message translates to:
-  /// **'Deadline'**
-  String get onbSavingDate;
-
-  /// No description provided for @onbSavingName.
-  ///
-  /// In en, this message translates to:
-  /// **'Goal name'**
-  String get onbSavingName;
-
   /// No description provided for @onbDoneTitle.
   ///
   /// In en, this message translates to:
@@ -6011,30 +5939,6 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Turn on'**
   String get dailyLogAskOn;
-
-  /// No description provided for @budgetAskTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Set your {month} budget'**
-  String budgetAskTitle(String month);
-
-  /// No description provided for @budgetAskLimit.
-  ///
-  /// In en, this message translates to:
-  /// **'Spending limit'**
-  String get budgetAskLimit;
-
-  /// No description provided for @budgetAskHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Suggested from the income you chose.'**
-  String get budgetAskHint;
-
-  /// No description provided for @budgetAskSet.
-  ///
-  /// In en, this message translates to:
-  /// **'Set budget'**
-  String get budgetAskSet;
 
   /// No description provided for @meIncome.
   ///
@@ -6131,6 +6035,60 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Hide this card'**
   String get checklistHide;
+
+  /// No description provided for @nextStepProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done}/{total} done'**
+  String nextStepProgress(int done, int total);
+
+  /// No description provided for @nextStepWallet.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a wallet to see your balance'**
+  String get nextStepWallet;
+
+  /// No description provided for @nextStepExpenseHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This morning’s coffee, for example.'**
+  String get nextStepExpenseHint;
+
+  /// No description provided for @nextStepPinHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only you can open Freeva.'**
+  String get nextStepPinHint;
+
+  /// No description provided for @nextStepBudgetSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Set budget'**
+  String get nextStepBudgetSet;
+
+  /// No description provided for @nextStepGoalSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Set goal'**
+  String get nextStepGoalSet;
+
+  /// No description provided for @nextStepAssetsAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get nextStepAssetsAdd;
+
+  /// No description provided for @nextStepPinSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Set PIN'**
+  String get nextStepPinSet;
+
+  /// No description provided for @nextStepAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get nextStepAll;
 
   /// No description provided for @authLockGreeting.
   ///
@@ -6966,6 +6924,78 @@ abstract class S {
   /// **'British pound'**
   String get currencyNameGbp;
 
+  /// No description provided for @currencyNameChf.
+  ///
+  /// In en, this message translates to:
+  /// **'Swiss franc'**
+  String get currencyNameChf;
+
+  /// No description provided for @currencyNameCad.
+  ///
+  /// In en, this message translates to:
+  /// **'Canadian dollar'**
+  String get currencyNameCad;
+
+  /// No description provided for @currencyNameHkd.
+  ///
+  /// In en, this message translates to:
+  /// **'Hong Kong dollar'**
+  String get currencyNameHkd;
+
+  /// No description provided for @currencyNameInr.
+  ///
+  /// In en, this message translates to:
+  /// **'Indian rupee'**
+  String get currencyNameInr;
+
+  /// No description provided for @currencyNameSek.
+  ///
+  /// In en, this message translates to:
+  /// **'Swedish krona'**
+  String get currencyNameSek;
+
+  /// No description provided for @currencyNameMxn.
+  ///
+  /// In en, this message translates to:
+  /// **'Mexican peso'**
+  String get currencyNameMxn;
+
+  /// No description provided for @currencyNameNzd.
+  ///
+  /// In en, this message translates to:
+  /// **'New Zealand dollar'**
+  String get currencyNameNzd;
+
+  /// No description provided for @currencyNameNok.
+  ///
+  /// In en, this message translates to:
+  /// **'Norwegian krone'**
+  String get currencyNameNok;
+
+  /// No description provided for @currencyNameTwd.
+  ///
+  /// In en, this message translates to:
+  /// **'Taiwan dollar'**
+  String get currencyNameTwd;
+
+  /// No description provided for @currencyNameBrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Brazilian real'**
+  String get currencyNameBrl;
+
+  /// No description provided for @currencyNameZar.
+  ///
+  /// In en, this message translates to:
+  /// **'South African rand'**
+  String get currencyNameZar;
+
+  /// No description provided for @currencyNamePln.
+  ///
+  /// In en, this message translates to:
+  /// **'Polish złoty'**
+  String get currencyNamePln;
+
   /// No description provided for @currencyCodeName.
   ///
   /// In en, this message translates to:
@@ -6977,12 +7007,6 @@ abstract class S {
   /// In en, this message translates to:
   /// **'View transactions'**
   String get tagsViewTransactions;
-
-  /// No description provided for @homeTotalConverted.
-  ///
-  /// In en, this message translates to:
-  /// **'Total in {currency} · {count} wallets'**
-  String homeTotalConverted(int count, String currency);
 
   /// No description provided for @homeDisplayCurrencyAction.
   ///
@@ -9639,8 +9663,26 @@ abstract class S {
   /// No description provided for @meMoneyTitle.
   ///
   /// In en, this message translates to:
-  /// **'Income and period'**
+  /// **'Money setup'**
   String get meMoneyTitle;
+
+  /// No description provided for @mePurpose.
+  ///
+  /// In en, this message translates to:
+  /// **'What you use Freeva for'**
+  String get mePurpose;
+
+  /// No description provided for @mePurposeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview follows what you pick.'**
+  String get mePurposeHint;
+
+  /// No description provided for @mePurposeCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} picked'**
+  String mePurposeCount(int count);
 
   /// No description provided for @meMoneyHint.
   ///
@@ -11281,7 +11323,7 @@ abstract class S {
   /// No description provided for @homeMonthPerDay.
   ///
   /// In en, this message translates to:
-  /// **'Spend under {amount}/day'**
+  /// **'About {amount}/day'**
   String homeMonthPerDay(String amount);
 
   /// No description provided for @paceShort.

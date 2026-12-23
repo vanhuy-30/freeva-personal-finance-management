@@ -19,9 +19,7 @@ class AppPreferences {
     this.notificationsOptInTracked = false,
     this.welcomeSeen = false,
     this.budgetDraftMinor,
-    this.pendingGoal,
     this.dailyLogAsked = false,
-    this.budgetAsked = false,
     this.pinStepSkipped = false,
     this.checklistHidden = false,
     this.quickActionsExpanded = false,
@@ -46,14 +44,8 @@ class AppPreferences {
   /// (`BE-P2-E02`) can take it; null when skipped.
   final int? budgetDraftMinor;
 
-  /// First-run saving goal waiting for a wallet (`PendingGoal.toJson`).
-  final Map<String, String>? pendingGoal;
-
   /// The Overview already offered the daily log reminder once.
   final bool dailyLogAsked;
-
-  /// The first-visit "Đặt ngân sách tháng" sheet was answered or closed.
-  final bool budgetAsked;
 
   /// "Để sau" on the checklist's PIN step: the step counts as done.
   final bool pinStepSkipped;
@@ -88,9 +80,7 @@ class AppPreferences {
     bool? notificationsOptInTracked,
     bool? welcomeSeen,
     Object? budgetDraftMinor = _keep,
-    Object? pendingGoal = _keep,
     bool? dailyLogAsked,
-    bool? budgetAsked,
     bool? pinStepSkipped,
     bool? checklistHidden,
     bool? quickActionsExpanded,
@@ -110,11 +100,7 @@ class AppPreferences {
     budgetDraftMinor: identical(budgetDraftMinor, _keep)
         ? this.budgetDraftMinor
         : budgetDraftMinor as int?,
-    pendingGoal: identical(pendingGoal, _keep)
-        ? this.pendingGoal
-        : pendingGoal as Map<String, String>?,
     dailyLogAsked: dailyLogAsked ?? this.dailyLogAsked,
-    budgetAsked: budgetAsked ?? this.budgetAsked,
     pinStepSkipped: pinStepSkipped ?? this.pinStepSkipped,
     checklistHidden: checklistHidden ?? this.checklistHidden,
     quickActionsExpanded: quickActionsExpanded ?? this.quickActionsExpanded,

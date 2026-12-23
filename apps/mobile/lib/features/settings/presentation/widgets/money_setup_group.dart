@@ -8,7 +8,7 @@ import '../../../../core/widgets/settings_row.dart';
 import '../../../auto_suggest/presentation/viewmodels/auto_suggest_view_model.dart';
 import '../../../profile/presentation/viewmodels/profile_view_model.dart';
 
-/// THIẾT LẬP: categories, tags, the income-and-period screen and Gợi ý tự
+/// THIẾT LẬP: categories, tags, the money setup screen and Gợi ý tự
 /// động (it picks categories for new transactions).
 class MoneySetupGroup extends StatelessWidget {
   const MoneySetupGroup({

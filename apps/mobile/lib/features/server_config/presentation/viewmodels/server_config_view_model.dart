@@ -12,7 +12,7 @@ import '../../../../core/money/currency_catalog.dart';
 ///
 /// - Cached copy loads at boot so flags are right before the network answers.
 /// - Fetches on unlock and when the app resumes, at most once per [refreshEvery]
-///   unless forced; a new `version` replaces the cached copy.
+///   unless forced; a changed config replaces the cached copy.
 /// - With no copy at all (never loaded), flags are off and [missing] is true, so a
 ///   screen that needs a value shows "try again" instead of guessing a number.
 /// - Dev builds only: `--dart-define=FEATURE_FLAGS_ON=insights,forecast` turns flags on locally.
@@ -58,15 +58,15 @@ class ServerConfigViewModel extends ChangeNotifier
   ServerConfig? get config => _config;
 
   AppLimits? _limits;
-  int? _limitsVersion;
+  ServerConfig? _limitsOf;
 
   /// Typed numbers for the current config; null with no config or a missing key.
   AppLimits? get limits {
     final config = _config;
     if (config == null) return null;
-    if (_limitsVersion != config.version || _limits == null) {
+    if (!identical(_limitsOf, config)) {
       _limits = AppLimits.from(config);
-      _limitsVersion = config.version;
+      _limitsOf = config;
     }
     return _limits;
   }
@@ -158,7 +158,7 @@ class ServerConfigViewModel extends ChangeNotifier
       _failed = false;
       _lastFetch = _now();
       if (_config == null ||
-          _config!.version != fresh.version ||
+          !_config!.sameAs(fresh) ||
           _configSignedIn != signedIn) {
         _config = fresh;
         _configSignedIn = signedIn;

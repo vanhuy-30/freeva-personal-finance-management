@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../support/server_config_fixture.dart';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mobile/core/di/injection.dart';
 import 'package:mobile/core/theme/lucide_icons.g.dart';
 import 'package:mobile/core/l10n/generated/app_localizations.dart';
@@ -152,110 +153,169 @@ void main() {
       }
     },
   );
-  testWidgets(
-    'first-run setup: email, four questions, Hoàn tất, then the app',
-    (tester) async {
-      tester.view.physicalSize = const Size(390, 1200);
+  group('MOB-P6-017 first-run setup', () {
+    void phone(WidgetTester tester, {String zone = 'Asia/Ho_Chi_Minh'}) {
+      tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
+      mockTimeZone(zone);
+      addTearDown(tester.view.reset);
       model.stage = AuthStage.setup;
-      await tester.pumpWidget(app());
-      expect(find.text('Xác thực email'), findsOneWidget);
-      expect(find.text('protected content'), findsNothing);
-      await tester.tap(find.text('Xong'));
-      await tester.pumpAndSettle();
-      expect(find.text('Bạn muốn Freeva giúp gì cho mình?'), findsOneWidget);
-      expect(find.text('1/4'), findsOneWidget);
-      await tester.tap(find.text('Để sau'));
-      await tester.pumpAndSettle();
-      // MOB-P6-005: the currency comes before the income question.
-      expect(
-        find.text('Thiết lập loại tiền tệ mặc định cho bạn'),
-        findsOneWidget,
-      );
-      expect(find.text('2/4'), findsOneWidget);
-      await tester.tap(find.text('Đô la Mỹ'));
-      await tester.tap(find.text('Tiếp tục'));
-      await tester.pumpAndSettle();
-      expect(
-        find.text('Thu nhập hàng tháng của bạn là bao nhiêu?'),
-        findsOneWidget,
-      );
-      expect(find.text(r'1.000 – 2.500 $'), findsOneWidget);
-      // System back returns to the previous question.
-      final dynamic widgetsApp = tester.state(find.byType(WidgetsApp));
-      await widgetsApp.didPopRoute();
-      await tester.pumpAndSettle();
-      expect(
-        find.text('Thiết lập loại tiền tệ mặc định cho bạn'),
-        findsOneWidget,
-      );
-      await tester.tap(find.text('Đồng Việt Nam'));
-      await tester.tap(find.text('Tiếp tục'));
-      await tester.pumpAndSettle();
-      expect(find.text('10 – 20 triệu'), findsOneWidget);
-      await tester.tap(find.text('Không muốn chia sẻ'));
-      await tester.tap(find.text('Tiếp tục'));
-      await tester.pumpAndSettle();
-      expect(
-        find.text('Bạn đang hướng đến mục tiêu tài chính nào?'),
-        findsOneWidget,
-      );
-      await tester.tap(find.text('Để sau'));
-      await tester.pumpAndSettle();
-      // No wallets or PIN here any more: they live in the app.
-      expect(
-        find.text('Hành trình tài chính của bạn bắt đầu từ đây!'),
-        findsOneWidget,
-      );
-      expect(deps.settings.onboardingCompleted, isTrue);
-      await tester.tap(find.text('Khám phá Freeva'));
-      await tester.pumpAndSettle();
-      expect(model.stage, AuthStage.unlocked);
-      expect(find.text('protected content'), findsOneWidget);
-    },
-  );
-  testWidgets('MOB-P6-005 the typed amount is still shown after going back '
-      'a question, and cleared with another currency', (tester) async {
-    tester.view.physicalSize = const Size(390, 1200);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    model.stage = AuthStage.setup;
-    await tester.pumpWidget(app());
-    Future<void> tap(String text) async {
+    }
+
+    Future<void> tap(WidgetTester tester, String text) async {
       await tester.tap(find.text(text));
       await tester.pumpAndSettle();
     }
 
-    Future<void> back() async {
+    const purposes = 'Bạn muốn Freeva giúp gì cho mình?';
+    const budget = 'Thiết lập loại tiền tệ và ngân sách tháng';
+    const done = 'Hành trình tài chính của bạn bắt đầu từ đây!';
+
+    testWidgets('email, purposes, monthly budget, Hoàn tất, then the app', (
+      tester,
+    ) async {
+      phone(tester);
+      await tester.pumpWidget(app());
+      expect(find.text('Xác thực email'), findsOneWidget);
+      expect(find.text('protected content'), findsNothing);
+      await tap(tester, 'Xong');
+      expect(find.text(purposes), findsOneWidget);
+      expect(find.text('1/2'), findsOneWidget);
+      expect(find.bySemanticsLabel('Quay lại'), findsNothing);
+      await tap(tester, 'Trả nợ');
+      await tap(tester, 'Tiếp tục');
+      expect(find.text(budget), findsOneWidget);
+      expect(find.text('2/2'), findsOneWidget);
+      expect(find.text('Đồng Việt Nam'), findsOneWidget);
+      // Nothing to save yet.
+      await tap(tester, 'Tiếp tục');
+      expect(find.text(budget), findsOneWidget);
+      await tap(tester, '10 triệu');
+      expect(find.text('10.000.000'), findsOneWidget);
+      await tap(tester, 'Tiếp tục');
+      expect(find.text(done), findsOneWidget);
+      expect(deps.budgets.puts.single.limitMinor, BigInt.from(10000000));
+      expect(deps.profiles.onboarding.single.toJson(), {
+        'goals': ['debt'],
+      });
+      expect(deps.settings.onboardingCompleted, isTrue);
+      await tap(tester, 'Khám phá Freeva');
+      expect(model.stage, AuthStage.unlocked);
+      expect(find.text('protected content'), findsOneWidget);
+    });
+
+    testWidgets('a new account opens on Tổng quan, not on the tab the last '
+        'account signed out from', (tester) async {
+      phone(tester);
+      final router = GoRouter(
+        initialLocation: '/me',
+        routes: [
+          StatefulShellRoute.indexedStack(
+            builder: (context, state, shell) => AuthGate(child: shell),
+            branches: [
+              for (final path in ['/home', '/me'])
+                StatefulShellBranch(
+                  routes: [
+                    GoRoute(path: path, builder: (_, _) => Text('root $path')),
+                  ],
+                ),
+            ],
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        MaterialApp.router(
+          locale: const Locale('vi'),
+          localizationsDelegates: S.localizationsDelegates,
+          supportedLocales: S.supportedLocales,
+          routerConfig: router,
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tap(tester, 'Xong');
+      await tap(tester, 'Thiết lập sau');
+      await tap(tester, 'Thiết lập sau');
+      await tap(tester, 'Khám phá Freeva');
+      expect(model.stage, AuthStage.unlocked);
+      expect(find.text('root /home'), findsOneWidget);
+      expect(find.text('root /me'), findsNothing);
+    });
+
+    testWidgets('"Thiết lập sau" on both screens saves no purpose and no '
+        'budget, but keeps the currency of the place', (tester) async {
+      phone(tester, zone: 'Asia/Tokyo');
+      await tester.pumpWidget(app());
+      await tap(tester, 'Xong');
+      await tap(tester, 'Thiết lập sau');
+      expect(find.text('Yên Nhật'), findsOneWidget);
+      await tap(tester, 'Thiết lập sau');
+      expect(find.text(done), findsOneWidget);
+      expect(deps.budgets.puts, isEmpty);
+      expect(deps.profiles.onboarding.single.toJson(), {'currencyCode': 'JPY'});
+    });
+
+    testWidgets('back keeps the picks, from the button and the system', (
+      tester,
+    ) async {
+      phone(tester);
+      await tester.pumpWidget(app());
+      await tap(tester, 'Xong');
+      await tap(tester, 'Tiết kiệm');
+      await tap(tester, 'Tiếp tục');
+      await tap(tester, '15 triệu');
+      await tester.tap(find.bySemanticsLabel('Quay lại'));
+      await tester.pumpAndSettle();
+      expect(find.text(purposes), findsOneWidget);
+      expect(
+        tester.getSemantics(find.text('Tiết kiệm')),
+        isSemantics(isChecked: true),
+      );
+      await tap(tester, 'Tiếp tục');
+      expect(find.text('15.000.000'), findsOneWidget);
       final dynamic widgetsApp = tester.state(find.byType(WidgetsApp));
       await widgetsApp.didPopRoute();
       await tester.pumpAndSettle();
-    }
+      expect(find.text(purposes), findsOneWidget);
+    });
 
-    String amount() =>
-        tester.widget<TextField>(find.byType(TextField).last).controller!.text;
+    testWidgets('another currency clears the amount and changes the quick '
+        'amounts', (tester) async {
+      phone(tester);
+      await tester.pumpWidget(app());
+      await tap(tester, 'Xong');
+      await tap(tester, 'Tiếp tục');
+      await tap(tester, '10 triệu');
+      await tap(tester, 'Đồng Việt Nam');
+      await tap(tester, 'Đô la Mỹ');
+      expect(find.text('10.000.000'), findsNothing);
+      expect(find.text('10 triệu'), findsNothing);
+      await tap(tester, '2.000');
+      await tap(tester, 'Tiếp tục');
+      expect(deps.budgets.puts.single.limitMinor, BigInt.from(200000));
+      expect(deps.profiles.onboarding.single.currencyCode, 'USD');
+    });
 
-    await tap('Xong');
-    await tap('Để sau');
-    await tap('Tiếp tục');
-    await tap('10 – 20 triệu');
-    await tap('Tiếp tục');
-    await tester.enterText(find.byType(TextField).last, '60000000');
-    await tester.pumpAndSettle();
-    expect(amount(), '60.000.000');
-    await back();
-    await tap('Tiếp tục');
-    expect(amount(), '60.000.000');
-    await back();
-    await back();
-    await tap('Đô la Mỹ');
-    await tap('Tiếp tục');
-    await tap('Không muốn chia sẻ');
-    await tap('Tiếp tục');
-    expect(amount(), isEmpty);
+    testWidgets('a budget that cannot be saved stays on the screen with the '
+        'amount', (tester) async {
+      phone(tester);
+      await tester.pumpWidget(app());
+      await tap(tester, 'Xong');
+      await tap(tester, 'Tiếp tục');
+      await tester.enterText(find.byType(TextField), '7000000');
+      await tester.pumpAndSettle();
+      deps.budgets.failPut = true;
+      await tester.tap(find.text('Tiếp tục'));
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('Chưa lưu được. Thử lại nhé.'), findsOneWidget);
+      expect(find.text('7.000.000'), findsOneWidget);
+      expect(find.text(budget), findsOneWidget);
+      deps.budgets.failPut = false;
+      await tester.pumpAndSettle(const Duration(seconds: 5));
+      await tap(tester, 'Tiếp tục');
+      expect(find.text(done), findsOneWidget);
+    });
   });
   testWidgets('without a PIN, backgrounding never locks the app', (
     tester,
