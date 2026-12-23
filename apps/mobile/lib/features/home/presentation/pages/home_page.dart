@@ -167,8 +167,8 @@ class _HomePageState extends State<HomePage> {
 
   late final Listenable _checklistSources = Listenable.merge([
     model,
-    ?_debts,
-    ?_goals,
+    _debts,
+    _goals,
   ]);
 
   void _skipStep(ChecklistStep step) => step == ChecklistStep.pin
