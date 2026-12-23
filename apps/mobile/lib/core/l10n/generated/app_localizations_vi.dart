@@ -13,7 +13,7 @@ class SVi extends S {
   String get appTitle => 'Freeva';
 
   @override
-  String get splashTagline => 'Your financial freedom journey';
+  String get splashTagline => 'Hành trình tự do tài chính của bạn';
 
   @override
   String get brandWordmark => 'FREEVA';

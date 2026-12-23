@@ -189,6 +189,14 @@
 - Làm: `resolveSystemLanguage`/`systemLanguage` (`core/l10n/system_language.dart`); `ProfileViewModel.followSystemLanguage`; đăng ký và OAuth gửi `locale` tùy chọn (`vi`|`en`, thiếu = vi); OpenAPI cập nhật.
 - Verification 2026-12-17: backend auth 106 test pass, tsc sạch; `flutter analyze` sạch, test mobile pass. Chưa chạy trên máy thật hay simulator.
 
+### MOB-P6-016 — Splash và màn chờ có giao diện tối
+- Status: in review — 2026-12-23 (nhánh `feat/MOB-P6-016-dark-launch`, cắt từ `develop`; board `SplashDark`, `LoadSplashDark` owner duyệt 2026-12-23).
+- Module: 01
+- Gate: v1
+- Depends: MOB-P6-013
+- DoD: ở giao diện tối, splash và màn chờ dùng bản tối của board (nền navy, cảnh đêm có trăng và sao, logo chữ sáng); màn khởi động iOS/Android đổi nền tối khi máy để giao diện tối; bản sáng không đổi (golden cũ giữ nguyên); giảm chuyển động thì đứng yên. Giao diện mặc định khi mới cài là "Theo máy" (trước là Sáng), đổi được trong Cài đặt; ngôn ngữ vẫn theo máy như trước. Câu dưới logo trên splash có bản tiếng Việt.
+- Làm: `LoadingScenePainter(dark:)` với bảng màu ngày/đêm, `FreevaLoadingScreen`, `SplashBackground`, `SplashBrandContent`, `AnimatedBrandSymbol` đọc độ sáng của theme; asset `freeva-logo-lockup-dark.png`; iOS `LaunchBackground.colorset`, Android `launch_background` (values, values-night, v31). Golden `splash_dark.png`, `loading_screen_dark.png`, `loading_screen_dark_small.png`.
+
 ### MOB-P6-013 — Màn chờ khi mở app và bỏ vòng xoay
 - Status: in review — 2026-12-18 (nhánh `feat/MOB-P6-013-loading-screen`, cắt từ `develop`; board A0 owner duyệt 2026-12-18).
 - Module: 01

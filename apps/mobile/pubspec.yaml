@@ -56,6 +56,7 @@ flutter:
   assets:
     - assets/brand/freeva-brand-symbol.png
     - assets/brand/freeva-logo-lockup.png
+    - assets/brand/freeva-logo-lockup-dark.png
     # Official terms and privacy policy: copies of docs/legal (a test keeps
     # them identical).
     - assets/legal/

@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/core/l10n/generated/app_localizations.dart';
 import 'package:mobile/core/theme/app_theme.dart';
 import 'package:mobile/core/widgets/freeva_loading_screen.dart';
+import 'package:mobile/core/widgets/loading_scene_painter.dart';
 import 'package:mobile/core/widgets/skeleton.dart';
 
 import 'widget_test_app.dart';
@@ -18,6 +19,7 @@ void main() {
     bool still = true,
     double scale = 1,
     Locale locale = const Locale('vi'),
+    bool dark = false,
     Widget home = const Scaffold(body: FreevaLoadingScreen()),
   }) async {
     tester.view.physicalSize = size;
@@ -26,7 +28,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         debugShowCheckedModeBanner: false,
-        theme: AppTheme.light,
+        theme: dark ? AppTheme.dark : AppTheme.light,
         locale: locale,
         localizationsDelegates: S.localizationsDelegates,
         supportedLocales: S.supportedLocales,
@@ -48,6 +50,23 @@ void main() {
     expect(find.text('Đang tải dữ liệu'), findsOneWidget);
     expect(find.bySemanticsLabel('Freeva'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('dark theme shows the night scene and light logo', (
+    tester,
+  ) async {
+    await pump(tester, dark: true);
+    final logo = tester.widget<Image>(find.byType(Image));
+    expect(
+      (logo.image as AssetImage).assetName,
+      'assets/brand/freeva-logo-lockup-dark.png',
+    );
+    final scene = tester
+        .widgetList<CustomPaint>(find.byType(CustomPaint))
+        .map((w) => w.painter)
+        .whereType<LoadingScenePainter>()
+        .single;
+    expect(scene.dark, isTrue);
   });
 
   testWidgets('animates, then stops cleanly when it goes away', (tester) async {
@@ -85,13 +104,15 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  for (final (name, size) in [
-    ('loading_screen', const Size(390, 844)),
-    ('loading_screen_small', const Size(375, 667)),
+  for (final (name, size, dark) in [
+    ('loading_screen', const Size(390, 844), false),
+    ('loading_screen_small', const Size(375, 667), false),
+    ('loading_screen_dark', const Size(390, 844), true),
+    ('loading_screen_dark_small', const Size(375, 667), true),
   ]) {
     testWidgets('golden: $name', skip: !Platform.isMacOS, (tester) async {
       await loadTestFonts();
-      await pump(tester, size: size);
+      await pump(tester, size: size, dark: dark);
       // The logo is an image: let it decode before the shot.
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 300)),

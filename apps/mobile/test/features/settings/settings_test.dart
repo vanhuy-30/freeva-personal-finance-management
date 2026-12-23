@@ -79,19 +79,19 @@ void main() {
       final cases = DefaultSettingsUseCases(SettingsRepositoryImpl(vault));
       final loaded = await cases.load();
       final initial = loaded.getOrElse(() => const AppPreferences());
-      expect(initial.theme, AppThemePreference.light);
+      expect(initial.theme, AppThemePreference.system);
       final saved = await cases.save(
-        initial.copyWith(theme: AppThemePreference.system),
+        initial.copyWith(theme: AppThemePreference.dark),
       );
       expect(
         saved.getOrElse(() => const AppPreferences()).theme,
-        AppThemePreference.system,
+        AppThemePreference.dark,
       );
       final again = DefaultSettingsUseCases(SettingsRepositoryImpl(vault));
       final restored = (await again.load()).getOrElse(
         () => const AppPreferences(),
       );
-      expect(restored.theme, AppThemePreference.system);
+      expect(restored.theme, AppThemePreference.dark);
       expect(restored.onboardingCompleted, isFalse);
     },
   );
