@@ -2404,6 +2404,26 @@ class SEn extends S {
   String get budgetSeeSpending => 'See spending';
 
   @override
+  String budgetCategoryUsed(String percent) {
+    return '$percent% used';
+  }
+
+  @override
+  String budgetCategoryLeft(String amount) {
+    return '$amount left';
+  }
+
+  @override
+  String budgetCategoryOver(String amount) {
+    return '$amount over';
+  }
+
+  @override
+  String budgetCategoryRemove(String name) {
+    return 'Remove the $name limit';
+  }
+
+  @override
   String get budgetThresholdsTitle => 'Alert thresholds';
 
   @override
@@ -4301,7 +4321,7 @@ class SEn extends S {
   }
 
   @override
-  String get recPaid => 'Paid';
+  String get recPaid => 'Mark paid';
 
   @override
   String recPaidA11y(String name) {
@@ -5203,6 +5223,14 @@ class SEn extends S {
   String creditIncludes(String installment, String minimum) {
     return 'Includes $installment installments · minimum $minimum';
   }
+
+  @override
+  String creditMinimumOnly(String minimum) {
+    return 'Minimum $minimum';
+  }
+
+  @override
+  String get creditNextPeriod => 'Not billed yet, due next period';
 
   @override
   String creditIncludesNoMin(String installment) {

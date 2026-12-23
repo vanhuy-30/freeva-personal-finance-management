@@ -116,6 +116,85 @@ void main() {
     });
   }
 
+  Future<Widget> statementApp({
+    int remaining = 7700000,
+    int balance = -12400000,
+    int installment = 500000,
+    double scale = 1,
+    bool dark = false,
+  }) => d1App(
+    const WalletDetailPage(walletId: 'card'),
+    model: StubWalletViewModel(
+      wallets: [
+        creditCard(
+          balance: balance,
+          limit: 16000000,
+          minimum: 1040000,
+          statementRemaining: remaining,
+          openedOn: '2026-10-20',
+        ),
+      ],
+    ),
+    detail: StubWalletDetail(walletId: 'card', rows: creditRows()),
+    installments: FakeInstallmentUseCases(
+      plans: [phonePlan(withPeriods: false)],
+      thisPeriod: b(installment),
+      later: b(2000000),
+    ),
+    scale: scale,
+    dark: dark,
+  );
+
+  for (final dark in [false, true]) {
+    final suffix = dark ? '_dark' : '';
+    testWidgets('card statement$suffix', skip: !Platform.isMacOS, (
+      tester,
+    ) async {
+      await shot(
+        tester,
+        await statementApp(dark: dark),
+        'card_statement$suffix',
+        size: const Size(390, 920),
+      );
+      expect(find.text('8.200.000'), findsOneWidget);
+      expect(find.text('Chưa chốt, trả ở kỳ sau'), findsOneWidget);
+      expect(find.text('2.200.000'), findsOneWidget);
+    });
+  }
+
+  testWidgets('a paid statement leaves nothing due this period', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      await statementApp(remaining: 0, balance: -4200000, installment: 0),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('0'), findsOneWidget);
+    expect(find.text('Còn 4 ngày'), findsNothing);
+    expect(find.textContaining('trả góp ·'), findsNothing);
+    expect(find.text('2.200.000'), findsOneWidget);
+  });
+
+  testWidgets('without installments this period only the minimum shows', (
+    tester,
+  ) async {
+    await tester.pumpWidget(await statementApp(installment: 0));
+    await tester.pumpAndSettle();
+    expect(find.text('7.700.000'), findsOneWidget);
+    expect(find.text('Tối thiểu 1.040.000'), findsOneWidget);
+  });
+
+  testWidgets('the statement card fits a narrow, large-text screen', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(await statementApp(scale: 1.3));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('add 1.3x', skip: !Platform.isMacOS, (tester) async {
     await shot(
       tester,

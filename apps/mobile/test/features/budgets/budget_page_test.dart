@@ -6,6 +6,8 @@ import 'package:go_router/go_router.dart';
 import 'package:mobile/core/di/injection.dart';
 import 'package:mobile/core/l10n/generated/app_localizations.dart';
 import 'package:mobile/core/theme/app_theme.dart';
+import 'package:mobile/core/theme/tokens.g.dart';
+import 'package:mobile/core/widgets/progress_bar.dart';
 import 'package:mobile/features/budgets/domain/budget.dart';
 import 'package:mobile/features/budgets/presentation/pages/budget_page.dart';
 import 'package:mobile/features/budgets/presentation/viewmodels/budget_view_model.dart';
@@ -17,7 +19,16 @@ import '../home/fixtures.dart';
 
 /// A budget of 21 million with three category limits, as in board MgBudget.
 class _Budget extends ChangeNotifier implements BudgetViewModel {
-  _Budget({this.pace});
+  _Budget({this.pace, this.spent = const {}});
+
+  /// Spent per category; empty when the month has no figures to show.
+  final Map<String, int> spent;
+
+  @override
+  BigInt? spentIn(String categoryId) => switch (spent[categoryId]) {
+    final value? => b(value),
+    null => null,
+  };
 
   @override
   final Pace? pace;
@@ -59,6 +70,8 @@ void main() {
   Future<void> open(
     WidgetTester t, {
     Pace? pace,
+    Map<String, int> spent = const {},
+    bool dark = false,
     Size size = const Size(390, 844),
     double scale = 1,
   }) async {
@@ -67,7 +80,7 @@ void main() {
     addTearDown(t.view.reset);
     await getIt.reset();
     registerTestServerConfig();
-    getIt.registerSingleton<BudgetViewModel>(_Budget(pace: pace));
+    getIt.registerSingleton<BudgetViewModel>(_Budget(pace: pace, spent: spent));
     final router = GoRouter(
       routes: [
         GoRoute(path: '/', builder: (_, _) => const BudgetPage()),
@@ -81,7 +94,7 @@ void main() {
     await t.pumpWidget(
       MaterialApp.router(
         debugShowCheckedModeBanner: false,
-        theme: AppTheme.light,
+        theme: dark ? AppTheme.dark : AppTheme.light,
         locale: const Locale('vi'),
         localizationsDelegates: S.localizationsDelegates,
         supportedLocales: S.supportedLocales,
@@ -96,8 +109,49 @@ void main() {
     await t.pumpAndSettle();
   }
 
+  const spent = {'food': 2150000, 'fun': 1800000, 'bus': 1620000};
+
+  testWidgets('shows which category is close to its limit or over it', (
+    t,
+  ) async {
+    await open(t, spent: spent);
+    expect(find.text('Đã dùng 43%'), findsOneWidget);
+    expect(find.text('Còn 2.850.000'), findsOneWidget);
+    expect(find.text('Đã dùng 90%'), findsOneWidget);
+    expect(find.text('Còn 200.000'), findsOneWidget);
+    expect(find.text('Đã dùng 108%'), findsOneWidget);
+    expect(find.text('Vượt 120.000'), findsOneWidget);
+    Color? bar(int i) => t
+        .widgetList<FreevaProgressBar>(find.byType(FreevaProgressBar))
+        .elementAt(i)
+        .color;
+    final c = AppTheme.light.extension<FreevaColors>()!;
+    expect(bar(0), c.roleProgress);
+    expect(bar(1), FreevaPrimitive.amber500);
+    expect(bar(2), c.statusDanger);
+  });
+
+  testWidgets('a limit without figures shows only the limit', (t) async {
+    await open(t, spent: const {'food': 2150000});
+    expect(find.byType(FreevaProgressBar), findsOneWidget);
+    expect(find.text('2.000.000'), findsOneWidget);
+  });
+
+  testWidgets('dark', skip: !Platform.isMacOS, (t) async {
+    await open(
+      t,
+      pace: paceOf(limit: 21000000, spent: 11340000),
+      spent: spent,
+      dark: true,
+    );
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/budget_page_dark.png'),
+    );
+  });
+
   testWidgets('says how much is used and opens Chi tiêu tháng', (t) async {
-    await open(t, pace: paceOf(limit: 21000000, spent: 11340000));
+    await open(t, pace: paceOf(limit: 21000000, spent: 11340000), spent: spent);
     expect(find.text('Tháng này đã dùng 54%'), findsOneWidget);
     expect(find.text('Còn lại'), findsNothing);
     if (Platform.isMacOS) {
@@ -121,6 +175,7 @@ void main() {
     await open(
       t,
       pace: paceOf(limit: 21000000, spent: 11340000),
+      spent: spent,
       size: const Size(320, 1400),
       scale: 2,
     );

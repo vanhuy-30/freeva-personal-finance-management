@@ -140,7 +140,7 @@ void main() {
       const RecurringPage(),
       'paid_sheet',
       then: () async {
-        await t.tap(find.text('Đã trả').at(1));
+        await t.tap(find.text('Ghi đã trả').at(1));
         await t.pump(const Duration(milliseconds: 400));
         await t.pump(const Duration(milliseconds: 400));
         await t.enterText(find.byType(TextField), '872000');
@@ -155,7 +155,7 @@ void main() {
       'paid_sheet_dark',
       dark: true,
       then: () async {
-        await t.tap(find.text('Đã trả').at(1));
+        await t.tap(find.text('Ghi đã trả').at(1));
         await t.pump(const Duration(milliseconds: 400));
         await t.pump(const Duration(milliseconds: 400));
       },

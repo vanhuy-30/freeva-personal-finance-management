@@ -4243,6 +4243,30 @@ abstract class S {
   /// **'See spending'**
   String get budgetSeeSpending;
 
+  /// No description provided for @budgetCategoryUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% used'**
+  String budgetCategoryUsed(String percent);
+
+  /// No description provided for @budgetCategoryLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} left'**
+  String budgetCategoryLeft(String amount);
+
+  /// No description provided for @budgetCategoryOver.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} over'**
+  String budgetCategoryOver(String amount);
+
+  /// No description provided for @budgetCategoryRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the {name} limit'**
+  String budgetCategoryRemove(String name);
+
   /// No description provided for @budgetThresholdsTitle.
   ///
   /// In en, this message translates to:
@@ -7522,7 +7546,7 @@ abstract class S {
   /// No description provided for @recPaid.
   ///
   /// In en, this message translates to:
-  /// **'Paid'**
+  /// **'Mark paid'**
   String get recPaid;
 
   /// No description provided for @recPaidA11y.
@@ -9000,6 +9024,18 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Includes {installment} installments · minimum {minimum}'**
   String creditIncludes(String installment, String minimum);
+
+  /// No description provided for @creditMinimumOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum {minimum}'**
+  String creditMinimumOnly(String minimum);
+
+  /// No description provided for @creditNextPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Not billed yet, due next period'**
+  String get creditNextPeriod;
 
   /// No description provided for @creditIncludesNoMin.
   ///

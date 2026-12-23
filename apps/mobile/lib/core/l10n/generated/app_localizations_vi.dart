@@ -2362,6 +2362,26 @@ class SVi extends S {
   String get budgetSeeSpending => 'Xem chi tiêu';
 
   @override
+  String budgetCategoryUsed(String percent) {
+    return 'Đã dùng $percent%';
+  }
+
+  @override
+  String budgetCategoryLeft(String amount) {
+    return 'Còn $amount';
+  }
+
+  @override
+  String budgetCategoryOver(String amount) {
+    return 'Vượt $amount';
+  }
+
+  @override
+  String budgetCategoryRemove(String name) {
+    return 'Xoá hạn mức $name';
+  }
+
+  @override
   String get budgetThresholdsTitle => 'Ngưỡng cảnh báo';
 
   @override
@@ -4232,11 +4252,11 @@ class SVi extends S {
   }
 
   @override
-  String get recPaid => 'Đã trả';
+  String get recPaid => 'Ghi đã trả';
 
   @override
   String recPaidA11y(String name) {
-    return 'Đã trả $name';
+    return 'Ghi đã trả $name';
   }
 
   @override
@@ -5109,6 +5129,14 @@ class SVi extends S {
   String creditIncludes(String installment, String minimum) {
     return 'Gồm $installment trả góp · tối thiểu $minimum';
   }
+
+  @override
+  String creditMinimumOnly(String minimum) {
+    return 'Tối thiểu $minimum';
+  }
+
+  @override
+  String get creditNextPeriod => 'Chưa chốt, trả ở kỳ sau';
 
   @override
   String creditIncludesNoMin(String installment) {

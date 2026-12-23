@@ -13,16 +13,36 @@ import '../home/fixtures.dart';
 import '../home/home_fakes.dart' show FakeProfileViewModel;
 
 class _Cases implements BudgetUseCases {
+  _Cases({this.overridden = false});
+
+  /// This month has its own limits, so the template is not in use.
+  final bool overridden;
+
   BudgetCurrent _month(String from, String to, {bool current = false}) =>
       BudgetCurrent(
-        budget: budgetOf(15000000, 5400000, from: from, to: to),
+        budget: budgetOf(
+          15000000,
+          5400000,
+          from: from,
+          to: to,
+          categories: [
+            BudgetCategoryLine(
+              categoryId: 'food',
+              limitMinor: b(2000000),
+              spentMinor: b(1800000),
+              remainingMinor: b(200000),
+              percentBps: 9000,
+              status: BudgetStatus.warning,
+            ),
+          ],
+        ),
         period: BudgetPeriod(
           from: from,
           to: to,
           timezone: 'Asia/Ho_Chi_Minh',
           fiscalMonthStartDay: 1,
         ),
-        pace: current ? paceOf() : null,
+        pace: current && !overridden ? paceOf() : null,
       );
 
   @override
@@ -80,5 +100,33 @@ void main() {
     model.setLimit(BigInt.from(16000000));
     expect(await model.save(), isTrue);
     expect(model.pace, isNull);
+  });
+
+  test('a category shows what was spent only for limits in use', () async {
+    DefaultBudgetViewModel build(BudgetUseCases cases) {
+      final model = DefaultBudgetViewModel(
+        cases,
+        _Categories(),
+        FakeProfileViewModel(),
+        _Settings(),
+        FakeAuth(),
+        _Limits(),
+      );
+      addTearDown(model.dispose);
+      return model;
+    }
+
+    final template = build(_Cases());
+    await template.load(applyTo: BudgetApplyTo.defaultTemplate);
+    expect(template.spentIn('food'), b(1800000));
+    expect(template.spentIn('fun'), isNull);
+
+    final unused = build(_Cases(overridden: true));
+    await unused.load(applyTo: BudgetApplyTo.defaultTemplate);
+    expect(unused.spentIn('food'), isNull);
+
+    final finished = build(_Cases());
+    await finished.load(on: '2026-10-01');
+    expect(finished.spentIn('food'), b(1800000));
   });
 }

@@ -31,6 +31,10 @@ abstract class BudgetViewModel extends ChangeNotifier {
   /// Fiscal-month anchor when editing a specific month (`period.from`).
   String? get monthOn;
   bool get isOverride;
+
+  /// Spent this month in a category that has a saved limit; null without one,
+  /// or while editing a template this month does not use.
+  BigInt? spentIn(String categoryId) => null;
   Future<void> selectApplyTo(BudgetApplyTo value);
   void setLimitDigits(String digits);
   void setLimit(BigInt value);
@@ -96,6 +100,15 @@ class DefaultBudgetViewModel extends BudgetViewModel {
 
   @override
   bool get isOverride => summary?.isOverride ?? false;
+
+  @override
+  BigInt? spentIn(String categoryId) {
+    if (applyTo == BudgetApplyTo.defaultTemplate && pace == null) return null;
+    return summary?.categories
+        .where((line) => line.categoryId == categoryId)
+        .firstOrNull
+        ?.spentMinor;
+  }
 
   @override
   String get currency =>

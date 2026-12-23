@@ -15,6 +15,7 @@ import 'package:mobile/features/installments/presentation/viewmodels/installment
 import 'package:mobile/features/transactions/data/transaction_repository_impl.dart';
 import 'package:mobile/features/transactions/domain/transaction.dart';
 import 'package:mobile/features/transactions/presentation/widgets/transaction_detail_body.dart';
+import 'package:mobile/features/wallets/domain/credit_card_status.dart';
 import 'package:mobile/features/wallets/domain/wallet.dart';
 
 import '../auth/fakes.dart';
@@ -233,6 +234,45 @@ void main() {
       );
       expect(due(35450000, 16000000).amountMinor, b(19450000));
       expect(due(10000000, 16000000).amountMinor, BigInt.zero);
+      expect(due(35450000, 16000000).nextPeriodMinor, BigInt.zero);
+    });
+
+    test('a closed statement is due first, the rest waits', () {
+      CardPeriodDue due(int debt, int statement) => CardPeriodDue.of(
+        dueOn: DateTime(2026, 11, 25),
+        debtMinor: b(debt),
+        laterMinor: b(2000000),
+        installmentMinor: b(500000),
+        statementMinor: b(statement),
+      );
+      final both = due(12400000, 7700000);
+      expect(both.amountMinor, b(8200000));
+      expect(both.nextPeriodMinor, b(2200000));
+      final capped = due(5000000, 7700000);
+      expect(capped.amountMinor, b(3000000));
+      expect(capped.nextPeriodMinor, BigInt.zero);
+    });
+
+    test('the statement counts only while no other one can be due', () {
+      final due = DateTime(2026, 10, 25);
+      BigInt? of({String? openedOn, int? closeDay = 20}) => closedStatementDue(
+        creditCard(
+          statementRemaining: 7700000,
+          openedOn: openedOn,
+          closeDay: closeDay,
+        ),
+        due,
+      );
+      expect(of(openedOn: '2026-10-20'), b(7700000));
+      expect(of(openedOn: '2026-10-19'), isNull);
+      expect(of(openedOn: '2026-09-25'), isNull);
+      expect(of(), isNull);
+      expect(of(openedOn: '2026-10-01', closeDay: null), b(7700000));
+      expect(of(openedOn: '2026-09-20', closeDay: null), isNull);
+      expect(
+        closedStatementDue(creditCard(openedOn: '2026-10-20'), due),
+        isNull,
+      );
     });
   });
 

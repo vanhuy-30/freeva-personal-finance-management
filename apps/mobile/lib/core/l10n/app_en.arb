@@ -1338,6 +1338,14 @@
   "budgetUsedThisMonth": "{percent}% used this month",
   "@budgetUsedThisMonth": {"placeholders": {"percent": {"type": "String"}}},
   "budgetSeeSpending": "See spending",
+  "budgetCategoryUsed": "{percent}% used",
+  "@budgetCategoryUsed": {"placeholders": {"percent": {"type": "String"}}},
+  "budgetCategoryLeft": "{amount} left",
+  "@budgetCategoryLeft": {"placeholders": {"amount": {"type": "String"}}},
+  "budgetCategoryOver": "{amount} over",
+  "@budgetCategoryOver": {"placeholders": {"amount": {"type": "String"}}},
+  "budgetCategoryRemove": "Remove the {name} limit",
+  "@budgetCategoryRemove": {"placeholders": {"name": {"type": "String"}}},
   "budgetThresholdsTitle": "Alert thresholds",
   "budgetThresholdsSheetTitle": "Alert me when used",
   "budgetThresholdsSheetSub": "Pick up to {count} levels.",
@@ -2259,7 +2267,7 @@
       }
     }
   },
-  "recPaid": "Paid",
+  "recPaid": "Mark paid",
   "recPaidA11y": "Mark {name} as paid",
   "@recPaidA11y": {
     "placeholders": {
@@ -2619,6 +2627,9 @@
   "@creditDaysLeftTag": {"placeholders": {"count": {"type": "int"}}},
   "creditIncludes": "Includes {installment} installments · minimum {minimum}",
   "@creditIncludes": {"placeholders": {"installment": {"type": "String"}, "minimum": {"type": "String"}}},
+  "creditMinimumOnly": "Minimum {minimum}",
+  "@creditMinimumOnly": {"placeholders": {"minimum": {"type": "String"}}},
+  "creditNextPeriod": "Not billed yet, due next period",
   "creditIncludesNoMin": "Includes {installment} installments",
   "@creditIncludesNoMin": {"placeholders": {"installment": {"type": "String"}}},
   "installmentView": "View installment schedule",
