@@ -8,6 +8,7 @@ import '../viewmodels/transaction_view_model.dart';
 import '../../../../core/widgets/error_retry.dart';
 import '../../../../core/widgets/freeva_top_bar.dart';
 import 'composer/transaction_composer_screen.dart';
+import '../../../../core/widgets/skeleton.dart';
 
 class TransactionEditor extends StatefulWidget {
   const TransactionEditor({
@@ -86,15 +87,15 @@ class _TransactionEditorState extends State<TransactionEditor> {
                 title: s.transactionEdit,
                 kind: FreevaTopBarKind.modal,
               ),
-              body: Center(
-                child: loading
-                    ? const CircularProgressIndicator()
-                    : ErrorRetry(
+              body: loading
+                  ? const SkeletonForm()
+                  : Center(
+                      child: ErrorRetry(
                         title: s.transactionError,
                         message: s.homeErrorBody,
                         onRetry: _load,
                       ),
-              ),
+                    ),
             )
           : TransactionComposerScreen(
               model: widget.model,

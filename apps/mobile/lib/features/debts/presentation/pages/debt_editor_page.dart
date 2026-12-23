@@ -34,6 +34,7 @@ import '../viewmodels/debt_view_model.dart';
 import '../widgets/debt_parts.dart';
 import '../../../server_config/domain/app_limits.dart';
 import '../../../../core/money/currency_catalog.dart';
+import '../../../../core/widgets/skeleton.dart';
 
 /// Ghi khoản mượn (DebtAdd): Cho mượn · Đi mượn, amount, person, wallet or
 /// "Đã có từ trước" with its currency, date + due date, note. Editing keeps the money fixed (the API only
@@ -244,7 +245,7 @@ class _DebtEditorPageState extends State<DebtEditorPage> {
                 onChanged: (value) => setState(() => direction = value),
               ),
         body: !ready
-            ? const Center(child: CircularProgressIndicator())
+            ? const SkeletonForm()
             : Column(
                 children: [
                   Expanded(child: _form(context, s, margin, hidden)),

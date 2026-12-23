@@ -2274,5 +2274,7 @@
   "pausedAllowAgain": "Cho phép lại",
   "pausedExport": "Xuất dữ liệu",
   "quickActionExpense": "Ghi khoản chi",
-  "quickActionIncome": "Ghi khoản thu"
+  "quickActionIncome": "Ghi khoản thu",
+  "loadingTagline": "Hành trình tự do tài chính của bạn.",
+  "loadingData": "Đang tải dữ liệu"
 }

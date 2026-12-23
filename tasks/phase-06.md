@@ -189,6 +189,14 @@
 - Làm: `resolveSystemLanguage`/`systemLanguage` (`core/l10n/system_language.dart`); `ProfileViewModel.followSystemLanguage`; đăng ký và OAuth gửi `locale` tùy chọn (`vi`|`en`, thiếu = vi); OpenAPI cập nhật.
 - Verification 2026-12-17: backend auth 106 test pass, tsc sạch; `flutter analyze` sạch, test mobile pass. Chưa chạy trên máy thật hay simulator.
 
+### MOB-P6-013 — Màn chờ khi mở app và bỏ vòng xoay
+- Status: in review — 2026-12-18 (nhánh `feat/MOB-P6-013-loading-screen`, cắt từ `develop`; board A0 owner duyệt 2026-12-18).
+- Module: 01
+- Gate: v1
+- Depends: MOB-P1-004
+- DoD: lúc mở app, các lớp kiểm tra đăng nhập, đồng ý xử lý dữ liệu và cấu hình máy chủ hiện màn chờ A0 (logo, "Hành trình tự do tài chính của bạn.", "Đang tải dữ liệu", cảnh núi có con đường) thay vòng xoay; giảm chuyển động thì đứng yên; màn thấp và chữ lớn không đè cảnh. Chỗ tải sâu trong app: màn sửa (khoản vay, khoản nợ, định kỳ, đầu tư, giao dịch mua bán, giao dịch, ghi giao dịch, sửa mục đồng bộ) dùng skeleton form; lịch trả khoản vay dùng skeleton dòng; chi tiết ví dùng khối thẻ + skeleton dòng; trang Điều khoản dùng skeleton chữ; xem trước lịch trả góp dùng hai dòng skeleton. Vòng xoay nhỏ giữ ở nút đang lưu, tạo nhãn, ảnh đại diện, gửi lại mục đồng bộ.
+- Làm: `FreevaLoadingScreen`, `LoadingScenePainter` (`core/widgets/`), `SkeletonForm`, `SkeletonText`; asset `assets/brand/freeva-logo-lockup.png` (896 px); chuỗi `loadingTagline`, `loadingData` (vi, en). Golden 390×844 và 375×667.
+
 ### MOB-P6-012 — Ghi nhanh từ màn hình chính (widget và phím tắt icon)
 - Status: in review — 2026-12-17 (nhánh `feat/MOB-P6-012-quick-record`, cắt từ `develop`).
 - Module: 04, 22

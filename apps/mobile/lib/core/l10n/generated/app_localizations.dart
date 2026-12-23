@@ -11949,6 +11949,18 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Add income'**
   String get quickActionIncome;
+
+  /// Line under the logo on the full-screen loading screen shown while the app opens.
+  ///
+  /// In en, this message translates to:
+  /// **'Your journey to financial freedom.'**
+  String get loadingTagline;
+
+  /// Small status next to the loader on the full-screen loading screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading your data'**
+  String get loadingData;
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

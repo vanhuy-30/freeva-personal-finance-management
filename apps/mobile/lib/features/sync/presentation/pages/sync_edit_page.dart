@@ -11,6 +11,7 @@ import '../../../transactions/presentation/widgets/transaction_editor.dart';
 import '../../domain/queued_transaction.dart';
 import '../../domain/sync_item.dart';
 import '../viewmodels/sync_view_model.dart';
+import '../../../../core/widgets/skeleton.dart';
 
 /// Đồng bộ → "Sửa": the transaction form filled with a failed queued change.
 /// Saving puts the change back in line (and sends it); closing leaves it as
@@ -70,15 +71,15 @@ class _SyncEditPageState extends State<SyncEditPage> {
             title: s.transactionEdit,
             kind: FreevaTopBarKind.modal,
           ),
-          body: Center(
-            child: model.failure == null
-                ? const CircularProgressIndicator()
-                : ErrorRetry(
+          body: model.failure == null
+              ? const SkeletonForm()
+              : Center(
+                  child: ErrorRetry(
                     title: s.transactionError,
                     message: s.homeErrorBody,
                     onRetry: model.load,
                   ),
-          ),
+                ),
         );
       }
       final bundle = bundleFromQueueItem(item);

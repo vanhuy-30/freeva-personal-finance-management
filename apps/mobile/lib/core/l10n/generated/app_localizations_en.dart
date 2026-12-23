@@ -7190,4 +7190,10 @@ class SEn extends S {
 
   @override
   String get quickActionIncome => 'Add income';
+
+  @override
+  String get loadingTagline => 'Your journey to financial freedom.';
+
+  @override
+  String get loadingData => 'Loading your data';
 }

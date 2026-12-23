@@ -6,6 +6,7 @@ import '../../../../core/widgets/error_retry.dart';
 import '../pages/consent_page.dart';
 import '../pages/paused_page.dart';
 import '../viewmodels/consent_view_model.dart';
+import '../../../../core/widgets/freeva_loading_screen.dart';
 
 /// Sits under the unlock gate (MOB-P6-010): nothing of the app shows until the
 /// person has agreed to this version of the consent, and while they have
@@ -60,9 +61,7 @@ class _ConsentGateState extends State<ConsentGate> with WidgetsBindingObserver {
                   onAllowAgain: () => setState(() => _reviewing = true),
                 );
         case ConsentStage.loading:
-          return const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
-          );
+          return const Scaffold(body: FreevaLoadingScreen());
         case ConsentStage.failed:
           final s = S.of(context);
           return Scaffold(
