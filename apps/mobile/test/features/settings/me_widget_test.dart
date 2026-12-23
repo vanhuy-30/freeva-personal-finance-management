@@ -66,7 +66,7 @@ void main() {
       expect(find.text('DỮ LIỆU VÀ HỖ TRỢ'), findsOneWidget);
       expect(find.text('Tài sản ròng'), findsOneWidget);
       expect(find.text('VND · ngày 1'), findsOneWidget);
-      expect(find.text('Sáng'), findsOneWidget);
+      expect(find.text('Theo máy'), findsOneWidget);
       expect(find.text('Tiếng Việt'), findsOneWidget);
       expect(find.text('PIN · Sinh trắc'), findsOneWidget);
       expect(find.text('1 đang bật'), findsOneWidget);
