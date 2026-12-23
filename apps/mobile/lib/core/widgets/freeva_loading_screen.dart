@@ -10,10 +10,9 @@ import '../theme/tokens.g.dart';
 import 'loading_scene_painter.dart';
 
 /// Full-screen wait while the app opens (checking the session, consent,
-/// server settings). Board `LoadSplash` (page 06 · row A0, approved
-/// 2026-12-18): logo, one line, a small wave loader and the mountain scene.
-/// Always light, like the splash it follows. With reduced motion everything
-/// holds still.
+/// server settings). Boards `LoadSplash` and `LoadSplashDark` (page 06 · row
+/// A0): logo, one line, a small wave loader and the mountain scene, by night
+/// in the dark theme. With reduced motion everything holds still.
 class FreevaLoadingScreen extends StatefulWidget {
   const FreevaLoadingScreen({super.key});
 
@@ -52,10 +51,11 @@ class _FreevaLoadingScreenState extends State<FreevaLoadingScreen>
   Widget build(BuildContext context) {
     final s = S.of(context);
     final still = MediaQuery.disableAnimationsOf(context);
+    final dark = Theme.of(context).brightness == Brightness.dark;
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark,
+      value: dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
       child: ColoredBox(
-        color: FreevaPrimitive.ink25,
+        color: dark ? FreevaPrimitive.navy900 : FreevaPrimitive.ink25,
         child: CustomMultiChildLayout(
           delegate: _LoadingLayout(MediaQuery.paddingOf(context).top),
           children: [
@@ -65,7 +65,10 @@ class _FreevaLoadingScreenState extends State<FreevaLoadingScreen>
                 child: ValueListenableBuilder<double>(
                   valueListenable: _seconds,
                   builder: (context, t, _) => CustomPaint(
-                    painter: LoadingScenePainter(seconds: still ? null : t),
+                    painter: LoadingScenePainter(
+                      seconds: still ? null : t,
+                      dark: dark,
+                    ),
                   ),
                 ),
               ),
@@ -78,7 +81,9 @@ class _FreevaLoadingScreenState extends State<FreevaLoadingScreen>
                   Transform.translate(
                     offset: const Offset(-6, 0),
                     child: Image.asset(
-                      'assets/brand/freeva-logo-lockup.png',
+                      dark
+                          ? 'assets/brand/freeva-logo-lockup-dark.png'
+                          : 'assets/brand/freeva-logo-lockup.png',
                       width: 224,
                       height: 224 * 299 / 896,
                       semanticLabel: s.appTitle,
@@ -89,13 +94,15 @@ class _FreevaLoadingScreenState extends State<FreevaLoadingScreen>
                     constraints: const BoxConstraints(maxWidth: 300),
                     child: Text(
                       s.loadingTagline,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: FreevaTypography.fontFamily,
                         fontSize: 25,
                         height: 33 / 25,
                         fontWeight: FontWeight.w500,
                         letterSpacing: -.4,
-                        color: FreevaPrimitive.ink900,
+                        color: dark
+                            ? FreevaPrimitive.ink50
+                            : FreevaPrimitive.ink900,
                       ),
                     ),
                   ),
@@ -109,7 +116,10 @@ class _FreevaLoadingScreenState extends State<FreevaLoadingScreen>
                             valueListenable: _seconds,
                             builder: (context, t, _) => CustomPaint(
                               size: const Size(32, 14),
-                              painter: _WavePainter(still ? null : t),
+                              painter: _WavePainter(
+                                still ? null : t,
+                                dark: dark,
+                              ),
                             ),
                           ),
                         ),
@@ -117,12 +127,14 @@ class _FreevaLoadingScreenState extends State<FreevaLoadingScreen>
                         Flexible(
                           child: Text(
                             s.loadingData,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontFamily: FreevaTypography.fontFamily,
                               fontSize: 15,
                               height: 22 / 15,
                               fontWeight: FontWeight.w500,
-                              color: FreevaPrimitive.ink500,
+                              color: dark
+                                  ? FreevaPrimitive.navy300
+                                  : FreevaPrimitive.ink500,
                             ),
                           ),
                         ),
@@ -140,7 +152,7 @@ class _FreevaLoadingScreenState extends State<FreevaLoadingScreen>
 }
 
 /// Scene at the bottom, content from 168 down (board). On short phones the
-/// content moves up, and if it still reaches the birds (scene y 140)
+/// content moves up, and if it still reaches the birds or stars (scene y 140)
 /// the scene slides down out of the way.
 class _LoadingLayout extends MultiChildLayoutDelegate {
   _LoadingLayout(this.safeTop);
@@ -181,9 +193,10 @@ class _LoadingLayout extends MultiChildLayoutDelegate {
 
 /// A short wave with a 9 px highlight running along it every 1.2 s.
 class _WavePainter extends CustomPainter {
-  _WavePainter(this.seconds);
+  _WavePainter(this.seconds, {required this.dark});
 
   final double? seconds;
+  final bool dark;
 
   static final Path _wave = Path()
     ..moveTo(2, 11)
@@ -198,10 +211,13 @@ class _WavePainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.5
       ..strokeCap = StrokeCap.round;
-    canvas.drawPath(_wave, stroke(FreevaPrimitive.blue200));
+    canvas.drawPath(
+      _wave,
+      stroke(dark ? FreevaPrimitive.navy600 : FreevaPrimitive.blue200),
+    );
     // Dash 9 on, 40 off, offset running 49 → 0 (board CSS).
     final start = ((seconds ?? 1.2) % 1.2) / 1.2 * 49;
-    final hi = stroke(FreevaPrimitive.blue600);
+    final hi = stroke(dark ? FreevaPrimitive.blue400 : FreevaPrimitive.blue600);
     for (final a in [start, start - 49]) {
       final from = math.max(0.0, a), to = math.min(_metric.length, a + 9);
       if (to > from) canvas.drawPath(_metric.extractPath(from, to), hi);
@@ -210,5 +226,5 @@ class _WavePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_WavePainter oldDelegate) =>
-      oldDelegate.seconds != seconds;
+      oldDelegate.seconds != seconds || oldDelegate.dark != dark;
 }

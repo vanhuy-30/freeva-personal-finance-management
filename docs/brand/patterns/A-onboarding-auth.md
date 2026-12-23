@@ -7,7 +7,7 @@ Canvas: trang **06 · Onboarding và tài khoản**, khối A1, A2.
 
 ## Màn chờ khi mở app (A0, duyệt 2026-12-18, `MOB-P6-013`)
 
-Board `LoadSplash`, hàng **A0** trang 06. Thay vòng xoay khi app đang kiểm tra đăng nhập (`AuthGate`), đồng ý xử lý dữ liệu (`ConsentGate`) và tải cấu hình máy chủ (`ServerConfigBoundary`). Luôn nền sáng như splash.
+Board `LoadSplash`, hàng **A0** trang 06. Thay vòng xoay khi app đang kiểm tra đăng nhập (`AuthGate`), đồng ý xử lý dữ liệu (`ConsentGate`) và tải cấu hình máy chủ (`ServerConfigBoundary`). Theo giao diện sáng/tối của app (bản tối bên dưới).
 
 - Trên: logo ngang (lockup) rộng 224, cách đỉnh 168; câu "Hành trình tự do tài chính của bạn." (25/33, 500, ink900, rộng tối đa 300); nét sóng nhỏ có đoạn xanh chạy dọc + "Đang tải dữ liệu" (15/22, 500, ink500).
 - Dưới: cảnh 390 × 560 vẽ bằng code (`LoadingScenePainter`): ba lớp núi xa có sương, thung lũng, con đường uốn chữ S theo phối cảnh (y = chân trời + K/d, rộng ∝ 1/d) tan vào sương dưới mặt trời, vạch giữa đường, cây và bốn cột đèn nhỏ dần theo độ xa, hai bờ đồi ở góc. Chỉ dùng màu token (cảnh phai sang trắng bằng cách trộn token với trắng).
@@ -15,6 +15,15 @@ Board `LoadSplash`, hàng **A0** trang 06. Thay vòng xoay khi app đang kiểm 
 - Màn thấp: chữ dời lên (không cao hơn vùng an toàn + 24); nếu chữ vẫn chạm đàn chim (cảnh y 140) thì cảnh trượt xuống.
 - Phương án đã bỏ (18/12): logo + thanh mảnh, biểu tượng dựng nét, vòng quỹ đạo (quá đơn giản); bầu trời máy bay giấy, ruộng bậc thang. Con đường bản đầu (từng đoạn khuất sau đồi) bị chê xấu, thay bằng đường phối cảnh liền.
 - Ngoại lệ của "Logo chỉ ở splash": màn chờ này coi như phần nối của splash nên được dùng logo.
+
+### Bản tối: splash và màn chờ (duyệt 2026-12-23, `MOB-P6-016`)
+
+Hàng A0 xếp theo thứ tự mở app: trên là bản sáng (`Splash`, `LoadSplash`), dưới là bản tối (`SplashDark`, `LoadSplashDark`). Bản tối hiện khi app đang ở giao diện tối, để lúc mở app không lóe nền trắng.
+
+- Màn khởi động của hệ điều hành: nền trắng, hoặc navy900 khi máy để giao diện tối (iOS màu `LaunchBackground`, Android `@color/launch_background`, có `values-night`, Android 12+ thêm `windowSplashScreenBackground`). Màn này theo máy, không theo cài đặt trong app.
+- Splash tối: nền navy900 → navy800 → navy700, góc dưới trái violet500 .24, sau biểu tượng quầng blue800 .45 và cyan300 .10; vòng cung trắng quanh biểu tượng (có sẵn) hiện rõ trên nền tối. FREEVA ink50, câu dưới navy300.
+- Màn chờ tối: nền navy900; trăng (ink50 → lavender300) có quầng cyan300 thay mặt trời; 32 ngôi sao, sao lớn nhấp nháy 3 s; không có chim. Núi navy600/blue800/blue700, thung lũng blue700 → blue900, đường lavender300 như dưới trăng, vạch blue400, đèn cyan. Chữ ink50, "Đang tải dữ liệu" navy300, nét sóng navy600 + blue400.
+- Logo ngang bản chữ sáng `freeva-logo-lockup-dark.png`: chữ FREEVA ink50, giữ nguyên biểu tượng và tam giác xanh. Chỉ dùng trên nền tối.
 
 ## Thay đổi 2026-11-19 (`MOB-P6-004`)
 

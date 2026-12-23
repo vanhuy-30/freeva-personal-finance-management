@@ -7,4 +7,6 @@
     <color name="widget_action">#3F67D1</color>
     <color name="widget_on_action">#FFFFFF</color>
     <color name="widget_secondary">#2C3252</color>
+    <!-- Launch screen background, the first colour of the splash (navy900). -->
+    <color name="launch_background">#12141F</color>
 </resources>

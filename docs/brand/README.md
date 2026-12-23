@@ -42,6 +42,8 @@ Ba biến thể trên board — dùng đúng file PNG dưới đây; giữ tỷ 
 
 ![Freeva logo lockup](freeva-logo-lockup.png)
 
+Trên nền tối (màn chờ ở giao diện tối) dùng [freeva-logo-lockup-dark.png](freeva-logo-lockup-dark.png): chữ FREEVA sáng, biểu tượng giữ nguyên.
+
 ### App icon
 
 ![Freeva app icon](freeva-app-icon.png)
