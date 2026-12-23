@@ -78,7 +78,7 @@ void main() {
     await shot(
       tester,
       'wallets',
-      size: const Size(390, 1500),
+      size: const Size(390, 1560),
       then: () async {
         await tester.tap(find.text('Ví'));
         await tester.pump(const Duration(milliseconds: 300));

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/widgets/balances_hidden_scope.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/money/money_text.dart';
 import '../../../../core/theme/theme_context.dart';
@@ -9,6 +10,7 @@ import '../../../../core/widgets/freeva_card.dart';
 import '../../../../core/widgets/money_display.dart';
 import '../../../../core/widgets/progress_bar.dart';
 import '../../domain/budget.dart';
+import 'pace_labels.dart';
 
 Color budgetStatusColor(BuildContext context, BudgetStatus status) {
   final c = context.colors;
@@ -43,6 +45,7 @@ class BudgetProgressCard extends StatelessWidget {
     required this.minorDigits,
     this.onTap,
     this.title,
+    this.pace,
     super.key,
   });
 
@@ -51,31 +54,47 @@ class BudgetProgressCard extends StatelessWidget {
   final VoidCallback? onTap;
   final String? title;
 
+  /// The month in progress only; a finished month just says when it went over.
+  final Pace? pace;
+
   @override
   Widget build(BuildContext context) {
     final s = S.of(context);
     final c = context.colors;
     final locale = Localizations.localeOf(context).toString();
-    final color = budgetStatusColor(context, summary.status);
-    final percent = budgetPercentText(summary.percentBps, locale);
+    final p = pace?.currencyCode == summary.currencyCode ? pace : null;
+    final label =
+        p?.label ??
+        (p == null && summary.status == BudgetStatus.over
+            ? PaceLabel.over
+            : null);
+    final color = label == null
+        ? c.roleProgress
+        : paceColors(context, label).$2;
+    final spent = p?.spentMinor ?? summary.spentMinor;
+    final remaining = p?.remainingMinor ?? summary.remainingMinor;
+    final percent = budgetPercentText(p?.usedBps ?? summary.percentBps, locale);
+    final forecast = p == null ? null : paceForecastLine(s, p);
     final symbol = MoneyDisplay.symbolFor(summary.currencyCode);
     String money(BigInt value) => title == null
         ? formatMoneyText(value, minorDigits, locale)
         : '${formatMoneyText(value, minorDigits, locale)} $symbol';
-    final status = Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(FreevaRadius.full),
-      ),
-      child: Text(
-        budgetStatusLabel(s, summary.status),
-        style: FreevaTypography.label.copyWith(
-          fontWeight: FontWeight.w600,
-          color: color,
-        ),
-      ),
-    );
+    final status = label == null
+        ? const SizedBox.shrink()
+        : Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(
+              color: paceColors(context, label).$1,
+              borderRadius: BorderRadius.circular(FreevaRadius.full),
+            ),
+            child: Text(
+              paceLabelText(s, label),
+              style: FreevaTypography.label.copyWith(
+                fontWeight: FontWeight.w600,
+                color: color,
+              ),
+            ),
+          );
     return FreevaCard(
       onTap: onTap,
       padding: const EdgeInsets.all(18),
@@ -132,32 +151,64 @@ class BudgetProgressCard extends StatelessWidget {
               ],
             ),
           const SizedBox(height: FreevaSpace.s3),
-          FreevaProgressBar(value: summary.ratio, color: color),
+          FreevaProgressBar(
+            value: summary.limitMinor <= BigInt.zero
+                ? 0
+                : (spent.toDouble() / summary.limitMinor.toDouble()).clamp(
+                    0,
+                    1,
+                  ),
+            color: color,
+          ),
           const SizedBox(height: FreevaSpace.s3),
           Row(
             children: [
               Expanded(
-                child: _Stat(
-                  label: s.budgetSpentLabel,
-                  value: money(summary.spentMinor),
-                ),
+                child: _Stat(label: s.budgetSpentLabel, value: money(spent)),
               ),
               const SizedBox(width: FreevaSpace.s3),
               Expanded(
                 child: _Stat(
                   label: s.budgetRemainingLabel,
-                  value: money(summary.remainingMinor),
+                  value: money(remaining),
                 ),
               ),
             ],
           ),
+          if (title != null)
+            for (final item in p?.excluded ?? const <PaceExcluded>[]) ...[
+              const SizedBox(height: FreevaSpace.s2),
+              Text(
+                s.spendForecastExcluded(
+                  item.name,
+                  item.ruleId == null
+                      ? formatMoneyText(item.amountMinor, minorDigits, locale)
+                      : maskMoney(
+                          context,
+                          formatMoneyText(
+                            item.amountMinor,
+                            minorDigits,
+                            locale,
+                          ),
+                        ),
+                ),
+                style: FreevaTypography.label.copyWith(
+                  fontWeight: FontWeight.w400,
+                  color: c.textSecondary,
+                ),
+              ),
+            ],
           if (title == null) ...[
             const SizedBox(height: FreevaSpace.s2),
             Text(
-              s.budgetLimitLine(
-                money(summary.spentMinor),
-                money(summary.limitMinor),
-              ),
+              s.budgetLimitLine(money(spent), money(summary.limitMinor)),
+              style: FreevaTypography.label.copyWith(color: c.textSecondary),
+            ),
+          ],
+          if (forecast != null) ...[
+            const SizedBox(height: FreevaSpace.s2),
+            Text(
+              forecast,
               style: FreevaTypography.label.copyWith(color: c.textSecondary),
             ),
           ],

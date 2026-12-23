@@ -152,13 +152,21 @@ TrendReport _trend(ReportPeriodKind kind) {
     '2026-09-01',
     '2026-10-01',
   ];
+  const ends = [
+    '2026-05-31',
+    '2026-06-30',
+    '2026-07-31',
+    '2026-08-31',
+    '2026-09-30',
+    '2026-10-31',
+  ];
   return TrendReport(
     kind: kind,
     buckets: [
       for (var i = 0; i < spend.length; i++)
         TrendBucket(
           from: starts[i],
-          to: starts[i],
+          to: ends[i],
           totals: [
             TrendTotal(
               currency: 'VND',
@@ -210,10 +218,11 @@ class StubReportCases implements ReportUseCases {
 
   @override
   Future<Either<AuthFailure, CashflowReport>> loadPrevious(
-    ReportPeriod period,
-  ) async => right(
+    ReportPeriod period, {
+    String? today,
+  }) async => right(
     CashflowReport(
-      period: _month('2026-09-01', '2026-09-30'),
+      period: _month('2026-09-01', '2026-09-21'),
       totals: [
         CashflowTotal(
           currency: 'VND',

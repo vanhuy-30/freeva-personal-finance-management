@@ -376,6 +376,8 @@ model Transaction {
   importBatchId   String?         @db.Uuid
   notes           String?
   merchant        String?
+  /// false = leave out of budget percent, spending forecast and pace.
+  countsTowardBudget Boolean        @default(true)
   deletedAt       DateTime?       @db.Timestamptz
   version         Int             @default(1)
   createdAt       DateTime        @default(now()) @db.Timestamptz
@@ -491,6 +493,8 @@ model RecurringRule {
   name                String?         @db.VarChar(80)
   amountKind          BillAmountKind  @default(fixed)
   remindDaysBefore    Int             @default(3)
+  /// false = leave out of budget percent, spending forecast and pace.
+  countsTowardBudget  Boolean         @default(true)
   version             Int             @default(1)
   createdAt           DateTime        @default(now()) @db.Timestamptz
   updatedAt           DateTime        @updatedAt @db.Timestamptz

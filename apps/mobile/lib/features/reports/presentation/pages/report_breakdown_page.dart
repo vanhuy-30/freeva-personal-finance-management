@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 
+import 'package:intl/intl.dart';
+
+import '../widgets/change_line.dart';
+import '../../../../core/widgets/balances_hidden_scope.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/money/money_text.dart';
 import '../../../../core/router/nav_back.dart';
@@ -22,6 +26,33 @@ class ReportBreakdownPage extends StatelessWidget {
   const ReportBreakdownPage({required this.args, super.key});
 
   final BreakdownPageArgs args;
+
+  /// "▼5,9% so với 01/09 – 21/09"; null when the period before had nothing.
+  String? _change(S s, BigInt total, String locale) {
+    final previous = args.previous;
+    if (previous == null) return null;
+    var before = BigInt.zero;
+    for (final row in previous.totals) {
+      if (row.currency != args.currency) continue;
+      before =
+          (args.kind == BreakdownKind.expense
+                  ? row.expenseMinor
+                  : row.incomeMinor)
+              .abs();
+    }
+    if (before == BigInt.zero) return null;
+    final bps = ((total - before) * BigInt.from(10000) ~/ before).toInt();
+    String day(String value) =>
+        DateFormat('dd/MM', locale).format(DateTime.parse(value));
+    return s.reportCompareChange(
+      '${bps > 0
+          ? '▲'
+          : bps < 0
+          ? '▼'
+          : ''}${percentText(bps, locale)}',
+      '${day(previous.period.from)} – ${day(previous.period.to)}',
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -76,17 +107,19 @@ class ReportBreakdownPage extends StatelessWidget {
                   child: Semantics(
                     container: true,
                     label:
-                        '${formatMoneyText(breakdown.total, args.digits, locale)} $symbol',
+                        '${!expense && BalancesHiddenScope.of(context) ? maskedMoney : formatMoneyText(breakdown.total, args.digits, locale)} $symbol',
                     excludeSemantics: true,
                     child: Text.rich(
                       TextSpan(
                         children: [
                           TextSpan(
-                            text: formatMoneyText(
-                              breakdown.total,
-                              args.digits,
-                              locale,
-                            ),
+                            text: !expense && BalancesHiddenScope.of(context)
+                                ? maskedMoney
+                                : formatMoneyText(
+                                    breakdown.total,
+                                    args.digits,
+                                    locale,
+                                  ),
                             style: FreevaTypography.titleL.copyWith(
                               fontSize: 28,
                               letterSpacing: -0.6,
@@ -109,6 +142,16 @@ class ReportBreakdownPage extends StatelessWidget {
                     ),
                   ),
                 ),
+                if (_change(s, breakdown.total, locale) case final line?) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    line,
+                    style: FreevaTypography.label.copyWith(
+                      fontWeight: FontWeight.w400,
+                      color: c.textSecondary,
+                    ),
+                  ),
+                ],
                 if (slices.isNotEmpty) ...[
                   const SizedBox(height: FreevaSpace.s3),
                   ExcludeSemantics(
@@ -172,6 +215,7 @@ class ReportBreakdownPage extends StatelessWidget {
                   ),
                   const SizedBox(height: FreevaSpace.s2),
                   BreakdownRows(
+                    sensitive: !expense,
                     slices: slices,
                     currency: args.currency,
                     digits: args.digits,

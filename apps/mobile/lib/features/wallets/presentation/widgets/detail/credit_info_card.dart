@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../../core/widgets/balances_hidden_scope.dart';
 import '../../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../../core/money/money_text.dart';
 import '../../../../../core/theme/theme_context.dart';
@@ -34,7 +35,8 @@ class CreditInfoCard extends StatelessWidget {
     final closeDay = card.wallet.draft.closeDay;
     final minimum = card.wallet.draft.minimumPayment;
     final remaining = card.wallet.statementRemaining;
-    String money(BigInt value) => formatMoneyText(value, minorDigits, locale);
+    String money(BigInt value) =>
+        maskMoney(context, formatMoneyText(value, minorDigits, locale));
     final value = FreevaTypography.body.copyWith(
       fontSize: 14,
       fontWeight: FontWeight.w600,

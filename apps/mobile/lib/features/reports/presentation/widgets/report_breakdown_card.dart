@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mobile/core/theme/lucide_icons.g.dart';
 
+import '../../../../core/widgets/balances_hidden_scope.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/money/compact_money.dart';
 import '../../../../core/theme/theme_context.dart';
@@ -26,10 +27,12 @@ class ReportBreakdownCard extends StatefulWidget {
     required this.report,
     required this.currency,
     required this.digits,
+    this.previous,
     super.key,
   });
 
   final CashflowReport report;
+  final CashflowReport? previous;
   final String currency;
   final int digits;
 
@@ -128,6 +131,7 @@ class _ReportBreakdownCardState extends State<ReportBreakdownCard> {
                 '/reports/breakdown',
                 extra: BreakdownPageArgs(
                   report: widget.report,
+                  previous: widget.previous,
                   currency: widget.currency,
                   digits: widget.digits,
                   kind: kind,
@@ -226,7 +230,10 @@ class _Categories extends StatelessWidget {
       million: s.reportUnitMillion,
       billion: s.reportUnitBillion,
     );
-    final total = compactMoney(breakdown.total, digits, locale, units);
+    final total =
+        kind == BreakdownKind.income && BalancesHiddenScope.of(context)
+        ? maskedMoney
+        : compactMoney(breakdown.total, digits, locale, units);
     return Column(
       children: [
         Semantics(
@@ -278,6 +285,7 @@ class _Categories extends StatelessWidget {
         ),
         const SizedBox(height: FreevaSpace.s3),
         BreakdownRows(
+          sensitive: kind == BreakdownKind.income,
           slices: slices,
           currency: currency,
           digits: digits,

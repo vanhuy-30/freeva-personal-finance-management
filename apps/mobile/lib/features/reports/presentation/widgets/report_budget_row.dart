@@ -37,6 +37,7 @@ class ReportBudgetRow extends StatefulWidget {
 
 class _ReportBudgetRowState extends State<ReportBudgetRow> {
   BudgetSummary? _budget;
+  Pace? _pace;
   bool _loading = true;
   bool _failed = false;
 
@@ -80,6 +81,7 @@ class _ReportBudgetRowState extends State<ReportBudgetRow> {
       (current) => setState(() {
         _loading = false;
         _budget = current.budget;
+        _pace = current.pace;
       }),
     );
   }
@@ -97,6 +99,7 @@ class _ReportBudgetRowState extends State<ReportBudgetRow> {
         summary: budget,
         minorDigits: widget.minorDigits,
         title: s.reportBudgetTitle,
+        pace: _pace,
         onTap: () => context.push(budgetsPath),
       );
     }

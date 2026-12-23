@@ -23,6 +23,7 @@ BalanceSummary balanceSummary(OverviewData data, String profileCurrency) {
           walletCount: counts[row.currency]!,
           assetsMinor: row.assetsMinor,
           liabilitiesMinor: row.liabilitiesMinor,
+          parts: row.parts,
         ),
   ];
   final converted = data.multiCurrency ? data.netWorth.converted : null;
@@ -43,6 +44,7 @@ BalanceSummary balanceSummary(OverviewData data, String profileCurrency) {
             .fold(0, (a, b) => a + b),
         assetsMinor: converted.assetsMinor,
         liabilitiesMinor: converted.liabilitiesMinor,
+        parts: converted.parts,
       ),
       others: [
         for (final b in balances)

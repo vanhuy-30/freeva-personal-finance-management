@@ -23,6 +23,7 @@ abstract class InvestmentRepository {
     required String name,
     required String? note,
     required String? maturityDate,
+    DepositChanges? deposit,
   });
 
   /// Changes one buy; the server replays the position and the wallet leg.

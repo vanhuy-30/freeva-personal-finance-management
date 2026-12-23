@@ -17,7 +17,11 @@ export class PrismaSpendForecastRepository implements SpendForecastRepository {
   async ledger(userId: string, currencyCode: string, from: string, to: string) {
     const [rows, categories] = await Promise.all([
       this.prisma.transaction.findMany({
-        where: { userId, deletedAt: null, type: { in: ['expense', 'refund'] }, currencyCode, occurredOn: { gte: day(from), lte: day(to) } },
+        // Left out of the budget means left out of the chart too, refunds of it included.
+        where: {
+          userId, deletedAt: null, currencyCode, occurredOn: { gte: day(from), lte: day(to) },
+          OR: [{ type: 'expense', countsTowardBudget: true }, { type: 'refund', NOT: { refundOf: { countsTowardBudget: false } } }],
+        },
         select: { type: true, amountMinor: true, categoryId: true, occurredOn: true, recurringRuleId: true },
       }),
       this.prisma.category.findMany({ where: { userId }, select: { id: true, name: true, parentId: true, iconToken: true, colorToken: true } }),

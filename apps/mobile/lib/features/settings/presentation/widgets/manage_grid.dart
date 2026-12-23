@@ -6,7 +6,6 @@ import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/theme/tokens.g.dart';
 import '../../../../core/widgets/freeva_card.dart';
-import '../../../../core/widgets/settings_group.dart';
 
 /// One tile of [ManageGrid].
 class ManageCell {
@@ -22,7 +21,8 @@ class ManageCell {
   final String route;
 }
 
-/// TÀI SẢN and KẾ HOẠCH (board `MeHome`): two rows of four tiles that open
+/// The money tiles of "Quản lý tài chính" (board `MeHome`): two rows of four
+/// that open
 /// the money screens. What you have and owe, then what you plan.
 class ManageGrid extends StatelessWidget {
   const ManageGrid({super.key});
@@ -83,47 +83,50 @@ class ManageGrid extends StatelessWidget {
         route: '/me/calendar',
       ),
     ];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _Section(title: s.meGroupAssets, cells: assets),
-        _Section(title: s.meGroupPlans, cells: plans),
-      ],
-    );
+    return _Grid(cells: [...assets, ...plans]);
   }
 }
 
-class _Section extends StatelessWidget {
-  const _Section({required this.title, required this.cells});
-  final String title;
+class _Grid extends StatelessWidget {
+  const _Grid({required this.cells});
   final List<ManageCell> cells;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      SectionHeader(title),
-      LayoutBuilder(
-        builder: (context, box) {
-          // Four across when each name fits on one line ("Tài sản ròng" is
-          // the longest); narrow phones or large text get two.
-          final scale = MediaQuery.textScalerOf(context).scale(1);
-          final columns = (box.maxWidth - 3 * 8) / 4 >= 78 * scale ? 4 : 2;
-          final width = (box.maxWidth - (columns - 1) * 8) / columns;
-          return Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final cell in cells)
-                SizedBox(
-                  width: width,
-                  child: _Tile(cell: cell),
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      // Four across when each name fits on one line ("Tài sản ròng" is
+      // the longest); narrow phones or large text get two.
+      final scale = MediaQuery.textScalerOf(context).scale(1);
+      final columns = (box.maxWidth - 4 - 3 * 8) / 4 >= 78 * scale ? 4 : 2;
+      // Rows of equal height: a name that wraps ("Loans and debts")
+      // must not make its tile taller than the others.
+      return FreevaCard(
+        list: true,
+        padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 8),
+        child: Column(
+          children: [
+            for (var i = 0; i < cells.length; i += columns) ...[
+              if (i > 0) const SizedBox(height: 8),
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var k = 0; k < columns; k++) ...[
+                      if (k > 0) const SizedBox(width: 8),
+                      Expanded(
+                        child: i + k < cells.length
+                            ? _Tile(cell: cells[i + k])
+                            : const SizedBox.shrink(),
+                      ),
+                    ],
+                  ],
                 ),
+              ),
             ],
-          );
-        },
-      ),
-    ],
+          ],
+        ),
+      );
+    },
   );
 }
 
@@ -135,33 +138,40 @@ class _Tile extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final (bg, fg) = cell.tint;
-    return FreevaCard(
-      padding: const EdgeInsets.fromLTRB(4, 12, 4, 10),
-      semanticsLabel: cell.title,
-      onTap: () => context.push(cell.route),
-      child: ExcludeSemantics(
-        child: Column(
-          children: [
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: bg,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: SizedBox.square(
-                dimension: 40,
-                child: Icon(cell.icon, size: 18, color: fg),
-              ),
+    // Flat tile: the shadow belongs to the one card around all eight.
+    return Semantics(
+      label: cell.title,
+      button: true,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(FreevaRadius.md),
+        onTap: () => context.push(cell.route),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(0, 8, 0, 8),
+          child: ExcludeSemantics(
+            child: Column(
+              children: [
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: bg,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: SizedBox.square(
+                    dimension: 40,
+                    child: Icon(cell.icon, size: 18, color: fg),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  cell.title,
+                  textAlign: TextAlign.center,
+                  style: FreevaTypography.label.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: c.textPrimary,
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 8),
-            Text(
-              cell.title,
-              textAlign: TextAlign.center,
-              style: FreevaTypography.label.copyWith(
-                fontWeight: FontWeight.w600,
-                color: c.textPrimary,
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );

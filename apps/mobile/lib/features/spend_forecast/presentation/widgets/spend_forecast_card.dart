@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:mobile/core/theme/lucide_icons.g.dart';
 
+import '../../../../core/widgets/balances_hidden_scope.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/money/money_text.dart';
 import '../../../../core/theme/theme_context.dart';
@@ -37,7 +38,7 @@ class SpendForecastCard extends StatelessWidget {
     final locale = Localizations.localeOf(context).toString();
     String money(BigInt v) => formatMoneyText(v, digits, locale);
     final label = s.spendForecastCardLabel(forecastMonth(s, locale, period));
-    final chip = riskChip(s, forecast.risk);
+    final chip = paceChip(s, forecast.pace?.label);
     final total = forecast.forecastMinor;
     final head = Row(
       children: [
@@ -75,6 +76,12 @@ class SpendForecastCard extends StatelessWidget {
         ),
       );
     }
+    final limit = forecast.budgetLimitMinor;
+    final (String, Color)? verdict = limit == null
+        ? null
+        : total > limit
+        ? (s.spendForecastOver(money(total - limit)), c.statusDanger)
+        : (s.spendForecastUnder(money(limit - total)), c.textSecondary);
     final spent = s.spendForecastSpent(money(forecast.spentMinor));
     final compare = forecastCompare(s, forecast, money);
     return Semantics(
@@ -84,6 +91,7 @@ class SpendForecastCard extends StatelessWidget {
         label,
         money(total),
         if (chip != null) chip.$1,
+        if (verdict != null) verdict.$1,
         spent,
         compare,
       ].join(', '),
@@ -115,6 +123,16 @@ class SpendForecastCard extends StatelessWidget {
                   ),
                 ],
               ),
+              if (verdict != null) ...[
+                const SizedBox(height: 6),
+                Text(
+                  verdict.$1,
+                  style: FreevaTypography.bodyS.copyWith(
+                    fontWeight: FontWeight.w500,
+                    color: verdict.$2,
+                  ),
+                ),
+              ],
               const SizedBox(height: FreevaSpace.s3),
               SpendForecastBar(
                 spentMinor: forecast.spentMinor,
@@ -155,7 +173,9 @@ class _BalanceLine extends StatelessWidget {
     final locale = Localizations.localeOf(context).toString();
     final out = balance.runsOutOn;
     final text = out == null
-        ? s.spendBalanceCard(balanceMoney(balance.endMinor, digits, locale))
+        ? s.spendBalanceCard(
+            maskMoney(context, balanceMoney(balance.endMinor, digits, locale)),
+          )
         : s.spendBalanceCardOut(netWorthDate(out, locale));
     return Row(
       children: [

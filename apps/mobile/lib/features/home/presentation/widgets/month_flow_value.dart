@@ -34,6 +34,7 @@ class MonthFlowValue extends StatelessWidget {
         currency: currency,
         minorDigits: minorDigits,
         tone: zero ? MoneyTone.plain : tone,
+        sensitive: tone == MoneyTone.income,
         style: zero
             ? WashStatTile.valueStyle.copyWith(
                 color: context.colors.balanceCardFg,

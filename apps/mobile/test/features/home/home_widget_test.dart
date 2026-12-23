@@ -35,11 +35,15 @@ void main() {
     expect(find.text('Đầu tư chiếm 92%'), findsOneWidget);
     expect(find.text('Bằng 27% tài sản'), findsOneWidget);
     expect(find.text('Ghi thu'), findsOneWidget);
-    expect(find.text('Tháng 11 còn'), findsOneWidget);
-    expect(find.text('9.600.000'), findsOneWidget);
+    expect(find.text('Đã chi tháng 11'), findsOneWidget);
+    expect(
+      find.textContaining('5.400.000', findRichText: true),
+      findsOneWidget,
+    );
+    expect(find.text('Còn lại 9.600.000'), findsOneWidget);
     expect(find.text('Đúng nhịp'), findsOneWidget);
-    expect(find.text('Khoảng 457.142 mỗi ngày'), findsOneWidget);
-    expect(find.text('Đã chi 5.400.000 / 15.000.000'), findsOneWidget);
+    expect(find.text('Nên chi dưới 480.000/ngày'), findsOneWidget);
+    expect(find.text('Dự báo cả tháng 86%'), findsOneWidget);
     expect(find.text('31.030.000'), findsOneWidget);
     expect(find.text('3 khoản đến 30/11'), findsOneWidget);
     expect(find.text('Học phí còn 5 ngày'), findsOneWidget);
@@ -60,9 +64,36 @@ void main() {
     );
     double top(String text) => tester.getTopLeft(find.text(text)).dy;
     expect(top('Ghi thu'), greaterThan(top('Bằng 27% tài sản')));
-    expect(top('Tháng 11 còn'), greaterThan(top('Ghi thu')));
-    expect(top('Sắp phải trả'), greaterThan(top('Tháng 11 còn')));
+    expect(top('Đã chi tháng 11'), greaterThan(top('Ghi thu')));
+    expect(top('Sắp phải trả'), greaterThan(top('Đã chi tháng 11')));
     expect(top('Sắp phải trả'), top('Thẻ tín dụng'));
+  });
+
+  testWidgets('Có and Nợ show what they are made of, with the currency', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pump(tester, 'ready');
+    await tester.tap(find.text('Có'));
+    await tester.pumpAndSettle();
+    expect(find.text('Có gồm'), findsOneWidget);
+    expect(find.text('Ví'), findsWidgets);
+    expect(find.text('Tiền cho mượn'), findsNothing);
+    expect(find.text('Tổng'), findsOneWidget);
+    expect(find.textContaining('72.530.000 ₫'), findsOneWidget);
+    expect(find.textContaining('893.479.734 ₫'), findsOneWidget);
+    expect(find.textContaining('966.009.734 ₫'), findsWidgets);
+    await tester.tapAt(const Offset(195, 40));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Nợ'));
+    await tester.pumpAndSettle();
+    expect(find.text('Nợ gồm'), findsOneWidget);
+    expect(find.text('Thẻ tín dụng'), findsWidgets);
+    expect(find.text('Khoản vay'), findsWidgets);
+    expect(find.textContaining('250.000.000 ₫'), findsOneWidget);
+    expect(find.textContaining('262.400.000 ₫'), findsWidgets);
   });
 
   testWidgets('B2 hides balances only', (tester) async {
@@ -74,10 +105,17 @@ void main() {
     expect(find.text('966.009.734'), findsNothing);
     expect(find.text('262.400.000'), findsNothing);
     final handle = tester.ensureSemantics();
-    expect(find.bySemanticsLabel('số dư đã ẩn'), findsNWidgets(3));
+    // Upcoming, investments and the salary row, on top of the card's figures.
+    for (final secret in ['31.030.000', '893.479.734', '18.500.000']) {
+      expect(find.textContaining(secret), findsNothing, reason: secret);
+      expect(
+        find.bySemanticsLabel(RegExp(RegExp.escape(secret))),
+        findsNothing,
+        reason: secret,
+      );
+    }
     handle.dispose();
-    expect(find.text('9.600.000'), findsOneWidget);
-    expect(find.text('31.030.000'), findsOneWidget);
+    expect(find.text('Còn lại 9.600.000'), findsOneWidget);
     expect(find.text('−65.000'), findsOneWidget);
   });
 
@@ -94,13 +132,13 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await pump(tester, 'debt');
-    expect(find.text('Thẻ tín dụng'), findsOneWidget);
+    expect(find.text('Thẻ tín dụng'), findsWidgets);
     expect(find.text('Thẻ chính · hạn 25/10'), findsOneWidget);
     expect(find.text('17.400.000'), findsOneWidget);
     expect(find.textContaining('78%', findRichText: true), findsOneWidget);
     expect(
       tester.getTopLeft(find.text('Thẻ tín dụng')).dy,
-      greaterThan(tester.getTopLeft(find.text('Tháng 10 còn')).dy),
+      greaterThan(tester.getTopLeft(find.text('Đã chi tháng 10')).dy),
     );
   });
 
@@ -112,7 +150,7 @@ void main() {
     addTearDown(tester.view.reset);
     await pump(tester, 'newMonth');
     expect(find.text('Chi tháng 11'), findsOneWidget);
-    expect(find.text('Đặt ngân sách'), findsOneWidget);
+    expect(find.text('Xem theo danh mục'), findsOneWidget);
     expect(find.text('Xem lại tháng 10'), findsOneWidget);
     expect(find.textContaining('01/11'), findsOneWidget);
     expect(find.text('Bắt đầu nào'), findsNothing);
@@ -143,7 +181,7 @@ void main() {
     expect(find.text('Giao dịch sẽ hiện ở đây'), findsOneWidget);
     expect(find.text('Ghi thu'), findsNothing);
     expect(find.byTooltip('Tìm giao dịch'), findsNothing);
-    expect(find.byTooltip('Ẩn số dư'), findsNothing);
+    expect(find.byTooltip('Ẩn số dư'), findsOneWidget);
     expect(find.text('Thu tháng 10'), findsNothing);
   });
 

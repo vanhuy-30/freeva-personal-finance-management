@@ -142,7 +142,7 @@ abstract class S {
   /// No description provided for @authInvalidInput.
   ///
   /// In en, this message translates to:
-  /// **'Check your email and password.'**
+  /// **'Some details are not valid. Check the fields and try again.'**
   String get authInvalidInput;
 
   /// No description provided for @authInvalidCredentials.
@@ -1258,7 +1258,7 @@ abstract class S {
   /// No description provided for @balanceHiddenSemantics.
   ///
   /// In en, this message translates to:
-  /// **'balance hidden'**
+  /// **'Hidden'**
   String get balanceHiddenSemantics;
 
   /// No description provided for @keypadDelete.
@@ -3313,6 +3313,78 @@ abstract class S {
   /// **'Wallet balance'**
   String get reportWalletTotal;
 
+  /// No description provided for @reportCompareSame.
+  ///
+  /// In en, this message translates to:
+  /// **'vs same period'**
+  String get reportCompareSame;
+
+  /// No description provided for @reportCompareWeekStart.
+  ///
+  /// In en, this message translates to:
+  /// **'vs start of week'**
+  String get reportCompareWeekStart;
+
+  /// No description provided for @reportCompareMonthStart.
+  ///
+  /// In en, this message translates to:
+  /// **'vs start of month'**
+  String get reportCompareMonthStart;
+
+  /// No description provided for @reportCompareYearStart.
+  ///
+  /// In en, this message translates to:
+  /// **'vs start of year'**
+  String get reportCompareYearStart;
+
+  /// No description provided for @reportCompareSpan.
+  ///
+  /// In en, this message translates to:
+  /// **'{current}, compared with {previous}'**
+  String reportCompareSpan(String current, String previous);
+
+  /// No description provided for @reportCompareChange.
+  ///
+  /// In en, this message translates to:
+  /// **'{change} vs {previous}'**
+  String reportCompareChange(String change, String previous);
+
+  /// No description provided for @reportCompareNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'No data for the period before'**
+  String get reportCompareNoData;
+
+  /// No description provided for @reportCompareNoneRange.
+  ///
+  /// In en, this message translates to:
+  /// **'A custom range is not compared with an earlier period.'**
+  String get reportCompareNoneRange;
+
+  /// No description provided for @reportTrendPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'* {elapsed} of {total} days so far, left out of the average'**
+  String reportTrendPartial(int elapsed, int total);
+
+  /// No description provided for @reportTrendSameWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Same days last week ({days}): '**
+  String reportTrendSameWeek(int days);
+
+  /// No description provided for @reportTrendSameMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Same days of month {month} ({days}): '**
+  String reportTrendSameMonth(String month, int days);
+
+  /// No description provided for @reportTrendSameYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Same days of {year} ({days}): '**
+  String reportTrendSameYear(String year, int days);
+
   /// No description provided for @reportCompareWeek.
   ///
   /// In en, this message translates to:
@@ -3474,24 +3546,6 @@ abstract class S {
   /// In en, this message translates to:
   /// **'In progress'**
   String get reportTrendOngoing;
-
-  /// No description provided for @reportTrendPartialMonth.
-  ///
-  /// In en, this message translates to:
-  /// **'* Month {month}: {elapsed} of {total} days so far'**
-  String reportTrendPartialMonth(String month, int elapsed, int total);
-
-  /// No description provided for @reportTrendPartialWeek.
-  ///
-  /// In en, this message translates to:
-  /// **'* This week: {elapsed} of {total} days so far'**
-  String reportTrendPartialWeek(int elapsed, int total);
-
-  /// No description provided for @reportTrendPartialYear.
-  ///
-  /// In en, this message translates to:
-  /// **'* {year}: {elapsed} of {total} days so far'**
-  String reportTrendPartialYear(String year, int elapsed, int total);
 
   /// No description provided for @reportBreakdownTitle.
   ///
@@ -6552,11 +6606,11 @@ abstract class S {
   /// **'{count} on'**
   String meNotifyOnCount(Object count);
 
-  /// No description provided for @meProfileEmailVerified.
+  /// No description provided for @meProfileVerifiedWord.
   ///
   /// In en, this message translates to:
-  /// **'Email · verified'**
-  String get meProfileEmailVerified;
+  /// **'verified'**
+  String get meProfileVerifiedWord;
 
   /// No description provided for @meProfileEmailUnverified.
   ///
@@ -7709,6 +7763,24 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Nothing is posted or reminded until you turn it back on'**
   String get recPauseSub;
+
+  /// No description provided for @recCountsBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'Count toward budget'**
+  String get recCountsBudget;
+
+  /// No description provided for @recCountsBudgetRepeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeating items usually count'**
+  String get recCountsBudgetRepeat;
+
+  /// No description provided for @recCountsBudgetOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'One-off items usually don\'t count'**
+  String get recCountsBudgetOnce;
 
   /// No description provided for @recRemove.
   ///
@@ -9129,7 +9201,7 @@ abstract class S {
   /// No description provided for @meImportData.
   ///
   /// In en, this message translates to:
-  /// **'Import from another app'**
+  /// **'Import data'**
   String get meImportData;
 
   /// No description provided for @importTitle.
@@ -9168,22 +9240,10 @@ abstract class S {
   /// **'Export a CSV file in the MISA app'**
   String get importSourceMisaHint;
 
-  /// No description provided for @importSourceFreeva.
-  ///
-  /// In en, this message translates to:
-  /// **'Freeva'**
-  String get importSourceFreeva;
-
-  /// No description provided for @importSourceFreevaHint.
-  ///
-  /// In en, this message translates to:
-  /// **'A file you exported from Freeva'**
-  String get importSourceFreevaHint;
-
   /// No description provided for @importSourceOther.
   ///
   /// In en, this message translates to:
-  /// **'Somewhere else'**
+  /// **'Other data source'**
   String get importSourceOther;
 
   /// No description provided for @importSourceOtherHint.
@@ -9546,29 +9606,23 @@ abstract class S {
   /// **'Couldn\'t undo'**
   String get importUndoError;
 
-  /// No description provided for @meGroupAssets.
+  /// No description provided for @moneyKeyThousand.
   ///
   /// In en, this message translates to:
-  /// **'Assets'**
-  String get meGroupAssets;
+  /// **'Add three zeros'**
+  String get moneyKeyThousand;
 
-  /// No description provided for @meGroupPlans.
+  /// No description provided for @meGroupFinance.
   ///
   /// In en, this message translates to:
-  /// **'Plans'**
-  String get meGroupPlans;
+  /// **'Manage finances'**
+  String get meGroupFinance;
 
   /// No description provided for @meGroupDataHelp.
   ///
   /// In en, this message translates to:
   /// **'Data and help'**
   String get meGroupDataHelp;
-
-  /// No description provided for @meGroupSetup.
-  ///
-  /// In en, this message translates to:
-  /// **'Setup'**
-  String get meGroupSetup;
 
   /// No description provided for @meBudgetShort.
   ///
@@ -9808,6 +9862,30 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Asset name'**
   String get investmentName;
+
+  /// No description provided for @depositPlaceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank or place (optional)'**
+  String get depositPlaceLabel;
+
+  /// No description provided for @depositAutoName.
+  ///
+  /// In en, this message translates to:
+  /// **'{months}-month deposit · {rate}/yr'**
+  String depositAutoName(int months, String rate);
+
+  /// No description provided for @depositKindCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} deposit} other{{count} deposits}}'**
+  String depositKindCount(int count);
+
+  /// No description provided for @depositKindNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next matures {date}'**
+  String depositKindNext(String date);
 
   /// No description provided for @investmentNameOf.
   ///
@@ -10745,24 +10823,6 @@ abstract class S {
   /// **'Month-end spending, {month}'**
   String spendForecastCardLabel(String month);
 
-  /// No description provided for @spendForecastRiskLow.
-  ///
-  /// In en, this message translates to:
-  /// **'Low risk'**
-  String get spendForecastRiskLow;
-
-  /// No description provided for @spendForecastRiskMedium.
-  ///
-  /// In en, this message translates to:
-  /// **'Medium risk'**
-  String get spendForecastRiskMedium;
-
-  /// No description provided for @spendForecastRiskHigh.
-  ///
-  /// In en, this message translates to:
-  /// **'High risk'**
-  String get spendForecastRiskHigh;
-
   /// No description provided for @spendForecastSpent.
   ///
   /// In en, this message translates to:
@@ -10856,7 +10916,7 @@ abstract class S {
   /// No description provided for @spendForecastNote.
   ///
   /// In en, this message translates to:
-  /// **'Estimated from your average daily spending since the start of the month, not money already spent.'**
+  /// **'Day-to-day spending leaves out rent, bills and unusual expenses.'**
   String get spendForecastNote;
 
   /// No description provided for @spendForecastEmpty.
@@ -10887,6 +10947,72 @@ abstract class S {
     String forecast,
     String budget,
   );
+
+  /// No description provided for @spendForecastUnder.
+  ///
+  /// In en, this message translates to:
+  /// **'About {amount} under budget'**
+  String spendForecastUnder(String amount);
+
+  /// No description provided for @spendForecastShortInBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'Still within the {amount} budget, but the money in your wallets is not enough'**
+  String spendForecastShortInBudget(String amount);
+
+  /// No description provided for @spendForecastExcluded.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} {amount} does not count toward the budget'**
+  String spendForecastExcluded(String name, String amount);
+
+  /// No description provided for @spendForecastExcludedChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get spendForecastExcludedChange;
+
+  /// No description provided for @spendForecastBudgetLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Budget left'**
+  String get spendForecastBudgetLeft;
+
+  /// No description provided for @spendDueLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · {date}'**
+  String spendDueLine(String name, String date);
+
+  /// No description provided for @spendPerDayFormula.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} × {days} days'**
+  String spendPerDayFormula(String amount, int days);
+
+  /// No description provided for @spendShortTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You can spend per day'**
+  String get spendShortTitle;
+
+  /// No description provided for @spendShortBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Even without spending more, you are {amount} short for what is due.'**
+  String spendShortBody(String amount);
+
+  /// No description provided for @spendShortDues.
+  ///
+  /// In en, this message translates to:
+  /// **'See what is due'**
+  String get spendShortDues;
+
+  /// No description provided for @spendShortIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Add income on the way'**
+  String get spendShortIncome;
 
   /// No description provided for @spendBalanceHeadline.
   ///
@@ -10921,7 +11047,7 @@ abstract class S {
   /// No description provided for @spendBalanceBills.
   ///
   /// In en, this message translates to:
-  /// **'Recurring bills to come'**
+  /// **'Still to pay'**
   String get spendBalanceBills;
 
   /// No description provided for @spendBalanceDaily.
@@ -10939,7 +11065,7 @@ abstract class S {
   /// No description provided for @spendBalanceNote.
   ///
   /// In en, this message translates to:
-  /// **'A prediction. Credit-card payments, installments and loans are not included.'**
+  /// **'Card, instalment and loan payments due this month are included.'**
   String get spendBalanceNote;
 
   /// No description provided for @spendBalanceCard.
@@ -11086,23 +11212,143 @@ abstract class S {
   /// **'No debts'**
   String get homeDebtsNone;
 
-  /// No description provided for @homeMonthLeft.
+  /// No description provided for @homeAssetsBreakdownHint.
   ///
   /// In en, this message translates to:
-  /// **'Left in {month}'**
-  String homeMonthLeft(String month);
+  /// **'See breakdown'**
+  String get homeAssetsBreakdownHint;
 
-  /// No description provided for @homeMonthOver.
+  /// No description provided for @homeAssetsPartsTitle.
   ///
   /// In en, this message translates to:
-  /// **'Over in {month}'**
-  String homeMonthOver(String month);
+  /// **'Assets include'**
+  String get homeAssetsPartsTitle;
+
+  /// No description provided for @homeDebtsPartsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Debts include'**
+  String get homeDebtsPartsTitle;
+
+  /// No description provided for @homePartLent.
+  ///
+  /// In en, this message translates to:
+  /// **'Money lent'**
+  String get homePartLent;
+
+  /// No description provided for @homePartCards.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit cards'**
+  String get homePartCards;
+
+  /// No description provided for @homePartLoans.
+  ///
+  /// In en, this message translates to:
+  /// **'Loans'**
+  String get homePartLoans;
+
+  /// No description provided for @homePartBorrowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Money borrowed'**
+  String get homePartBorrowed;
+
+  /// No description provided for @homePartsTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get homePartsTotal;
+
+  /// No description provided for @homeMonthSpent.
+  ///
+  /// In en, this message translates to:
+  /// **'Spent in {month}'**
+  String homeMonthSpent(String month);
+
+  /// No description provided for @homeMonthLeftLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} left'**
+  String homeMonthLeftLine(String amount);
+
+  /// No description provided for @homeMonthOverLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} over'**
+  String homeMonthOverLine(String amount);
 
   /// No description provided for @homeMonthPerDay.
   ///
   /// In en, this message translates to:
-  /// **'About {amount} a day'**
+  /// **'Spend under {amount}/day'**
   String homeMonthPerDay(String amount);
+
+  /// No description provided for @paceShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough money'**
+  String get paceShort;
+
+  /// No description provided for @paceOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Over budget'**
+  String get paceOver;
+
+  /// No description provided for @paceLikelyOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Likely over'**
+  String get paceLikelyOver;
+
+  /// No description provided for @paceFast.
+  ///
+  /// In en, this message translates to:
+  /// **'A bit fast'**
+  String get paceFast;
+
+  /// No description provided for @paceOnTrack.
+  ///
+  /// In en, this message translates to:
+  /// **'On track'**
+  String get paceOnTrack;
+
+  /// No description provided for @paceForecastShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Month forecast {percent}%'**
+  String paceForecastShare(String percent);
+
+  /// No description provided for @paceForecastOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Forecast {percent}% over'**
+  String paceForecastOver(String percent);
+
+  /// No description provided for @paceForecastOverTop.
+  ///
+  /// In en, this message translates to:
+  /// **'Forecast {percent}% over, mostly {category}'**
+  String paceForecastOverTop(String percent, String category);
+
+  /// No description provided for @paceShortfallLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} short for what is due'**
+  String paceShortfallLine(String amount);
+
+  /// No description provided for @paceForecastUnder.
+  ///
+  /// In en, this message translates to:
+  /// **'Month forecast {amount}, {gap} under budget'**
+  String paceForecastUnder(String amount, String gap);
+
+  /// No description provided for @paceForecastAbove.
+  ///
+  /// In en, this message translates to:
+  /// **'Month forecast {amount}, {gap} over budget'**
+  String paceForecastAbove(String amount, String gap);
 
   /// No description provided for @homeMonthUsed.
   ///
@@ -11115,6 +11361,102 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Set a budget'**
   String get homeMonthSetBudget;
+
+  /// No description provided for @homeMonthSeeCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'See by category'**
+  String get homeMonthSeeCategories;
+
+  /// No description provided for @spendingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{month} spending'**
+  String spendingTitle(String month);
+
+  /// No description provided for @spendingSpent.
+  ///
+  /// In en, this message translates to:
+  /// **'Spent'**
+  String get spendingSpent;
+
+  /// No description provided for @spendingLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Left'**
+  String get spendingLeft;
+
+  /// No description provided for @spendingOverBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Over by'**
+  String get spendingOverBy;
+
+  /// No description provided for @spendingPerDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Per day'**
+  String get spendingPerDay;
+
+  /// No description provided for @spendingDaysLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Days left'**
+  String get spendingDaysLeft;
+
+  /// No description provided for @spendingOfBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% of budget'**
+  String spendingOfBudget(String percent);
+
+  /// No description provided for @spendingOfTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% of spending'**
+  String spendingOfTotal(String percent);
+
+  /// No description provided for @spendingByCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'By category'**
+  String get spendingByCategory;
+
+  /// No description provided for @spendingOpenBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'This month\'s budget'**
+  String get spendingOpenBudget;
+
+  /// No description provided for @spendingNoBudgetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No budget this month'**
+  String get spendingNoBudgetTitle;
+
+  /// No description provided for @spendingNoBudgetBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a budget to keep your spending in check.'**
+  String get spendingNoBudgetBody;
+
+  /// No description provided for @spendingMakeBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a budget'**
+  String get spendingMakeBudget;
+
+  /// No description provided for @spendingEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing spent this month yet'**
+  String get spendingEmpty;
+
+  /// No description provided for @spendingTransactions.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 transaction} other{{count} transactions}}'**
+  String spendingTransactions(int count);
 
   /// No description provided for @homeUpcomingTitle.
   ///

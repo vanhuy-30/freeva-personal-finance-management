@@ -7,12 +7,14 @@ import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/widgets/freeva_toast.dart';
 import '../../../settings/presentation/widgets/choice_sheet.dart';
 import '../../../transactions/presentation/widgets/composer/rate_dialog.dart';
+import '../../domain/overview.dart';
 import '../../domain/overview_glance.dart';
 import '../../domain/overview_summary.dart';
 import '../viewmodels/home_view_model.dart';
 import 'balance_error_card.dart';
 import 'balance_summary_card.dart';
 import 'net_worth_card.dart';
+import 'net_worth_parts_sheet.dart';
 import 'overview_states.dart';
 
 /// Balance card slot: skeleton (B6), error card (B8), the net worth card
@@ -47,7 +49,8 @@ class BalanceSection extends StatelessWidget {
         hidden: model.balancesHidden,
         onToggleHidden: model.toggleBalances,
         onOpenAssets: () => context.push('/wallets'),
-        onOpenDebts: () => context.push('/me/debts'),
+        onShowAssets: () => _showParts(context, summary.main, data, true),
+        onShowDebts: () => _showParts(context, summary.main, data, false),
         changeBps: summary.isConverted || trend?.currency != main
             ? null
             : netWorthChangeBps(trend, data.month.period.from),
@@ -77,6 +80,28 @@ class BalanceSection extends StatelessWidget {
           ? null
           : (currency) => _fixRate(context, currency, summary.main.currency),
       compact: compact,
+    );
+  }
+
+  /// An older server sends no parts: "Có" and "Nợ" then open their screens.
+  void _showParts(
+    BuildContext context,
+    CurrencyBalance main,
+    OverviewData data,
+    bool assets,
+  ) {
+    final parts = main.parts;
+    if (parts == null) {
+      context.push(assets ? '/wallets' : '/me/debts');
+      return;
+    }
+    showNetWorthPartsSheet(
+      context,
+      assets: assets,
+      parts: parts,
+      currency: main.currency,
+      digits: data.digitsOf(main.currency),
+      hidden: model.balancesHidden,
     );
   }
 

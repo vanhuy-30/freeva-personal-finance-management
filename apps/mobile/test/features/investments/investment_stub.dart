@@ -223,6 +223,7 @@ class FakeInvestmentUseCases implements InvestmentUseCases {
     required String name,
     required String? note,
     required String? maturityDate,
+    DepositChanges? deposit,
   }) async {
     updated.add((name: name, note: note, maturity: maturityDate));
     if (failure != null) return left(failure!);

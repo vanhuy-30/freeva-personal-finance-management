@@ -57,14 +57,6 @@ class ImportSourceView extends StatelessWidget {
         c.roleNeutral,
       ),
       (
-        ImportSource.freeva,
-        s.importSourceFreeva,
-        s.importSourceFreevaHint,
-        LucideIcons.filePlus,
-        c.roleNeutralBg,
-        c.roleNeutral,
-      ),
-      (
         ImportSource.other,
         s.importSourceOther,
         s.importSourceOtherHint,

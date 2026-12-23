@@ -41,7 +41,10 @@ export type PreviousCashflow = { from: string; to: string; categories: CategoryA
 /** Wallet balances at the end of the period and of the one before it; index 0 is the end, 1 the previous end. */
 export type PeriodBalanceRow = { index: 0 | 1; currency: string; bucket: 'asset' | 'liability'; total: bigint };
 export type CashflowExtras = { previous: PreviousCashflow; merchants: MerchantAggregate[]; balances?: PeriodBalanceRow[] };
-export type NetWorthAggregate = { currency: string; bucket: 'asset' | 'liability'; total: bigint };
+export const NET_WORTH_PARTS = ['wallets', 'lent', 'investments', 'cards', 'loans', 'borrowed'] as const;
+export type NetWorthPart = (typeof NET_WORTH_PARTS)[number];
+export type NetWorthAggregate = { currency: string; bucket: 'asset' | 'liability'; total: bigint; part?: NetWorthPart };
+export type NetWorthParts = Record<`${NetWorthPart}Minor`, string>;
 
 export const MAX_RANGE_DAYS = 3660;
 const TOP_MERCHANTS_PER_CURRENCY = 10;
@@ -458,6 +461,31 @@ export function buildSeries(window: SeriesWindow, source: TrendSource) {
       })),
     })),
   };
+}
+
+/** What "Có" and "Nợ" are made of, per currency: assets are positive, debts negative. Rows without a part are left out. */
+export function buildNetWorthParts(rows: NetWorthAggregate[]): Map<string, NetWorthParts> {
+  const totals = new Map<string, Record<NetWorthPart, bigint>>();
+  for (const row of rows) {
+    if (!row.part) continue;
+    const item = totals.get(row.currency) ?? { wallets: 0n, lent: 0n, investments: 0n, cards: 0n, loans: 0n, borrowed: 0n };
+    item[row.part] += row.total;
+    totals.set(row.currency, item);
+  }
+  return new Map([...totals].map(([currency, item]) => [currency, partsOf(NET_WORTH_PARTS.map(part => item[part]))]));
+}
+
+function partsOf(values: bigint[]): NetWorthParts {
+  return Object.fromEntries(NET_WORTH_PARTS.map((part, index) => [`${part}Minor`, money(values[index] ?? 0n)])) as NetWorthParts;
+}
+
+/** The same parts in one currency; null when any part does not convert exactly (the totals then stay without a breakdown). */
+export function convertNetWorthParts(parts: Map<string, NetWorthParts>, left: string[], target: string, book: RateBook): NetWorthParts | null {
+  const groups = [...parts]
+    .filter(([currency]) => !left.includes(currency))
+    .map(([currency, item]) => ({ currency, amounts: NET_WORTH_PARTS.map(part => BigInt(item[`${part}Minor`])) }));
+  const { totals, unconverted } = convertGroups(groups, target, NET_WORTH_PARTS.length, book);
+  return unconverted.length > 0 ? null : partsOf(totals);
 }
 
 export function buildNetWorth(rows: NetWorthAggregate[]) {

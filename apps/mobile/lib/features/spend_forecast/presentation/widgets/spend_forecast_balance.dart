@@ -1,13 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:mobile/core/theme/lucide_icons.g.dart';
 
+import '../../../../core/widgets/balances_hidden_scope.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/money/money_text.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/theme/tokens.g.dart';
+import '../../../../core/widgets/freeva_button.dart';
 import '../../../../core/widgets/freeva_card.dart';
+import '../../../../core/widgets/money_display.dart';
+import '../../../budgets/domain/pace.dart';
 import '../../../net_worth/presentation/widgets/net_worth_labels.dart';
 import '../../domain/spending_forecast.dart';
+import 'forecast_chip.dart';
 import 'spend_forecast_labels.dart';
 
 /// Money with a real minus: "−1.200.000".
@@ -22,9 +29,12 @@ class SpendForecastBalance extends StatelessWidget {
     required this.balance,
     required this.period,
     required this.digits,
+    this.pace,
     super.key,
   });
 
+  /// Lists what is still to pay, and says so when money is short.
+  final Pace? pace;
   final BalanceOutlook balance;
   final SpendForecastPeriod? period;
   final int digits;
@@ -34,18 +44,33 @@ class SpendForecastBalance extends StatelessWidget {
     final s = S.of(context);
     final c = context.colors;
     final locale = Localizations.localeOf(context).toString();
-    String money(BigInt v) => balanceMoney(v, digits, locale);
+    // Wallet money and what follows from it; the spending estimate stays.
+    String spending(BigInt v) => balanceMoney(v, digits, locale);
+    String money(BigInt v) => maskMoney(context, spending(v));
     final out = balance.runsOutOn;
     final low = balance.endMinor.isNegative;
     final variable = balance.variableAheadMinor;
+    final p = pace;
+    final shortfall = p?.shortfallMinor;
+    final dues = p?.cashDues.toList() ?? const <PaceDue>[];
     return FreevaCard(
       padding: const EdgeInsets.all(18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            s.spendBalanceHeadline(forecastMonth(s, locale, period)),
-            style: FreevaTypography.bodyS.copyWith(color: c.textSecondary),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  s.spendBalanceHeadline(forecastMonth(s, locale, period)),
+                  style: FreevaTypography.bodyS.copyWith(
+                    color: c.textSecondary,
+                  ),
+                ),
+              ),
+              if (shortfall != null)
+                ForecastChip(label: s.paceShort, tone: ForecastTone.danger),
+            ],
           ),
           const SizedBox(height: 10),
           Text(
@@ -114,8 +139,24 @@ class SpendForecastBalance extends StatelessWidget {
               label: s.spendBalanceBills,
               value: '−${money(balance.billsAheadMinor)}',
             ),
-          if (variable != null)
-            _Line(label: s.spendBalanceDaily, value: '−${money(variable)}'),
+          for (final due in dues)
+            _Due(
+              label: s.spendDueLine(
+                due.name.isEmpty ? s.homeUpcomingRecurring : due.name,
+                DateFormat('dd/MM', locale).format(due.dueOn),
+              ),
+              value: money(due.amountMinor),
+            ),
+          if (variable != null) ...[
+            _Line(label: s.spendBalanceDaily, value: '−${spending(variable)}'),
+            if (p != null)
+              _Due(
+                label: s.spendPerDayFormula(
+                  spending(p.dailyRegularMinor),
+                  p.daysLeft,
+                ),
+              ),
+          ],
           const SizedBox(height: 4),
           Text(
             variable == null ? s.spendBalanceNoDaily : s.spendBalanceNote,
@@ -124,6 +165,59 @@ class SpendForecastBalance extends StatelessWidget {
               color: c.textSecondary,
             ),
           ),
+          if (shortfall != null) ...[
+            const SizedBox(height: 14),
+            Divider(height: 1, color: c.borderDivider),
+            _Line(
+              label: s.spendShortTitle,
+              value: '0 ${MoneyDisplay.symbolFor(p!.currencyCode)}',
+              color: c.statusDanger,
+            ),
+            Text(
+              s.spendShortBody(
+                '${money(shortfall)} ${MoneyDisplay.symbolFor(p.currencyCode)}',
+              ),
+              style: FreevaTypography.bodyS.copyWith(color: c.textPrimary),
+            ),
+            const SizedBox(height: 12),
+            FreevaButton(
+              label: s.spendShortDues,
+              expand: true,
+              onPressed: () => context.push('/me/calendar'),
+            ),
+            const SizedBox(height: FreevaSpace.s2),
+            FreevaButton(
+              label: s.spendShortIncome,
+              variant: FreevaButtonVariant.secondary,
+              expand: true,
+              onPressed: () => context.push('/me/recurring/new?type=income'),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// One indented item under a line: a due, or how a figure was multiplied.
+class _Due extends StatelessWidget {
+  const _Due({required this.label, this.value});
+
+  final String label;
+  final String? value;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = FreevaTypography.bodyS.copyWith(
+      color: context.colors.textSecondary,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+    return Padding(
+      padding: const EdgeInsets.only(left: 12, bottom: 6),
+      child: Row(
+        children: [
+          Expanded(child: Text(label, style: style)),
+          if (value != null) Text(value!, style: style),
         ],
       ),
     );

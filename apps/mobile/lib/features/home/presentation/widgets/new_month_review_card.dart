@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mobile/core/theme/lucide_icons.g.dart';
 
+import '../../../../core/widgets/balances_hidden_scope.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/money/money_text.dart';
 import '../../../../core/theme/theme_context.dart';
@@ -46,7 +47,7 @@ class NewMonthReviewCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _header(s, c, money),
+          _header(context, s, c, money),
           if (!insight.isEmpty) ...[
             const SizedBox(height: 12),
             Divider(height: 1, thickness: 1, color: c.borderDivider),
@@ -70,7 +71,12 @@ class NewMonthReviewCard extends StatelessWidget {
     );
   }
 
-  Widget _header(S s, FreevaColors c, String Function(BigInt) money) {
+  Widget _header(
+    BuildContext context,
+    S s,
+    FreevaColors c,
+    String Function(BigInt) money,
+  ) {
     return Row(
       children: [
         Container(
@@ -99,7 +105,10 @@ class NewMonthReviewCard extends StatelessWidget {
                 ),
               ),
               Text(
-                s.homeReviewLine(money(flow.expense), money(flow.income)),
+                s.homeReviewLine(
+                  money(flow.expense),
+                  maskMoney(context, money(flow.income)),
+                ),
                 style: FreevaTypography.label.copyWith(
                   fontWeight: FontWeight.w400,
                   height: 1.25,

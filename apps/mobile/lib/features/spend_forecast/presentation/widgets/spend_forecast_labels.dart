@@ -1,18 +1,24 @@
 import 'package:intl/intl.dart';
 
 import '../../../../core/l10n/generated/app_localizations.dart';
+import '../../../budgets/domain/pace.dart';
+import '../../../budgets/presentation/widgets/pace_labels.dart';
 import '../../domain/spending_forecast.dart';
 
 /// Tone of a forecast chip or tile; the widget maps it to status tokens.
 enum ForecastTone { success, warning, danger, neutral }
 
-/// Risk chip text and tone; null without a budget (no chip).
-(String, ForecastTone)? riskChip(S s, SpendRisk? risk) => switch (risk) {
-  SpendRisk.low => (s.spendForecastRiskLow, ForecastTone.success),
-  SpendRisk.medium => (s.spendForecastRiskMedium, ForecastTone.warning),
-  SpendRisk.high => (s.spendForecastRiskHigh, ForecastTone.danger),
-  null => null,
-};
+/// The pace chip's text and tone; null without a label (no chip).
+(String, ForecastTone)? paceChip(S s, PaceLabel? label) => label == null
+    ? null
+    : (
+        paceLabelText(s, label),
+        switch (label) {
+          PaceLabel.onTrack => ForecastTone.success,
+          PaceLabel.fast => ForecastTone.warning,
+          _ => ForecastTone.danger,
+        },
+      );
 
 /// Month number or name of the fiscal month ("11", "November").
 String forecastMonth(S s, String locale, SpendForecastPeriod? period) =>
@@ -39,8 +45,13 @@ String forecastCompare(S s, SpendingForecast f, String Function(BigInt) money) {
   SpendingForecast f,
   String Function(BigInt) money,
 ) {
+  final remaining = f.pace?.remainingMinor;
+  // Short of money, a daily amount would be advice to spend what is not there.
+  if (f.pace?.label == PaceLabel.short && remaining != null) {
+    return (s.spendForecastBudgetLeft, money(remaining), ForecastTone.neutral);
+  }
   final allowance = f.dailyAllowanceMinor;
-  if (allowance == null) {
+  if (allowance == null || allowance <= BigInt.zero) {
     return (
       s.spendForecastLastMonth,
       money(f.previousMonthMinor),

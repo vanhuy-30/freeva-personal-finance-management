@@ -44,9 +44,12 @@ import '../../../../core/widgets/skeleton.dart';
 /// recorded (auto, or ask first for a bill); an existing rule keeps both
 /// (the API cannot change them).
 class RecurringEditorPage extends StatefulWidget {
-  const RecurringEditorPage({this.ruleId, super.key});
+  const RecurringEditorPage({this.ruleId, this.initialType, super.key});
 
   final String? ruleId;
+
+  /// Tab a new rule opens on.
+  final String? initialType;
 
   @override
   State<RecurringEditorPage> createState() => _RecurringEditorPageState();
@@ -62,6 +65,9 @@ class _RecurringEditorPageState extends State<RecurringEditorPage> {
   bool remind = true;
   bool varies = false;
   bool active = true;
+
+  /// Null until the switch is touched: it then follows the repeat.
+  bool? counts;
   RecRepeat repeat = (unit: 'month', interval: 1);
   late final AppLimits limits = getIt<AppLimitsSource>().requireLimits;
   late int remindBefore = limits.recurringDefaultRemind;
@@ -112,6 +118,7 @@ class _RecurringEditorPageState extends State<RecurringEditorPage> {
       );
     }
     accountId ??= model.wallets.firstOrNull?.id;
+    if (rule == null && widget.initialType == 'income') _pickType('income');
     setState(() => ready = true);
   }
 
@@ -134,6 +141,9 @@ class _RecurringEditorPageState extends State<RecurringEditorPage> {
     for (final item in categoriesVm.categories)
       if (!item.archived && item.kind.fits(false)) item,
   ];
+
+  bool get _counts =>
+      counts ?? existing?.countsTowardBudget ?? repeat.unit != null;
 
   FinanceCategory? get _category =>
       categoriesVm.categories.where((c) => c.id == categoryId).firstOrNull;
@@ -245,6 +255,7 @@ class _RecurringEditorPageState extends State<RecurringEditorPage> {
           : (old != null && !old.isOneOff ? old.endDate : null),
       nextExecutionDate: next,
       active: active,
+      countsTowardBudget: type != 'expense' || _counts,
     );
   }
 
@@ -542,6 +553,15 @@ class _RecurringEditorPageState extends State<RecurringEditorPage> {
             hint: s.recPauseSub,
             value: !active,
             onChanged: (v) => setState(() => active = !v),
+          ),
+        ],
+        if (type == 'expense') ...[
+          const SizedBox(height: 14),
+          RecSwitchCard(
+            title: s.recCountsBudget,
+            hint: once ? s.recCountsBudgetOnce : s.recCountsBudgetRepeat,
+            value: _counts,
+            onChanged: (v) => setState(() => counts = v),
           ),
         ],
       ],

@@ -2,7 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { FxRateService } from '../fx-rates/fx-rate.service';
 import { REPORT_REPOSITORY, type ReportRepository } from './domain/report.repository';
 import {
-  buildCashflow, buildFlow, buildMonthReview, buildNetWorth, buildSeries, buildTrend, convertCashflow, convertNetWorth, flowBuckets, resolvePeriod, seriesBuckets, trendBuckets,
+  buildCashflow, buildFlow, buildMonthReview, buildNetWorth, buildNetWorthParts, buildSeries, buildTrend, convertCashflow, convertNetWorth, convertNetWorthParts, flowBuckets, resolvePeriod, seriesBuckets, trendBuckets,
 } from './domain/report';
 import { buildHoldings, buildInvestmentValueHistory, buildNetWorthHistory } from './domain/net-worth-history';
 import type { CashflowQueryDto, InvestmentHistoryQueryDto, PeriodQueryDto, MonthReviewQueryDto, SeriesQueryDto, TrendQueryDto } from './report.dto';
@@ -63,8 +63,13 @@ export class ReportService {
   }
 
   async netWorth(userId: string, displayCurrency?: string) {
-    const report = buildNetWorth(await this.repository.netWorth(userId));
+    const rows = await this.repository.netWorth(userId);
+    const parts = buildNetWorthParts(rows);
+    const report = { items: buildNetWorth(rows).items.map(item => ({ ...item, ...(parts.has(item.currency) ? { parts: parts.get(item.currency) } : {}) })) };
     if (!displayCurrency) return report;
-    return { ...report, converted: convertNetWorth(report.items, displayCurrency, await this.rates.book(userId)) };
+    const book = await this.rates.book(userId);
+    const converted = convertNetWorth(report.items, displayCurrency, book);
+    const left = converted.unconverted.map(item => item.currency);
+    return { ...report, converted: { ...converted, ...(parts.size > 0 ? { parts: convertNetWorthParts(parts, left, displayCurrency, book) } : {}) } };
   }
 }

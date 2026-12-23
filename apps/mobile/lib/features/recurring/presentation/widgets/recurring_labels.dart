@@ -1,4 +1,5 @@
 import '../../../../core/l10n/generated/app_localizations.dart';
+import '../../../../core/widgets/balances_hidden_scope.dart';
 import '../../../../core/money/money_text.dart';
 import '../../../categories/domain/finance_category.dart';
 import '../../domain/recurring_calendar.dart';
@@ -86,8 +87,11 @@ String dueLine(
   required int digits,
   required String locale,
   String? currency,
+  bool hidden = false,
 }) {
-  final amount = formatMoneyText(rule.amountMinor.abs(), digits, locale);
+  final amount = hidden
+      ? maskedMoney
+      : formatMoneyText(rule.amountMinor.abs(), digits, locale);
   final shown = currency == null ? amount : '$amount $currency';
   return [
     s.recDueOn(dayMonth(rule.nextExecutionDate)),

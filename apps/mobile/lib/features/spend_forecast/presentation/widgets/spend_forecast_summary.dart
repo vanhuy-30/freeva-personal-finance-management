@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/widgets/balances_hidden_scope.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/money/money_text.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/theme/tokens.g.dart';
 import '../../../../core/widgets/freeva_card.dart';
+import '../../../budgets/domain/pace.dart';
 import '../../domain/spending_forecast.dart';
 import 'forecast_chip.dart';
 import 'spend_forecast_chart.dart';
@@ -17,9 +19,11 @@ class SpendForecastSummary extends StatelessWidget {
     required this.forecast,
     required this.period,
     required this.digits,
+    required this.onChangeRule,
     super.key,
   });
 
+  final ValueChanged<String> onChangeRule;
   final SpendingForecast forecast;
   final SpendForecastPeriod? period;
   final int digits;
@@ -30,8 +34,20 @@ class SpendForecastSummary extends StatelessWidget {
     final c = context.colors;
     final locale = Localizations.localeOf(context).toString();
     String money(BigInt v) => formatMoneyText(v, digits, locale);
-    final chip = riskChip(s, forecast.risk);
+    final pace = forecast.pace;
+    final chip = paceChip(s, pace?.label);
     final over = forecast.overBudgetMinor;
+    final limit = forecast.budgetLimitMinor;
+    final total = forecast.forecastMinor ?? BigInt.zero;
+    // Under or over the budget, or that money, not budget, is the problem.
+    final (String, Color)? verdict =
+        pace?.label == PaceLabel.short && limit != null && total <= limit
+        ? (s.spendForecastShortInBudget(money(limit)), c.statusDanger)
+        : over != null && over > BigInt.zero
+        ? (s.spendForecastOver(money(over)), c.statusDanger)
+        : limit != null && pace != null
+        ? (s.spendForecastUnder(money(limit - total)), c.textSecondary)
+        : null;
     return FreevaCard(
       padding: const EdgeInsets.all(18),
       child: Column(
@@ -55,20 +71,20 @@ class SpendForecastSummary extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           Text(
-            money(forecast.forecastMinor ?? BigInt.zero),
+            money(total),
             maxLines: 1,
             style: FreevaTypography.moneyDisplayCompact.copyWith(
               letterSpacing: -0.8,
               color: c.textPrimary,
             ),
           ),
-          if (over != null && over > BigInt.zero) ...[
+          if (verdict != null) ...[
             const SizedBox(height: 10),
             Text(
-              s.spendForecastOver(money(over)),
+              verdict.$1,
               style: FreevaTypography.bodyS.copyWith(
                 fontWeight: FontWeight.w500,
-                color: c.statusDanger,
+                color: verdict.$2,
               ),
             ),
           ],
@@ -80,6 +96,57 @@ class SpendForecastSummary extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           const _ChartLegend(),
+          for (final item in pace?.excluded ?? const <PaceExcluded>[])
+            _Excluded(
+              onChange: onChangeRule,
+              item: item,
+              // Still to pay: hidden like the other dues.
+              money: item.ruleId == null
+                  ? money(item.amountMinor)
+                  : maskMoney(context, money(item.amountMinor)),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// "Học phí 6.230.000 không tính vào ngân sách", with a way to change it.
+class _Excluded extends StatelessWidget {
+  const _Excluded({
+    required this.item,
+    required this.money,
+    required this.onChange,
+  });
+
+  final ValueChanged<String> onChange;
+
+  final PaceExcluded item;
+  final String money;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = S.of(context);
+    final c = context.colors;
+    final rule = item.ruleId;
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              s.spendForecastExcluded(item.name, money),
+              style: FreevaTypography.label.copyWith(
+                fontWeight: FontWeight.w400,
+                color: c.textSecondary,
+              ),
+            ),
+          ),
+          if (rule != null)
+            TextButton(
+              onPressed: () => onChange(rule),
+              child: Text(s.spendForecastExcludedChange),
+            ),
         ],
       ),
     );

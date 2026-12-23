@@ -59,9 +59,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Minh'), findsOneWidget);
       expect(find.text('minh@gmail.com'), findsOneWidget);
-      expect(find.text('TÀI SẢN'), findsOneWidget);
-      expect(find.text('KẾ HOẠCH'), findsOneWidget);
-      expect(find.text('THIẾT LẬP'), findsOneWidget);
+      expect(find.text('QUẢN LÝ TÀI CHÍNH'), findsOneWidget);
+      expect(find.text('TÀI SẢN'), findsNothing);
+      expect(find.text('KẾ HOẠCH'), findsNothing);
+      expect(find.text('THIẾT LẬP'), findsNothing);
       expect(find.text('DỮ LIỆU VÀ HỖ TRỢ'), findsOneWidget);
       expect(find.text('Tài sản ròng'), findsOneWidget);
       expect(find.text('VND · ngày 1'), findsOneWidget);
@@ -202,7 +203,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Tiếng Anh'));
       await tester.pumpAndSettle();
-      expect(find.text('ASSETS'), findsOneWidget);
+      expect(find.text('MANAGE FINANCES'), findsOneWidget);
     });
 
     testWidgets('appearance sheet applies the theme when a card is tapped', (
@@ -306,7 +307,7 @@ void main() {
       tester,
     ) async {
       tall(tester);
-      await tester.pumpWidget(g.app(const ProfilePage()));
+      await tester.pumpWidget(g.app(const DeleteAccountHost()));
       await tester.pumpAndSettle();
       Future<void> deleteWith(String password) async {
         await tester.ensureVisible(find.text('Xoá tài khoản'));

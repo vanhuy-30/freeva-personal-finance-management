@@ -10,6 +10,7 @@ import { FinancialAccountModule } from '../src/modules/financial-accounts/financ
 import { AuthMailWorker } from '../src/modules/auth/infrastructure/auth-mail.worker';
 import { httpRequestSerializer } from '../src/core/logging/http-request.serializer';
 import { pinoRedactOptions } from '../src/core/logging/pino-redact';
+import { BudgetModule } from '../src/modules/budgets/budget.module';
 import { RecurringModule } from '../src/modules/recurring/recurring.module';
 import { RECURRING_REPOSITORY, type RecurringRepository } from '../src/modules/recurring/domain/recurring.repository';
 import { SyncModule } from '../src/modules/sync/sync.module';
@@ -40,7 +41,7 @@ describe('BE-P2-E01 recurring HTTP + PostgreSQL', () => {
           SMTP_HOST: 'localhost', SMTP_PORT: '1025', MAIL_FROM: 'noreply@example.test',
         })] }),
         LoggerModule.forRoot({ pinoHttp: [{ serializers: { req: httpRequestSerializer }, redact: pinoRedactOptions }, stream] }),
-        PrismaModule, FinancialAccountModule, TransactionModule, SyncModule, RecurringModule,
+        PrismaModule, FinancialAccountModule, TransactionModule, SyncModule, RecurringModule, BudgetModule,
       ],
     }).compile();
     app = module.createNestApplication();
@@ -72,6 +73,7 @@ describe('BE-P2-E01 recurring HTTP + PostgreSQL', () => {
 
   afterAll(async () => {
     if (prisma) {
+      await prisma.budget.deleteMany({ where: { userId: { in: fixtureUsers } } });
       await prisma.recurringOccurrence.deleteMany({ where: { rule: { userId: { in: fixtureUsers } } } });
       await prisma.transactionTag.deleteMany({ where: { transaction: { userId: { in: fixtureUsers } } } });
       await prisma.transaction.deleteMany({ where: { userId: { in: fixtureUsers } } });
@@ -386,6 +388,85 @@ describe('BE-P2-E01 recurring HTTP + PostgreSQL', () => {
         version: auto.body.version, occurredOn: '2026-01-10',
       });
       expect(notRemind.status).toBe(400);
+    });
+  });
+
+  describe('MOB-P6-015 countsTowardBudget', () => {
+    function body(extra: object = {}) {
+      return {
+        clientId: randomUUID(), type: 'expense', mode: 'remind', name: 'Học phí', unit: 'month', interval: 1,
+        amountMinor: '-6000000', currencyCode: 'VND', startDate: '2026-01-10', nextExecutionDate: '2026-01-10', ...extra,
+      };
+    }
+    async function make(extra: object = {}) {
+      const dto = body(extra);
+      const created = await request('POST', '/recurring-transactions', dto, token, { 'Idempotency-Key': dto.clientId });
+      expect(created.status).toBe(201);
+      return created.body;
+    }
+    async function spent() {
+      const current = await request('GET', '/budgets/current?on=2026-01-15');
+      return current.body.budget.spentMinor as string;
+    }
+
+    it('defaults on for repeating, off for one-off; income is always on; PATCH without it keeps it', async () => {
+      const repeating = await make();
+      expect(repeating.countsTowardBudget).toBe(true);
+      const once = await make({ repeat: false });
+      expect(once.countsTowardBudget).toBe(false);
+      const chosen = await make({ repeat: false, countsTowardBudget: true });
+      expect(chosen.countsTowardBudget).toBe(true);
+      const account = await wallet();
+      const income = await make({
+        type: 'income', mode: 'auto', name: undefined, accountId: account.id, categoryId: (await prisma.category.create({ data: { userId: owner, clientId: randomUUID(), name: 'Lương', kind: 'income' } })).id, amountMinor: '1000', repeat: false, countsTowardBudget: false,
+      });
+      expect(income.countsTowardBudget).toBe(true);
+      const patched = await request('PATCH', `/recurring-transactions/${once.id}`, { version: once.version, name: 'Phí' });
+      expect(patched.body.countsTowardBudget).toBe(false);
+      const flipped = await request('PATCH', `/recurring-transactions/${once.id}`, { version: patched.body.version, countsTowardBudget: true });
+      expect(flipped.body.countsTowardBudget).toBe(true);
+    });
+
+    it('stamps the posted or linked expense, and the budget leaves it out even after the rule changes', async () => {
+      const account = await wallet();
+      const cat = await category();
+      await request('PUT', '/budgets/current', { limitMinor: '10000000' });
+      const excluded = await make({ repeat: false, accountId: account.id, categoryId: cat.id });
+      const paid = await request('POST', `/recurring-transactions/${excluded.id}/confirm`, {
+        version: excluded.version, occurredOn: '2026-01-10', paidOn: '2026-01-10',
+      });
+      expect(paid.status).toBe(200);
+      const posted = await prisma.transaction.findFirstOrThrow({ where: { id: paid.body.transactionId } });
+      expect(posted.countsTowardBudget).toBe(false);
+      expect(await spent()).toBe('0');
+
+      const linkedRow = await prisma.transaction.create({
+        data: {
+          userId: owner, clientId: randomUUID(), type: 'expense', amountMinor: -500000n, currencyCode: 'VND',
+          occurredOn: new Date('2026-01-11T00:00:00.000Z'), accountId: account.id, categoryId: cat.id,
+        },
+      });
+      expect(await spent()).toBe('500000');
+      const second = await make({ countsTowardBudget: false, accountId: account.id });
+      await request('POST', `/recurring-transactions/${second.id}/confirm`, {
+        version: second.version, occurredOn: '2026-01-10', transactionId: linkedRow.id,
+      });
+      expect(await spent()).toBe('0');
+
+      const auto = await make({ mode: 'auto', name: undefined, accountId: account.id, categoryId: cat.id, countsTowardBudget: false, amountMinor: '-200000' });
+      await app.get<RecurringRepository>(RECURRING_REPOSITORY).runDue(owner, new Date('2026-01-10T05:00:00.000Z'));
+      const autoRow = await prisma.transaction.findFirstOrThrow({ where: { recurringRuleId: auto.id } });
+      expect(autoRow.countsTowardBudget).toBe(false);
+      await request('PATCH', `/recurring-transactions/${auto.id}`, { version: auto.version + 0, countsTowardBudget: true });
+      expect((await prisma.transaction.findFirstOrThrow({ where: { id: autoRow.id } })).countsTowardBudget).toBe(false);
+
+      await prisma.transaction.create({
+        data: {
+          userId: owner, clientId: randomUUID(), type: 'refund', amountMinor: 100000n, currencyCode: 'VND',
+          occurredOn: new Date('2026-01-12T00:00:00.000Z'), accountId: account.id, refundOfId: autoRow.id,
+        },
+      });
+      expect(await spent()).toBe('0');
     });
   });
 });

@@ -179,9 +179,20 @@ export class PrismaInvestmentRepository implements InvestmentRepository {
     return this.write(userId, async tx => {
       const row = await this.lock(tx, userId, id);
       if (row.version !== patch.version) throw new InvestmentError('INVESTMENT_CONFLICT');
-      if (patch.maturityDate !== undefined) {
-        if (row.kind !== 'savings_deposit') throw new InvestmentError('VALIDATION_ERROR');
-        validateDepositTerms(row.kind, { interestRateBps: row.interestRateBps, startDate: optionalDay(row.startDate), maturityDate: patch.maturityDate });
+      const termsChanged = patch.maturityDate !== undefined || patch.interestRateBps !== undefined || patch.startDate !== undefined;
+      const buyChanged = patch.principalMinor !== undefined || patch.accountId !== undefined || patch.startDate !== undefined;
+      if ((termsChanged || buyChanged) && row.kind !== 'savings_deposit') throw new InvestmentError('VALIDATION_ERROR');
+      if (termsChanged) {
+        validateDepositTerms(row.kind, {
+          interestRateBps: patch.interestRateBps ?? row.interestRateBps,
+          startDate: patch.startDate ?? optionalDay(row.startDate),
+          maturityDate: patch.maturityDate === undefined ? optionalDay(row.maturityDate) : patch.maturityDate,
+        });
+      }
+      if (buyChanged) {
+        const buy = await tx.investmentTrade.findFirst({ where: { investmentId: id, userId, side: 'buy' }, orderBy: { createdAt: 'asc' } });
+        if (!buy) throw new InvestmentError('INVESTMENT_NOT_FOUND');
+        await this.editBuy(tx, userId, row, buy, { amountMinor: patch.principalMinor, accountId: patch.accountId, tradedOn: patch.startDate });
       }
       const updated = await tx.investment.update({
         where: { id },
@@ -189,10 +200,17 @@ export class PrismaInvestmentRepository implements InvestmentRepository {
           ...(patch.name === undefined ? {} : { name: patch.name.trim() }),
           ...(patch.note === undefined ? {} : { note: patch.note }),
           ...(patch.maturityDate === undefined ? {} : { maturityDate: patch.maturityDate ? toDate(patch.maturityDate) : null }),
+          ...(patch.interestRateBps === undefined ? {} : { interestRateBps: patch.interestRateBps }),
+          ...(patch.startDate === undefined ? {} : { startDate: toDate(patch.startDate) }),
           version: { increment: 1 },
         },
         include: withPrice,
       });
+      // The buy changed: replay it so the cost basis follows (the replay bumps the version once more, so read the row after).
+      if (buyChanged) {
+        await this.rebuild(tx, updated);
+        return this.reload(tx, id);
+      }
       return map(updated);
     });
   }
@@ -223,6 +241,26 @@ export class PrismaInvestmentRepository implements InvestmentRepository {
       const trade = await tx.investmentTrade.findFirst({ where: { id: tradeId, investmentId: id, userId } });
       if (!trade) throw new InvestmentError('INVESTMENT_NOT_FOUND');
       if (trade.side !== 'buy') throw new InvestmentError('INVESTMENT_UNSUPPORTED');
+      await this.editBuy(tx, userId, row, trade, patch);
+      if (row.kind === 'savings_deposit' && patch.tradedOn !== undefined) {
+        // The deposit starts the day its buy was made.
+        validateDepositTerms(row.kind, {
+          interestRateBps: row.interestRateBps, startDate: patch.tradedOn, maturityDate: optionalDay(row.maturityDate),
+        });
+        await tx.investment.update({ where: { id }, data: { startDate: toDate(patch.tradedOn) } });
+      }
+      await this.rebuild(tx, row);
+      return this.reload(tx, id);
+    });
+  }
+
+  /** Writes the changed fields of one buy and moves its wallet leg with it. The caller replays the position. */
+  private async editBuy(
+    tx: Prisma.TransactionClient, userId: string,
+    row: { kind: Parameters<typeof isSingleItem>[0]; currencyCode: string },
+    trade: Prisma.InvestmentTradeGetPayload<object>,
+    patch: Pick<InvestmentTradePatch, 'quantityScaled' | 'amountMinor' | 'priceMinor' | 'accountId' | 'tradedOn' | 'note'>,
+  ) {
       const quantityScaled = patch.quantityScaled ?? quantityOf(trade.quantity);
       if (isSingleItem(row.kind) && quantityScaled !== quantityOf(trade.quantity)) throw new InvestmentError('VALIDATION_ERROR');
       const amountMinor = patch.amountMinor !== undefined || patch.priceMinor !== undefined
@@ -234,7 +272,7 @@ export class PrismaInvestmentRepository implements InvestmentRepository {
       const legId = trade.transactionClientId ?? legClientId(trade.clientId);
       await this.moveLeg(tx, userId, legId, trade.accountId, accountId, row.currencyCode.trim(), -amountMinor, tradedOn);
       await tx.investmentTrade.update({
-        where: { id: tradeId },
+        where: { id: trade.id },
         data: {
           quantity: formatQuantity(quantityScaled),
           amountMinor,
@@ -244,9 +282,6 @@ export class PrismaInvestmentRepository implements InvestmentRepository {
           ...(patch.note === undefined ? {} : { note: patch.note }),
         },
       });
-      await this.rebuild(tx, row);
-      return this.reload(tx, id);
-    });
   }
 
   /** Removes one buy and gives its money back to the wallet; the last trade takes the position with it. */

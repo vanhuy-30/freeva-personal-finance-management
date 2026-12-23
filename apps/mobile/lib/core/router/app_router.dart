@@ -9,6 +9,7 @@ import '../../features/consent/presentation/pages/privacy_page.dart';
 import '../../features/consent/presentation/widgets/consent_gate.dart';
 import '../../features/categories/presentation/pages/hidden_categories_page.dart';
 import '../../features/home/presentation/pages/home_page.dart';
+import '../../features/home/presentation/pages/month_spending_page.dart';
 import '../../features/home/presentation/pages/notifications_page.dart';
 import '../../features/insights/presentation/pages/insights_page.dart';
 import '../../features/spend_forecast/presentation/pages/spend_forecast_page.dart';
@@ -452,6 +453,10 @@ GoRouter _createAppRouter(Listenable refresh, AppLogger logger) {
         builder: (context, state) => const AuthGate(child: TagPage()),
       ),
       GoRoute(
+        path: '/spending',
+        builder: (context, state) => const AuthGate(child: MonthSpendingPage()),
+      ),
+      GoRoute(
         path: '/budgets',
         builder: (context, state) =>
             AuthGate(child: BudgetPage(on: state.uri.queryParameters['on'])),
@@ -462,8 +467,11 @@ GoRouter _createAppRouter(Listenable refresh, AppLogger logger) {
         routes: [
           GoRoute(
             path: 'new',
-            builder: (context, state) =>
-                const AuthGate(child: RecurringEditorPage()),
+            builder: (context, state) => AuthGate(
+              child: RecurringEditorPage(
+                initialType: state.uri.queryParameters['type'],
+              ),
+            ),
           ),
           GoRoute(
             path: ':id',

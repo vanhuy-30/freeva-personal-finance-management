@@ -306,8 +306,9 @@ class _Cases implements ReportUseCases {
 
   @override
   Future<Either<AuthFailure, CashflowReport>> loadPrevious(
-    ReportPeriod period,
-  ) async {
+    ReportPeriod period, {
+    String? today,
+  }) async {
     previous.add(period);
     return right(report.report);
   }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/widgets/balances_hidden_scope.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/money/money_text.dart';
 import '../../../../core/theme/theme_context.dart';
@@ -10,19 +11,20 @@ import '../../../../core/widgets/freeva_toast.dart';
 import '../../../../core/widgets/money_display.dart';
 import '../../../../core/widgets/settings_group.dart';
 import '../../../auth/presentation/widgets/auth_message.dart';
-import 'shown_balances.dart';
+import '../../../settings/presentation/widgets/balances_hidden_builder.dart';
 import '../../domain/investment.dart';
 import '../viewmodels/investment_view_model.dart';
 import 'investment_wallet_list.dart';
 
 String _money(
+  BuildContext context,
   InvestmentViewModel model,
   Investment deposit,
   BigInt minor,
   String locale,
 ) {
   final digits = model.digitsOf(deposit.currencyCode);
-  return '${formatMoneyText(minor, digits, locale)} ${MoneyDisplay.symbolFor(deposit.currencyCode)}';
+  return '${maskMoney(context, formatMoneyText(minor, digits, locale))} ${MoneyDisplay.symbolFor(deposit.currencyCode)}';
 }
 
 /// Tells the user which matured deposits were paid back to their wallets.
@@ -49,7 +51,13 @@ Future<void> showMaturedPaidSheet(
               child: Text(
                 s.depositMaturedPaidBody(
                   payout.deposit.name,
-                  _money(model, payout.deposit, payout.amountMinor, locale),
+                  _money(
+                    context,
+                    model,
+                    payout.deposit,
+                    payout.amountMinor,
+                    locale,
+                  ),
                   payout.walletName,
                 ),
                 style: FreevaTypography.bodyM.copyWith(color: c.textPrimary),
@@ -129,7 +137,7 @@ class _ChoiceSheetState extends State<_ChoiceSheet> {
     final model = widget.model;
     final deposit = widget.deposit;
     final payout = model.maturityPayout(deposit);
-    return ShownBalances(
+    return BalancesHiddenBuilder(
       builder: (context, hidden) => Padding(
         padding: EdgeInsets.fromLTRB(
           20,
@@ -144,7 +152,9 @@ class _ChoiceSheetState extends State<_ChoiceSheet> {
             Text(
               s.depositMaturedChoiceBody(
                 deposit.name,
-                hidden ? '••••••' : _money(model, deposit, payout, locale),
+                hidden
+                    ? '••••••'
+                    : _money(context, model, deposit, payout, locale),
               ),
               style: FreevaTypography.bodyM.copyWith(color: c.textSecondary),
             ),

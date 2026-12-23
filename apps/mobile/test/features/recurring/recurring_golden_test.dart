@@ -61,6 +61,7 @@ void main() {
       t,
       const RecurringEditorPage(),
       'add_remind',
+      size: const Size(390, 990),
       then: () async {
         await t.enterText(find.byType(TextField).at(0), 'Tiền điện');
         await t.enterText(find.byType(TextField).at(1), '850000');
@@ -75,6 +76,7 @@ void main() {
       t,
       const RecurringEditorPage(),
       'add_remind_dark',
+      size: const Size(390, 990),
       dark: true,
       then: () async {
         await t.enterText(find.byType(TextField).at(0), 'Tiền điện');
@@ -88,19 +90,45 @@ void main() {
       const RecurringEditorPage(),
       'add_remind_scaled',
       scale: 1.3,
-      size: const Size(390, 1100),
+      size: const Size(390, 1200),
+    );
+  });
+
+  // RecEditOnce
+  testWidgets('add once', skip: !Platform.isMacOS, (t) async {
+    await shot(
+      t,
+      const RecurringEditorPage(),
+      'add_once',
+      size: const Size(390, 920),
+      then: () async {
+        await t.enterText(find.byType(TextField).at(0), 'Học phí');
+        await t.enterText(find.byType(TextField).at(1), '6230000');
+        await t.tap(find.text('Lặp lại'));
+        await t.pump(const Duration(milliseconds: 400));
+        await t.pump(const Duration(milliseconds: 400));
+        await t.tap(find.text('Một lần').last);
+        await t.pump(const Duration(milliseconds: 400));
+        await t.pump(const Duration(milliseconds: 400));
+      },
     );
   });
 
   // RecEditAuto
   testWidgets('edit auto', skip: !Platform.isMacOS, (t) async {
-    await shot(t, const RecurringEditorPage(ruleId: 'rent'), 'edit_auto');
+    await shot(
+      t,
+      const RecurringEditorPage(ruleId: 'rent'),
+      'edit_auto',
+      size: const Size(390, 960),
+    );
   });
   testWidgets('edit auto dark', skip: !Platform.isMacOS, (t) async {
     await shot(
       t,
       const RecurringEditorPage(ruleId: 'rent'),
       'edit_auto_dark',
+      size: const Size(390, 960),
       dark: true,
     );
   });

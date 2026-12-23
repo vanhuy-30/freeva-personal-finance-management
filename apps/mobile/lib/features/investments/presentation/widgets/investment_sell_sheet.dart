@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/widgets/balances_hidden_scope.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/money/money_input_formatter.dart';
 import '../../../../core/money/money_text.dart';
@@ -15,7 +16,7 @@ import '../../../../core/widgets/money_display.dart';
 import '../../../../core/widgets/settings_group.dart';
 import '../../../auth/presentation/widgets/auth_message.dart';
 import '../../../net_worth/presentation/widgets/net_worth_labels.dart';
-import 'shown_balances.dart';
+import '../../../settings/presentation/widgets/balances_hidden_builder.dart';
 import '../../../transactions/presentation/widgets/composer/date_picker_sheet.dart';
 import '../../../wallets/presentation/widgets/editor/form_pair.dart';
 import '../../domain/investment.dart';
@@ -148,7 +149,7 @@ class _SellSheetState extends State<_SellSheet> {
         ? null
         : total - soldCostMinor(inv.costBasisMinor, held, q);
     final unit = inv.unit;
-    return ShownBalances(
+    return BalancesHiddenBuilder(
       builder: (context, hidden) => Padding(
         padding: EdgeInsets.fromLTRB(
           20,
@@ -269,7 +270,10 @@ class _SellSheetState extends State<_SellSheet> {
                 padding: const EdgeInsets.only(bottom: 10),
                 child: Text(
                   s.investmentRealized(
-                    investmentSigned(realized, digits, locale),
+                    maskMoney(
+                      context,
+                      investmentSigned(realized, digits, locale),
+                    ),
                   ),
                   textAlign: TextAlign.center,
                   style: FreevaTypography.bodyS.copyWith(
@@ -284,7 +288,7 @@ class _SellSheetState extends State<_SellSheet> {
                   ? s.investmentSell
                   : s.investmentSellButton(
                       investmentQuantityText(s, q, unit, locale),
-                      '${formatMoneyText(total, digits, locale)} ${MoneyDisplay.symbolFor(inv.currencyCode)}',
+                      '${maskMoney(context, formatMoneyText(total, digits, locale))} ${MoneyDisplay.symbolFor(inv.currencyCode)}',
                     ),
               size: FreevaButtonSize.l,
               expand: true,

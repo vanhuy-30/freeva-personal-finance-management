@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:mobile/core/theme/lucide_icons.g.dart';
 
+import '../../../../core/widgets/balances_hidden_scope.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/theme/tokens.g.dart';
@@ -137,7 +138,13 @@ class CategoryTransactions extends StatelessWidget {
       title: row.title,
       subtitle: detail,
       tone: row.tone,
-      semanticsLabel: spoken(s, row, digitsOf(row.currency), locale),
+      semanticsLabel: spoken(
+        s,
+        row,
+        digitsOf(row.currency),
+        locale,
+        hideIncome: BalancesHiddenScope.of(context),
+      ),
       onTap: () => onOpen(b),
       amount: MoneyDisplay(
         minor: row.minor,

@@ -3,16 +3,19 @@ import 'package:flutter/material.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/router/nav_back.dart';
+import '../../../../core/theme/lucide_icons.g.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/theme/tokens.g.dart';
 import '../../../../core/widgets/error_retry.dart';
 import '../../../../core/widgets/freeva_card.dart';
 import '../../../../core/widgets/freeva_chip.dart';
+import '../../../../core/widgets/freeva_icon_button.dart';
 import '../../../../core/widgets/freeva_top_bar.dart';
 import '../../../../core/widgets/skeleton.dart';
 import '../../../auth/presentation/viewmodels/auth_view_model.dart';
 import '../../../profile/presentation/viewmodels/profile_view_model.dart';
 import '../../../reports/presentation/widgets/report_labels.dart';
+import '../../../settings/presentation/viewmodels/settings_view_model.dart';
 import '../../../settings/presentation/widgets/balances_hidden_builder.dart';
 import '../../../wallets/presentation/viewmodels/wallet_view_model.dart';
 import '../../domain/net_worth_history.dart';
@@ -65,6 +68,13 @@ class _NetWorthPageState extends State<NetWorthPage> {
           appBar: FreevaTopBar(
             title: s.netWorthTitle,
             onLeading: () => context.popOrGo('/me'),
+            action: FreevaIconButton(
+              icon: hidden ? LucideIcons.eyeOff : LucideIcons.eye,
+              iconSize: FreevaSize.iconSm,
+              label: hidden ? s.balanceShow : s.balanceHide,
+              onPressed: () =>
+                  getIt<SettingsViewModel>().setBalancesHidden(!hidden),
+            ),
           ),
           body: RefreshIndicator(
             onRefresh: model.reload,

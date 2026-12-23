@@ -7,9 +7,10 @@ import { SPEND_FORECAST_REPOSITORY } from './domain/spend-forecast.repository';
 import { PrismaSpendForecastRepository } from './infrastructure/prisma-spend-forecast.repository';
 import { GoalForecastController, SpendForecastController } from './spend-forecast.controller';
 import { SpendForecastService } from './spend-forecast.service';
+import { PaceModule } from '../pace/pace.module';
 
 @Module({
-  imports: [AuthModule, AppConfigCoreModule, BudgetModule, CategorySuggestionModule],
+  imports: [AuthModule, AppConfigCoreModule, BudgetModule, CategorySuggestionModule, PaceModule],
   controllers: [SpendForecastController, GoalForecastController],
   providers: [SpendForecastService, { provide: SPEND_FORECAST_REPOSITORY, useClass: PrismaSpendForecastRepository }],
 })

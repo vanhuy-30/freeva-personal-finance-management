@@ -5,9 +5,10 @@ import { BudgetController } from './budget.controller';
 import { BudgetService } from './budget.service';
 import { BUDGET_REPOSITORY } from './domain/budget.repository';
 import { PrismaBudgetRepository } from './infrastructure/prisma-budget.repository';
+import { PaceModule } from '../pace/pace.module';
 
 @Module({
-  imports: [AuthModule, AppConfigCoreModule],
+  imports: [AuthModule, AppConfigCoreModule, PaceModule],
   controllers: [BudgetController],
   providers: [
     BudgetService,

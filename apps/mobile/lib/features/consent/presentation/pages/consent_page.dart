@@ -201,14 +201,21 @@ class _ConsentPageState extends State<ConsentPage> {
                         onPressed: _agree,
                       ),
                       const SizedBox(height: 4),
-                      QuietTextAction(
-                        label: s.consentDecline,
-                        onTap: _model.busy ? null : _decline,
+                      // Full width so the label centres under the button.
+                      SizedBox(
+                        width: double.infinity,
+                        child: QuietTextAction(
+                          label: s.consentDecline,
+                          onTap: _model.busy ? null : _decline,
+                        ),
                       ),
                       if (widget.onBack != null)
-                        QuietTextAction(
-                          label: s.commonCancel,
-                          onTap: widget.onBack,
+                        SizedBox(
+                          width: double.infinity,
+                          child: QuietTextAction(
+                            label: s.commonCancel,
+                            onTap: widget.onBack,
+                          ),
                         ),
                     ],
                   ),

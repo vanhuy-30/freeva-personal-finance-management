@@ -16,8 +16,12 @@ abstract class ReportUseCases {
     ReportPeriodQuery query,
   );
 
-  /// Totals of the period before [period]; the screen works without them.
-  Future<Either<AuthFailure, CashflowReport>> loadPrevious(ReportPeriod period);
+  /// Totals of the period before [period], cut to the days of it that have
+  /// passed by [today]; the screen works without them.
+  Future<Either<AuthFailure, CashflowReport>> loadPrevious(
+    ReportPeriod period, {
+    String? today,
+  });
 
   /// Points of the cash flow chart for [period]; the screen works without them.
   Future<Either<AuthFailure, FlowReport>> loadFlow(ReportPeriod period);
@@ -66,11 +70,19 @@ class DefaultReportUseCases implements ReportUseCases {
 
   @override
   Future<Either<AuthFailure, CashflowReport>> loadPrevious(
-    ReportPeriod period,
-  ) async {
+    ReportPeriod period, {
+    String? today,
+  }) async {
     final query = previousPeriod(period);
     if (query == null) return left(const AuthFailure(AuthError.invalidInput));
-    return _reports.cashflow(query);
+    // The server owns the bounds of the period before; ask for it first.
+    final whole = await _reports.cashflow(query);
+    return _and(whole, (report) async {
+      final same = today == null
+          ? null
+          : comparableRange(report.period, period, today);
+      return same == null ? right(report) : _reports.cashflow(same);
+    });
   }
 
   @override

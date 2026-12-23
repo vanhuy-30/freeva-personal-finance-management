@@ -23,7 +23,8 @@ class NetWorthCard extends StatelessWidget {
     required this.hidden,
     required this.onToggleHidden,
     required this.onOpenAssets,
-    required this.onOpenDebts,
+    required this.onShowAssets,
+    required this.onShowDebts,
     this.changeBps,
     this.investedMinor,
     this.onPickCurrency,
@@ -35,8 +36,13 @@ class NetWorthCard extends StatelessWidget {
   final int Function(String currency) digitsOf;
   final bool hidden;
   final VoidCallback onToggleHidden;
+
+  /// The other-currency pills open the wallets.
   final VoidCallback onOpenAssets;
-  final VoidCallback onOpenDebts;
+
+  /// "Có" and "Nợ" show what they are made of.
+  final VoidCallback onShowAssets;
+  final VoidCallback onShowDebts;
 
   /// Change since the month started; null hides the tag.
   final int? changeBps;
@@ -143,8 +149,8 @@ class NetWorthCard extends StatelessWidget {
             digits: digits,
             hidden: hidden,
             investedMinor: investedMinor,
-            onOpenAssets: onOpenAssets,
-            onOpenDebts: onOpenDebts,
+            onShowAssets: onShowAssets,
+            onShowDebts: onShowDebts,
           ),
         ],
       ),

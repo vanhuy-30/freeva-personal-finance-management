@@ -1,3 +1,7 @@
+import 'pace.dart';
+
+export 'pace.dart';
+
 /// Monthly spend limit and progress for one fiscal month (BE-P2-E02).
 enum BudgetStatus { healthy, warning, critical, over }
 
@@ -78,10 +82,13 @@ class BudgetSummary {
 }
 
 class BudgetCurrent {
-  const BudgetCurrent({required this.budget, required this.period});
+  const BudgetCurrent({required this.budget, required this.period, this.pace});
 
   final BudgetSummary? budget;
   final BudgetPeriod period;
+
+  /// Only for the month in progress.
+  final Pace? pace;
 }
 
 class BudgetCategoryDraft {

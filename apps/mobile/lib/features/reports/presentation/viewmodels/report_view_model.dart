@@ -249,7 +249,7 @@ class DefaultReportViewModel extends ReportViewModel {
     notifyListeners();
     final before = period.kind == ReportPeriodKind.range
         ? null
-        : _cases.loadPrevious(period);
+        : _cases.loadPrevious(period, today: today);
     final series = _cases.loadTrend(trendKind, on: period.to);
     final points = _cases.loadFlow(period);
     final changes = _cases.loadHoldings(period);

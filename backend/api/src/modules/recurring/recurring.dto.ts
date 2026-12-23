@@ -7,6 +7,8 @@ import { RECURRING_UNITS } from './domain/calendar';
 import { AMOUNT_KINDS, RECURRING_MODES } from './domain/recurring';
 
 const optional = (_: unknown, value: unknown) => value !== undefined;
+/** For updates, where null clears the field. */
+const set = (_: unknown, value: unknown) => value !== undefined && value !== null;
 const lower = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.toLowerCase() : value);
 const upper = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.toUpperCase() : value);
 const day = Matches(/^\d{4}-\d{2}-\d{2}$/);
@@ -28,6 +30,7 @@ export class CreateRecurringDto {
   @ValidateIf(optional) @Type(() => Number) @IsInt() @Min(0) @Max(30) remindDaysBefore?: number;
   /** false = one-off (bill): ends on startDate. */
   @ValidateIf(optional) @IsBoolean() repeat?: boolean;
+  @ValidateIf(optional) @IsBoolean() countsTowardBudget?: boolean;
   @ValidateIf(optional) @Transform(({ value }) => value === null ? null : typeof value === 'string' ? value.toLowerCase() : value)
   @IsUUID() categoryId?: string | null;
   @ValidateIf(optional) @Transform(({ value }) => value === null ? null : typeof value === 'string' ? value.toLowerCase() : value)
@@ -48,23 +51,24 @@ export class UpdateRecurringDto {
   @ValidateIf(optional) @Type(() => Number) @IsInt() @Min(1) @Max(366) interval?: number;
   @ValidateIf(optional) @IsString() @Length(1, 20) @minor amountMinor?: string;
   @ValidateIf(optional) @Transform(upper) @IsString() @Length(3, 3) currencyCode?: string;
-  @ValidateIf(optional) @Transform(({ value }) => value === null ? null : typeof value === 'string' ? value.toLowerCase() : value)
+  @ValidateIf(set) @Transform(({ value }) => value === null ? null : typeof value === 'string' ? value.toLowerCase() : value)
   @IsUUID() accountId?: string | null;
   @ValidateIf(optional) @IsString() @Length(1, 80) name?: string | null;
   @ValidateIf(optional) @IsIn([...AMOUNT_KINDS]) amountKind?: typeof AMOUNT_KINDS[number];
   @ValidateIf(optional) @Type(() => Number) @IsInt() @Min(0) @Max(30) remindDaysBefore?: number;
-  @ValidateIf(optional) @Transform(({ value }) => value === null ? null : typeof value === 'string' ? value.toLowerCase() : value)
+  @ValidateIf(set) @Transform(({ value }) => value === null ? null : typeof value === 'string' ? value.toLowerCase() : value)
   @IsUUID() categoryId?: string | null;
-  @ValidateIf(optional) @Transform(({ value }) => value === null ? null : typeof value === 'string' ? value.toLowerCase() : value)
+  @ValidateIf(set) @Transform(({ value }) => value === null ? null : typeof value === 'string' ? value.toLowerCase() : value)
   @IsUUID() counterAccountId?: string | null;
-  @ValidateIf(optional) @IsString() @Length(1, 20) @minor counterAmountMinor?: string | null;
-  @ValidateIf(optional) @Transform(({ value }) => value === null ? null : typeof value === 'string' ? value.toUpperCase() : value)
+  @ValidateIf(set) @IsString() @Length(1, 20) @minor counterAmountMinor?: string | null;
+  @ValidateIf(set) @Transform(({ value }) => value === null ? null : typeof value === 'string' ? value.toUpperCase() : value)
   @IsString() @Length(3, 3) counterCurrencyCode?: string | null;
-  @ValidateIf(optional) @IsString() @rate fxRate?: string | null;
+  @ValidateIf(set) @IsString() @rate fxRate?: string | null;
   @ValidateIf(optional) @IsString() @day startDate?: string;
-  @ValidateIf(optional) @IsString() @day endDate?: string | null;
+  @ValidateIf(set) @IsString() @day endDate?: string | null;
   @ValidateIf(optional) @IsString() @day nextExecutionDate?: string;
   @ValidateIf(optional) @IsBoolean() active?: boolean;
+  @ValidateIf(optional) @IsBoolean() countsTowardBudget?: boolean;
 }
 
 export class RecurringQueryDto {

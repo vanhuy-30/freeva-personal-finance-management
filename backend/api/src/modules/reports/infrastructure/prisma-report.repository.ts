@@ -373,16 +373,16 @@ export class PrismaReportRepository implements ReportRepository {
     const investments = await this.investmentRows(tx, userId);
     const accountRows: NetWorthAggregate[] = rows.map(row => {
       if (row.bucket !== 'asset' && row.bucket !== 'liability') throw new Error('Invalid net worth bucket');
-      return { currency: row.currency.trim(), bucket: row.bucket, total: integer(row.total) };
+      return { currency: row.currency.trim(), bucket: row.bucket, total: integer(row.total), part: row.bucket === 'asset' ? 'wallets' as const : 'cards' as const };
     });
     const debtRows: NetWorthAggregate[] = debts.map(row => {
       if (row.direction !== 'lent' && row.direction !== 'borrowed') throw new Error('Invalid debt direction');
       const total = integer(row.total);
       return row.direction === 'lent'
-        ? { currency: row.currency.trim(), bucket: 'asset' as const, total }
-        : { currency: row.currency.trim(), bucket: 'liability' as const, total: -total };
+        ? { currency: row.currency.trim(), bucket: 'asset' as const, total, part: 'lent' as const }
+        : { currency: row.currency.trim(), bucket: 'liability' as const, total: -total, part: 'borrowed' as const };
     });
-    const loanRows: NetWorthAggregate[] = loans.map(row => ({ currency: row.currency.trim(), bucket: 'liability' as const, total: -integer(row.total) }));
+    const loanRows: NetWorthAggregate[] = loans.map(row => ({ currency: row.currency.trim(), bucket: 'liability' as const, total: -integer(row.total), part: 'loans' as const }));
     return [...accountRows, ...debtRows, ...loanRows, ...investments];
   }
 
@@ -407,7 +407,7 @@ export class PrismaReportRepository implements ReportRepository {
       };
       totals.set(record.currencyCode, (totals.get(record.currencyCode) ?? 0n) + valuate(record, today).currentValueMinor);
     }
-    return [...totals.entries()].map(([currency, total]) => ({ currency, bucket: 'asset' as const, total }));
+    return [...totals.entries()].map(([currency, total]) => ({ currency, bucket: 'asset' as const, total, part: 'investments' as const }));
   }
 }
 

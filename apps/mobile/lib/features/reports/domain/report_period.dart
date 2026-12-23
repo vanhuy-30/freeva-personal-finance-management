@@ -91,6 +91,25 @@ ReportPeriodQuery? previousPeriod(ReportPeriod period) {
   return ReportPeriodQuery.range(from, to);
 }
 
+/// While [current] still runs, the same number of days at the start of
+/// [previous], so a part month is not held against a whole one. Null once
+/// [current] has ended: the whole of [previous] is compared then.
+ReportPeriodQuery? comparableRange(
+  ReportPeriod previous,
+  ReportPeriod current,
+  String today,
+) {
+  final elapsed = daysApart(current.from, today);
+  final untilEnd = daysApart(today, current.to);
+  if (elapsed == null || untilEnd == null || elapsed < 0 || untilEnd < 0) {
+    return null;
+  }
+  final sameDay = shiftCalendarDate(previous.from, elapsed);
+  if (sameDay == null) return null;
+  final to = sameDay.compareTo(previous.to) > 0 ? previous.to : sameDay;
+  return ReportPeriodQuery.range(previous.from, to);
+}
+
 /// Today (device calendar date) falls inside, or before the end of, [period].
 /// The "next" button is locked there, since later periods hold nothing.
 bool reachesToday(ReportPeriod period, String today) {

@@ -66,23 +66,14 @@ class _OverviewTilesState extends State<OverviewTiles> {
       for (final card in creditCards(data.wallets, today))
         if (card.wallet.draft.currency == main) card,
     ];
-    final calendar = data.calendar;
-    final loans = data.loans;
-    final upcoming = calendar == null || loans == null
-        ? null
-        : upcomingSummary(
-            today: today,
-            until: to,
-            currency: main,
-            calendar: calendar,
-            loans: loans,
-            cards: cards,
-          );
+    // The pace speaks in the profile currency only.
+    final pace = data.pace?.currencyCode == main ? data.pace : null;
+    final upcoming = pace != null && pace.cashDues.isNotEmpty ? pace : null;
     final invest = investmentGlance(data.investments, data.netWorthTrend, main);
     final budget = data.budget;
     final small = <Widget>[
       if (upcoming != null)
-        UpcomingTile(summary: upcoming, today: today, digits: digits),
+        UpcomingTile(pace: upcoming, today: today, digits: digits),
       if (cards.isNotEmpty) CardTile(cards: cards),
       if (goals.isNotEmpty) GoalsTile(goals: goals),
       if (invest != null)
@@ -107,11 +98,13 @@ class _OverviewTilesState extends State<OverviewTiles> {
             Localizations.localeOf(context).toString(),
           ).format(from),
           spentMinor: monthFlow(data.month, main).expense,
+          currency: main,
           digits: digits,
           today: today,
           periodFrom: from,
           periodTo: to,
           budget: budget != null && budget.currencyCode == main ? budget : null,
+          pace: pace,
         ),
         for (var i = 0; i < small.length; i += 2) ...[
           gap,

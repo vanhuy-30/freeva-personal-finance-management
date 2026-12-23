@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mobile/core/theme/lucide_icons.g.dart';
 
+import '../../../../core/widgets/balances_hidden_scope.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/money/money_text.dart';
@@ -131,7 +132,10 @@ class _Body extends StatelessWidget {
     final s = S.of(context);
     final locale = Localizations.localeOf(context).toString();
     final totalDigits = model.digitsOf(model.totalCurrency);
-    final total = formatMoneyText(model.dueTotal, totalDigits, locale);
+    final total = maskMoney(
+      context,
+      formatMoneyText(model.dueTotal, totalDigits, locale),
+    );
     return ListView(
       padding: EdgeInsets.fromLTRB(margin, FreevaSpace.s2, margin, 28),
       children: [
@@ -189,6 +193,7 @@ class _Body extends StatelessWidget {
         currency: rule.currencyCode == model.totalCurrency
             ? null
             : rule.currencyCode,
+        hidden: BalancesHiddenScope.of(context),
       ),
       amount: '',
       tag: tag,
@@ -214,10 +219,13 @@ class _Body extends StatelessWidget {
       'expense' => '−',
       _ => '',
     };
-    final shown = formatMoneyText(
-      rule.amountMinor.abs(),
-      model.digitsOf(rule.currencyCode),
-      locale,
+    final shown = maskMoney(
+      context,
+      formatMoneyText(
+        rule.amountMinor.abs(),
+        model.digitsOf(rule.currencyCode),
+        locale,
+      ),
     );
     return RecurringRow(
       rule: rule,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mobile/core/theme/lucide_icons.g.dart';
 
+import '../../../../core/widgets/balances_hidden_scope.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/money/money_text.dart';
 import '../../../../core/theme/theme_context.dart';
@@ -123,17 +124,23 @@ class _Summary extends StatelessWidget {
                 Expanded(
                   child: GoalMiniTile(
                     label: s.loansPaidPrincipal,
-                    value: formatMoneyText(paid, digits, locale),
+                    value: maskMoney(
+                      context,
+                      formatMoneyText(paid, digits, locale),
+                    ),
                   ),
                 ),
                 const SizedBox(width: FreevaSpace.s2),
                 Expanded(
                   child: GoalMiniTile(
                     label: s.loansDueThisMonth,
-                    value: formatMoneyText(
-                      total?.dueThisMonthMinor ?? BigInt.zero,
-                      digits,
-                      locale,
+                    value: maskMoney(
+                      context,
+                      formatMoneyText(
+                        total?.dueThisMonthMinor ?? BigInt.zero,
+                        digits,
+                        locale,
+                      ),
                     ),
                   ),
                 ),
@@ -223,10 +230,13 @@ class LoanCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
                         Text(
-                          formatMoneyText(
-                            loan.outstandingMinor,
-                            digits,
-                            locale,
+                          maskMoney(
+                            context,
+                            formatMoneyText(
+                              loan.outstandingMinor,
+                              digits,
+                              locale,
+                            ),
                           ),
                           maxLines: 1,
                           style: FreevaTypography.body.copyWith(

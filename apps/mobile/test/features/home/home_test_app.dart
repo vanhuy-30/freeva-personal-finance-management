@@ -1,3 +1,4 @@
+import 'package:mobile/features/budgets/domain/budget.dart';
 import 'package:flutter/material.dart';
 
 import '../../support/server_config_fixture.dart';
@@ -5,6 +6,7 @@ import '../../support/server_config_fixture.dart';
 import 'package:mobile/core/di/injection.dart';
 import 'package:mobile/core/l10n/generated/app_localizations.dart';
 import 'package:mobile/core/theme/app_theme.dart';
+import 'package:mobile/core/widgets/balances_hidden_scope.dart';
 import 'package:mobile/features/auth/data/auth_repository_impl.dart';
 import 'package:mobile/features/auth/domain/auth_repository.dart';
 import 'package:mobile/features/auth/domain/auth_use_cases.dart';
@@ -70,7 +72,10 @@ Future<Widget> homeApp(
     home: MediaQuery.withClampedTextScaling(
       minScaleFactor: scale,
       maxScaleFactor: scale,
-      child: const HomePage(),
+      child: BalancesHiddenScope(
+        hidden: model.balancesHidden,
+        child: const HomePage(),
+      ),
     ),
   );
 }
@@ -110,6 +115,12 @@ StubHomeViewModel homeState(String name) => switch (name) {
       ],
       flow: month(extra: [usdSpend()]),
       budget: budgetOf(15000000, 9320000),
+      pace: paceOf(
+        spent: 9320000,
+        forecast: 14400000,
+        perDay: 284000,
+        dues: const [],
+      ),
     ),
   ),
   'debt' => StubHomeViewModel(
@@ -124,6 +135,14 @@ StubHomeViewModel homeState(String name) => switch (name) {
         ),
       ],
       budget: budgetOf(15000000, 9320000),
+      pace: paceOf(
+        spent: 9320000,
+        label: PaceLabel.fast,
+        forecast: 15600000,
+        perDay: 210000,
+        top: 'Ăn uống',
+        dues: const [],
+      ),
       wallets: [
         wallet('vcb', 'Vietcombank'),
         wallet('cash', 'Tiền mặt', type: WalletType.cash),
@@ -174,7 +193,15 @@ StubHomeViewModel homeState(String name) => switch (name) {
   'loading' => StubHomeViewModel(status: HomeStatus.loading),
   'offline' => StubHomeViewModel(
     status: HomeStatus.offline,
-    data: overview(budget: budgetOf(15000000, 9320000)),
+    data: overview(
+      budget: budgetOf(15000000, 9320000),
+      pace: paceOf(
+        spent: 9320000,
+        forecast: 14400000,
+        perDay: 284000,
+        dues: const [],
+      ),
+    ),
     pending: [highlands()],
   ),
   'error' => StubHomeViewModel(status: HomeStatus.error),

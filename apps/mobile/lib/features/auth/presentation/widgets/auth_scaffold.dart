@@ -206,32 +206,31 @@ class AuthSwitchLink extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
+    // Wrap, not a Row of two Flexibles: those split the width and broke the
+    // English prompt onto two lines even when both fit on one.
+    return Wrap(
+      alignment: WrapAlignment.center,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: FreevaSpace.s1,
       children: [
-        Flexible(
-          child: Text(
-            prompt,
-            textAlign: TextAlign.end,
-            style: FreevaTypography.body.copyWith(color: c.textSecondary),
-          ),
+        Text(
+          prompt,
+          textAlign: TextAlign.center,
+          style: FreevaTypography.body.copyWith(color: c.textSecondary),
         ),
-        const SizedBox(width: FreevaSpace.s1),
-        Flexible(
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(FreevaRadius.sm),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: FreevaSize.touch),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                widthFactor: 1,
-                child: Text(
-                  action,
-                  style: FreevaTypography.titleM.copyWith(
-                    fontSize: 15,
-                    color: actionColor ?? c.textPrimary,
-                  ),
+        InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(FreevaRadius.sm),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: FreevaSize.touch),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              widthFactor: 1,
+              child: Text(
+                action,
+                style: FreevaTypography.titleM.copyWith(
+                  fontSize: 15,
+                  color: actionColor ?? c.textPrimary,
                 ),
               ),
             ),

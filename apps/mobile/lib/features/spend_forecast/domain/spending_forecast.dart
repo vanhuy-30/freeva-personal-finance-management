@@ -1,5 +1,4 @@
-/// How the month's projected spending sits against the whole-month budget.
-enum SpendRisk { low, medium, high }
+import '../../budgets/domain/pace.dart';
 
 /// Whether there were enough days to project the month.
 enum SpendForecastStatus { ok, insufficient }
@@ -96,13 +95,13 @@ class SpendingForecast {
     required this.forecastMinor,
     required this.dailyAverageMinor,
     required this.budgetLimitMinor,
-    required this.risk,
     required this.overBudgetMinor,
     required this.dailyAllowanceMinor,
     required this.previousMonthMinor,
     required this.cumulative,
     required this.topCategories,
     this.balance,
+    this.pace,
   });
 
   final SpendForecastStatus status;
@@ -116,9 +115,6 @@ class SpendingForecast {
 
   /// Whole-month budget in the profile currency; null without one.
   final BigInt? budgetLimitMinor;
-
-  /// Null without a budget.
-  final SpendRisk? risk;
 
   /// Forecast minus budget, only when above it.
   final BigInt? overBudgetMinor;
@@ -136,6 +132,9 @@ class SpendingForecast {
 
   /// Null without a wallet in the profile currency.
   final BalanceOutlook? balance;
+
+  /// The shared verdict on the month; the money figures above come from it.
+  final Pace? pace;
 
   bool get ready => status == SpendForecastStatus.ok && forecastMinor != null;
 }

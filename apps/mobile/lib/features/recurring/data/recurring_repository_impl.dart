@@ -37,6 +37,7 @@ class RecurringRepositoryImpl implements RecurringRepository {
     amountKind: json['amountKind'] as String,
     remindDaysBefore: json['remindDaysBefore'] as int,
     overdue: json['overdue'] as bool,
+    countsTowardBudget: json['countsTowardBudget'] as bool? ?? true,
   );
 
   Future<Either<AuthFailure, T>> _request<T>(
@@ -111,6 +112,7 @@ class RecurringRepositoryImpl implements RecurringRepository {
     'amountKind': draft.amountKind,
     'remindDaysBefore': draft.remindDaysBefore,
     'repeat': draft.repeat,
+    'countsTowardBudget': draft.countsTowardBudget,
   };
 
   @override
@@ -147,6 +149,7 @@ class RecurringRepositoryImpl implements RecurringRepository {
     String? name,
     String? amountKind,
     int? remindDaysBefore,
+    bool? countsTowardBudget,
   }) {
     final body = <String, dynamic>{'version': rule.version};
     if (unit != null) body['unit'] = unit;
@@ -191,6 +194,9 @@ class RecurringRepositoryImpl implements RecurringRepository {
     if (amountKind != null) body['amountKind'] = amountKind;
     if (remindDaysBefore != null) {
       body['remindDaysBefore'] = remindDaysBefore;
+    }
+    if (countsTowardBudget != null) {
+      body['countsTowardBudget'] = countsTowardBudget;
     }
     return _request(
       'PATCH',

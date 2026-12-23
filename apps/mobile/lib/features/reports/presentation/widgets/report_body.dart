@@ -76,6 +76,9 @@ class ReportBody extends StatelessWidget {
     final period = data.report.period;
     final code = model.currency;
     final summary = model.summary;
+    final running =
+        period.from.compareTo(model.today) <= 0 &&
+        period.to.compareTo(model.today) >= 0;
     if (code == null || summary == null) {
       return [ReportEmpty(model: model, period: period)];
     }
@@ -89,11 +92,34 @@ class ReportBody extends StatelessWidget {
         ReportCurrencyChips(model: model),
         gap,
       ],
+      if (comparisonLine(
+            s,
+            Localizations.localeOf(context).toString(),
+            period,
+            model.previous?.period,
+            today: model.today,
+            // Both are null only when the period before recorded nothing.
+            hasData:
+                summary.incomeChangeBps != null ||
+                summary.expenseChangeBps != null,
+          )
+          case final line?) ...[
+        Text(
+          line,
+          textAlign: TextAlign.center,
+          style: FreevaTypography.label.copyWith(
+            fontWeight: FontWeight.w400,
+            color: context.colors.textSecondary,
+          ),
+        ),
+        const SizedBox(height: FreevaSpace.s2),
+      ],
       ReportTotalCard(
         summary: summary,
         currency: code,
         digits: digits,
-        compare: compareLabel(s, period.kind),
+        compare: compareLabel(s, period.kind, running: running),
+        balanceCompare: balanceCompareLabel(s, period.kind),
       ),
       if (period.kind == ReportPeriodKind.month) ...[
         // Nothing (and no space) while the findings are not there or not this month.
@@ -124,7 +150,12 @@ class ReportBody extends StatelessWidget {
         today: model.today,
       ),
       gap,
-      ReportBreakdownCard(report: data.report, currency: code, digits: digits),
+      ReportBreakdownCard(
+        report: data.report,
+        previous: model.previous,
+        currency: code,
+        digits: digits,
+      ),
       if (debt != null) ...[
         gap,
         ReportDebtCard(

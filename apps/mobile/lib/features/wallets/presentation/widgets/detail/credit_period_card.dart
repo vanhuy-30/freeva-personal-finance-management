@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../../core/widgets/balances_hidden_scope.dart';
 import '../../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../../core/money/money_text.dart';
 import '../../../../../core/theme/theme_context.dart';
@@ -30,7 +31,8 @@ class CreditPeriodCard extends StatelessWidget {
     final s = S.of(context);
     final c = context.colors;
     final locale = Localizations.localeOf(context).toString();
-    String money(BigInt v) => formatMoneyText(v, minorDigits, locale);
+    String money(BigInt v) =>
+        maskMoney(context, formatMoneyText(v, minorDigits, locale));
     final days = DateTime.utc(
       due.dueOn.year,
       due.dueOn.month,

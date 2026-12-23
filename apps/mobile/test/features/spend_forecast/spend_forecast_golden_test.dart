@@ -9,6 +9,9 @@ import 'package:mobile/features/spend_forecast/presentation/pages/spend_forecast
 import 'package:mobile/features/spend_forecast/presentation/viewmodels/spend_forecast_view_model.dart';
 
 import '../../core/widgets/widget_test_app.dart' show loadTestFonts;
+
+import 'package:mobile/features/budgets/domain/pace.dart';
+
 import 'spend_forecast_fakes.dart';
 
 // Board S.3 SpendForecast. macOS only.
@@ -31,7 +34,37 @@ void main() {
       addTearDown(t.view.reset);
       getIt.registerSingleton<SpendForecastViewModel>(
         StubSpendForecastViewModel(
-          forecast: boardForecast(balance: boardBalance(runsOut: runsOut)),
+          forecast: boardForecast(
+            balance: boardBalance(runsOut: runsOut),
+            pace: boardPace(
+              label: runsOut ? PaceLabel.short : PaceLabel.likelyOver,
+              shortfall: runsOut ? 1200000 : null,
+              dues: [
+                PaceDue(
+                  dueOn: DateTime(2026, 11, 25),
+                  amountMinor: b(500000),
+                  kind: PaceDueKind.card,
+                  name: 'Thẻ chính',
+                ),
+                PaceDue(
+                  dueOn: DateTime(2026, 11, 25),
+                  amountMinor: b(2700000),
+                  kind: PaceDueKind.loan,
+                  name: 'Khoản vay',
+                ),
+              ],
+              excluded: runsOut
+                  ? const []
+                  : [
+                      PaceExcluded(
+                        name: 'Học phí',
+                        amountMinor: b(6230000),
+                        date: DateTime(2026, 11, 15),
+                        ruleId: 'tuition',
+                      ),
+                    ],
+            ),
+          ),
         ),
       );
       await t.pumpWidget(

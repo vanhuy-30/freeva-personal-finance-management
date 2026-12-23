@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:mobile/core/theme/lucide_icons.g.dart';
 
+import '../../../../core/widgets/balances_hidden_scope.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/money/money_text.dart';
 import '../../../../core/theme/theme_context.dart';
@@ -52,7 +53,10 @@ class _Row extends StatelessWidget {
     ).format(DateTime.parse(entry.occurredOn));
     final amount = entry.amountMinor == null
         ? null
-        : formatMoneyText(entry.amountMinor!, digits, locale);
+        : maskMoney(
+            context,
+            formatMoneyText(entry.amountMinor!, digits, locale),
+          );
     final (title, sub, icon, fill, ink) = switch (entry.kind) {
       GoalEntryKind.contribute => (
         entry.transfer

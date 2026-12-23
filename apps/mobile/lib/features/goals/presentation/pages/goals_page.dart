@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mobile/core/theme/lucide_icons.g.dart';
 
+import '../../../../core/widgets/balances_hidden_scope.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/money/money_text.dart';
@@ -170,7 +171,10 @@ class _Totals extends StatelessWidget {
               Expanded(
                 child: GoalMiniTile(
                   label: s.goalsNeededMonth,
-                  value: formatMoneyText(model.neededThisMonth, digits, locale),
+                  value: maskMoney(
+                    context,
+                    formatMoneyText(model.neededThisMonth, digits, locale),
+                  ),
                 ),
               ),
             ],

@@ -347,14 +347,20 @@ class InvestmentViewModel extends ChangeNotifier {
     required String name,
     required String? note,
     required String? maturityDate,
+    DepositChanges? deposit,
   }) async {
     final result = await _cases.update(
       investment,
       name: name,
       note: note,
       maturityDate: maturityDate,
+      deposit: deposit,
     );
-    return _afterWrite(result, investment.id, walletMoved: false);
+    return _afterWrite(
+      result,
+      investment.id,
+      walletMoved: deposit?.walletChanged ?? false,
+    );
   }
 
   InvestmentTrade? tradeById(String id, String tradeId) =>
@@ -441,17 +447,39 @@ class InvestmentViewModel extends ChangeNotifier {
       _notify();
       return false;
     }
-    if (walletMoved) unawaited(_wallets.load());
-    await load();
-    await loadTrades([id]);
+    // The server already answered with the changed position: show it now and
+    // let the screen close, instead of making the person wait for the list,
+    // the totals, the value line and the trades to come back one after the
+    // other.
+    result.fold((_) {}, (changed) {
+      _all = [for (final i in _all) i.id == id ? changed : i];
+      _notify();
+    });
+    unawaited(_refreshAfterWrite(id, walletMoved: walletMoved));
     return true;
   }
 
+  Future<void> _refreshAfterWrite(
+    String id, {
+    required bool walletMoved,
+  }) async {
+    if (walletMoved) unawaited(_wallets.load());
+    await load();
+    if (_disposed) return;
+    await loadTrades([id]);
+  }
+
   /// Whether the faint value line has the two points it needs.
+  /// A write finished while a load was running: load once more after it.
+  bool _loadAgain = false;
+
   bool get hasLine => line.length >= 2;
 
   Future<void> load() async {
-    if (loading) return;
+    if (loading) {
+      _loadAgain = true;
+      return;
+    }
     final epoch = _epoch;
     loading = true;
     failure = null;
@@ -479,6 +507,10 @@ class InvestmentViewModel extends ChangeNotifier {
     }
     loading = false;
     _notify();
+    if (_loadAgain && !_disposed) {
+      _loadAgain = false;
+      await load();
+    }
   }
 
   void _authChanged() {

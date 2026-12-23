@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:mobile/core/theme/lucide_icons.g.dart';
 
+import '../../../../core/widgets/balances_hidden_scope.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/money/money_text.dart';
@@ -167,7 +168,10 @@ class _InstallmentDetailPageState extends State<InstallmentDetailPage> {
                   const SizedBox(width: 8),
                   Text(
                     s.debtOfPrincipal(
-                      formatMoneyText(plan.totalMinor, digits, locale),
+                      maskMoney(
+                        context,
+                        formatMoneyText(plan.totalMinor, digits, locale),
+                      ),
                     ),
                     maxLines: 1,
                     style: FreevaTypography.bodyM.copyWith(

@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/widgets/balances_hidden_scope.dart';
 import '../../../../core/di/injection.dart';
 import '../viewmodels/settings_view_model.dart';
 
-/// Rebuilds with the "ẩn số dư" setting. It hides balances only, never
-/// income, expense or transaction amounts.
+/// Rebuilds with the "ẩn số dư" setting. It hides balances and income, never
+/// spending or budget figures.
 class BalancesHiddenBuilder extends StatelessWidget {
   const BalancesHiddenBuilder({required this.builder, super.key});
 
@@ -12,13 +13,15 @@ class BalancesHiddenBuilder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scoped = BalancesHiddenScope.of(context);
     if (!getIt.isRegistered<SettingsViewModel>()) {
-      return builder(context, false);
+      return builder(context, scoped);
     }
     final settings = getIt<SettingsViewModel>();
     return ListenableBuilder(
       listenable: settings,
-      builder: (context, _) => builder(context, settings.balancesHidden),
+      builder: (context, _) =>
+          builder(context, scoped || settings.balancesHidden),
     );
   }
 }
