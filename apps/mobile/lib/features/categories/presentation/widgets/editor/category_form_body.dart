@@ -105,7 +105,6 @@ class CategoryFormBody extends StatelessWidget {
             label: s.categoryTabs,
             child: FreevaSegmented<bool>(
               expand: true,
-              style: FreevaSegmentedStyle.raised,
               selected: form.child,
               onChanged: form.setChild,
               segments: [

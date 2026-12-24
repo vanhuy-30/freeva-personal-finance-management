@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mobile/core/theme/lucide_icons.g.dart';
 
 import '../../../../core/di/injection.dart';
@@ -21,7 +22,7 @@ import '../../../settings/presentation/widgets/choice_sheet.dart';
 import '../../domain/budget.dart';
 import '../viewmodels/budget_view_model.dart';
 import '../widgets/budget_amount_sheet.dart';
-import '../widgets/budget_progress_card.dart';
+import '../widgets/budget_limit_row.dart';
 import '../widgets/threshold_sheet.dart';
 
 class BudgetPage extends StatefulWidget {
@@ -203,12 +204,11 @@ class _BudgetPageState extends State<BudgetPage> {
           final showClear = model.applyTo == BudgetApplyTo.defaultTemplate
               ? model.summary != null && !model.isOverride
               : model.isOverride;
-          return ListView(
-            padding: EdgeInsets.fromLTRB(margin, FreevaSpace.s2, margin, 40),
+          final form = ListView(
+            padding: EdgeInsets.fromLTRB(margin, FreevaSpace.s2, margin, 20),
             children: [
               FreevaSegmented<BudgetApplyTo>(
                 expand: true,
-                style: FreevaSegmentedStyle.raised,
                 selected: model.applyTo,
                 onChanged: model.selectApplyTo,
                 segments: [
@@ -231,8 +231,9 @@ class _BudgetPageState extends State<BudgetPage> {
                 ),
               ],
               const SizedBox(height: FreevaSpace.s4),
-              if (model.summary case final summary?) ...[
-                BudgetProgressCard(summary: summary, minorDigits: _digits),
+              // Only the month in progress has a pace; the link says "tháng này".
+              if (model.pace?.usedBps case final usedBps?) ...[
+                _SpendingLink(usedBps: usedBps),
                 const SizedBox(height: FreevaSpace.s4),
               ],
               FreevaCard(
@@ -302,35 +303,12 @@ class _BudgetPageState extends State<BudgetPage> {
                 for (final line in model.draftLines)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 8),
-                    child: FreevaCard(
-                      list: true,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 12,
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              names[line.categoryId] ?? s.budgetUnknownCategory,
-                              style: FreevaTypography.titleM,
-                            ),
-                          ),
-                          Text(
-                            formatMoneyText(line.limitMinor, _digits, locale),
-                            style: FreevaTypography.titleM,
-                          ),
-                          IconButton(
-                            onPressed: () =>
-                                model.removeCategory(line.categoryId),
-                            icon: Icon(
-                              LucideIcons.trash2,
-                              size: 18,
-                              color: c.statusDanger,
-                            ),
-                          ),
-                        ],
-                      ),
+                    child: BudgetLimitRow(
+                      name: names[line.categoryId] ?? s.budgetUnknownCategory,
+                      limit: line.limitMinor,
+                      spent: model.spentIn(line.categoryId),
+                      digits: _digits,
+                      onRemove: () => model.removeCategory(line.categoryId),
                     ),
                   ),
               const SizedBox(height: FreevaSpace.s4),
@@ -370,14 +348,6 @@ class _BudgetPageState extends State<BudgetPage> {
                   ],
                 ),
               ),
-              const SizedBox(height: FreevaSpace.s5),
-              FreevaButton(
-                label: s.budgetSave,
-                loading: model.busy,
-                onPressed: model.draftLimit <= BigInt.zero || model.busy
-                    ? null
-                    : _save,
-              ),
               if (showClear) ...[
                 const SizedBox(height: FreevaSpace.s3),
                 FreevaButton(
@@ -390,7 +360,94 @@ class _BudgetPageState extends State<BudgetPage> {
               ],
             ],
           );
+          return Column(
+            children: [
+              Expanded(child: form),
+              Padding(
+                padding: EdgeInsets.fromLTRB(
+                  margin,
+                  FreevaSpace.s3,
+                  margin,
+                  28,
+                ),
+                child: FreevaButton(
+                  label: s.budgetSave,
+                  size: FreevaButtonSize.l,
+                  expand: true,
+                  loading: model.busy,
+                  onPressed: model.draftLimit <= BigInt.zero || model.busy
+                      ? null
+                      : _save,
+                ),
+              ),
+            ],
+          );
         },
+      ),
+    );
+  }
+}
+
+/// Board MgBudget: this screen only sets the budget up, how the month is going
+/// is one tap away.
+class _SpendingLink extends StatelessWidget {
+  const _SpendingLink({required this.usedBps});
+
+  final int usedBps;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = S.of(context);
+    final c = context.colors;
+    return Semantics(
+      button: true,
+      container: true,
+      child: Material(
+        color: c.bgSubtle,
+        borderRadius: BorderRadius.circular(FreevaRadius.md),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => context.push('/spending'),
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 44),
+            padding: const EdgeInsets.symmetric(
+              horizontal: FreevaSpace.s4,
+              vertical: FreevaSpace.s2,
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: FreevaSpace.s2,
+                    children: [
+                      Text(
+                        s.budgetUsedThisMonth('${(usedBps / 100).round()}'),
+                        style: FreevaTypography.bodyM.copyWith(
+                          color: c.textPrimary,
+                        ),
+                      ),
+                      Text(
+                        s.budgetSeeSpending,
+                        style: FreevaTypography.bodyS.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: c.textLink,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: FreevaSpace.s2),
+                Icon(
+                  LucideIcons.chevronRight,
+                  size: FreevaSize.iconXs,
+                  color: c.textLink,
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

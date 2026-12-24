@@ -79,7 +79,7 @@ void main() {
       model.beginOnboarding();
       expect(analytics.events, hasLength(2));
       expect(model.onboardingCompleted, isTrue);
-      expect(model.theme, AppThemePreference.light);
+      expect(model.theme, AppThemePreference.system);
     },
   );
 

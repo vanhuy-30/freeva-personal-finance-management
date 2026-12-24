@@ -53,4 +53,4 @@ Thiết kế: [G-profile-settings.md](../brand/patterns/G-profile-settings.md).
 
 ## Cá nhân theo board `MeHome3` (Phase 3)
 
-Thẻ hồ sơ, rồi **QUẢN LÝ TIỀN** (`ManageGrid`: lưới 3 cột, 6 ô Ví của tôi · Ngân sách · Mục tiêu · Vay và nợ · Định kỳ · Lịch, mỗi ô một dòng số ngắn, 2 cột khi hẹp ở chữ lớn), **THIẾT LẬP** (Danh mục, Nhãn, Thu nhập và kỳ tính), **ỨNG DỤNG**, **DỮ LIỆU** (Nhập từ app khác, Xuất dữ liệu), **HỖ TRỢ**. Thu nhập hàng tháng, Tiền tệ mặc định và Tháng tính từ chuyển sang màn `/me/money` (`MoneySettingsPage`, board `MeMoney`), vẫn lưu ngay khi chọn. Hồ sơ vẫn giữ dòng Xuất dữ liệu như board `MeProfile`.
+Thẻ hồ sơ, rồi **QUẢN LÝ TIỀN** (`ManageGrid`: lưới 3 cột, 6 ô Ví của tôi · Ngân sách · Mục tiêu · Vay và nợ · Định kỳ · Lịch, mỗi ô một dòng số ngắn, 2 cột khi hẹp ở chữ lớn), **THIẾT LẬP** (Danh mục, Nhãn, Thiết lập tài chính), **ỨNG DỤNG**, **DỮ LIỆU** (Nhập từ app khác, Xuất dữ liệu), **HỖ TRỢ**. Mục đích sử dụng, Thu nhập hàng tháng, Tiền tệ mặc định và Tháng tính từ nằm ở màn `/me/money` (`MoneySettingsPage`, board `MeMoney`), lưu ngay khi chọn (Mục đích có nút "Lưu"). Hồ sơ vẫn giữ dòng Xuất dữ liệu như board `MeProfile`.

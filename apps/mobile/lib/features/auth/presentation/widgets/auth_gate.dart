@@ -8,6 +8,7 @@ import '../pages/auth_page.dart';
 import '../pages/lock_page.dart';
 import '../pages/setup_page.dart';
 import '../viewmodels/auth_view_model.dart';
+import '../../../../core/widgets/freeva_loading_screen.dart';
 
 /// How long the app may stay in the background before it asks for the PIN or
 /// Face ID again. Short trips (a message, a bank app for an OTP) resume where
@@ -77,7 +78,7 @@ class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
     listenable: _model,
     builder: (context, _) {
       final page = !_model.ready
-          ? const Scaffold(body: Center(child: CircularProgressIndicator()))
+          ? const Scaffold(body: FreevaLoadingScreen())
           : switch (_model.stage) {
               AuthStage.signedOut => AuthPage(model: _model),
               AuthStage.setup => SetupPage(model: _model),

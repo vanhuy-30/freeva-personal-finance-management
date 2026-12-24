@@ -1,38 +1,36 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
-import '../../../goals/presentation/widgets/goal_look.dart';
-import '../../../server_config/domain/app_limits.dart';
-import '../../../onboarding/domain/pending_goal_use_cases.dart';
+import '../../../../core/widgets/freeva_toast.dart';
+import '../../../budgets/domain/budget_use_cases.dart';
+import '../../../consent/presentation/widgets/consent_gate.dart';
 import '../../../onboarding/presentation/viewmodels/onboarding_view_model.dart';
-import '../../../onboarding/presentation/widgets/currency_step.dart';
+import '../../../onboarding/presentation/widgets/budget_step.dart';
 import '../../../onboarding/presentation/widgets/done_step.dart';
 import '../../../onboarding/presentation/widgets/goals_step.dart';
-import '../../../onboarding/presentation/widgets/income_step.dart';
-import '../../../onboarding/presentation/widgets/saving_step.dart';
 import '../../../profile/domain/profile_use_cases.dart';
+import '../../../server_config/domain/app_limits.dart';
 import '../../../settings/presentation/viewmodels/settings_view_model.dart';
 import '../viewmodels/auth_view_model.dart';
 import '../widgets/verify_email_step.dart';
 
-enum SetupStep { verify, goals, currency, income, saving, done }
+enum SetupStep { verify, goals, budget, done }
 
-/// First run after sign-up: confirm email, three questions (goals, income
-/// band, saving goal), then Hoàn tất. Every step can be skipped or left;
+/// First run after sign-up (MOB-P6-017): confirm email, consent, what the app
+/// is for, currency with the monthly budget, then Hoàn tất. The consent comes
+/// before the questions because their answers are saved to the account
+/// (MOB-P6-020). Every other step can be left;
 /// "Khám phá Freeva" calls [AuthViewModel.finishSetup] and opens the app,
-/// where wallets, the PIN and the monthly budget are set up. Quitting midway
-/// lands in the app on the next launch. The saving goal is created once a
-/// wallet exists.
+/// where wallets and the PIN are set up. Quitting midway lands in the app on
+/// the next launch.
 class SetupPage extends StatefulWidget {
-  const SetupPage({required this.model, this.today, super.key});
+  const SetupPage({required this.model, super.key});
 
   final AuthViewModel model;
-
-  /// Fixed date for goldens; null = device date.
-  final DateTime? today;
 
   @override
   State<SetupPage> createState() => _SetupPageState();
@@ -49,9 +47,9 @@ class _SetupPageState extends State<SetupPage> {
     super.initState();
     _answers = OnboardingViewModel(
       getIt<ProfileUseCases>(),
-      getIt<PendingGoalUseCases>(),
+      getIt<BudgetUseCases>(),
       limits: getIt<AppLimitsSource>(),
-      today: widget.today,
+      region: WidgetsBinding.instance.platformDispatcher.locale.countryCode,
     );
     // An Apple account's email is verified already (MOB-P6-006).
     if (widget.model.emailVerifiedAtSignUp) _step = SetupStep.goals;
@@ -67,94 +65,61 @@ class _SetupPageState extends State<SetupPage> {
 
   void _go(SetupStep step) => setState(() => _step = step);
 
-  /// The income question is left out for a currency without bands.
-  void _afterCurrency() =>
-      _go(_answers.hasIncomeQuestion ? SetupStep.income : SetupStep.saving);
+  void _back() => _go(SetupStep.goals);
 
-  /// The questions are over (answered or skipped): record it and show
-  /// Hoàn tất.
+  /// The questions are over (answered or left): record it and show Hoàn tất.
   void _toDone() {
-    // A currency send that failed goes out once more (it is queued after the
-    // other answers).
     unawaited(_answers.saveCurrency());
     unawaited(getIt<SettingsViewModel>().completeOnboarding());
     _go(SetupStep.done);
   }
 
+  /// The router still points at the tab the last account signed out from.
+  void _openApp() {
+    GoRouter.maybeOf(context)?.go('/home');
+    widget.model.finishSetup();
+  }
+
+  Future<void> _saveBudget() async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    final saved = await _answers.saveBudget();
+    if (!mounted) return;
+    if (saved) return _toDone();
+    showFreevaToast(context, message: S.of(context).meSaveError);
+  }
+
   @override
   Widget build(BuildContext context) {
-    final model = widget.model;
-    // The question screens have no back button on the boards; the system
-    // back goes to the previous question instead of leaving setup.
-    final previous = switch (_step) {
-      SetupStep.currency => SetupStep.goals,
-      SetupStep.income => SetupStep.currency,
-      SetupStep.saving =>
-        _answers.hasIncomeQuestion ? SetupStep.income : SetupStep.currency,
-      _ => null,
-    };
+    final canGoBack = _step == SetupStep.budget;
     return PopScope(
-      canPop: previous == null,
+      canPop: !canGoBack,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop && previous != null) _go(previous);
+        if (!didPop && canGoBack && !_answers.saving) _back();
       },
-      child: _stepView(model),
+      child: _step == SetupStep.verify
+          ? VerifyEmailStep(
+              model: widget.model,
+              onDone: () => _go(SetupStep.goals),
+            )
+          : ConsentGate(child: _question()),
     );
   }
 
-  Widget _stepView(AuthViewModel model) {
-    return switch (_step) {
-      SetupStep.verify => VerifyEmailStep(
-        model: model,
-        onDone: () => _go(SetupStep.goals),
-      ),
-      SetupStep.goals => GoalsStep(
-        model: _answers,
-        onNext: () {
-          unawaited(_answers.saveGoals());
-          _go(SetupStep.currency);
-        },
-        onSkip: () => _go(SetupStep.currency),
-      ),
-      SetupStep.currency => CurrencyStep(
-        model: _answers,
-        onNext: () {
-          unawaited(_answers.saveCurrency());
-          _afterCurrency();
-        },
-        onSkip: () {
-          _answers.skipCurrency();
-          _afterCurrency();
-        },
-      ),
-      SetupStep.income => IncomeStep(
-        model: _answers,
-        onNext: () {
-          unawaited(_answers.saveIncome());
-          _go(SetupStep.saving);
-        },
-        onSkip: () {
-          _answers.clearIncome();
-          _go(SetupStep.saving);
-        },
-      ),
-      SetupStep.saving => SavingStep(
-        model: _answers,
-        onNext: () {
-          if (_answers.savingReady) {
-            final label = goalKindLabel(S.of(context), _answers.savingKind!);
-            unawaited(_answers.keepSavingGoal(label));
-          } else {
-            _answers.clearSaving();
-          }
-          _toDone();
-        },
-        onSkip: () {
-          _answers.clearSaving();
-          _toDone();
-        },
-      ),
-      SetupStep.done => DoneStep(onStart: model.finishSetup),
-    };
-  }
+  Widget _question() => switch (_step) {
+    SetupStep.verify || SetupStep.goals => GoalsStep(
+      model: _answers,
+      onNext: () {
+        unawaited(_answers.saveGoals());
+        _go(SetupStep.budget);
+      },
+      onSkip: () => _go(SetupStep.budget),
+    ),
+    SetupStep.budget => BudgetStep(
+      model: _answers,
+      onNext: _saveBudget,
+      onSkip: _toDone,
+      onBack: _back,
+    ),
+    SetupStep.done => DoneStep(onStart: _openApp),
+  };
 }

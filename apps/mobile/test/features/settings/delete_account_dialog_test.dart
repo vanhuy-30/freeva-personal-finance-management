@@ -7,7 +7,6 @@ import 'package:mobile/core/widgets/freeva_button.dart';
 import 'package:mobile/features/auth/domain/auth_repository.dart';
 import 'package:mobile/features/auth/presentation/pages/auth_page.dart';
 import 'package:mobile/features/auth/presentation/viewmodels/auth_view_model.dart';
-import 'package:mobile/features/profile/presentation/pages/profile_page.dart';
 
 import 'g1_harness.dart';
 
@@ -28,7 +27,7 @@ void main() {
     tall(tester);
     await tester.pumpWidget(
       g.app(
-        const ProfilePage(),
+        const DeleteAccountHost(),
         routes: [
           GoRoute(
             path: '/me/export',
@@ -216,7 +215,7 @@ void main() {
     addTearDown(tester.view.reset);
     for (final dark in [false, true]) {
       await tester.pumpWidget(
-        g.app(const ProfilePage(), dark: dark, scale: 1.3),
+        g.app(const DeleteAccountHost(), dark: dark, scale: 1.3),
       );
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('Xoá tài khoản'));

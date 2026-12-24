@@ -58,6 +58,7 @@ class CategoryHeader extends StatelessWidget {
               children: [
                 MoneyDisplay(
                   minor: detail.total,
+                  sensitive: args.kind == BreakdownKind.income,
                   currency: args.currency,
                   minorDigits: args.digits,
                   style: FreevaTypography.moneyL,

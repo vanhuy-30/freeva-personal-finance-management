@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:mobile/core/theme/lucide_icons.g.dart';
 
+import '../../../../core/widgets/balances_hidden_scope.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/money/money_input_formatter.dart';
 import '../../../../core/money/money_text.dart';
@@ -100,19 +101,16 @@ class _RepaySheetState extends State<_RepaySheet> {
     final picked = await showFreevaSheet<String>(
       context: context,
       title: debt.lent ? s.debtToWallet : s.debtFromWalletShort,
-      builder: (sheet) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-        child: InvestmentWalletList(
-          wallets: _wallets,
-          selected: recordOnly ? null : walletId,
-          digitsOf: model.digitsOf,
-          hidden: hidden,
-          existingTitle: s.debtRecordOnly,
-          existingSubtitle: debt.lent
-              ? s.debtRecordOnlyLentHint
-              : s.debtRecordOnlyBorrowedHint,
-          onChanged: (id) => Navigator.of(sheet).pop(id ?? none),
-        ),
+      builder: (sheet) => InvestmentWalletList(
+        wallets: _wallets,
+        selected: recordOnly ? null : walletId,
+        digitsOf: model.digitsOf,
+        hidden: hidden,
+        existingTitle: s.debtRecordOnly,
+        existingSubtitle: debt.lent
+            ? s.debtRecordOnlyLentHint
+            : s.debtRecordOnlyBorrowedHint,
+        onChanged: (id) => Navigator.of(sheet).pop(id ?? none),
       ),
     );
     if (picked == null || !mounted) return;
@@ -215,7 +213,10 @@ class _RepaySheetState extends State<_RepaySheet> {
               ),
               FreevaChip(
                 label: s.debtAll(
-                  formatMoneyText(debt.outstandingMinor, digits, locale),
+                  maskMoney(
+                    context,
+                    formatMoneyText(debt.outstandingMinor, digits, locale),
+                  ),
                 ),
                 selected: false,
                 onTap: () => _fill(debt.outstandingMinor, locale),

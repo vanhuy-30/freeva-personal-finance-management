@@ -12,17 +12,16 @@ import 'report_budget_row.dart';
 import 'report_cashflow_card.dart';
 import 'report_currency_chips.dart';
 import 'report_empty.dart';
-import 'report_holdings_cards.dart';
-import 'report_insights_card.dart';
+import 'report_holdings_group.dart';
 import 'report_labels.dart';
 import 'report_period_labels.dart';
 import 'report_period_nav.dart';
 import 'report_total_card.dart';
 import 'report_trend_card.dart';
 
-/// Báo cáo tài chính: the period navigator, then the totals with their
-/// comparison, the month's findings and budget, the cash flow, the spending
-/// trend, the breakdown, and how debt and investments moved. Loading, failure
+/// Báo cáo tài chính (board MgReport): the period navigator, then the totals
+/// with their comparison, the month's budget line, the breakdown, the spending
+/// trend, the cash flow, and how debt and investments moved. Loading, failure
 /// and empty periods keep the navigator so the user can move.
 class ReportBody extends StatelessWidget {
   const ReportBody({required this.model, super.key});
@@ -76,6 +75,9 @@ class ReportBody extends StatelessWidget {
     final period = data.report.period;
     final code = model.currency;
     final summary = model.summary;
+    final running =
+        period.from.compareTo(model.today) <= 0 &&
+        period.to.compareTo(model.today) >= 0;
     if (code == null || summary == null) {
       return [ReportEmpty(model: model, period: period)];
     }
@@ -83,7 +85,6 @@ class ReportBody extends StatelessWidget {
     final holdings = model.holdings;
     final debt = holdings?.debtOf(code);
     final invest = holdings?.investOf(code);
-    final subtitle = inPeriodLabel(s, period);
     return [
       if (model.currencies.length > 1) ...[
         ReportCurrencyChips(model: model),
@@ -93,19 +94,36 @@ class ReportBody extends StatelessWidget {
         summary: summary,
         currency: code,
         digits: digits,
-        compare: compareLabel(s, period.kind),
+        compare: compareLabel(
+          s,
+          period,
+          Localizations.localeOf(context).toString(),
+          running: running,
+        ),
+        balanceCompare: balanceCompareLabel(s, period.kind),
       ),
-      if (period.kind == ReportPeriodKind.month) ...[
-        // Nothing (and no space) while the findings are not there or not this month.
-        ReportInsightsCard(period: period),
-        gap,
+      if (period.kind == ReportPeriodKind.month)
         ReportBudgetRow(
           period: period,
+          running: running,
           currency: code,
           minorDigits: digits,
           revision: data,
         ),
-      ],
+      gap,
+      ReportBreakdownCard(
+        report: data.report,
+        previous: model.previous,
+        currency: code,
+        digits: digits,
+      ),
+      gap,
+      ReportTrendCard(
+        model: model,
+        currency: code,
+        digits: digits,
+        today: model.today,
+      ),
       // A cash flow that failed to load hides its card; while loading it shows a skeleton.
       if (model.flow != null || model.extrasLoading) ...[
         gap,
@@ -116,30 +134,14 @@ class ReportBody extends StatelessWidget {
           today: model.today,
         ),
       ],
-      gap,
-      ReportTrendCard(
-        model: model,
-        currency: code,
-        digits: digits,
-        today: model.today,
-      ),
-      gap,
-      ReportBreakdownCard(report: data.report, currency: code, digits: digits),
-      if (debt != null) ...[
+      if (debt != null || invest != null) ...[
         gap,
-        ReportDebtCard(
-          change: debt,
+        ReportHoldingsGroup(
+          debt: debt,
           due: holdings?.dueOf(code),
-          subtitle: subtitle,
-          currency: code,
-          digits: digits,
-        ),
-      ],
-      if (invest != null) ...[
-        gap,
-        ReportInvestCard(
-          change: invest,
-          subtitle: subtitle,
+          invest: invest,
+          periodLabel: inPeriodLabel(s, period),
+          monthly: period.kind == ReportPeriodKind.month,
           currency: code,
           digits: digits,
         ),

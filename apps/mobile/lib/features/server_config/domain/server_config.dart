@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import '../../../core/money/currency_catalog.dart';
 
 /// MOB-P5-E08: feature flags and product config served by `GET /api/v1/app-config`
@@ -11,7 +13,8 @@ class ServerConfig {
     this.currencies = const [],
   });
 
-  /// Goes up on every staff edit; a new number means the cached copy is stale.
+  /// Goes up on every staff edit, not when a server release adds or changes
+  /// keys: compare with [sameAs].
   final int version;
   final Map<String, bool> flags;
   final Map<String, Object> values;
@@ -19,6 +22,9 @@ class ServerConfig {
   /// Currency catalog (`/profile/options`), loaded with the signed-in config;
   /// empty for the public config.
   final List<CurrencyInfo> currencies;
+
+  bool sameAs(ServerConfig other) =>
+      jsonEncode(toJson()) == jsonEncode(other.toJson());
 
   bool flag(String key) => flags[key] ?? false;
 

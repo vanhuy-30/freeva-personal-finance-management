@@ -18,7 +18,7 @@ if (!databaseUrl || new URL(databaseUrl).pathname !== '/auth_test') {
 }
 process.env.DATABASE_URL = databaseUrl;
 
-type Item = { currency: string; assetsMinor: string; liabilitiesMinor: string; netWorthMinor: string };
+type Item = { currency: string; assetsMinor: string; liabilitiesMinor: string; netWorthMinor: string; lentMinor: string };
 type Point = { from: string; to: string; asOf: string; items: Item[] };
 
 describe('BE-P4-E02 net worth history HTTP + PostgreSQL', () => {
@@ -149,11 +149,11 @@ describe('BE-P4-E02 net worth history HTTP + PostgreSQL', () => {
     expect(result.points.map(point => point.asOf)).toEqual(result.points.map(point => point.to));
     // May-Jul: 100m cash - 5m card. Aug: +20m -3m. Sep: transfer moves nothing, buying gold at 7,5m adds 5m. Oct: gold at 8m adds 5m more.
     expect(nets(result.points)).toEqual(['95000000', '95000000', '95000000', '112000000', '117000000', '122000000']);
-    expect(result.points[3]!.items).toEqual([{ currency: 'VND', assetsMinor: '117000000', liabilitiesMinor: '-5000000', netWorthMinor: '112000000' }]);
+    expect(result.points[3]!.items).toEqual([{ currency: 'VND', assetsMinor: '117000000', liabilitiesMinor: '-5000000', netWorthMinor: '112000000', lentMinor: '0' }]);
     // Sep: cash 17m + bank 30m + 10 chi x 7,5m
-    expect(result.points[4]!.items).toEqual([{ currency: 'VND', assetsMinor: '122000000', liabilitiesMinor: '-5000000', netWorthMinor: '117000000' }]);
+    expect(result.points[4]!.items).toEqual([{ currency: 'VND', assetsMinor: '122000000', liabilitiesMinor: '-5000000', netWorthMinor: '117000000', lentMinor: '0' }]);
     // Oct: cash 49m + bank 27m + 6 chi x 8m + 3m lent
-    expect(result.points[5]!.items).toEqual([{ currency: 'VND', assetsMinor: '127000000', liabilitiesMinor: '-5000000', netWorthMinor: '122000000' }]);
+    expect(result.points[5]!.items).toEqual([{ currency: 'VND', assetsMinor: '127000000', liabilitiesMinor: '-5000000', netWorthMinor: '122000000', lentMinor: '3000000' }]);
   });
 
   it('a transfer and a purchase move money between parts without changing the total', async () => {
@@ -170,7 +170,11 @@ describe('BE-P4-E02 net worth history HTTP + PostgreSQL', () => {
 
   it('the latest point is the live net worth', async () => {
     await story();
-    const live = (await request('GET', '/reports/net-worth')).body.items;
+    const report = (await request('GET', '/reports/net-worth')).body.items;
+    expect(report[0].parts).toEqual({
+      walletsMinor: '76000000', lentMinor: '3000000', investmentsMinor: '48000000', cardsMinor: '-5000000', loansMinor: '0', borrowedMinor: '0',
+    });
+    const live = report.map(({ parts, ...item }: Item & { parts: { lentMinor: string } }) => ({ ...item, lentMinor: parts.lentMinor }));
     for (const window of ['7d', '30d', '3m', '1y', 'all']) {
       const points = (await history(`window=${window}`)).points;
       expect(points.at(-1)!.items).toEqual(live);

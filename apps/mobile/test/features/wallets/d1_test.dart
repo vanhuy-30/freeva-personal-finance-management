@@ -262,15 +262,10 @@ void main() {
       return pushed;
     }
 
-    testWidgets('card shows due chip and "Trả thẻ" opens a transfer into it', (
-      tester,
-    ) async {
-      final pushed = await open(tester, 'card');
+    testWidgets('card shows the due chip and the closing day', (tester) async {
+      await open(tester, 'card');
       expect(find.text('còn 4 ngày'), findsOneWidget);
       expect(find.text('Ngày 20 hằng tháng'), findsOneWidget);
-      await tester.tap(find.text('Trả thẻ'));
-      await tester.pumpAndSettle();
-      expect(pushed, ['/record?type=transfer&to=card']);
     });
 
     testWidgets('wallet actions record from it or transfer from it', (

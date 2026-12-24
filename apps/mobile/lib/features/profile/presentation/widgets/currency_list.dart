@@ -5,12 +5,34 @@ import '../../../../core/money/currency_catalog.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/theme/tokens.g.dart';
 import '../../../../core/widgets/freeva_card.dart';
+import '../../../../core/widgets/freeva_sheet.dart';
 import '../../../wallets/presentation/widgets/wallet_labels.dart';
 import 'income_band_list.dart';
 
-/// Currencies as one radio list (board ObCurrency): symbol tile, name, code,
-/// radio. Used on the onboarding currency question and in the Cá nhân
-/// currency sheet (MOB-P6-005).
+/// Sheet with [CurrencyList] (board ObBudgetCurrency), used at first run and in
+/// Cá nhân. Returns the picked code, or null when closed.
+Future<String?> showCurrencySheet(
+  BuildContext context, {
+  required String title,
+  required List<CurrencyInfo> items,
+  required String selected,
+}) => showFreevaSheet<String>(
+  context: context,
+  title: title,
+  centerTitle: true,
+  titleGap: FreevaSpace.s4,
+  // The list is longer than the screen: keep some of the page in view.
+  topGap: 72,
+  builder: (context) => SingleChildScrollView(
+    child: CurrencyList(
+      items: items,
+      selected: selected,
+      onPick: (code) => Navigator.of(context).pop(code),
+    ),
+  ),
+);
+
+/// Currencies as one radio list: symbol tile, name, code, radio.
 class CurrencyList extends StatelessWidget {
   const CurrencyList({
     required this.items,
@@ -45,7 +67,7 @@ class CurrencyList extends StatelessWidget {
                   label: currencyName(s, item.code) ?? item.code,
                   selected: item.code == selected,
                   onTap: () => onPick(item.code),
-                  leading: _SymbolTile(item.symbol ?? item.code),
+                  leading: CurrencySymbolTile(item.symbol ?? item.code),
                   detail: Text(
                     item.code,
                     style: FreevaTypography.bodyS.copyWith(
@@ -64,8 +86,8 @@ class CurrencyList extends StatelessWidget {
 }
 
 /// 32 square, 10 radius, subtle fill, 13/600 symbol (shrunk to fit).
-class _SymbolTile extends StatelessWidget {
-  const _SymbolTile(this.symbol);
+class CurrencySymbolTile extends StatelessWidget {
+  const CurrencySymbolTile(this.symbol, {super.key});
 
   final String symbol;
 
@@ -82,13 +104,14 @@ class _SymbolTile extends StatelessWidget {
           borderRadius: BorderRadius.circular(FreevaRadius.xs),
         ),
         padding: const EdgeInsets.symmetric(horizontal: 2),
-        // "CN¥" must fit with large text.
+        // Large text must not push the symbol out of the tile.
         child: FittedBox(
           fit: BoxFit.scaleDown,
           child: Text(
             symbol,
             maxLines: 1,
             style: FreevaTypography.bodyS.copyWith(
+              fontSize: symbol.length > 2 ? 11 : null,
               fontWeight: FontWeight.w600,
               color: c.textOnWash,
             ),

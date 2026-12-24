@@ -24,7 +24,7 @@ const select = {
   id: true, clientId: true, type: true, unit: true, interval: true, amountMinor: true, currencyCode: true,
   accountId: true, categoryId: true, counterAccountId: true, counterAmountMinor: true, counterCurrencyCode: true,
   fxRate: true, startDate: true, endDate: true, nextExecutionDate: true, active: true, version: true,
-  mode: true, name: true, amountKind: true, remindDaysBefore: true,
+  mode: true, name: true, amountKind: true, remindDaysBefore: true, countsTowardBudget: true,
   createdAt: true, updatedAt: true,
 } satisfies Prisma.RecurringRuleSelect;
 
@@ -53,6 +53,7 @@ function mapRule(row: Row): RecurringRule {
     endDate: row.endDate,
     nextExecutionDate: row.nextExecutionDate,
     active: row.active,
+    countsTowardBudget: row.countsTowardBudget,
     version: row.version,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
@@ -154,7 +155,8 @@ export class PrismaRecurringRepository implements RecurringRepository {
           dayString(current.startDate) !== dayString(input.startDate) ||
           (current.endDate ? dayString(current.endDate) : null) !== (input.endDate ? dayString(input.endDate) : null) ||
           dayString(current.nextExecutionDate) !== dayString(input.nextExecutionDate) ||
-          current.active !== input.active
+          current.active !== input.active ||
+          current.countsTowardBudget !== input.countsTowardBudget
         ) {
           throw new RecurringError('RECURRING_CONFLICT');
         }
@@ -184,6 +186,7 @@ export class PrismaRecurringRepository implements RecurringRepository {
           endDate: input.endDate,
           nextExecutionDate: input.nextExecutionDate,
           active: input.active,
+          countsTowardBudget: input.countsTowardBudget,
         },
         select,
       });
@@ -242,6 +245,7 @@ export class PrismaRecurringRepository implements RecurringRepository {
         endDate: fields.endDate === undefined ? current.endDate : fields.endDate,
         nextExecutionDate: fields.nextExecutionDate ?? current.nextExecutionDate,
         active: fields.active ?? current.active,
+        countsTowardBudget: current.type === 'expense' ? fields.countsTowardBudget ?? current.countsTowardBudget : true,
       };
       await this.validateAccounts(tx, userId, next);
       const row = await tx.recurringRule.update({
@@ -263,6 +267,7 @@ export class PrismaRecurringRepository implements RecurringRepository {
           startDate: next.startDate,
           endDate: next.endDate,
           nextExecutionDate: next.nextExecutionDate,
+          countsTowardBudget: next.countsTowardBudget,
           active: next.active,
           version: { increment: 1 },
         },
@@ -320,6 +325,7 @@ export class PrismaRecurringRepository implements RecurringRepository {
           select: { id: true },
         });
         if (taken) throw new RecurringError('RECURRING_CONFLICT');
+        await tx.transaction.updateMany({ where: { id: linked.id, userId }, data: { countsTowardBudget: rule.countsTowardBudget } });
         transactionId = linked.id;
         transactionClientId = linked.clientId;
       } else {
@@ -334,11 +340,11 @@ export class PrismaRecurringRepository implements RecurringRepository {
           occurredTime: null,
           categoryId: input.categoryId ?? rule.categoryId,
           notes: null,
-          merchant: null,
+          merchant: rule.name,
           tagIds: [],
           legs: [{ clientId, accountId, currencyCode: rule.currencyCode, amountMinor }],
           fx: null,
-        }, { recurringRuleId: rule.id });
+        }, { recurringRuleId: rule.id, countsTowardBudget: rule.countsTowardBudget });
         transactionId = posted.transaction.legs[0].id;
         transactionClientId = clientId;
       }
@@ -451,13 +457,15 @@ export class PrismaRecurringRepository implements RecurringRepository {
         amountMinor: rule.counterAmountMinor!,
       });
     }
+    const name = rule.name || null;
     return {
       type: rule.type,
       occurredOn: toDate(occurredOn),
       occurredTime: null,
       categoryId: rule.categoryId,
-      notes: null,
-      merchant: null,
+      // Lists title an expense by its merchant and a transfer by its note.
+      notes: rule.type === 'expense' ? null : name,
+      merchant: rule.type === 'expense' ? name : null,
       tagIds: [],
       legs,
       fx: rule.fxRate ? { rate: rule.fxRate, quotedAt } : null,
@@ -477,7 +485,7 @@ export class PrismaRecurringRepository implements RecurringRepository {
     if (existing) return 'replayed';
     const input = this.buildInput(rule, occurredOn, now);
     try {
-      const result = await createTransactionInTx(tx, userId, input, { recurringRuleId: rule.id });
+      const result = await createTransactionInTx(tx, userId, input, { recurringRuleId: rule.id, countsTowardBudget: rule.countsTowardBudget });
       await tx.recurringOccurrence.create({
         data: {
           ruleId: rule.id,

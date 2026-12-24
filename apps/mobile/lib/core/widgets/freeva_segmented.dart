@@ -10,16 +10,8 @@ class FreevaSegment<T> {
   final String label;
 }
 
-/// How the selected segment is drawn.
-enum FreevaSegmentedStyle {
-  /// Ink pill, white text (composer Chi · Thu · Chuyển).
-  ink,
-
-  /// White raised pill (lighter navy in dark mode), ink text (report period).
-  raised,
-}
-
-/// 2–4 mutually exclusive options on a track; the selected one is a pill.
+/// 2–4 mutually exclusive options on a track; the selected one is an ink
+/// pill, the same on every screen.
 class FreevaSegmented<T> extends StatelessWidget {
   const FreevaSegmented({
     required this.segments,
@@ -27,8 +19,6 @@ class FreevaSegmented<T> extends StatelessWidget {
     required this.onChanged,
     this.expand = false,
     this.compact = false,
-    this.style = FreevaSegmentedStyle.ink,
-    this.accent = false,
     super.key,
   }) : assert(segments.length >= 2 && segments.length <= 4);
 
@@ -43,16 +33,9 @@ class FreevaSegmented<T> extends StatelessWidget {
   /// range); with [expand], 32 high, 13 pt, padding 12 (Chi · Thu · Ví).
   final bool compact;
 
-  /// Look of the selected pill. Applies to the regular size only.
-  final FreevaSegmentedStyle style;
-
-  /// Selected pill in the app blue with white text instead of ink.
-  final bool accent;
-
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final raised = !compact && style == FreevaSegmentedStyle.raised;
     final wide = compact && expand;
     Widget item(FreevaSegment<T> segment) {
       final on = segment.value == selected;
@@ -81,14 +64,7 @@ class FreevaSegmented<T> extends StatelessWidget {
             ),
             decoration: ShapeDecoration(
               shape: const StadiumBorder(),
-              color: !on
-                  ? Colors.transparent
-                  : accent
-                  ? c.actionPrimary
-                  : raised
-                  ? c.segmentedRaisedBg
-                  : c.segmentedSelectedBg,
-              shadows: on && raised ? FreevaElevation.segment : null,
+              color: on ? c.segmentedSelectedBg : Colors.transparent,
             ),
             child: Text(
               segment.label,
@@ -97,13 +73,7 @@ class FreevaSegmented<T> extends StatelessWidget {
               style: FreevaTypography.body.copyWith(
                 fontSize: wide ? 13 : (compact ? 12 : 14),
                 fontWeight: on ? FontWeight.w600 : FontWeight.w500,
-                color: !on
-                    ? c.textSecondary
-                    : accent
-                    ? c.buttonPrimaryFg
-                    : raised
-                    ? c.textPrimary
-                    : c.segmentedSelectedFg,
+                color: on ? c.segmentedSelectedFg : c.textSecondary,
               ),
             ),
           ),

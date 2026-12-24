@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:mobile/core/theme/lucide_icons.g.dart';
 
+import '../../../../core/widgets/balances_hidden_scope.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/money/money_input_formatter.dart';
 import '../../../../core/money/money_text.dart';
@@ -158,7 +159,7 @@ class _ReconcileSheetState extends State<ReconcileSheet> {
             : v < BigInt.zero
             ? '−'
             : ''}'
-        '${formatMoneyText(v.abs(), digits, locale)}';
+        '${maskMoney(context, formatMoneyText(v.abs(), digits, locale))}';
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -191,7 +192,7 @@ class _ReconcileSheetState extends State<ReconcileSheet> {
               ),
               const SizedBox(width: FreevaSpace.s3),
               Text(
-                formatMoneyText(shown, digits, locale),
+                maskMoney(context, formatMoneyText(shown, digits, locale)),
                 style: FreevaTypography.body.copyWith(
                   fontWeight: FontWeight.w600,
                   color: c.textPrimary,

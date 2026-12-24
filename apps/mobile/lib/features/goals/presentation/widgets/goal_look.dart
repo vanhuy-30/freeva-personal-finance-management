@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:mobile/core/theme/lucide_icons.g.dart';
 
+import '../../../../core/widgets/balances_hidden_scope.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/money/money_text.dart';
 import '../../../../core/theme/theme_context.dart';
@@ -104,8 +105,15 @@ String _day(DateTime date, String pattern, String locale) =>
 
 /// "Còn 10 tháng · cần 8.000.000 mỗi tháng", "Hạn 30/09 đã qua · còn thiếu …",
 /// "Đã đủ từ 12/09" — the line under a goal's bar.
-String goalLine(S s, Goal goal, int digits, String locale) {
-  String money(BigInt value) => formatMoneyText(value, digits, locale);
+String goalLine(
+  S s,
+  Goal goal,
+  int digits,
+  String locale, {
+  bool hidden = false,
+}) {
+  String money(BigInt value) =>
+      hidden ? maskedMoney : formatMoneyText(value, digits, locale);
   switch (goal.status) {
     case GoalStatus.reached:
       return s.goalLineReached(_day(goal.updatedAt.toLocal(), 'dd/MM', locale));

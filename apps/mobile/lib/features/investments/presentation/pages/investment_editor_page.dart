@@ -19,7 +19,7 @@ import '../../../../core/widgets/money_display.dart';
 import '../../../../core/widgets/settings_group.dart';
 import '../../../auth/presentation/widgets/auth_message.dart';
 import '../../../net_worth/presentation/widgets/net_worth_labels.dart';
-import '../widgets/shown_balances.dart';
+import '../../../settings/presentation/widgets/balances_hidden_builder.dart';
 import '../../../transactions/presentation/widgets/composer/date_picker_sheet.dart';
 import '../../../wallets/domain/wallet.dart';
 import '../../../wallets/presentation/widgets/editor/form_pair.dart';
@@ -28,6 +28,7 @@ import '../viewmodels/investment_view_model.dart';
 import '../widgets/investment_labels.dart';
 import '../widgets/investment_wallet_list.dart';
 import '../../../server_config/domain/app_limits.dart';
+import '../../../../core/widgets/skeleton.dart';
 
 /// Khoản đầu tư mới (boards P.5 and P.6): pick a category, describe the
 /// first buy, and say where the money came from. A name that already exists
@@ -137,7 +138,11 @@ class _InvestmentEditorPageState extends State<InvestmentEditorPage> {
       parseGroupedMoney(rate.text, 2, locale)?.toInt();
 
   bool _ready(String locale) {
-    if (saving || name.text.trim().isEmpty) return false;
+    // A deposit may go without a name: one is made from its term and rate.
+    if (saving) return false;
+    if (kind != InvestmentKind.savingsDeposit && name.text.trim().isEmpty) {
+      return false;
+    }
     final q = _quantity(locale);
     final p = _price(locale);
     if (q == null || q <= BigInt.zero || p == null || p <= BigInt.zero) {
@@ -216,7 +221,15 @@ class _InvestmentEditorPageState extends State<InvestmentEditorPage> {
         clientId: clientId,
         tradeClientId: tradeClientId,
         kind: kind,
-        name: name.text,
+        name: deposit && name.text.trim().isEmpty
+            ? depositAutoName(
+                s,
+                locale,
+                start: tradedOn,
+                maturity: maturityOn,
+                rateBps: _rateBps(locale) ?? 0,
+              )
+            : name.text,
         currencyCode: _currency,
         unit: unit,
         quantity: _quantity(locale)!,
@@ -247,7 +260,7 @@ class _InvestmentEditorPageState extends State<InvestmentEditorPage> {
     final s = S.of(context);
     final margin = context.screenMargin;
     final locale = Localizations.localeOf(context).toString();
-    return ShownBalances(
+    return BalancesHiddenBuilder(
       builder: (context, hidden) => Scaffold(
         appBar: FreevaTopBar(
           title: s.investmentNewTitle,
@@ -255,7 +268,7 @@ class _InvestmentEditorPageState extends State<InvestmentEditorPage> {
           onLeading: () => context.popOrGo('/me/investments'),
         ),
         body: !ready
-            ? const Center(child: CircularProgressIndicator())
+            ? const SkeletonForm()
             : Column(
                 children: [
                   Expanded(child: _form(context, s, margin, hidden, locale)),
@@ -344,7 +357,9 @@ class _InvestmentEditorPageState extends State<InvestmentEditorPage> {
       ),
       const SizedBox(height: 14),
       FreevaTextField(
-        label: investmentNameLabel(s, kind),
+        label: kind == InvestmentKind.savingsDeposit
+            ? s.depositPlaceLabel
+            : investmentNameLabel(s, kind),
         controller: name,
         maxLength:
             getIt<AppLimitsSource>().requireLimits.investmentNameMaxLength,
@@ -355,7 +370,6 @@ class _InvestmentEditorPageState extends State<InvestmentEditorPage> {
         const SizedBox(height: 14),
         FreevaSegmented<String>(
           expand: true,
-          accent: true,
           selected: unit,
           segments: [
             FreevaSegment('chi', s.investmentGoldByChi),

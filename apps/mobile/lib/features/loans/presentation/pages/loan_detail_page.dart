@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mobile/core/theme/lucide_icons.g.dart';
 
+import '../../../../core/widgets/balances_hidden_scope.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/money/money_text.dart';
@@ -9,6 +10,7 @@ import '../../../../core/router/nav_back.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/theme/tokens.g.dart';
 import '../../../../core/widgets/error_retry.dart';
+import '../../../../core/widgets/freeva_banner.dart';
 import '../../../../core/widgets/freeva_button.dart';
 import '../../../../core/widgets/freeva_card.dart';
 import '../../../../core/widgets/freeva_icon_button.dart';
@@ -108,7 +110,8 @@ class _LoanDetailPageState extends State<LoanDetailPage> {
     final c = context.colors;
     final locale = Localizations.localeOf(context).toString();
     final digits = model.digitsOf(loan.currencyCode);
-    String money(BigInt value) => formatMoneyText(value, digits, locale);
+    String money(BigInt value) =>
+        maskMoney(context, formatMoneyText(value, digits, locale));
     final next = schedule?.firstOrNull;
     final lastDue = schedule?.lastOrNull?.dueDate;
     final percent = '${loan.percentBps ~/ 100}';
@@ -190,6 +193,15 @@ class _LoanDetailPageState extends State<LoanDetailPage> {
         ),
         onEdit: () => context.push('/me/debts/loans/${loan.id}/edit'),
       ),
+      if (schedule != null &&
+          schedule.isEmpty &&
+          !loan.paidOff &&
+          loan.installmentMinor != null)
+        FreevaBanner(
+          message: s.loanNoSchedule,
+          icon: LucideIcons.triangleAlert,
+          tone: FreevaBannerTone.warning,
+        ),
       if (schedule != null && schedule.isNotEmpty) ...[
         DebtGroup(
           label: s.loanSchedule,

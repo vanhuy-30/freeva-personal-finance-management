@@ -133,6 +133,24 @@ void main() {
       expect(await ok(one, b(1), '11/09/2026'), isFalse);
       expect(await ok(one, b(1), '2026-09-11'), isTrue);
     });
+
+    test('a share or fund edit with the total paid goes through', () async {
+      final cases = DefaultInvestmentUseCases(
+        InvestmentRepositoryImpl(_Api()),
+        testServerConfigModel(),
+      );
+      final result = await cases.updateTrade(
+        inv,
+        'b1',
+        TradeEdit(
+          quantity: BigInt.from(2010000000),
+          amountMinor: b(2000000),
+          accountId: null,
+          tradedOn: '2026-07-07',
+        ),
+      );
+      expect(result.isRight(), isTrue);
+    });
   });
 
   group('view model', () {

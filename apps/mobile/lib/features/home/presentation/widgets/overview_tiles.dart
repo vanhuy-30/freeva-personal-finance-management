@@ -5,8 +5,10 @@ import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../goals/domain/goal.dart';
 import '../../../goals/presentation/viewmodels/goal_view_model.dart';
+import '../../../onboarding/domain/onboarding_answers.dart';
 import '../../domain/overview.dart';
 import '../../domain/overview_glance.dart';
+import '../../domain/overview_order.dart';
 import '../../domain/overview_summary.dart';
 import 'card_tile.dart';
 import 'goals_tile.dart';
@@ -15,10 +17,16 @@ import 'month_tile.dart';
 import 'upcoming_tile.dart';
 
 /// PA 3 grid: the wide month tile, then "Sắp phải trả", "Thẻ tín dụng",
-/// "Mục tiêu" and "Đầu tư" two per row. A tile without data is left out;
-/// an odd last tile takes the full row.
+/// "Mục tiêu" and "Đầu tư" two per row, those of the picked purposes first
+/// ([overviewTileOrder]). A tile without data is left out; an odd last tile
+/// takes the full row.
 class OverviewTiles extends StatefulWidget {
-  const OverviewTiles({required this.data, required this.currency, super.key});
+  const OverviewTiles({
+    required this.data,
+    required this.currency,
+    this.purposes = const [],
+    super.key,
+  });
 
   /// Space between tiles.
   static const double gap = 12;
@@ -27,6 +35,7 @@ class OverviewTiles extends StatefulWidget {
 
   /// Main currency of the net worth card.
   final String currency;
+  final Iterable<OnboardingGoal> purposes;
 
   @override
   State<OverviewTiles> createState() => _OverviewTilesState();
@@ -66,36 +75,38 @@ class _OverviewTilesState extends State<OverviewTiles> {
       for (final card in creditCards(data.wallets, today))
         if (card.wallet.draft.currency == main) card,
     ];
-    final calendar = data.calendar;
-    final loans = data.loans;
-    final upcoming = calendar == null || loans == null
-        ? null
-        : upcomingSummary(
-            today: today,
-            until: to,
-            currency: main,
-            calendar: calendar,
-            loans: loans,
-            cards: cards,
-          );
+    // The pace speaks in the profile currency only.
+    final pace = data.pace?.currencyCode == main ? data.pace : null;
+    final upcoming = pace != null && pace.cashDues.isNotEmpty ? pace : null;
     final invest = investmentGlance(data.investments, data.netWorthTrend, main);
     final budget = data.budget;
+    final shown = [
+      for (final tile in overviewTileOrder(widget.purposes))
+        if (switch (tile) {
+          OverviewTile.upcoming => upcoming != null,
+          OverviewTile.cards => cards.isNotEmpty,
+          OverviewTile.goals => goals.isNotEmpty,
+          OverviewTile.investments => invest != null,
+        })
+          tile,
+    ];
     final small = <Widget>[
-      if (upcoming != null)
-        UpcomingTile(summary: upcoming, today: today, digits: digits),
-      if (cards.isNotEmpty) CardTile(cards: cards),
-      if (goals.isNotEmpty) GoalsTile(goals: goals),
-      if (invest != null)
-        InvestTile(
-          glance: invest,
-          digits: digits,
-          // Alone on its row: it takes the full width and shows more.
-          wide: [
-            upcoming != null,
-            cards.isNotEmpty,
-            goals.isNotEmpty,
-          ].where((e) => e).length.isEven,
-        ),
+      for (final (i, tile) in shown.indexed)
+        switch (tile) {
+          OverviewTile.upcoming => UpcomingTile(
+            pace: upcoming!,
+            today: today,
+            digits: digits,
+          ),
+          OverviewTile.cards => CardTile(cards: cards),
+          OverviewTile.goals => GoalsTile(goals: goals),
+          OverviewTile.investments => InvestTile(
+            glance: invest!,
+            digits: digits,
+            // Alone on its row: it takes the full width and shows more.
+            wide: i == shown.length - 1 && i.isEven,
+          ),
+        },
     ];
     const gap = SizedBox(height: OverviewTiles.gap, width: OverviewTiles.gap);
     return Column(
@@ -107,11 +118,13 @@ class _OverviewTilesState extends State<OverviewTiles> {
             Localizations.localeOf(context).toString(),
           ).format(from),
           spentMinor: monthFlow(data.month, main).expense,
+          currency: main,
           digits: digits,
           today: today,
           periodFrom: from,
           periodTo: to,
           budget: budget != null && budget.currencyCode == main ? budget : null,
+          pace: pace,
         ),
         for (var i = 0; i < small.length; i += 2) ...[
           gap,

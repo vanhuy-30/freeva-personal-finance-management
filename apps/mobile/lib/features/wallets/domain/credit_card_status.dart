@@ -69,6 +69,24 @@ class CreditCardStatus {
   }
 }
 
+/// What is left of the closed statement entered with [wallet], when that is
+/// all the card owes on [due]. Null without a statement, or once another one
+/// may be due as well: the app does not know how much a later statement holds.
+BigInt? closedStatementDue(Wallet wallet, DateTime due) {
+  final remaining = wallet.statementRemaining;
+  final opened = DateTime.tryParse(wallet.openedOn ?? '');
+  if (remaining == null || opened == null) return null;
+  // The statement closed on or before the day the card was added.
+  final nextClose = nextDueDate(
+    wallet.draft.closeDay,
+    DateTime(opened.year, opened.month, opened.day + 1),
+  );
+  final onlyOne = nextClose == null
+      ? nextDueDate(wallet.draft.dueDay, opened) == due
+      : !nextClose.isBefore(due);
+  return onlyOne ? remaining : null;
+}
+
 /// Next occurrence of [dueDay] on or after [today]; clamps to month end.
 DateTime? nextDueDate(int? dueDay, DateTime today) {
   if (dueDay == null || dueDay < 1) return null;

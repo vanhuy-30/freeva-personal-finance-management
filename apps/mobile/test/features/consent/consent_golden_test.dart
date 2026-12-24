@@ -18,7 +18,10 @@ import 'consent_fakes.dart';
 // Boards V · 1-6 (390×844). macOS only.
 // Update: flutter test --update-goldens test/features/consent/consent_golden_test.dart
 void main() {
-  setUpAll(loadTestFonts);
+  // Before every test, not once: loading a font clears the engine's text layout
+  // cache. The cache ignores leadingDistribution, so "Đăng xuất" on a button
+  // in one test would shift the same words on the page of the next one.
+  setUp(loadTestFonts);
   tearDown(() => getIt.reset());
 
   Future<void> shot(

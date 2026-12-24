@@ -122,7 +122,7 @@ void main() {
         await fillAdd(t);
         await t.tap(find.text('Chưa đặt'));
         await t.pumpAndSettle();
-        await t.tap(find.text('25').first);
+        await t.tap(find.text('Xong'));
         await t.pumpAndSettle();
       },
     );

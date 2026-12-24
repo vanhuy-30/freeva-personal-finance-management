@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mobile/core/theme/lucide_icons.g.dart';
 
+import '../../../../core/widgets/balances_hidden_scope.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/money/money_text.dart';
 import '../../../../core/theme/theme_context.dart';
@@ -13,7 +14,7 @@ import '../../domain/personal_debt.dart';
 import '../viewmodels/debt_view_model.dart';
 import 'debt_parts.dart';
 import 'debt_row.dart';
-import 'debts_empty.dart';
+import '../../../../core/widgets/first_use.dart';
 
 /// Người quen: the two totals, who owes you, whom you owe, and the settled
 /// ones behind "Đã xong (n)".
@@ -43,7 +44,8 @@ class _DebtsPeopleTabState extends State<DebtsPeopleTab> {
     }
     if (!model.loaded) return const SkeletonRows(count: 3);
     if (model.isEmpty) {
-      return DebtsEmpty(
+      return FirstUse(
+        margin: 0,
         icon: LucideIcons.handHelping,
         title: s.debtsEmptyTitle,
         body: s.debtsEmptyBody,
@@ -125,7 +127,10 @@ class _Totals extends StatelessWidget {
           Expanded(
             child: DebtTotalTile(
               label: s.debtsOwedToYou,
-              value: formatMoneyText(model.receivable, digits, locale),
+              value: maskMoney(
+                context,
+                formatMoneyText(model.receivable, digits, locale),
+              ),
               color: c.moneyIncome,
             ),
           ),
@@ -133,7 +138,10 @@ class _Totals extends StatelessWidget {
           Expanded(
             child: DebtTotalTile(
               label: s.debtsYouOwe,
-              value: formatMoneyText(model.payable, digits, locale),
+              value: maskMoney(
+                context,
+                formatMoneyText(model.payable, digits, locale),
+              ),
               color: c.textPrimary,
             ),
           ),

@@ -322,11 +322,6 @@ class _Reports implements ReportRepository {
   }
 
   @override
-  Future<Either<AuthFailure, MonthReviewReport>> monthReview({
-    String? on,
-  }) async => left(const AuthFailure(AuthError.unavailable));
-
-  @override
   Future<Either<AuthFailure, TrendReport>> trend(
     ReportPeriodKind kind, {
     String? on,

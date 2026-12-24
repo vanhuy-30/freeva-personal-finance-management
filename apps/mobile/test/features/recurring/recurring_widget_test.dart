@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mobile/core/widgets/freeva_date_wheel.dart';
 import 'package:mobile/core/di/injection.dart';
 import 'package:mobile/features/recurring/domain/recurring_rule.dart';
 import 'package:mobile/features/recurring/presentation/pages/recurring_editor_page.dart';
@@ -14,8 +15,9 @@ void main() {
     WidgetTester t,
     Widget page, {
     List<RecurringRule>? rules,
+    double height = 900,
   }) async {
-    t.view.physicalSize = const Size(390, 900);
+    t.view.physicalSize = Size(390, height);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
     final h = (await t.runAsync(() => recurringApp(page, rules: rules)))!;
@@ -38,7 +40,7 @@ void main() {
     final h = await open(t, const RecurringPage());
     // 250.000 + 850.000 + 6.230.000, three bills; nothing typed by hand.
     expect(find.text('Cần trả 7.330.000'), findsOneWidget);
-    expect(find.text('3 hóa đơn chưa trả · xem trên lịch'), findsOneWidget);
+    expect(find.text('3 hóa đơn đến 30/11 · xem trên lịch'), findsOneWidget);
     expect(find.text('Quá hạn'), findsOneWidget);
     expect(find.text('Còn 2 ngày'), findsOneWidget);
     expect(find.text('Hạn 05/11 · khoảng 850.000'), findsOneWidget);
@@ -50,6 +52,43 @@ void main() {
     expect(h.model.dueCount, 3);
   });
 
+  testWidgets('MOB-P6-020 the total stops at the end of this month, like '
+      'Tổng quan', (t) async {
+    await open(
+      t,
+      const RecurringPage(),
+      rules: [
+        rule('a', 'Nước', mode: 'remind', amount: -123000, next: '2026-11-30'),
+        rule('b', 'Mạng', mode: 'remind', amount: -600000, next: '2026-12-01'),
+      ],
+    );
+    expect(find.text('Cần trả 123.000'), findsOneWidget);
+    expect(find.text('1 hóa đơn đến 30/11 · xem trên lịch'), findsOneWidget);
+    // Next month's bill stays in the list.
+    expect(find.text('Hạn 01/12 · 600.000'), findsOneWidget);
+  });
+
+  testWidgets('MOB-P6-020 no total when nothing is left to pay this month', (
+    t,
+  ) async {
+    await open(
+      t,
+      const RecurringPage(),
+      rules: [
+        rule('b', 'Mạng', mode: 'remind', amount: -600000, next: '2026-12-01'),
+      ],
+    );
+    expect(find.textContaining('Cần trả'), findsNothing);
+    expect(find.text('Hạn 01/12 · 600.000'), findsOneWidget);
+  });
+
+  testWidgets('MOB-P6-020 + works as soon as the list is loaded', (t) async {
+    final h = await open(t, const RecurringPage());
+    await t.tap(find.byTooltip('Thêm định kỳ'));
+    await settle(t);
+    expect(h.router.state.uri.path, '/me/recurring/new');
+  });
+
   testWidgets('total follows the data, not the artboard', (t) async {
     await open(
       t,
@@ -59,15 +98,15 @@ void main() {
       ],
     );
     expect(find.text('Cần trả 123.000'), findsOneWidget);
-    expect(find.text('1 hóa đơn chưa trả · xem trên lịch'), findsOneWidget);
+    expect(find.text('1 hóa đơn đến 30/11 · xem trên lịch'), findsOneWidget);
     expect(find.text('Hạn 20/11 · 123.000'), findsOneWidget);
   });
 
-  testWidgets('Đã trả asks for the real amount and confirms the due day', (
+  testWidgets('Ghi đã trả asks for the real amount and confirms the due day', (
     t,
   ) async {
     final h = await open(t, const RecurringPage());
-    await t.tap(find.text('Đã trả').at(1));
+    await t.tap(find.text('Ghi đã trả').at(1));
     await settle(t);
     expect(find.text('Đã trả Tiền điện?'), findsOneWidget);
     await t.enterText(find.byType(TextField), '872000');
@@ -84,7 +123,7 @@ void main() {
 
   testWidgets('keeping the estimate sends no amount override', (t) async {
     final h = await open(t, const RecurringPage());
-    await t.tap(find.text('Đã trả').at(1));
+    await t.tap(find.text('Ghi đã trả').at(1));
     await settle(t);
     await t.tap(find.text('Xác nhận đã trả'));
     await settle(t);
@@ -135,9 +174,68 @@ void main() {
     await settle(t);
     expect(find.text('Hôm nay'), findsOneWidget);
     expect(find.text('Hôm qua'), findsNothing);
-    final calendar = t.widget<CalendarDatePicker>(
-      find.byType(CalendarDatePicker),
+    final wheel = t.widget<FreevaDateWheel>(find.byType(FreevaDateWheel));
+    expect(wheel.first, DateTime(2026, 11, 3));
+  });
+
+  testWidgets('a repeat counts toward the budget, a one-off does not', (
+    t,
+  ) async {
+    final h = await open(t, const RecurringEditorPage(), height: 1100);
+    expect(
+      find.text('Khoản lặp lại thường tính vào ngân sách'),
+      findsOneWidget,
     );
-    expect(calendar.firstDate, DateTime(2026, 11, 3));
+    await t.tap(find.text('Lặp lại'));
+    await settle(t);
+    await t.tap(find.text('Một lần').last);
+    await settle(t);
+    expect(find.text('Khoản một lần thường không tính'), findsOneWidget);
+    await t.enterText(find.byType(TextField).at(0), 'Học phí');
+    await t.enterText(find.byType(TextField).at(1), '6230000');
+    await t.tap(find.text('Lưu'));
+    await settle(t);
+    expect(h.cases.created.single.countsTowardBudget, isFalse);
+  });
+
+  testWidgets('a touched budget switch stays when the repeat changes', (
+    t,
+  ) async {
+    final h = await open(t, const RecurringEditorPage(), height: 1100);
+    await t.tap(find.text('Tính vào ngân sách'));
+    await t.pump();
+    await t.tap(find.text('Tính vào ngân sách'));
+    await t.pump();
+    await t.tap(find.text('Lặp lại'));
+    await settle(t);
+    await t.tap(find.text('Một lần').last);
+    await settle(t);
+    await t.enterText(find.byType(TextField).at(0), 'Học phí');
+    await t.enterText(find.byType(TextField).at(1), '6230000');
+    await t.tap(find.text('Lưu'));
+    await settle(t);
+    expect(h.cases.created.single.countsTowardBudget, isTrue);
+  });
+
+  testWidgets('income has no budget switch', (t) async {
+    await open(t, const RecurringEditorPage(), height: 1100);
+    await t.tap(find.text('Thu'));
+    await t.pump();
+    expect(find.text('Tính vào ngân sách'), findsNothing);
+  });
+
+  testWidgets('MOB-P6-022 the title stays centred while "+" is hidden', (
+    t,
+  ) async {
+    t.view.physicalSize = const Size(390, 844);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    final h = (await t.runAsync(
+      () => recurringApp(const RecurringPage(), rules: []),
+    ))!;
+    await t.pumpWidget(h.app);
+    h.router.push('/page');
+    await t.pumpAndSettle();
+    expect(t.getCenter(find.text('Định kỳ và hóa đơn')).dx, 195);
   });
 }

@@ -7,6 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/core/widgets/freeva_switch.dart';
 import 'package:mobile/core/di/injection.dart';
 import 'package:mobile/features/auth/domain/auth_repository.dart';
+import 'package:mobile/features/notifications/domain/notification_models.dart';
+import 'package:mobile/features/onboarding/domain/onboarding_answers.dart';
 import 'package:mobile/features/profile/domain/declared_income.dart';
 import 'package:mobile/features/profile/presentation/pages/profile_page.dart';
 import 'package:mobile/features/settings/domain/app_preferences.dart';
@@ -19,6 +21,9 @@ import 'package:mobile/features/settings/presentation/pages/settings_page.dart';
 
 import 'package:mobile/features/profile/domain/avatar_picker.dart';
 
+import 'package:mobile/features/notifications/presentation/viewmodels/notification_view_model.dart';
+
+import '../notifications/fake_notification_view_model.dart';
 import '../profile/avatar_fakes.dart';
 import 'g1_harness.dart';
 
@@ -59,21 +64,57 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Minh'), findsOneWidget);
       expect(find.text('minh@gmail.com'), findsOneWidget);
-      expect(find.text('TÀI SẢN'), findsOneWidget);
-      expect(find.text('KẾ HOẠCH'), findsOneWidget);
-      expect(find.text('THIẾT LẬP'), findsOneWidget);
+      expect(find.text('QUẢN LÝ TÀI CHÍNH'), findsOneWidget);
+      expect(find.text('TÀI SẢN'), findsNothing);
+      expect(find.text('KẾ HOẠCH'), findsNothing);
+      expect(find.text('THIẾT LẬP'), findsNothing);
       expect(find.text('DỮ LIỆU VÀ HỖ TRỢ'), findsOneWidget);
       expect(find.text('Tài sản ròng'), findsOneWidget);
       expect(find.text('VND · ngày 1'), findsOneWidget);
-      expect(find.text('Sáng'), findsOneWidget);
+      expect(find.text('Theo máy'), findsOneWidget);
       expect(find.text('Tiếng Việt'), findsOneWidget);
       expect(find.text('PIN · Sinh trắc'), findsOneWidget);
-      expect(find.text('1 đang bật'), findsOneWidget);
       expect(find.text('Định dạng ngày'), findsNothing);
       await tester.drag(find.byType(ListView), const Offset(0, -1200));
       await tester.pumpAndSettle();
       expect(find.text('Điều khoản và chính sách'), findsOneWidget);
       expect(find.text('Phiên bản 0.0.1'), findsOneWidget);
+    });
+
+    testWidgets('MOB-P6-020 counts the notifications that are really on', (
+      tester,
+    ) async {
+      tall(tester);
+      final notifications = FakeNotificationViewModel();
+      getIt.registerSingleton<NotificationViewModel>(notifications);
+      await tester.pumpWidget(g.app(const SettingsPage()));
+      await tester.pumpAndSettle();
+      // Budget, recurring and the new sign-in alert kept on the phone.
+      expect(find.text('3 đang bật'), findsOneWidget);
+      await notifications.setKindEnabled(NotificationKind.debt, true);
+      await tester.pumpAndSettle();
+      expect(find.text('4 đang bật'), findsOneWidget);
+    });
+
+    testWidgets('MOB-P6-020 says nothing until the switches are known', (
+      tester,
+    ) async {
+      tall(tester);
+      getIt.registerSingleton<NotificationViewModel>(
+        FakeNotificationViewModel()..preferences = null,
+      );
+      await tester.pumpWidget(g.app(const SettingsPage()));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('đang bật'), findsNothing);
+    });
+
+    testWidgets('MOB-P6-020 Bảo mật says when no PIN is set', (tester) async {
+      tall(tester);
+      g.auth.hasPin = false;
+      await tester.pumpWidget(g.app(const SettingsPage()));
+      await tester.pumpAndSettle();
+      expect(find.text('PIN · Sinh trắc'), findsNothing);
+      expect(find.text('Chưa đặt PIN'), findsOneWidget);
     });
 
     testWidgets('picking a currency or a day saves at once', (tester) async {
@@ -91,6 +132,78 @@ void main() {
       await tester.pumpAndSettle();
       expect(g.profile.saved?.fiscalDay, 15);
       expect(g.profiles.saves, 2);
+    });
+
+    testWidgets('MOB-P6-017 purposes can be changed after onboarding', (
+      tester,
+    ) async {
+      tall(tester);
+      g.profiles.value = g.profiles.value.withPurposes([OnboardingGoal.track]);
+      await g.profile.load();
+      await tester.pumpWidget(g.app(const MoneySettingsPage()));
+      await tester.pumpAndSettle();
+      expect(find.text('Thiết lập tài chính'), findsOneWidget);
+      expect(find.text('1 mục'), findsOneWidget);
+      await tester.tap(find.text('Mục đích sử dụng'));
+      await tester.pumpAndSettle();
+      expect(
+        tester.getSemantics(find.text('Chi tiêu và ngân sách')),
+        isSemantics(isChecked: true),
+      );
+      await tester.tap(find.text('Trả nợ'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Lưu'));
+      await tester.pumpAndSettle();
+      expect(g.profiles.onboarding.single.toJson(), {
+        'goals': ['track', 'debt'],
+      });
+      expect(find.text('2 mục'), findsOneWidget);
+      expect(find.text('Lưu'), findsNothing);
+    });
+
+    testWidgets('MOB-P6-017 every purpose can be cleared; nothing changed '
+        'sends nothing', (tester) async {
+      tall(tester);
+      g.profiles.value = g.profiles.value.withPurposes([OnboardingGoal.save]);
+      await g.profile.load();
+      await tester.pumpWidget(g.app(const MoneySettingsPage()));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Mục đích sử dụng'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Lưu'));
+      await tester.pumpAndSettle();
+      expect(g.profiles.onboarding, isEmpty);
+      await tester.tap(find.text('Mục đích sử dụng'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Tiết kiệm'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Lưu'));
+      await tester.pumpAndSettle();
+      expect(g.profiles.onboarding.single.toJson(), {'goals': <String>[]});
+      expect(find.text('Chưa đặt'), findsNWidgets(2));
+    });
+
+    testWidgets('MOB-P6-017 a failed save keeps the sheet and the picks', (
+      tester,
+    ) async {
+      tall(tester);
+      await tester.pumpWidget(g.app(const MoneySettingsPage()));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Mục đích sử dụng'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Trả nợ'));
+      await tester.pumpAndSettle();
+      g.profiles.failure = const AuthFailure(AuthError.network);
+      await tester.tap(find.text('Lưu'));
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('Chưa lưu được. Thử lại nhé.'), findsOneWidget);
+      expect(
+        tester.getSemantics(find.text('Trả nợ')),
+        isSemantics(isChecked: true),
+      );
+      expect(g.profile.saved?.purposes, isEmpty);
+      await tester.pumpAndSettle(const Duration(seconds: 5));
     });
 
     testWidgets('MOB-P6-005 the currency sheet lists names, codes and '
@@ -144,6 +257,7 @@ void main() {
       tester,
     ) async {
       tall(tester);
+      registerTestServerConfig({'onboarding.incomeBandsGbp': 0});
       g.profiles.value = g.profiles.value.copyWith(currency: 'GBP');
       await g.profile.load();
       await tester.pumpWidget(g.app(const MoneySettingsPage()));
@@ -156,6 +270,7 @@ void main() {
     testWidgets('MOB-P6-005 a band kept from before can still be cleared in a '
         'currency without bands', (tester) async {
       tall(tester);
+      registerTestServerConfig({'onboarding.incomeBandsGbp': 0});
       g.profiles.value = g.profiles.value
           .withDeclaredIncome(
             DeclaredIncome(
@@ -176,7 +291,8 @@ void main() {
       await tester.tap(find.text('Không muốn chia sẻ'));
       await tester.pumpAndSettle();
       expect(g.profiles.incomes, [null]);
-      expect(find.text('Chưa đặt'), findsOneWidget);
+      // Purposes and income.
+      expect(find.text('Chưa đặt'), findsNWidgets(2));
     });
 
     testWidgets('a failed save puts the old value back and says so', (
@@ -202,7 +318,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Tiếng Anh'));
       await tester.pumpAndSettle();
-      expect(find.text('ASSETS'), findsOneWidget);
+      expect(find.text('MANAGE FINANCES'), findsOneWidget);
     });
 
     testWidgets('appearance sheet applies the theme when a card is tapped', (
@@ -306,7 +422,7 @@ void main() {
       tester,
     ) async {
       tall(tester);
-      await tester.pumpWidget(g.app(const ProfilePage()));
+      await tester.pumpWidget(g.app(const DeleteAccountHost()));
       await tester.pumpAndSettle();
       Future<void> deleteWith(String password) async {
         await tester.ensureVisible(find.text('Xoá tài khoản'));

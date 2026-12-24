@@ -2,6 +2,18 @@
 
 Nhật ký repo/process — không phải App Store release notes.
 
+## 2026-12-24
+
+- `MOB-P6-022` / `BE-P6-011`: cải thiện tám điểm UI/UX từ lần rà soát. Lịch bấm được từng khoản, ghi đã trả tại chỗ và có phần sắp tới. Trả thẻ có bảng riêng với số kỳ này, tối thiểu, tất cả. Hay dùng xếp theo số lần dùng, không chọn sẵn danh mục. Màu ngân sách thống nhất; dự báo không bị một khoản lớn kéo lệch. Thanh chọn, màn trống và nút chính cùng một kiểu. Người mới tạo ví thẳng từ màn ghi. Trình đọc màn hình đọc đúng nút và dấu âm.
+- `MOB-P6-021` / `BE-P6-010`: sửa bảy lỗi nhỏ từ lần rà soát. Khoản vay trả không đủ lãi có cảnh báo. Trả thẻ không còn đổi ví mặc định. Bấm thông báo mở đúng màn, chuông có dấu chưa đọc. Tắt gợi ý thì Tổng quan và Chi tiêu tháng không còn dự báo. Sửa ô nhập là câu lỗi mất, gõ sai email không mất mật khẩu. Có mạng lại thì ví và giao dịch chờ tự cập nhật. Các bảng ở Đầu tư và Vay nợ thẳng lề.
+- `MOB-P6-020` / `BE-P6-009`: sửa bảy lỗi từ lần rà soát cả app. Thiết lập lần đầu xin đồng ý trước khi lưu ngân sách. Đăng nhập lại mà mất PIN thì app mời đặt lại; Cá nhân ghi đúng trạng thái PIN và thông báo. Số cần trả ở Định kỳ khớp Tổng quan, nút + dùng được ngay. Chuyển ví, trả thẻ, trả nợ vay chọn được ngày. Hóa đơn "Ghi đã trả" giữ tên trong danh sách giao dịch. Tài sản ròng tách riêng tiền cho mượn, tỉ lệ nợ không còn dừng ở 100%.
+
+## 2026-12-23
+
+- `MOB-P6-019`: ba chỗ dễ hiểu nhầm. Nút ở Định kỳ đổi thành "Ghi đã trả". Ngân sách có thanh đã dùng cho từng danh mục, thấy ngay danh mục sắp vượt hoặc đã vượt. Thẻ tín dụng có trả góp chỉ hiện một số phải trả kỳ này, phần chưa chốt sao kê tách riêng là trả ở kỳ sau.
+- `MOB-P6-018` / `BE-P6-008`: sáu màn nói về chi tiêu còn ba. Chi tiêu tháng gồm luôn dự báo, điều đáng chú ý và cảnh báo sẽ thiếu bao nhiêu tiền; Báo cáo ngắn lại, xem được tháng cũ từ thẻ đầu tháng; Ngân sách chỉ để đặt hạn mức. Gỡ màn Phân tích, Dự báo chi, Soát tháng.
+- `MOB-P6-017` / `BE-P6-007`: onboarding còn hai bước (mục đích; tiền tệ kèm ngân sách tháng), bỏ câu thu nhập và mục tiêu, "Thiết lập sau", quay lại được. 22 tiền tệ. Tổng quan xếp nút và ô theo mục đích, danh sách "Bắt đầu nào" thành thẻ việc kế tiếp, bỏ bố cục riêng cho lần đầu. Cá nhân → Thiết lập tài chính sửa được mục đích.
+
 ## 2026-12-17
 
 - Chịu được mất mạng (nhánh `feat/MOB-offline-resilience`, chưa có mã task): (1) mở khóa PIN/Face ID khi mất mạng trong 3 ngày kể từ lần server xác nhận phiên, chặn khi phiên hết hạn hoặc đồng hồ máy bị chỉnh lùi quá 5 phút, thông báo "Cần kết nối mạng để mở khóa" (không tính sai PIN); mốc ghi kèm các lần lưu sẵn có, probe 4 giây khi đủ điều kiện offline. (2) Hàng đợi sync được giữ khi phiên hết hạn tự nhiên (cả khi app đang tắt), gắn với email, gửi tiếp khi cùng tài khoản đăng nhập lại, xóa nếu khác; thu hồi, PIN sai quá giới hạn và đăng xuất vẫn xóa. (3) Home lần tải đầu và danh sách giao dịch hiện thẻ "Không có mạng" thay cho lỗi chung, kèm số thay đổi chờ gửi. Hàng đợi giữ bản đã giải mã trong bộ nhớ. Thiết kế: [spec](../superpowers/specs/2026-12-17-offline-resilience-design.md). Chưa kiểm chứng trên máy thật (mất mạng thật, Face ID thật, khởi động lạnh offline).

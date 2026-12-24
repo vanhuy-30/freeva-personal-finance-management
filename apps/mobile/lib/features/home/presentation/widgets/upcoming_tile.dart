@@ -3,23 +3,25 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:mobile/core/theme/lucide_icons.g.dart';
 
+import '../../../../core/widgets/balances_hidden_scope.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/money/money_text.dart';
 import '../../../../core/theme/theme_context.dart';
-import '../../domain/overview_glance.dart';
+import '../../../budgets/domain/pace.dart';
 import 'glance_tile.dart';
 
 /// "Sắp phải trả": total due by the end of the month, the count, and a tag
 /// for the nearest item (amber; red when overdue). Opens the calendar.
 class UpcomingTile extends StatelessWidget {
   const UpcomingTile({
-    required this.summary,
+    required this.pace,
     required this.today,
     required this.digits,
     super.key,
   });
 
-  final UpcomingSummary summary;
+  /// Has at least one due leaving a wallet.
+  final Pace pace;
   final DateTime today;
   final int digits;
 
@@ -28,8 +30,8 @@ class UpcomingTile extends StatelessWidget {
     final s = S.of(context);
     final c = context.colors;
     final locale = Localizations.localeOf(context).toString();
-    final nearest = summary.nearest;
-    final name = nearest.name ?? s.homeUpcomingRecurring;
+    final nearest = pace.cashDues.first;
+    final name = nearest.name.isEmpty ? s.homeUpcomingRecurring : nearest.name;
     final day = DateTime(today.year, today.month, today.day);
     final days = nearest.dueOn.difference(day).inDays;
     final overdue = days < 0;
@@ -38,10 +40,13 @@ class UpcomingTile extends StatelessWidget {
         : days == 0
         ? s.homeUpcomingToday(name)
         : s.homeUpcomingDays(name, days);
-    final total = formatMoneyText(summary.totalMinor, digits, locale);
+    final total = maskMoney(
+      context,
+      formatMoneyText(pace.upcomingMinor, digits, locale),
+    );
     final count = s.homeUpcomingCount(
-      summary.count,
-      DateFormat('dd/MM', locale).format(summary.until),
+      pace.cashDues.length,
+      DateFormat('dd/MM', locale).format(pace.periodTo),
     );
     return GlanceTile(
       semanticsLabel: '${s.homeUpcomingTitle} $total, $count, $tag',

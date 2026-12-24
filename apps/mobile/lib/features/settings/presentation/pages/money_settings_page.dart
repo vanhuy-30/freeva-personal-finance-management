@@ -7,7 +7,6 @@ import '../../../../core/money/currency_catalog.dart';
 import '../../../../core/router/nav_back.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/theme/tokens.g.dart';
-import '../../../../core/widgets/freeva_sheet.dart';
 import '../../../../core/widgets/settings_group.dart';
 import '../../../../core/widgets/settings_row.dart';
 import '../../../../core/widgets/freeva_top_bar.dart';
@@ -17,10 +16,11 @@ import '../../../profile/presentation/widgets/currency_list.dart';
 import '../../../profile/presentation/widgets/income_band_label.dart';
 import '../widgets/income_sheet.dart';
 import '../widgets/profile_actions.dart';
+import '../widgets/purpose_sheet.dart';
 import '../../../server_config/domain/app_limits.dart';
 
-/// Thu nhập và kỳ tính (board `MeMoney`): monthly income, default currency
-/// and the day each month starts. Every pick saves at once.
+/// Thiết lập tài chính (board `MeMoney`): what the person uses Freeva for,
+/// monthly income, default currency and the day each month starts.
 class MoneySettingsPage extends StatefulWidget {
   const MoneySettingsPage({super.key});
 
@@ -44,19 +44,14 @@ class _MoneySettingsPageState extends State<MoneySettingsPage> {
     final saved = profile.saved;
     final options = profile.options;
     if (saved == null || options == null) return;
-    // MOB-P6-005: the same list as the onboarding currency question.
-    final items = [
-      for (final item in CurrencyCatalog.current.items)
-        if (options.currencies.contains(item.code)) item,
-    ];
-    final picked = await showFreevaSheet<String>(
-      context: context,
+    final picked = await showCurrencySheet(
+      context,
       title: s.meCurrency,
-      builder: (context) => CurrencyList(
-        items: items,
-        selected: saved.currency,
-        onPick: (code) => Navigator.of(context).pop(code),
-      ),
+      items: [
+        for (final item in CurrencyCatalog.current.items)
+          if (options.currencies.contains(item.code)) item,
+      ],
+      selected: saved.currency,
     );
     if (picked == null || picked == saved.currency || !mounted) return;
     await applyProfile(context, profile, (p) => p.copyWith(currency: picked));
@@ -106,6 +101,19 @@ class _MoneySettingsPageState extends State<MoneySettingsPage> {
           children: [
             SettingsGroup(
               children: [
+                SettingsRow(
+                  minHeight: rowHeight,
+                  icon: LucideIcons.target,
+                  title: s.mePurpose,
+                  value: switch (saved?.purposes.length) {
+                    null => null,
+                    0 => s.meIncomeNone,
+                    final count => s.mePurposeCount(count),
+                  },
+                  onTap: saved == null
+                      ? null
+                      : () => showPurposeSheet(context, profile),
+                ),
                 SettingsRow(
                   minHeight: rowHeight,
                   icon: LucideIcons.arrowDownToLine,

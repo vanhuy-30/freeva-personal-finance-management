@@ -25,7 +25,9 @@ void main() {
     'offline': false,
     'error': false,
     'firstRun': false,
-    'firstRunBudget': false,
+    'firstRun_dark': true,
+    'firstRunWallets': false,
+    'pin': false,
   };
   for (final MapEntry(key: name, value: dark) in cases.entries) {
     testWidgets('overview $name', skip: !Platform.isMacOS, (tester) async {
@@ -43,6 +45,45 @@ void main() {
       );
     });
   }
+
+  for (final assets in [true, false]) {
+    testWidgets(
+      'overview parts ${assets ? 'assets' : 'debts'}',
+      skip: !Platform.isMacOS,
+      (tester) async {
+        tester.view.physicalSize = const Size(390, 900);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(
+          await homeApp(homeState('ready'), goals: homeGoals('ready')),
+        );
+        await tester.pump(const Duration(milliseconds: 300));
+        await tester.tap(find.text(assets ? 'Có' : 'Nợ'));
+        await tester.pumpAndSettle();
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile(
+            'goldens/overview_parts_${assets ? 'assets' : 'debts'}.png',
+          ),
+        );
+      },
+    );
+  }
+
+  // A1 · 7c: "Xem tất cả" over the first-run Overview.
+  testWidgets('first run steps', skip: !Platform.isMacOS, (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(await homeApp(homeState('firstRun')));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('Xem tất cả'));
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/first_run_steps.png'),
+    );
+  });
 
   // B · 1d: the second row of quick actions, opened from the chip.
   testWidgets('overview quick open', skip: !Platform.isMacOS, (tester) async {

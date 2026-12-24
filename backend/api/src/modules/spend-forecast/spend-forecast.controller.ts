@@ -1,5 +1,6 @@
 import { Controller, Get, Header, Param, Req, UseFilters, UseGuards } from '@nestjs/common';
 import { AuthGuard, type AuthRequest } from '../auth/auth.guard';
+import { PaceService } from '../pace/pace.service';
 import { GoalForecastParamsDto } from './spend-forecast.dto';
 import { SpendForecastExceptionFilter } from './spend-forecast-exception.filter';
 import { SpendForecastService } from './spend-forecast.service';
@@ -9,11 +10,12 @@ import { SpendForecastService } from './spend-forecast.service';
 @UseGuards(AuthGuard)
 @UseFilters(SpendForecastExceptionFilter)
 export class SpendForecastController {
-  constructor(private readonly forecasts: SpendForecastService) {}
+  constructor(private readonly forecasts: SpendForecastService, private readonly pace: PaceService) {}
 
   @Get() @Header('Cache-Control', 'no-store')
-  spending(@Req() request: AuthRequest) {
-    return this.forecasts.spending(request.session.userId);
+  async spending(@Req() request: AuthRequest) {
+    const result = await this.forecasts.spending(request.session.userId);
+    return { ...result, pace: await this.pace.current(request.session.userId) };
   }
 }
 

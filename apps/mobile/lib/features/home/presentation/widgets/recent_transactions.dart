@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mobile/core/theme/lucide_icons.g.dart';
 
+import '../../../../core/widgets/balances_hidden_scope.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/theme/tokens.g.dart';
@@ -14,7 +15,7 @@ import '../../../transactions/domain/transaction.dart';
 import 'recent_row_data.dart';
 
 /// "Gần đây": up to 3 rows (queued ones first, marked "Chờ đồng bộ") and
-/// "Xem giao dịch". Amounts stay visible when balances are hidden.
+/// "Xem giao dịch". Hidden balances mask income only.
 class RecentTransactions extends StatelessWidget {
   const RecentTransactions({
     required this.rows,
@@ -49,80 +50,75 @@ class RecentTransactions extends StatelessWidget {
                 ),
               ),
             ),
-            FreevaButton(
-              label: s.homeSeeTransactions,
-              variant: FreevaButtonVariant.link,
-              onPressed: () => context.go('/transactions'),
-            ),
+            if (rows.isNotEmpty)
+              FreevaButton(
+                label: s.homeSeeTransactions,
+                variant: FreevaButtonVariant.link,
+                onPressed: () => context.go('/transactions'),
+              ),
           ],
         ),
         // The link keeps a 44 touch row, so the gap under it is small: the
         // list still starts 66 under the block above, as on the board.
         const SizedBox(height: FreevaSpace.s1),
-        FreevaCard(
-          list: true,
-          padding: const EdgeInsets.symmetric(
-            horizontal: FreevaSpace.s4,
-            vertical: FreevaSpace.s1,
-          ),
-          child: rows.isEmpty
-              ? Padding(
-                  padding: const EdgeInsets.symmetric(vertical: FreevaSpace.s5),
-                  child: Text(
-                    s.homeRecentEmpty,
-                    textAlign: TextAlign.center,
-                    style: FreevaTypography.bodyM.copyWith(
-                      color: c.textSecondary,
+        if (rows.isEmpty)
+          const _EmptyHint()
+        else
+          FreevaCard(
+            list: true,
+            padding: const EdgeInsets.symmetric(
+              horizontal: FreevaSpace.s4,
+              vertical: FreevaSpace.s1,
+            ),
+            child: Column(
+              children: [
+                for (final (i, row) in rows.indexed) ...[
+                  if (i > 0) Divider(height: 1, color: c.listDivider),
+                  TransactionRow(
+                    icon: row.icon,
+                    title: row.title,
+                    subtitle: row.detail,
+                    subtitleWidget: row.bundle == null
+                        ? TransactionRowNote(
+                            icon: LucideIcons.clock,
+                            text: row.detail,
+                            color: c.statusInfo,
+                          )
+                        : null,
+                    tone: row.tone,
+                    semanticsLabel: spoken(
+                      s,
+                      row,
+                      digitsOf(row.currency),
+                      locale,
+                      hideIncome: BalancesHiddenScope.of(context),
+                    ),
+                    onTap: row.bundle == null
+                        ? null
+                        : () => onOpen(row.bundle!),
+                    amount: MoneyDisplay(
+                      minor: row.minor,
+                      currency: row.currency,
+                      minorDigits: digitsOf(row.currency),
+                      tone: row.tone,
+                      sensitive: row.sensitive,
+                      style: FreevaTypography.titleM,
+                      showCurrency: false,
                     ),
                   ),
-                )
-              : Column(
-                  children: [
-                    for (final (i, row) in rows.indexed) ...[
-                      if (i > 0) Divider(height: 1, color: c.listDivider),
-                      TransactionRow(
-                        icon: row.icon,
-                        title: row.title,
-                        subtitle: row.detail,
-                        subtitleWidget: row.bundle == null
-                            ? TransactionRowNote(
-                                icon: LucideIcons.clock,
-                                text: row.detail,
-                                color: c.statusInfo,
-                              )
-                            : null,
-                        tone: row.tone,
-                        semanticsLabel: spoken(
-                          s,
-                          row,
-                          digitsOf(row.currency),
-                          locale,
-                        ),
-                        onTap: row.bundle == null
-                            ? null
-                            : () => onOpen(row.bundle!),
-                        amount: MoneyDisplay(
-                          minor: row.minor,
-                          currency: row.currency,
-                          minorDigits: digitsOf(row.currency),
-                          tone: row.tone,
-                          style: FreevaTypography.titleM,
-                          showCurrency: false,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-        ),
+                ],
+              ],
+            ),
+          ),
       ],
     );
   }
 }
 
-/// First-run "Gần đây": no header or card, a 48 list tile and
-/// "Giao dịch sẽ hiện ở đây" centred (ObHome).
-class RecentEmptyHint extends StatelessWidget {
-  const RecentEmptyHint({super.key});
+/// Nothing recorded yet: a 48 list tile and "Giao dịch sẽ hiện ở đây" centred,
+/// no card (ObHome).
+class _EmptyHint extends StatelessWidget {
+  const _EmptyHint();
 
   @override
   Widget build(BuildContext context) {

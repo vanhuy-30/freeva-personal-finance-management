@@ -15,7 +15,7 @@ Tất cả `/api/v1/categories` yêu cầu session user, giới hạn owner và 
 | `GET /options` | `colorTokens`, `iconTokens` cho metadata |
 | `GET /{id}/usage` | `{transactionCount}`: số giao dịch xoá sẽ chuyển, kể cả đã xoá mềm (`DS-P2-003`) |
 | `GET /` | `{items,page,pageSize,total}`, danh sách phẳng có parentId |
-| `GET /recent` | `{items}`; tối đa 10 danh mục active dùng gần đây |
+| `GET /recent` | `{items}`; tối đa 10 danh mục active hay dùng: nhiều lần nhất trong 90 ngày, còn chỗ thì thêm danh mục dùng gần nhất |
 | `GET /{id}` | Chi tiết active hoặc archived |
 | `POST /` | Custom; 201 mới / 200 replay |
 | `PATCH /{id}` | Sửa, di chuyển, ẩn/khôi phục; version bắt buộc |
@@ -76,9 +76,9 @@ List mặc định `status=active&page=1&pageSize=50`, pageSize tối đa 100; s
 cấp. Parent không tồn tại/khác owner trả 404. Sort createdAt tăng rồi id tăng;
 count/items cùng snapshot, không đảm bảo snapshot xuyên nhiều request phân trang.
 
-Recent dựa trên `MAX(Transaction.createdAt)` của giao dịch chưa xóa thuộc owner,
-loại danh mục archived, mỗi danh mục một lần, sort thời điểm giảm rồi categoryId
-tăng. Backdate occurredOn không làm mất ưu tiên giao dịch mới ghi; edit/restore
+Recent là danh mục hay dùng: đếm giao dịch chưa xóa thuộc owner trong 90 ngày, nhiều
+lần nhất trước; còn chỗ thì thêm theo `MAX(Transaction.createdAt)` giảm. Loại danh
+mục archived, mỗi danh mục một lần. Backdate occurredOn không làm mất ưu tiên giao dịch mới ghi; edit/restore
 không thay createdAt. Không truy vấn N+1 hay tải toàn bộ giao dịch về Node.
 
 ## Ẩn, xóa và chống ghi đè

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:mobile/core/theme/lucide_icons.g.dart';
 
+import '../../../../core/widgets/balances_hidden_scope.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/money/money_text.dart';
 import '../../../../core/theme/theme_context.dart';
@@ -69,6 +70,10 @@ class TransactionListRow extends StatelessWidget {
     final time = row.occurredTime;
     final hasTime = time != null && time.isNotEmpty;
     final signed = switch (label.tone) {
+      _
+          when (label.sensitive ?? label.tone == MoneyTone.income) &&
+              BalancesHiddenScope.of(context) =>
+        s.balanceHiddenSemantics,
       MoneyTone.income => s.homeSpokenIncome(amount, currency),
       MoneyTone.expense => s.homeSpokenExpense(amount, currency),
       _ => '$amount $currency',
@@ -112,6 +117,7 @@ class TransactionListRow extends StatelessWidget {
             currency: label.currency,
             minorDigits: digits,
             tone: label.tone,
+            sensitive: label.sensitive,
             muted: muted,
             style: FreevaTypography.titleM,
             showCurrency: showCurrency,

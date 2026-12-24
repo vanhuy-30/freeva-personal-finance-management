@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mobile/core/theme/lucide_icons.g.dart';
 
+import '../../../../core/widgets/balances_hidden_scope.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/money/money_input_formatter.dart';
@@ -33,6 +34,7 @@ import '../viewmodels/debt_view_model.dart';
 import '../widgets/debt_parts.dart';
 import '../../../server_config/domain/app_limits.dart';
 import '../../../../core/money/currency_catalog.dart';
+import '../../../../core/widgets/skeleton.dart';
 
 /// Ghi khoản mượn (DebtAdd): Cho mượn · Đi mượn, amount, person, wallet or
 /// "Đã có từ trước" with its currency, date + due date, note. Editing keeps the money fixed (the API only
@@ -120,15 +122,12 @@ class _DebtEditorPageState extends State<DebtEditorPage> {
       title: direction == DebtDirection.lent
           ? s.debtFromWallet
           : s.debtToWallet,
-      builder: (sheet) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-        child: InvestmentWalletList(
-          wallets: model.wallets,
-          selected: existingDebt ? null : walletId,
-          digitsOf: model.digitsOf,
-          hidden: hidden,
-          onChanged: (id) => Navigator.of(sheet).pop(id ?? existing),
-        ),
+      builder: (sheet) => InvestmentWalletList(
+        wallets: model.wallets,
+        selected: existingDebt ? null : walletId,
+        digitsOf: model.digitsOf,
+        hidden: hidden,
+        onChanged: (id) => Navigator.of(sheet).pop(id ?? existing),
       ),
     );
     if (picked == null || !mounted) return;
@@ -243,7 +242,7 @@ class _DebtEditorPageState extends State<DebtEditorPage> {
                 onChanged: (value) => setState(() => direction = value),
               ),
         body: !ready
-            ? const Center(child: CircularProgressIndicator())
+            ? const SkeletonForm()
             : Column(
                 children: [
                   Expanded(child: _form(context, s, margin, hidden)),
@@ -277,10 +276,13 @@ class _DebtEditorPageState extends State<DebtEditorPage> {
         ? w.draft.name
         : s.debtWalletLeft(
             w.draft.name,
-            formatMoneyText(
-              w.balance,
-              model.digitsOf(w.draft.currency),
-              locale,
+            maskMoney(
+              context,
+              formatMoneyText(
+                w.balance,
+                model.digitsOf(w.draft.currency),
+                locale,
+              ),
             ),
           );
     final dueField = PickerField(

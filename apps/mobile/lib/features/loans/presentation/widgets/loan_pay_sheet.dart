@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:mobile/core/theme/lucide_icons.g.dart';
 
+import '../../../../core/widgets/balances_hidden_scope.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/money/money_input_formatter.dart';
 import '../../../../core/money/money_text.dart';
@@ -16,6 +17,7 @@ import '../../../../core/widgets/sheet_amount_field.dart';
 import '../../../auth/domain/auth_repository.dart';
 import '../../../debts/presentation/widgets/debt_parts.dart';
 import '../../../settings/presentation/widgets/balances_hidden_builder.dart';
+import '../../../transactions/presentation/widgets/composer/date_picker_sheet.dart';
 import '../../../transactions/presentation/widgets/composer/wallet_picker_sheet.dart';
 import '../../../wallets/domain/wallet.dart';
 import '../../../wallets/presentation/widgets/editor/form_pair.dart';
@@ -23,7 +25,7 @@ import '../../domain/loan.dart';
 import '../viewmodels/loan_view_model.dart';
 
 /// "Trả kỳ 25/10" over the loan (LoanPay): amount, principal and interest
-/// (editable, prefilled from the next period), wallet. True once saved.
+/// (editable, prefilled from the next period), wallet, day. True once saved.
 Future<bool?> showLoanPaySheet(
   BuildContext context,
   LoanViewModel model,
@@ -59,6 +61,7 @@ class _PaySheetState extends State<_PaySheet> {
   final principal = TextEditingController();
   final interest = TextEditingController();
   late String? walletId = _initialWallet();
+  late String paidOn = widget.model.today;
   bool saving = false;
   bool inited = false;
 
@@ -133,6 +136,15 @@ class _PaySheetState extends State<_PaySheet> {
     if (picked != null) setState(() => walletId = picked);
   }
 
+  Future<void> _pickDate() async {
+    final picked = await showDatePickerSheet(
+      context,
+      value: paidOn,
+      today: model.today,
+    );
+    if (picked != null) setState(() => paidOn = picked);
+  }
+
   Future<void> _save(String locale) async {
     final s = S.of(context);
     final p = _read(principal, locale);
@@ -147,7 +159,7 @@ class _PaySheetState extends State<_PaySheet> {
         principalMinor: p,
         interestMinor: i,
         accountId: id,
-        paidOn: model.today,
+        paidOn: paidOn,
       ),
     );
     if (!mounted) return;
@@ -192,13 +204,15 @@ class _PaySheetState extends State<_PaySheet> {
                 w.draft.name,
                 if (!hidden)
                   s.loanWalletLeft(
-                    formatMoneyText(
-                      w.balance,
-                      model.digitsOf(w.draft.currency),
-                      locale,
+                    maskMoney(
+                      context,
+                      formatMoneyText(
+                        w.balance,
+                        model.digitsOf(w.draft.currency),
+                        locale,
+                      ),
                     ),
                   ),
-                s.txToday.toLowerCase(),
               ].join(' · ');
         return Column(
           mainAxisSize: MainAxisSize.min,
@@ -233,7 +247,9 @@ class _PaySheetState extends State<_PaySheet> {
                 label: s.loanPrincipalPart,
                 controller: principal,
                 textInputAction: TextInputAction.next,
-                keyboardType: TextInputType.number,
+                keyboardType: TextInputType.numberWithOptions(
+                  decimal: digits > 0,
+                ),
                 inputFormatters: formatters,
                 tabular: true,
                 trailingIcon: LucideIcons.penLine,
@@ -243,7 +259,9 @@ class _PaySheetState extends State<_PaySheet> {
                 label: s.loanInterestPart,
                 controller: interest,
                 textInputAction: TextInputAction.done,
-                keyboardType: TextInputType.number,
+                keyboardType: TextInputType.numberWithOptions(
+                  decimal: digits > 0,
+                ),
                 inputFormatters: formatters,
                 tabular: true,
                 trailingIcon: LucideIcons.penLine,
@@ -261,6 +279,17 @@ class _PaySheetState extends State<_PaySheet> {
                 foreground: c.tintBlueFg,
               ),
               onTap: () => _pickWallet(s, hidden),
+            ),
+            const SizedBox(height: 12),
+            PickerField(
+              label: s.debtDate,
+              value: paidOn == model.today ? s.txToday : debtDay(paidOn),
+              leading: FieldIconTile(
+                icon: LucideIcons.calendar,
+                background: c.bgSubtle,
+                foreground: c.textOnWash,
+              ),
+              onTap: _pickDate,
             ),
             const SizedBox(height: 12),
             Padding(

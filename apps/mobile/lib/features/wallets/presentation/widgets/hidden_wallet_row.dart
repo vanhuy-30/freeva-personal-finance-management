@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:mobile/core/theme/lucide_icons.g.dart';
 
+import '../../../../core/widgets/balances_hidden_scope.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/money/money_text.dart';
 import '../../../../core/theme/theme_context.dart';
@@ -35,7 +36,10 @@ class HiddenWalletRow extends StatelessWidget {
     final currency = wallet.draft.currency;
     final balance = hidden
         ? '••••••'
-        : formatMoneyText(wallet.balance, minorDigits, locale);
+        : maskMoney(
+            context,
+            formatMoneyText(wallet.balance, minorDigits, locale),
+          );
     final name = wallet.draft.name;
     final restore = busy ? null : onRestore;
     // Row is 64 like the board: the 44 touch box of the 36 pill sets the

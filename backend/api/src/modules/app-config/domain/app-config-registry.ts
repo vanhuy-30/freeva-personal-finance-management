@@ -33,6 +33,17 @@ export const FLAG_DEFINITIONS = {
 
 export type FlagKey = keyof typeof FLAG_DEFINITIONS;
 
+const incomeBands = (currencyCode: string, amounts: readonly string[]) => ({
+  type: 'money_minor_list', default: amounts, currencyCode, minItems: 1, maxItems: 8,
+  description: `Các mốc chia khoảng thu nhập (${currencyCode}).`,
+}) as const;
+
+/** BE-P6-007. At most four: the app shows them in one row. */
+const budgetOptions = (currencyCode: string, amounts: readonly string[]) => ({
+  type: 'money_minor_list', default: amounts, currencyCode, minItems: 1, maxItems: 4,
+  description: `Các mức ngân sách tháng chọn nhanh lúc onboarding (${currencyCode}).`,
+}) as const;
+
 export const CONFIG_DEFINITIONS = {
   'budget.alertThresholdOptions': {
     type: 'integer_list', default: [70, 80, 90, 100], min: 1, max: 100, minItems: 1, maxItems: 10,
@@ -78,46 +89,50 @@ export const CONFIG_DEFINITIONS = {
     type: 'integer', default: 14, min: 1, max: 90,
     description: 'Còn bao nhiêu ngày tới hạn cho mượn / đi mượn thì hiện "Sắp đến hạn".',
   },
-  'onboarding.incomeBandsVnd': {
-    type: 'money_minor_list', default: ['5000000', '10000000', '20000000', '40000000'], currencyCode: 'VND',
-    minItems: 1, maxItems: 8,
-    description: 'Các mốc chia khoảng thu nhập ở câu hỏi onboarding (VND).',
-  },
-  'onboarding.incomeBandsUsd': {
-    type: 'money_minor_list', default: ['100000', '250000', '500000', '1000000'], currencyCode: 'USD',
-    minItems: 1, maxItems: 8,
-    description: 'Các mốc chia khoảng thu nhập ở câu hỏi onboarding (USD).',
-  },
-  'onboarding.incomeBandsEur': {
-    type: 'money_minor_list', default: ['100000', '250000', '500000', '1000000'], currencyCode: 'EUR',
-    minItems: 1, maxItems: 8,
-    description: 'Các mốc chia khoảng thu nhập ở câu hỏi onboarding (EUR).',
-  },
-  'onboarding.incomeBandsJpy': {
-    type: 'money_minor_list', default: ['200000', '300000', '500000', '800000'], currencyCode: 'JPY',
-    minItems: 1, maxItems: 8,
-    description: 'Các mốc chia khoảng thu nhập ở câu hỏi onboarding (JPY).',
-  },
-  'onboarding.incomeBandsKrw': {
-    type: 'money_minor_list', default: ['2000000', '3000000', '5000000', '8000000'], currencyCode: 'KRW',
-    minItems: 1, maxItems: 8,
-    description: 'Các mốc chia khoảng thu nhập ở câu hỏi onboarding (KRW).',
-  },
-  'onboarding.incomeBandsCny': {
-    type: 'money_minor_list', default: ['500000', '1000000', '2000000', '4000000'], currencyCode: 'CNY',
-    minItems: 1, maxItems: 8,
-    description: 'Các mốc chia khoảng thu nhập ở câu hỏi onboarding (CNY).',
-  },
-  'onboarding.incomeBandsSgd': {
-    type: 'money_minor_list', default: ['300000', '500000', '800000', '1200000'], currencyCode: 'SGD',
-    minItems: 1, maxItems: 8,
-    description: 'Các mốc chia khoảng thu nhập ở câu hỏi onboarding (SGD).',
-  },
-  'onboarding.incomeBandsThb': {
-    type: 'money_minor_list', default: ['1500000', '3000000', '5000000', '10000000'], currencyCode: 'THB',
-    minItems: 1, maxItems: 8,
-    description: 'Các mốc chia khoảng thu nhập ở câu hỏi onboarding (THB).',
-  },
+  'onboarding.incomeBandsVnd': incomeBands('VND', ['5000000', '10000000', '20000000', '40000000']),
+  'onboarding.incomeBandsUsd': incomeBands('USD', ['100000', '250000', '500000', '1000000']),
+  'onboarding.incomeBandsEur': incomeBands('EUR', ['100000', '250000', '500000', '1000000']),
+  'onboarding.incomeBandsJpy': incomeBands('JPY', ['200000', '300000', '500000', '800000']),
+  'onboarding.incomeBandsGbp': incomeBands('GBP', ['100000', '200000', '400000', '800000']),
+  'onboarding.incomeBandsCny': incomeBands('CNY', ['500000', '1000000', '2000000', '4000000']),
+  'onboarding.incomeBandsChf': incomeBands('CHF', ['300000', '500000', '800000', '1200000']),
+  'onboarding.incomeBandsAud': incomeBands('AUD', ['200000', '400000', '700000', '1200000']),
+  'onboarding.incomeBandsCad': incomeBands('CAD', ['200000', '400000', '700000', '1200000']),
+  'onboarding.incomeBandsHkd': incomeBands('HKD', ['1000000', '2000000', '4000000', '8000000']),
+  'onboarding.incomeBandsSgd': incomeBands('SGD', ['300000', '500000', '800000', '1200000']),
+  'onboarding.incomeBandsInr': incomeBands('INR', ['2500000', '5000000', '10000000', '20000000']),
+  'onboarding.incomeBandsKrw': incomeBands('KRW', ['2000000', '3000000', '5000000', '8000000']),
+  'onboarding.incomeBandsSek': incomeBands('SEK', ['2000000', '3000000', '4500000', '7000000']),
+  'onboarding.incomeBandsMxn': incomeBands('MXN', ['800000', '1500000', '3000000', '6000000']),
+  'onboarding.incomeBandsNzd': incomeBands('NZD', ['250000', '450000', '750000', '1200000']),
+  'onboarding.incomeBandsNok': incomeBands('NOK', ['2500000', '3500000', '5000000', '8000000']),
+  'onboarding.incomeBandsTwd': incomeBands('TWD', ['3000000', '5000000', '8000000', '15000000']),
+  'onboarding.incomeBandsBrl': incomeBands('BRL', ['200000', '400000', '800000', '1500000']),
+  'onboarding.incomeBandsZar': incomeBands('ZAR', ['800000', '1500000', '3000000', '6000000']),
+  'onboarding.incomeBandsPln': incomeBands('PLN', ['400000', '600000', '1000000', '1800000']),
+  'onboarding.incomeBandsThb': incomeBands('THB', ['1500000', '3000000', '5000000', '10000000']),
+  'onboarding.budgetOptionsVnd': budgetOptions('VND', ['5000000', '10000000', '15000000', '20000000']),
+  'onboarding.budgetOptionsUsd': budgetOptions('USD', ['100000', '200000', '300000', '500000']),
+  'onboarding.budgetOptionsEur': budgetOptions('EUR', ['100000', '200000', '300000', '500000']),
+  'onboarding.budgetOptionsJpy': budgetOptions('JPY', ['150000', '200000', '300000', '400000']),
+  'onboarding.budgetOptionsGbp': budgetOptions('GBP', ['100000', '150000', '250000', '400000']),
+  'onboarding.budgetOptionsCny': budgetOptions('CNY', ['300000', '500000', '800000', '1200000']),
+  'onboarding.budgetOptionsChf': budgetOptions('CHF', ['200000', '300000', '500000', '700000']),
+  'onboarding.budgetOptionsAud': budgetOptions('AUD', ['150000', '250000', '400000', '600000']),
+  'onboarding.budgetOptionsCad': budgetOptions('CAD', ['150000', '250000', '400000', '600000']),
+  'onboarding.budgetOptionsHkd': budgetOptions('HKD', ['800000', '1500000', '2500000', '4000000']),
+  'onboarding.budgetOptionsSgd': budgetOptions('SGD', ['150000', '250000', '400000', '600000']),
+  'onboarding.budgetOptionsInr': budgetOptions('INR', ['1500000', '3000000', '5000000', '10000000']),
+  'onboarding.budgetOptionsKrw': budgetOptions('KRW', ['1500000', '2000000', '3000000', '4000000']),
+  'onboarding.budgetOptionsSek': budgetOptions('SEK', ['1000000', '1500000', '2500000', '3500000']),
+  'onboarding.budgetOptionsMxn': budgetOptions('MXN', ['800000', '1500000', '2500000', '4000000']),
+  'onboarding.budgetOptionsNzd': budgetOptions('NZD', ['150000', '250000', '400000', '600000']),
+  'onboarding.budgetOptionsNok': budgetOptions('NOK', ['1200000', '2000000', '3000000', '4000000']),
+  'onboarding.budgetOptionsTwd': budgetOptions('TWD', ['1500000', '2500000', '4000000', '6000000']),
+  'onboarding.budgetOptionsBrl': budgetOptions('BRL', ['200000', '350000', '600000', '1000000']),
+  'onboarding.budgetOptionsZar': budgetOptions('ZAR', ['500000', '1000000', '2000000', '3000000']),
+  'onboarding.budgetOptionsPln': budgetOptions('PLN', ['300000', '500000', '700000', '1000000']),
+  'onboarding.budgetOptionsThb': budgetOptions('THB', ['1500000', '2500000', '4000000', '6000000']),
   'onboarding.savingsSharePercent': {
     type: 'integer', default: 20, min: 0, max: 100,
     description: 'Phần trăm thu nhập dành để tiết kiệm trong gợi ý ngân sách lúc onboarding.',
@@ -235,6 +250,14 @@ export const CONFIG_DEFINITIONS = {
     type: 'integer', default: 100, min: 50, max: 200,
     description: 'Dự báo chi vượt mức này (% ngân sách tháng) là rủi ro "Cao".',
   },
+  'pace.fastPercent': {
+    type: 'integer', default: 100, min: 50, max: 200,
+    description: 'Dự báo chi vượt mức này (% ngân sách tháng) là "Hơi nhanh".',
+  },
+  'pace.overPercent': {
+    type: 'integer', default: 115, min: 50, max: 300,
+    description: 'Dự báo chi vượt mức này (% ngân sách tháng) là "Dễ vượt".',
+  },
   'goalForecast.months': {
     type: 'integer', default: 3, min: 1, max: 12,
     description: 'Số tháng đã qua dùng để tính mức góp trung bình khi dự kiến ngày đạt mục tiêu.',
@@ -306,6 +329,9 @@ export function crossCheckConfig(values: Record<ConfigKey, ConfigValue>): string
   }
   if (v('spendForecast.mediumRiskPercent') >= v('spendForecast.highRiskPercent')) {
     return 'spendForecast.mediumRiskPercent must be below spendForecast.highRiskPercent';
+  }
+  if (v('pace.fastPercent') >= v('pace.overPercent')) {
+    return 'pace.fastPercent must be below pace.overPercent';
   }
   if (v('insights.minMonths') > v('insights.outlierMonths')) {
     return 'insights.minMonths must be at most insights.outlierMonths';

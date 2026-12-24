@@ -17,6 +17,7 @@ class SplashBrandContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = S.of(context);
+    final dark = Theme.of(context).brightness == Brightness.dark;
     final exit = reduceMotion
         ? 0.0
         : Curves.easeInOut.transform(((progress - .84) / .16).clamp(0.0, 1.0));
@@ -47,13 +48,15 @@ class SplashBrandContent extends StatelessWidget {
                   Text(
                     s.brandWordmark,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: 'Sora',
-                      fontVariations: [FontVariation('wght', 600)],
+                      fontVariations: const [FontVariation('wght', 600)],
                       fontSize: 34,
                       height: 1.1,
                       letterSpacing: 8,
-                      color: FreevaPrimitive.ink900,
+                      color: dark
+                          ? FreevaPrimitive.ink50
+                          : FreevaPrimitive.ink900,
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -61,7 +64,9 @@ class SplashBrandContent extends StatelessWidget {
                     s.splashTagline,
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                      color: FreevaPrimitive.ink600,
+                      color: dark
+                          ? FreevaPrimitive.navy300
+                          : FreevaPrimitive.ink600,
                       fontSize: 17,
                       fontWeight: FontWeight.w500,
                       letterSpacing: .2,

@@ -1,15 +1,15 @@
+import '../../onboarding/domain/onboarding_answers.dart';
 import 'overview.dart';
 
-/// One row of "Bắt đầu nào", in the order the card shows them.
-enum ChecklistStep { wallet, expense, debt, assets, budget, goal, pin }
+/// One thing left to set up, in the order Overview asks for them.
+enum ChecklistStep { wallet, expense, budget, debt, assets, goal, pin }
 
-/// "Bắt đầu nào" on Overview for someone who has not set up yet. Everyone
-/// adds wallets, records a first expense and locks the app with a PIN; the
-/// goals picked at onboarding add a row each: debt → "Ghi khoản nợ đang có",
-/// assets → "Thêm tài sản đang có", budget → "Đặt ngân sách tháng", save →
-/// "Đặt mục tiêu tiết kiệm". Worked out from real data plus choices kept on
-/// the phone: "Để sau" on the PIN step, "Không có" on the debt and assets
-/// steps, and ✕ on the card.
+/// What is left to set up on Overview. Everyone adds wallets, records a first
+/// expense and locks the app with a PIN; each purpose picked at onboarding
+/// adds a step: track → "Đặt ngân sách tháng", debt → "Ghi khoản nợ đang có",
+/// assets → "Thêm tài sản đang có", save → "Đặt mục tiêu tiết kiệm". Worked
+/// out from real data plus choices kept on the phone: "Để sau" on the PIN
+/// step, "Không có" on the debt and assets steps, and ✕ on the card.
 class FirstRunChecklist {
   const FirstRunChecklist({
     required this.steps,
@@ -23,7 +23,7 @@ class FirstRunChecklist {
     required bool hasPin,
     bool pinSkipped = false,
     bool hidden = false,
-    Set<String> goals = const {},
+    Iterable<OnboardingGoal> purposes = const [],
     Set<String> skipped = const {},
     bool hasDebt = false,
     bool hasGoal = false,
@@ -31,10 +31,10 @@ class FirstRunChecklist {
     final steps = [
       ChecklistStep.wallet,
       ChecklistStep.expense,
-      if (goals.contains('debt')) ChecklistStep.debt,
-      if (goals.contains('assets')) ChecklistStep.assets,
-      if (goals.contains('budget')) ChecklistStep.budget,
-      if (goals.contains('save')) ChecklistStep.goal,
+      if (purposes.contains(OnboardingGoal.track)) ChecklistStep.budget,
+      if (purposes.contains(OnboardingGoal.debt)) ChecklistStep.debt,
+      if (purposes.contains(OnboardingGoal.assets)) ChecklistStep.assets,
+      if (purposes.contains(OnboardingGoal.save)) ChecklistStep.goal,
       ChecklistStep.pin,
     ];
     bool isDone(ChecklistStep step) => switch (step) {
@@ -80,8 +80,15 @@ class FirstRunChecklist {
   /// Stays until every step is done (owner, 12/12) or the card is hidden.
   bool get visible => !hidden && done < total;
 
-  /// Nothing to show yet (no wallet or nothing recorded): Overview keeps to
-  /// the first-run layout. With only later steps left, the full Overview
-  /// shows with the card under the balance.
-  bool get firstRunLayout => visible && (!walletDone || !expenseDone);
+  /// The step the card asks for now; null when nothing is left.
+  ChecklistStep? get next {
+    for (final step in steps) {
+      if (!isDone(step)) return step;
+    }
+    return null;
+  }
+
+  /// MOB-P6-017: without a wallet there is no balance to show, so the card
+  /// takes its place.
+  bool get replacesBalance => visible && !walletDone;
 }

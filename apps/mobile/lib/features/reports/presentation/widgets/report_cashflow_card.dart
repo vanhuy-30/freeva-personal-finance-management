@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/widgets/balances_hidden_scope.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/money/compact_money.dart';
 import '../../../../core/money/money_text.dart';
@@ -105,7 +106,10 @@ class ReportCashflowCard extends StatelessWidget {
       million: s.reportUnitMillion,
       billion: s.reportUnitBillion,
     );
-    String compact(BigInt v) => v == BigInt.zero
+    final hidden = BalancesHiddenScope.of(context);
+    String compact(BigInt v) => hidden
+        ? maskedMoney
+        : v == BigInt.zero
         ? '0'
         : '${v.isNegative ? '−' : '+'}${compactMoney(v.abs(), digits, locale, units)}';
     final short = DateFormat(s.reportShortDatePattern, locale);
@@ -155,9 +159,9 @@ class ReportCashflowCard extends StatelessWidget {
             lastLabel: lastLabel,
             markerIndex: markerIndex,
             semanticsLabel: s.reportFlowSemantics(
-              signedMoney(series.last, digits, locale),
-              signedMoney(series.high, digits, locale),
-              signedMoney(series.low, digits, locale),
+              maskMoney(context, signedMoney(series.last, digits, locale)),
+              maskMoney(context, signedMoney(series.high, digits, locale)),
+              maskMoney(context, signedMoney(series.low, digits, locale)),
             ),
           ),
           const SizedBox(height: FreevaSpace.s3),
@@ -169,6 +173,8 @@ class ReportCashflowCard extends StatelessWidget {
                     : s.reportFlowBiggestIncome(label(biggestIncome)),
                 value: biggestIncome == null
                     ? s.reportFlowNone
+                    : hidden
+                    ? maskedMoney
                     : '+${formatMoneyText(biggestIncome.income, digits, locale)}',
                 tint: c.statusSuccessBg,
                 ink: c.statusSuccess,

@@ -1,10 +1,14 @@
 import 'package:dartz/dartz.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/core/di/injection.dart';
 import 'package:mobile/features/auth/data/auth_repository_impl.dart';
 import 'package:mobile/features/auth/domain/auth_repository.dart';
 import 'package:mobile/features/auth/domain/auth_use_cases.dart';
+import 'package:mobile/features/budgets/domain/budget_use_cases.dart';
+import 'package:mobile/features/consent/domain/consent_state.dart';
+import 'package:mobile/features/consent/presentation/viewmodels/consent_view_model.dart';
 import 'package:mobile/features/goals/domain/goal_use_cases.dart';
-import 'package:mobile/features/onboarding/domain/pending_goal_use_cases.dart';
 import 'package:mobile/features/profile/domain/profile_use_cases.dart';
 import 'package:mobile/features/settings/data/settings_repository_impl.dart';
 import 'package:mobile/features/wallets/domain/reconcile_result.dart';
@@ -14,7 +18,9 @@ import 'package:mobile/features/wallets/domain/wallet_use_cases.dart';
 import 'package:mobile/features/settings/domain/settings_use_cases.dart';
 import 'package:mobile/features/settings/presentation/viewmodels/settings_view_model.dart';
 
+import '../consent/consent_fakes.dart';
 import '../goals/goal_stub.dart';
+import '../onboarding/budget_fakes.dart';
 import '../profile/fakes.dart';
 import '../settings/fakes.dart';
 import 'fakes.dart';
@@ -73,15 +79,14 @@ class MemoryWalletRepository implements WalletRepository {
   ) async => right(active);
 }
 
-/// Auth use cases that only know the signed-in email (pending goal owner).
-class EmailAuth implements AuthUseCases {
-  EmailAuth([this.email = 'minh@example.test']);
-  String? email;
-  @override
-  Future<Either<AuthFailure, String?>> accountEmail() async => right(email);
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
+/// The phone's time zone, which picks the first currency.
+void mockTimeZone(String zone) => TestDefaultBinaryMessengerBinding
+    .instance
+    .defaultBinaryMessenger
+    .setMockMethodCallHandler(
+      const MethodChannel('flutter_timezone'),
+      (_) async => zone,
+    );
 
 /// What the first-run setup screens take from getIt, with in-memory stores.
 class SetupDeps {
@@ -90,6 +95,13 @@ class SetupDeps {
   final preferences = MemoryPreferences();
   final analytics = RecordingAnalytics();
   final goals = FakeGoalUseCases(goals: []);
+  final budgets = FakeBudgets();
+
+  /// Agreed already, so tests of the later steps reach them directly.
+  final consent = StubConsentViewModel(
+    ConsentStage.active,
+    stateOf(ConsentStatus.active),
+  );
   late final DefaultSettingsViewModel settings;
 }
 
@@ -117,16 +129,14 @@ Future<SetupDeps> registerSetupDeps() async {
     deps.wallets,
     testServerConfigModel(),
   );
-  final auth = EmailAuth();
   getIt
     ..registerSingleton<ProfileUseCases>(
       ProfileUseCases(deps.profiles, testServerConfigModel()),
     )
     ..registerSingleton<WalletUseCases>(walletCases)
     ..registerSingleton<GoalUseCases>(deps.goals)
-    ..registerSingleton<PendingGoalUseCases>(
-      PendingGoalUseCases(cases, deps.goals, walletCases, auth),
-    )
+    ..registerSingleton<BudgetUseCases>(deps.budgets)
+    ..registerSingleton<ConsentViewModel>(deps.consent)
     ..registerSingleton<SettingsUseCases>(cases)
     ..registerSingleton<SettingsViewModel>(deps.settings);
   return deps;

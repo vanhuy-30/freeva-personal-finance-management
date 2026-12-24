@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
 
+import '../../../../core/network/retry_timer.dart';
 import '../../../auth/domain/auth_repository.dart';
 import '../../../auth/presentation/viewmodels/auth_view_model.dart';
 import '../../../profile/presentation/viewmodels/profile_view_model.dart';
@@ -75,6 +76,7 @@ class DefaultWalletViewModel extends WalletViewModel {
   final DateTime Function() _clock;
   late AuthStage _stage;
   int _epoch = 0;
+  final _again = RetryTimer();
   @override
   List<Wallet> wallets = const [];
   @override
@@ -94,6 +96,7 @@ class DefaultWalletViewModel extends WalletViewModel {
     if (_stage == _auth.stage) return;
     _stage = _auth.stage;
     _epoch++;
+    _again.reset();
     wallets = const [];
     currencies = const [];
     failure = null;
@@ -131,21 +134,11 @@ class DefaultWalletViewModel extends WalletViewModel {
     busy = true;
     failure = null;
     notifyListeners();
-    final result = await _cases.load();
-    if (epoch != _epoch) return;
-    result.fold(_fail, (v) {
-      wallets = v;
-      needsReload = false;
-    });
-    if (epoch != _epoch) return;
-    if (failure == null) {
-      final options = await _cases.currencies();
-      if (epoch != _epoch) return;
-      options.fold(_fail, (v) => currencies = v);
-    }
+    await _read(epoch);
     if (epoch != _epoch) return;
     busy = false;
     notifyListeners();
+    _planRetry();
     if (_loadAgain) {
       _loadAgain = false;
       await load();
@@ -153,6 +146,46 @@ class DefaultWalletViewModel extends WalletViewModel {
   }
 
   bool _loadAgain = false;
+
+  Future<void> _read(int epoch) async {
+    final result = await _cases.load();
+    if (epoch != _epoch) return;
+    final loaded = result.fold<List<Wallet>?>((e) {
+      _fail(e);
+      return null;
+    }, (v) => v);
+    if (loaded == null) return;
+    final options = await _cases.currencies();
+    if (epoch != _epoch) return;
+    wallets = loaded;
+    needsReload = false;
+    failure = null;
+    options.fold(_fail, (v) => currencies = v);
+  }
+
+  void _planRetry() {
+    switch (failure?.code) {
+      case AuthError.network || AuthError.unavailable:
+        _again.schedule(_retryQuietly);
+      default:
+        _again.reset();
+    }
+  }
+
+  /// Loads again after a lost connection. The screen keeps what it shows (the
+  /// error, or the last wallets) until this one works.
+  Future<void> _retryQuietly() async {
+    if (_stage != AuthStage.unlocked) return;
+    if (busy) {
+      _planRetry();
+      return;
+    }
+    final epoch = ++_epoch;
+    await _read(epoch);
+    if (epoch != _epoch) return;
+    notifyListeners();
+    _planRetry();
+  }
 
   bool get _canWrite => !busy && !needsReload && _stage == AuthStage.unlocked;
   void _replace(Wallet value) {
@@ -279,6 +312,7 @@ class DefaultWalletViewModel extends WalletViewModel {
   @override
   void dispose() {
     _epoch++;
+    _again.reset();
     _auth.removeListener(_authChanged);
     _profile?.removeListener(notifyListeners);
     super.dispose();

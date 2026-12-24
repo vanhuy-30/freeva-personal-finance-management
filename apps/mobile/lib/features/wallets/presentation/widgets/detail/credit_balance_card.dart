@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../core/widgets/balances_hidden_scope.dart';
 import '../../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../../core/money/money_text.dart';
 import '../../../../../core/theme/theme_context.dart';
@@ -37,7 +38,8 @@ class CreditBalanceCard extends StatelessWidget {
       color: c.textOnWash,
       fontFeatures: const [FontFeature.tabularFigures()],
     );
-    String money(BigInt v) => formatMoneyText(v, minorDigits, locale);
+    String money(BigInt v) =>
+        maskMoney(context, formatMoneyText(v, minorDigits, locale));
     return WashSurface(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

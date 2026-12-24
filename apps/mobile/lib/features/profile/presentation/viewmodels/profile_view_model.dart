@@ -7,6 +7,7 @@ import '../../../../core/l10n/system_language.dart';
 import '../../../../core/time/device_time_zone.dart';
 import '../../../auth/domain/auth_repository.dart';
 import '../../../auth/presentation/viewmodels/auth_view_model.dart';
+import '../../../onboarding/domain/onboarding_answers.dart';
 import '../../domain/account_export_use_case.dart';
 import '../../domain/declared_income.dart';
 import '../../domain/profile.dart';
@@ -36,6 +37,9 @@ abstract class ProfileViewModel extends ChangeNotifier {
 
   /// Sets or (null) clears the stated income band. False on failure.
   Future<bool> saveDeclaredIncome(DeclaredIncome? income);
+
+  /// Sets what the person uses Freeva for; empty clears it. False on failure.
+  Future<bool> savePurposes(List<OnboardingGoal> purposes);
 
   /// True while an export is being fetched or handed to the OS.
   bool get exporting;
@@ -255,6 +259,31 @@ class DefaultProfileViewModel extends ProfileViewModel {
       (_) {
         saved = current.withDeclaredIncome(income);
         draft = draft?.withDeclaredIncome(income);
+        notifyListeners();
+        return true;
+      },
+    );
+  }
+
+  @override
+  Future<bool> savePurposes(List<OnboardingGoal> purposes) async {
+    final current = saved;
+    if (current == null || _stage != AuthStage.unlocked) return false;
+    if (listEquals(purposes, current.purposes)) return true;
+    final epoch = _epoch;
+    final result = await _useCases.saveOnboarding(
+      OnboardingAnswers(goals: purposes),
+    );
+    if (epoch != _epoch) return false;
+    return result.fold(
+      (e) {
+        unawaited(_fail(e));
+        notifyListeners();
+        return false;
+      },
+      (_) {
+        saved = current.withPurposes(purposes);
+        draft = draft?.withPurposes(purposes);
         notifyListeners();
         return true;
       },

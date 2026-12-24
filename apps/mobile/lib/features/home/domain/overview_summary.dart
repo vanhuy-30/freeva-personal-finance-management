@@ -23,6 +23,7 @@ BalanceSummary balanceSummary(OverviewData data, String profileCurrency) {
           walletCount: counts[row.currency]!,
           assetsMinor: row.assetsMinor,
           liabilitiesMinor: row.liabilitiesMinor,
+          parts: row.parts,
         ),
   ];
   final converted = data.multiCurrency ? data.netWorth.converted : null;
@@ -43,6 +44,7 @@ BalanceSummary balanceSummary(OverviewData data, String profileCurrency) {
             .fold(0, (a, b) => a + b),
         assetsMinor: converted.assetsMinor,
         liabilitiesMinor: converted.liabilitiesMinor,
+        parts: converted.parts,
       ),
       others: [
         for (final b in balances)
@@ -84,19 +86,7 @@ List<UnconvertedCurrency> _unconverted(OverviewData data, Set<String> wallets) {
   ];
 }
 
-/// This month's income and expense: the converted totals when [summary] is
-/// converted, else the row of the main currency.
-MonthFlow monthFlowFor(OverviewData data, BalanceSummary summary) {
-  final converted = data.month.converted;
-  if (summary.isConverted && converted != null) {
-    return MonthFlow(
-      income: converted.incomeMinor.abs(),
-      expense: converted.expenseMinor.abs(),
-    );
-  }
-  return monthFlow(data.month, summary.main.currency);
-}
-
+/// Income and expense of [report] in [currency].
 MonthFlow monthFlow(CashflowReport report, String currency) {
   final row = report.totals.where((t) => t.currency == currency).firstOrNull;
   if (row == null) return MonthFlow(income: BigInt.zero, expense: BigInt.zero);

@@ -151,8 +151,6 @@ import 'package:mobile/features/notifications/domain/push_registrar.dart'
     as _i911;
 import 'package:mobile/features/notifications/presentation/viewmodels/notification_view_model.dart'
     as _i921;
-import 'package:mobile/features/onboarding/domain/pending_goal_use_cases.dart'
-    as _i861;
 import 'package:mobile/features/onboarding/presentation/viewmodels/first_run_nudges_view_model.dart'
     as _i779;
 import 'package:mobile/features/profile/data/avatar_repository_impl.dart'
@@ -441,6 +439,11 @@ extension GetItInjectableX on _i174.GetIt {
             ));
     gh.lazySingleton<_i471.CalendarUseCases>(
         () => _i471.DefaultCalendarUseCases(gh<_i791.CalendarRepository>()));
+    gh.lazySingleton<_i779.FirstRunNudgesViewModel>(
+        () => _i779.FirstRunNudgesViewModel(
+              gh<_i519.SettingsUseCases>(),
+              gh<_i338.NotificationUseCases>(),
+            ));
     gh.lazySingleton<_i238.CardInstallmentUseCases>(
         () => _i238.DefaultCardInstallmentUseCases(
               gh<_i182.CardInstallmentRepository>(),
@@ -530,6 +533,19 @@ extension GetItInjectableX on _i174.GetIt {
           gh<_i4.ProfileRepository>(),
           gh<_i855.AppLimitsSource>(),
         ));
+    gh.lazySingleton<_i970.OverviewUseCases>(
+        () => _i970.DefaultOverviewUseCases(
+              gh<_i61.ReportRepository>(),
+              gh<_i107.WalletRepository>(),
+              gh<_i931.TransactionRepository>(),
+              gh<_i561.CategoryRepository>(),
+              gh<_i245.BudgetUseCases>(),
+              gh<_i406.FxRateRepository>(),
+              gh<_i855.AppLimitsSource>(),
+              gh<_i379.NetWorthUseCases>(),
+              gh<_i999.InvestmentUseCases>(),
+              gh<_i572.LoanUseCases>(),
+            ));
     gh.lazySingleton<_i961.CategoryViewModel>(
         () => _i961.DefaultCategoryViewModel(
               gh<_i221.CategoryUseCases>(),
@@ -548,34 +564,6 @@ extension GetItInjectableX on _i174.GetIt {
         () => _i276.CategorySuggestViewModel(
               gh<_i353.CategorySuggestRepository>(),
               gh<_i1017.FeatureFlagService>(),
-            ));
-    gh.factory<_i861.PendingGoalUseCases>(() => _i861.PendingGoalUseCases(
-          gh<_i519.SettingsUseCases>(),
-          gh<_i840.GoalUseCases>(),
-          gh<_i336.WalletUseCases>(),
-          gh<_i253.AuthUseCases>(),
-        ));
-    gh.lazySingleton<_i970.OverviewUseCases>(
-        () => _i970.DefaultOverviewUseCases(
-              gh<_i61.ReportRepository>(),
-              gh<_i107.WalletRepository>(),
-              gh<_i931.TransactionRepository>(),
-              gh<_i561.CategoryRepository>(),
-              gh<_i245.BudgetUseCases>(),
-              gh<_i406.FxRateRepository>(),
-              gh<_i855.AppLimitsSource>(),
-              gh<_i379.NetWorthUseCases>(),
-              gh<_i999.InvestmentUseCases>(),
-              gh<_i572.LoanUseCases>(),
-              gh<_i471.CalendarUseCases>(),
-            ));
-    gh.lazySingleton<_i779.FirstRunNudgesViewModel>(
-        () => _i779.FirstRunNudgesViewModel(
-              gh<_i861.PendingGoalUseCases>(),
-              gh<_i519.SettingsUseCases>(),
-              gh<_i245.BudgetUseCases>(),
-              gh<_i855.AppLimitsSource>(),
-              gh<_i338.NotificationUseCases>(),
             ));
     gh.lazySingleton<_i488.SyncViewModel>(() => _i488.DefaultSyncViewModel(
           gh<_i665.SyncUseCases>(),

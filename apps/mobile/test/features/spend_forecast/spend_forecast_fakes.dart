@@ -1,5 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:mobile/features/auth/domain/auth_repository.dart';
+import 'package:mobile/features/budgets/domain/pace.dart';
 import 'package:mobile/features/spend_forecast/domain/spending_forecast.dart';
 import 'package:mobile/features/spend_forecast/domain/spending_forecast_repository.dart';
 import 'package:mobile/features/spend_forecast/presentation/viewmodels/spend_forecast_view_model.dart';
@@ -27,11 +28,13 @@ BalanceOutlook boardBalance({bool runsOut = false}) => BalanceOutlook(
 
 /// Boards S.2 / S.3: ten days into a 30-day November, over the budget.
 SpendingForecast boardForecast({
+  int dailyAllowance = 480000,
   BigInt? budget,
   bool noBudget = false,
   BalanceOutlook? balance,
   bool noBalance = false,
   SpendForecastStatus status = SpendForecastStatus.ok,
+  Pace? pace,
 }) {
   const steps = [0.3, 0.6, 1.4, 1.6, 2.2, 2.5, 3.1, 4.4, 4.9, 5.4];
   return SpendingForecast(
@@ -42,9 +45,9 @@ SpendingForecast boardForecast({
     forecastMinor: status == SpendForecastStatus.ok ? b(16200000) : null,
     dailyAverageMinor: b(540000),
     budgetLimitMinor: noBudget ? null : (budget ?? b(15000000)),
-    risk: noBudget ? null : SpendRisk.high,
+    pace: pace ?? (noBudget ? null : boardPace()),
     overBudgetMinor: noBudget ? null : b(1200000),
-    dailyAllowanceMinor: noBudget ? null : b(480000),
+    dailyAllowanceMinor: noBudget ? null : b(dailyAllowance),
     previousMonthMinor: b(11480000),
     balance: noBalance ? null : (balance ?? boardBalance()),
     cumulative: [
@@ -82,6 +85,31 @@ SpendingForecast boardForecast({
     ],
   );
 }
+
+/// The verdict of the board above: likely over a 15 tr budget.
+Pace boardPace({
+  PaceLabel? label = PaceLabel.likelyOver,
+  int? shortfall,
+  List<PaceDue> dues = const [],
+  List<PaceExcluded> excluded = const [],
+}) => Pace(
+  currencyCode: 'VND',
+  periodTo: DateTime(2026, 11, 30),
+  label: label,
+  daysLeft: 20,
+  limitMinor: b(15000000),
+  spentMinor: b(5400000),
+  remainingMinor: b(9600000),
+  forecastMinor: b(16200000),
+  dailyRegularMinor: b(540000),
+  upcomingMinor: b(3200000),
+  upcomingCountedMinor: b(0),
+  incomeAheadMinor: b(0),
+  perDayMinor: b(shortfall == null ? 480000 : 0),
+  shortfallMinor: shortfall == null ? null : b(shortfall),
+  dues: dues,
+  excluded: excluded,
+);
 
 SpendingForecastResult boardResult() => SpendingForecastResult(
   currencyCode: 'VND',

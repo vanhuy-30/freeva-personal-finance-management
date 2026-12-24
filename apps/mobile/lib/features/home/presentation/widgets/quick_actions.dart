@@ -6,18 +6,22 @@ import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/theme/tokens.g.dart';
 import '../../../../core/widgets/press_scale.dart';
+import '../../../onboarding/domain/onboarding_answers.dart';
+import '../../domain/overview_order.dart';
 
-/// Four quick actions: Ghi thu · Chuyển tiền · Ví của tôi · Đầu tư. The
-/// chip under them opens a second row (Vay và nợ · Mục tiêu · Ngân sách ·
-/// Tài sản ròng); closed by default, kept open on this phone once opened.
+/// Four quick actions, and a chip under them that opens a second row; closed
+/// by default, kept open on this phone once opened. [purposes] decide which
+/// ones are on top ([quickActionOrder]).
 /// Always usable, even while the overview is loading or failed.
 class QuickActions extends StatefulWidget {
   const QuickActions({
     required this.expanded,
     required this.onExpandedChanged,
+    this.purposes = const [],
     super.key,
   });
 
+  final Iterable<OnboardingGoal> purposes;
   final bool expanded;
   final ValueChanged<bool> onExpandedChanged;
 
@@ -26,6 +30,8 @@ class QuickActions extends StatefulWidget {
 }
 
 class _QuickActionsState extends State<QuickActions> {
+  static const _perRow = 4;
+
   late bool expanded = widget.expanded;
 
   void _toggle() {
@@ -33,91 +39,109 @@ class _QuickActionsState extends State<QuickActions> {
     widget.onExpandedChanged(expanded);
   }
 
+  _Action _action(BuildContext context, QuickAction action) {
+    final s = S.of(context);
+    final c = context.colors;
+    final (icon, color, label, path) = switch (action) {
+      QuickAction.income => (
+        LucideIcons.arrowDownToLine,
+        c.roleMoney,
+        s.homeQuickIncome,
+        '/record?type=income',
+      ),
+      QuickAction.transfer => (
+        LucideIcons.arrowRightLeft,
+        c.roleMoney,
+        s.homeQuickTransfer,
+        '/record?type=transfer',
+      ),
+      QuickAction.wallets => (
+        LucideIcons.walletMinimal,
+        c.roleMoney,
+        s.homeQuickWallets,
+        '/wallets',
+      ),
+      QuickAction.investments => (
+        LucideIcons.trendingUp,
+        c.roleInvest,
+        s.homeQuickInvestments,
+        '/me/investments',
+      ),
+      QuickAction.debts => (
+        LucideIcons.handCoins,
+        c.roleMoney,
+        s.meDebts,
+        '/me/debts',
+      ),
+      QuickAction.goals => (
+        LucideIcons.target,
+        c.rolePlan,
+        s.meGoals,
+        '/me/goals',
+      ),
+      QuickAction.budget => (
+        LucideIcons.chartPie,
+        c.rolePlan,
+        s.meBudgetShort,
+        '/budgets',
+      ),
+      QuickAction.netWorth => (
+        LucideIcons.chartLine,
+        c.roleMoney,
+        s.meNetWorth,
+        '/me/net-worth',
+      ),
+    };
+    return _Action(
+      icon: icon,
+      color: color,
+      label: label,
+      onTap: () => context.push(path),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = S.of(context);
     final c = context.colors;
-    Widget row(List<_Action> actions) => Row(
+    final actions = [
+      for (final action in quickActionOrder(widget.purposes))
+        _action(context, action),
+    ];
+    Widget row(Iterable<_Action> actions) => Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        for (var i = 0; i < actions.length; i++) ...[
+        for (final (i, action) in actions.indexed) ...[
           if (i > 0) const SizedBox(width: FreevaSpace.s2),
-          actions[i],
+          action,
         ],
       ],
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        row([
-          _Action(
-            icon: LucideIcons.arrowDownToLine,
-            color: c.roleMoney,
-            label: s.homeQuickIncome,
-            onTap: () => context.push('/record?type=income'),
-          ),
-          _Action(
-            icon: LucideIcons.arrowRightLeft,
-            color: c.roleMoney,
-            label: s.homeQuickTransfer,
-            onTap: () => context.push('/record?type=transfer'),
-          ),
-          _Action(
-            icon: LucideIcons.walletMinimal,
-            color: c.roleMoney,
-            label: s.homeQuickWallets,
-            onTap: () => context.push('/wallets'),
-          ),
-          _Action(
-            icon: LucideIcons.trendingUp,
-            color: c.roleInvest,
-            label: s.homeQuickInvestments,
-            onTap: () => context.push('/me/investments'),
-          ),
-        ]),
+        row(actions.take(_perRow)),
         if (expanded) ...[
           const SizedBox(height: FreevaSpace.s4),
-          row([
-            _Action(
-              icon: LucideIcons.handCoins,
-              color: c.roleMoney,
-              label: s.meDebts,
-              onTap: () => context.push('/me/debts'),
-            ),
-            _Action(
-              icon: LucideIcons.target,
-              color: c.rolePlan,
-              label: s.meGoals,
-              onTap: () => context.push('/me/goals'),
-            ),
-            _Action(
-              icon: LucideIcons.chartPie,
-              color: c.rolePlan,
-              label: s.meBudgetShort,
-              onTap: () => context.push('/budgets'),
-            ),
-            _Action(
-              icon: LucideIcons.chartLine,
-              color: c.roleMoney,
-              label: s.meNetWorth,
-              onTap: () => context.push('/me/net-worth'),
-            ),
-          ]),
+          row(actions.skip(_perRow)),
         ],
-        Center(
+        // At the end, clear of the "+" in the middle of the tab bar.
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
           child: Semantics(
             button: true,
             expanded: expanded,
             label: expanded ? s.homeQuickLess : s.homeQuickMore,
+            onTap: _toggle,
             excludeSemantics: true,
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: _toggle,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(
+                padding: const EdgeInsetsDirectional.fromSTEB(
                   FreevaSpace.s5,
                   FreevaSpace.s2,
-                  FreevaSpace.s5,
+                  0,
                   0,
                 ),
                 child: Container(
@@ -162,6 +186,7 @@ class _Action extends StatelessWidget {
       child: Semantics(
         button: true,
         label: label,
+        onTap: onTap,
         excludeSemantics: true,
         child: PressScale(
           child: GestureDetector(

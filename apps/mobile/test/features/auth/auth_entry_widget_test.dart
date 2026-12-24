@@ -12,17 +12,20 @@ import 'package:mobile/features/auth/domain/auth_use_cases.dart';
 import 'package:mobile/features/auth/presentation/pages/auth_page.dart';
 import 'package:mobile/features/auth/presentation/pages/setup_page.dart';
 import 'package:mobile/features/auth/presentation/viewmodels/auth_view_model.dart';
+import 'package:mobile/features/consent/presentation/viewmodels/consent_view_model.dart';
 
 import 'fakes.dart';
 import 'setup_deps.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   late FakeApi api;
   late DefaultAuthViewModel model;
   late SetupDeps deps;
   setUp(() async {
     await getIt.reset();
     registerTestServerConfig();
+    mockTimeZone('Asia/Ho_Chi_Minh');
     deps = await registerSetupDeps();
     api = FakeApi();
     model = DefaultAuthViewModel(
@@ -115,6 +118,33 @@ void main() {
     expect(model.stage, AuthStage.setup);
   });
 
+  testWidgets('setup asks for consent before it saves any answer', (t) async {
+    t.view.physicalSize = const Size(390, 1000);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    deps.consent.stage = ConsentStage.required;
+    await t.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        locale: const Locale('vi'),
+        localizationsDelegates: S.localizationsDelegates,
+        supportedLocales: S.supportedLocales,
+        home: SetupPage(model: model),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(find.text('Đồng ý và tiếp tục'), findsNothing);
+    await t.tap(find.text('Xong'));
+    await t.pumpAndSettle();
+    expect(find.text('Đồng ý và tiếp tục'), findsOneWidget);
+    expect(find.text('Trả nợ'), findsNothing);
+
+    await t.tap(find.text('Đồng ý và tiếp tục'));
+    await t.pumpAndSettle();
+    expect(deps.consent.calls, contains('agree:false:false'));
+    expect(find.text('Trả nợ'), findsOneWidget);
+  });
+
   testWidgets(
     'every account screen fits 320 pt at large text in both languages',
     (tester) async {
@@ -148,13 +178,13 @@ void main() {
         await tester.tap(done);
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull, reason: '$locale goals');
-        // Goals (skip) → currency (continue) → income (10–20 million,
-        // continue) → saving ("Khác", then skip) → Hoàn tất.
+        // Purposes (pick one, continue) → currency sheet → quick amount →
+        // "Thiết lập sau" → Hoàn tất.
         final vi = locale == 'vi';
         final skips = vi
-            ? ['Để sau', 'Tiếp tục', '10 – 20 triệu', 'Tiếp tục', 'Khác']
-            : ['Later', 'Continue', '10 – 20 million', 'Continue', 'Other'];
-        skips.add(vi ? 'Để sau' : 'Later');
+            ? ['Trả nợ', 'Tiếp tục', 'Đồng Việt Nam', 'Baht Thái', '25.000']
+            : ['Saving', 'Continue', 'Vietnamese dong', 'Thai baht', '25,000'];
+        skips.add(vi ? 'Thiết lập sau' : 'Set up later');
         for (final (i, label) in skips.indexed) {
           final skip = find.text(label);
           await tester.ensureVisible(skip);

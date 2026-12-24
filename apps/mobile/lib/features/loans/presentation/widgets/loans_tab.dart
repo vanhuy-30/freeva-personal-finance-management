@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mobile/core/theme/lucide_icons.g.dart';
 
+import '../../../../core/widgets/balances_hidden_scope.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/money/money_text.dart';
 import '../../../../core/theme/theme_context.dart';
@@ -12,7 +13,7 @@ import '../../../../core/widgets/money_display.dart';
 import '../../../../core/widgets/progress_bar.dart';
 import '../../../../core/widgets/skeleton.dart';
 import '../../../debts/presentation/widgets/debt_parts.dart';
-import '../../../debts/presentation/widgets/debts_empty.dart';
+import '../../../../core/widgets/first_use.dart';
 import '../../../goals/presentation/widgets/goal_mini_tile.dart';
 import '../../domain/loan.dart';
 import '../viewmodels/loan_view_model.dart';
@@ -37,7 +38,8 @@ class LoansTab extends StatelessWidget {
     }
     if (!model.loaded) return const SkeletonRows(count: 3);
     if (model.isEmpty) {
-      return DebtsEmpty(
+      return FirstUse(
+        margin: 0,
         icon: LucideIcons.landmark,
         title: s.loansEmptyTitle,
         body: s.loansEmptyBody,
@@ -123,17 +125,23 @@ class _Summary extends StatelessWidget {
                 Expanded(
                   child: GoalMiniTile(
                     label: s.loansPaidPrincipal,
-                    value: formatMoneyText(paid, digits, locale),
+                    value: maskMoney(
+                      context,
+                      formatMoneyText(paid, digits, locale),
+                    ),
                   ),
                 ),
                 const SizedBox(width: FreevaSpace.s2),
                 Expanded(
                   child: GoalMiniTile(
                     label: s.loansDueThisMonth,
-                    value: formatMoneyText(
-                      total?.dueThisMonthMinor ?? BigInt.zero,
-                      digits,
-                      locale,
+                    value: maskMoney(
+                      context,
+                      formatMoneyText(
+                        total?.dueThisMonthMinor ?? BigInt.zero,
+                        digits,
+                        locale,
+                      ),
                     ),
                   ),
                 ),
@@ -223,10 +231,13 @@ class LoanCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
                         Text(
-                          formatMoneyText(
-                            loan.outstandingMinor,
-                            digits,
-                            locale,
+                          maskMoney(
+                            context,
+                            formatMoneyText(
+                              loan.outstandingMinor,
+                              digits,
+                              locale,
+                            ),
                           ),
                           maxLines: 1,
                           style: FreevaTypography.body.copyWith(

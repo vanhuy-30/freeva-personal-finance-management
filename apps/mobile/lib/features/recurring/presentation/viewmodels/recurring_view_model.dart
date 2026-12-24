@@ -8,6 +8,7 @@ import '../../../auth/domain/auth_repository.dart';
 import '../../../auth/presentation/viewmodels/auth_view_model.dart';
 import '../../../profile/presentation/viewmodels/profile_view_model.dart';
 import '../../../transactions/domain/transaction.dart';
+import '../../../transactions/domain/transaction_filter.dart';
 import '../../../transactions/domain/transaction_use_cases.dart';
 import '../../../wallets/domain/wallet.dart';
 import '../../../wallets/presentation/viewmodels/wallet_view_model.dart';
@@ -56,9 +57,22 @@ class RecurringViewModel extends ChangeNotifier {
       if (!rule.isRemind) rule,
   ];
 
+  /// Last day of the current fiscal month, `yyyy-MM-dd`: "Cần trả" covers the
+  /// same days as "Sắp phải trả" on Tổng quan (MOB-P6-020).
+  String get dueUntil => rangeFor(
+    PeriodPreset.thisMonth,
+    today,
+    _profile.saved?.fiscalDay ?? 1,
+    null,
+  )!.to;
+
+  /// Bills to pay by [dueUntil], overdue ones included.
   List<RecurringRule> get _pending => [
     for (final rule in rules)
-      if (rule.isRemind && rule.active) rule,
+      if (rule.isRemind &&
+          rule.active &&
+          rule.nextExecutionDate.compareTo(dueUntil) <= 0)
+        rule,
   ];
 
   /// Currency of the "Cần trả" total: the profile currency when a bill uses
@@ -230,6 +244,7 @@ class RecurringViewModel extends ChangeNotifier {
       name: draft.name,
       amountKind: draft.amountKind,
       remindDaysBefore: draft.mode == 'remind' ? draft.remindDaysBefore : null,
+      countsTowardBudget: draft.countsTowardBudget,
     );
     return result.fold(
       (error) {

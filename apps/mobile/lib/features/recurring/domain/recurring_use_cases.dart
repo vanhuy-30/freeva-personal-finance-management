@@ -33,6 +33,7 @@ abstract class RecurringUseCases {
     String? name,
     String? amountKind,
     int? remindDaysBefore,
+    bool? countsTowardBudget,
   });
   Future<Either<AuthFailure, Unit>> delete(RecurringRule rule);
   Future<Either<AuthFailure, RecurringConfirmResult>> confirm(
@@ -153,6 +154,7 @@ class DefaultRecurringUseCases implements RecurringUseCases {
     String? name,
     String? amountKind,
     int? remindDaysBefore,
+    bool? countsTowardBudget,
   }) {
     final next = rule.copyWith(
       unit: unit,
@@ -176,6 +178,7 @@ class DefaultRecurringUseCases implements RecurringUseCases {
       name: name,
       amountKind: amountKind,
       remindDaysBefore: remindDaysBefore,
+      countsTowardBudget: countsTowardBudget,
     );
     final error = _validateDraft(
       RecurringDraft(
@@ -225,6 +228,7 @@ class DefaultRecurringUseCases implements RecurringUseCases {
       name: name,
       amountKind: amountKind,
       remindDaysBefore: remindDaysBefore,
+      countsTowardBudget: countsTowardBudget,
     );
   }
 

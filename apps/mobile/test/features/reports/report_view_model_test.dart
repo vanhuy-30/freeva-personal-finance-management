@@ -306,8 +306,9 @@ class _Cases implements ReportUseCases {
 
   @override
   Future<Either<AuthFailure, CashflowReport>> loadPrevious(
-    ReportPeriod period,
-  ) async {
+    ReportPeriod period, {
+    String? today,
+  }) async {
     previous.add(period);
     return right(report.report);
   }
@@ -346,11 +347,6 @@ class _Cases implements ReportUseCases {
       ),
     );
   }
-
-  @override
-  Future<Either<AuthFailure, NamedMonthReview>> loadMonthReview({
-    String? on,
-  }) async => left(const AuthFailure(AuthError.unavailable));
 
   @override
   Future<Either<AuthFailure, TrendReport>> loadTrend(

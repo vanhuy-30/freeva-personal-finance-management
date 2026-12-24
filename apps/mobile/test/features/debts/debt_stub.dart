@@ -219,12 +219,13 @@ Loan loan({
   String? next = '2026-10-25',
   String? end = '2035-10-25',
   String? accountId = 'vcb',
+  String currency = 'VND',
 }) => Loan(
   id: id,
   clientId: 'client-$id',
   kind: kind,
   name: name,
-  currencyCode: 'VND',
+  currencyCode: currency,
   principalMinor: b(principal),
   outstandingMinor: b(outstanding),
   paidMinor: b(principal - outstanding),
@@ -277,6 +278,7 @@ class FakeLoanUseCases implements LoanUseCases {
   FakeLoanUseCases({List<Loan>? loans}) : loans = loans ?? canvasLoans();
 
   List<Loan> loans;
+  List<LoanScheduleRow> rows = canvasSchedule();
   AuthFailure? failure;
   final created = <LoanDraft>[];
   final paid = <LoanPayment>[];
@@ -306,7 +308,7 @@ class FakeLoanUseCases implements LoanUseCases {
   @override
   Future<Either<AuthFailure, List<LoanScheduleRow>>> schedule(
     String id,
-  ) async => _ok(canvasSchedule());
+  ) async => _ok(rows);
 
   @override
   Future<Either<AuthFailure, Loan>> create(LoanDraft draft) async {

@@ -21,7 +21,7 @@ class GoalKindChip extends StatelessWidget {
   final bool selected;
   final VoidCallback onTap;
 
-  /// Icon tile: 28 in the goal editor, 24 (board ObSaving, 14 side padding)
+  /// Icon tile: 28 in the goal editor, 24 (14 side padding)
   /// on the first-run question.
   final double tileSize;
 

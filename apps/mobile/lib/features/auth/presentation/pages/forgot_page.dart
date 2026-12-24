@@ -92,6 +92,7 @@ class _ForgotPageState extends State<ForgotPage> {
             keyboardType: TextInputType.emailAddress,
             autofillHints: const [AutofillHints.email],
             textInputAction: TextInputAction.go,
+            onChanged: (_) => clearAuthFailure(model),
             onSubmitted: model.loading ? null : (_) => _submit(),
           ),
           AuthMessage(model: model),

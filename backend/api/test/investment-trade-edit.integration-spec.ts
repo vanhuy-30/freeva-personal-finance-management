@@ -229,6 +229,42 @@ describe('BE-P4-E03 investment purchases HTTP + PostgreSQL', () => {
     expect(await balance(bank.id)).toBe(400_000_000n);
   });
 
+  it('a deposit edits its rate, start, principal and wallet in one call', async () => {
+    const bank = await wallet();
+    const other = await wallet();
+    const made = (await request('POST', '/investments', {
+      clientId: randomUUID(), kind: 'savings_deposit', name: 'VCB', currencyCode: 'VND', unit: 'deposit',
+      interestRateBps: 650, startDate: '2026-06-01', maturityDate: '2027-06-01',
+      initialTrade: { clientId: randomUUID(), quantity: '1', amountMinor: '100000000', accountId: bank.id, tradedOn: '2026-06-01' },
+    })).body;
+    const edited = await request('PATCH', `/investments/${made.id}`, {
+      version: made.version, name: 'ACB', interestRateBps: 700, startDate: '2026-07-01', maturityDate: '2027-07-01',
+      principalMinor: '150000000', accountId: other.id,
+    });
+    expect(edited.status).toBe(200);
+    expect(edited.body).toMatchObject({
+      name: 'ACB', interestRateBps: 700, startDate: '2026-07-01', maturityDate: '2027-07-01', costBasisMinor: '150000000', quantity: '1',
+    });
+    expect(await balance(bank.id)).toBe(500_000_000n);
+    expect(await balance(other.id)).toBe(500_000_000n - 150_000_000n);
+    const [trade] = await trades(made.id);
+    expect(trade).toMatchObject({ amountMinor: '150000000', tradedOn: '2026-07-01', accountId: other.id });
+  });
+
+  it('a deposit edit refuses a maturity before the start, and a non-deposit refuses deposit fields', async () => {
+    const made = (await request('POST', '/investments', {
+      clientId: randomUUID(), kind: 'savings_deposit', name: 'VCB', currencyCode: 'VND', unit: 'deposit',
+      interestRateBps: 650, startDate: '2026-06-01', maturityDate: '2027-06-01',
+      initialTrade: { clientId: randomUUID(), quantity: '1', amountMinor: '100000000', accountId: null, tradedOn: '2026-06-01' },
+    })).body;
+    const bad = await request('PATCH', `/investments/${made.id}`, { version: made.version, startDate: '2027-07-01' });
+    expect(bad.status).toBe(400);
+    const unchanged = (await request('GET', `/investments/${made.id}`)).body;
+    expect(unchanged).toMatchObject({ startDate: '2026-06-01', version: made.version });
+    const gold = (await create({})).body;
+    expect((await request('PATCH', `/investments/${gold.id}`, { version: gold.version, interestRateBps: 100 })).status).toBe(400);
+  });
+
   it('summarises per kind with shares and percentages, filters the list by kind and tracks value over time', async () => {
     const cash = await wallet();
     const gold = (await create({ initialTrade: buy({ quantity: '5', priceMinor: '7000000', accountId: cash.id }) })).body;

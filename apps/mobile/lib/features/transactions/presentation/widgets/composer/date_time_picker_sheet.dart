@@ -5,6 +5,7 @@ import '../../../../../core/theme/theme_context.dart';
 import '../../../../../core/theme/tokens.g.dart';
 import '../../../../../core/widgets/freeva_button.dart';
 import '../../../../../core/widgets/freeva_chip.dart';
+import '../../../../../core/widgets/freeva_date_wheel.dart';
 import '../../../../../core/widgets/freeva_sheet.dart';
 
 /// Result of the C2.3 Thời gian sheet: calendar day plus optional `HH:mm`.
@@ -14,7 +15,8 @@ class DateTimePick {
   final String? time;
 }
 
-/// Freeva sheet: today/yesterday + month calendar + optional 24h time.
+/// Freeva sheet: today/yesterday + day · month · year wheels + optional 24h
+/// time.
 Future<DateTimePick?> showDateTimePickerSheet(
   BuildContext context, {
   required String date,
@@ -70,11 +72,11 @@ Future<DateTimePick?> showDateTimePickerSheet(
               ],
             ),
             const SizedBox(height: FreevaSpace.s2),
-            CalendarDatePicker(
-              initialDate: parse(selectedDate),
-              firstDate: DateTime(1900),
-              lastDate: DateTime(2100, 12, 31),
-              onDateChanged: (d) => setState(() => selectedDate = fmt(d)),
+            FreevaDateWheel(
+              value: parse(selectedDate),
+              first: DateTime(1900),
+              last: DateTime(2100, 12, 31),
+              onChanged: (d) => setState(() => selectedDate = fmt(d)),
             ),
             const SizedBox(height: FreevaSpace.s2),
             Row(

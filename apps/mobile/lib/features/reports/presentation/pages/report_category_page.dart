@@ -14,6 +14,7 @@ import '../../../transactions/domain/transaction_repository.dart';
 import '../../../transactions/presentation/viewmodels/transaction_view_model.dart';
 import '../../../transactions/presentation/widgets/transaction_detail_sheet.dart';
 import '../../domain/category_detail.dart';
+import '../../domain/report_breakdown.dart';
 import '../viewmodels/category_report_view_model.dart';
 import '../widgets/category_bars.dart';
 import '../widgets/category_header.dart';
@@ -109,6 +110,7 @@ class _ReportCategoryPageState extends State<ReportCategoryPage> {
               ),
               gap,
               CategoryBars(
+                sensitive: args.kind == BreakdownKind.income,
                 detail: detail,
                 currency: args.currency,
                 digits: args.digits,

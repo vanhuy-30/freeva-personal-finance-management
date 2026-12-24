@@ -70,6 +70,7 @@ class InstallmentViewModel extends ChangeNotifier {
       debtMinor: CreditCardStatus.of(wallet, today).used,
       laterMinor: due.later,
       installmentMinor: due.thisPeriod,
+      statementMinor: closedStatementDue(wallet, due.dueOn),
     );
   }
 

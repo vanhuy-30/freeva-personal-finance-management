@@ -11,7 +11,7 @@ class SettingsFailure {
 
 class AppPreferences {
   const AppPreferences({
-    this.theme = AppThemePreference.light,
+    this.theme = AppThemePreference.system,
     this.onboardingCompleted = false,
     this.balancesHidden = false,
     this.sessionAlertsEnabled = true,
@@ -19,9 +19,7 @@ class AppPreferences {
     this.notificationsOptInTracked = false,
     this.welcomeSeen = false,
     this.budgetDraftMinor,
-    this.pendingGoal,
     this.dailyLogAsked = false,
-    this.budgetAsked = false,
     this.pinStepSkipped = false,
     this.checklistHidden = false,
     this.quickActionsExpanded = false,
@@ -29,6 +27,7 @@ class AppPreferences {
     this.importOffered = false,
     this.diagnosticsEnabled = false,
     this.consentCache,
+    this.hadPin = false,
   });
 
   final AppThemePreference theme;
@@ -46,14 +45,8 @@ class AppPreferences {
   /// (`BE-P2-E02`) can take it; null when skipped.
   final int? budgetDraftMinor;
 
-  /// First-run saving goal waiting for a wallet (`PendingGoal.toJson`).
-  final Map<String, String>? pendingGoal;
-
   /// The Overview already offered the daily log reminder once.
   final bool dailyLogAsked;
-
-  /// The first-visit "Đặt ngân sách tháng" sheet was answered or closed.
-  final bool budgetAsked;
 
   /// "Để sau" on the checklist's PIN step: the step counts as done.
   final bool pinStepSkipped;
@@ -77,6 +70,10 @@ class AppPreferences {
   /// What this phone last learned about core consent: `active:<version>` or
   /// `paused`. Lets the app open without network once the person has agreed.
   final String? consentCache;
+
+  /// A PIN was set on this phone and the person has not given it up. Signing
+  /// out erases the PIN; this is how the app knows to offer a new one.
+  final bool hadPin;
   static const _keep = Object();
 
   AppPreferences copyWith({
@@ -88,9 +85,7 @@ class AppPreferences {
     bool? notificationsOptInTracked,
     bool? welcomeSeen,
     Object? budgetDraftMinor = _keep,
-    Object? pendingGoal = _keep,
     bool? dailyLogAsked,
-    bool? budgetAsked,
     bool? pinStepSkipped,
     bool? checklistHidden,
     bool? quickActionsExpanded,
@@ -98,6 +93,7 @@ class AppPreferences {
     bool? importOffered,
     bool? diagnosticsEnabled,
     Object? consentCache = _keep,
+    bool? hadPin,
   }) => AppPreferences(
     theme: theme ?? this.theme,
     onboardingCompleted: onboardingCompleted ?? this.onboardingCompleted,
@@ -110,11 +106,7 @@ class AppPreferences {
     budgetDraftMinor: identical(budgetDraftMinor, _keep)
         ? this.budgetDraftMinor
         : budgetDraftMinor as int?,
-    pendingGoal: identical(pendingGoal, _keep)
-        ? this.pendingGoal
-        : pendingGoal as Map<String, String>?,
     dailyLogAsked: dailyLogAsked ?? this.dailyLogAsked,
-    budgetAsked: budgetAsked ?? this.budgetAsked,
     pinStepSkipped: pinStepSkipped ?? this.pinStepSkipped,
     checklistHidden: checklistHidden ?? this.checklistHidden,
     quickActionsExpanded: quickActionsExpanded ?? this.quickActionsExpanded,
@@ -124,5 +116,6 @@ class AppPreferences {
     consentCache: identical(consentCache, _keep)
         ? this.consentCache
         : consentCache as String?,
+    hadPin: hadPin ?? this.hadPin,
   );
 }

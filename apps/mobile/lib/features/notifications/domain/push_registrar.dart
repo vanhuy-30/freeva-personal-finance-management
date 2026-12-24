@@ -22,12 +22,3 @@ abstract class PushRegistrar {
   /// app (if any), then those tapped while it runs. Empty without Firebase.
   Stream<String> openedKinds();
 }
-
-/// Screen a tapped notification opens, or null to just open the app.
-/// `daily_log` goes straight to recording an expense (BE-P3-006); `debt`
-/// opens Vay và nợ.
-String? routeForOpenedKind(String kind) => switch (kind) {
-  'daily_log' => '/record?type=expense',
-  'debt' => '/me/debts',
-  _ => null,
-};

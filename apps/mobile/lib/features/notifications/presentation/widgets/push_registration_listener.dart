@@ -6,6 +6,7 @@ import '../../../../core/di/injection.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../auth/domain/auth_repository.dart';
 import '../../../auth/presentation/viewmodels/auth_view_model.dart';
+import '../../domain/notification_route.dart';
 import '../../domain/push_registrar.dart';
 
 /// Keeps the FCM token registered while signed in and drops it on sign-out.

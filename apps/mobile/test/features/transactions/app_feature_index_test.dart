@@ -18,6 +18,10 @@ void main() {
     expect(routes('mat khau'), contains('/me/security/password'));
     expect(routes('export'), contains('/me/export'));
     expect(routes('xuat'), contains('/me/export'));
+    // Screens merged away are still found by their old names.
+    expect(routes('phan tich'), contains('/spending'));
+    expect(routes('du bao'), contains('/spending'));
+    expect(routes('soat thang'), contains('/reports'));
   });
 
   test('a blank or one-letter query finds nothing by keyword', () {

@@ -33,14 +33,84 @@ PeriodTitle periodTitle(S s, ReportPeriod period, String locale) {
   }
 }
 
-/// "so tháng trước", "so tuần trước", "so năm trước": the grey words after a
-/// change. A custom range has no comparison, so it has no words either.
-String? compareLabel(S s, ReportPeriodKind kind) => switch (kind) {
-  ReportPeriodKind.week => s.reportCompareWeek,
-  ReportPeriodKind.month => s.reportCompareMonth,
-  ReportPeriodKind.year => s.reportCompareYear,
+/// "so cùng kỳ" while the period runs, else "so tháng 9"…: the grey words
+/// after a change. A custom range has no comparison, so it has no words either.
+String? compareLabel(
+  S s,
+  ReportPeriod period,
+  String locale, {
+  required bool running,
+}) => switch (period.kind) {
   ReportPeriodKind.range => null,
+  _ when running => s.reportCompareSame,
+  ReportPeriodKind.week => s.reportCompareWeek,
+  ReportPeriodKind.month => switch (_monthBefore(s, period, locale)) {
+    final month? => s.reportCompareMonth(month),
+    null => s.reportComparePeriod,
+  },
+  ReportPeriodKind.year => s.reportCompareYear,
 };
+
+/// The wallet total is a balance at a moment: held against the start.
+String? balanceCompareLabel(S s, ReportPeriodKind kind) => switch (kind) {
+  ReportPeriodKind.range => null,
+  ReportPeriodKind.week => s.reportCompareWeekStart,
+  ReportPeriodKind.month => s.reportCompareMonthStart,
+  ReportPeriodKind.year => s.reportCompareYearStart,
+};
+
+/// "So với 21 ngày đầu tháng 10" while the period runs, "So với tháng 9" once
+/// it has ended: what every change on the screen is held against. Null for a
+/// custom range, which is not compared.
+String? comparisonLine(
+  S s,
+  ReportPeriod period,
+  String locale, {
+  required String today,
+}) {
+  final from = DateTime.parse(period.from);
+  final elapsed = (daysApart(period.from, today) ?? 0) + 1;
+  final running = elapsed > 0 && today.compareTo(period.to) <= 0;
+  switch (period.kind) {
+    case ReportPeriodKind.range:
+      return null;
+    case ReportPeriodKind.week:
+      return running && elapsed < DateTime.daysPerWeek
+          ? s.reportVsWeekDays(elapsed)
+          : s.reportVsWeek;
+    case ReportPeriodKind.year:
+      final year = '${from.year - 1}';
+      return running ? s.reportVsYearSame(year) : s.reportVsYear(year);
+    case ReportPeriodKind.month:
+      // A month shorter than the days gone by is compared as a whole.
+      final before = DateTime.utc(from.year, from.month - 1, from.day);
+      final length = DateTime.utc(
+        from.year,
+        from.month,
+        from.day,
+      ).difference(before).inDays;
+      final part = running && elapsed < length;
+      final month = _monthBefore(s, period, locale);
+      if (month == null) {
+        return part ? s.reportVsPeriodDays(elapsed) : s.reportVsPeriod;
+      }
+      return part
+          ? s.reportVsMonthDays(elapsed, month)
+          : s.reportVsMonth(month);
+  }
+}
+
+/// "10" or "October"; null when the month does not start on day 1, so it
+/// spans two calendar months.
+String? _monthBefore(S s, ReportPeriod period, String locale) {
+  final from = DateTime.parse(period.from);
+  return from.day == 1
+      ? DateFormat(
+          s.homeMonthPattern,
+          locale,
+        ).format(DateTime(from.year, from.month - 1))
+      : null;
+}
 
 /// "Trong tháng 11", "Trong tuần", "Trong năm 2026": which period a card's
 /// figures are about.

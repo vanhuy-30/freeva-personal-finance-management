@@ -8,6 +8,7 @@ import '../../../../core/theme/tokens.g.dart';
 import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/freeva_top_bar.dart';
 import '../../../notifications/domain/notification_models.dart';
+import '../../../notifications/domain/notification_route.dart';
 import '../../../notifications/presentation/notification_copy.dart';
 import '../../../notifications/presentation/viewmodels/notification_view_model.dart';
 
@@ -30,16 +31,11 @@ class _NotificationsPageState extends State<NotificationsPage> {
     });
   }
 
-  /// Marks it read; the daily log reminder also opens "Ghi chi", a debt
-  /// reminder opens that debt.
+  /// Marks it read and opens the screen it is about.
   void _open(InboxNotification item) {
     if (!item.isRead) _model.markRead(item.id);
-    if (item.kind == NotificationKind.dailyLog) {
-      context.push('/record?type=expense');
-    } else if (item.kind == NotificationKind.debt) {
-      final id = item.params['debtId'];
-      context.push(id is String ? '/me/debts/$id' : '/me/debts');
-    }
+    final route = routeForNotification(item, today: DateTime.now());
+    if (route != null) context.push(route);
   }
 
   @override

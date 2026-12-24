@@ -38,7 +38,8 @@ class TrendBar {
   final bool current;
 }
 
-TrendSeries trendSeries(TrendReport trend, String currency) {
+/// With [today], a last bar that has not ended is left out of the average.
+TrendSeries trendSeries(TrendReport trend, String currency, {String? today}) {
   final last = trend.buckets.length - 1;
   final bars = [
     for (var i = 0; i < trend.buckets.length; i++)
@@ -49,8 +50,11 @@ TrendSeries trendSeries(TrendReport trend, String currency) {
         current: i == last,
       ),
   ];
-  final first = bars.indexWhere((bar) => bar.expense > BigInt.zero);
-  final counted = first < 0 ? const <TrendBar>[] : bars.sublist(first);
+  final running =
+      today != null && bars.isNotEmpty && bars.last.to.compareTo(today) >= 0;
+  final done = running ? bars.sublist(0, last) : bars;
+  final first = done.indexWhere((bar) => bar.expense > BigInt.zero);
+  final counted = first < 0 ? const <TrendBar>[] : done.sublist(first);
   final sum = counted.fold(BigInt.zero, (a, b) => a + b.expense);
   final count = BigInt.from(counted.length);
   return TrendSeries(

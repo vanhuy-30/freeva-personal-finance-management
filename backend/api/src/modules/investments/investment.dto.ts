@@ -55,6 +55,13 @@ export class UpdateInvestmentDto {
   @ValidateIf(optional) @Transform(trim) @IsString() @Length(1, 80) name?: string;
   @ValidateIf(nullable) @IsString() @MaxLength(500) note?: string | null;
   @ValidateIf(nullable) @IsString() @day maturityDate?: string | null;
+  /** Savings deposit only. */
+  @ValidateIf(optional) @Type(() => Number) @IsInt() @Min(0) @Max(100000) interestRateBps?: number;
+  @ValidateIf(optional) @IsString() @day startDate?: string;
+  /** Amount deposited, minor units. */
+  @ValidateIf(optional) @IsString() @positiveMinor principalMinor?: string;
+  /** Wallet that paid; null = already owned before using the app. */
+  @ValidateIf(nullable) @Transform(lower) @IsUUID() accountId?: string | null;
 }
 
 export class ArchiveInvestmentDto {

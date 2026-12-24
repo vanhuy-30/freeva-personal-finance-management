@@ -205,6 +205,7 @@ class FakeRecurringUseCases implements RecurringUseCases {
     String? name,
     String? amountKind,
     int? remindDaysBefore,
+    bool? countsTowardBudget,
   }) async => _ok(
     r.copyWith(
       amountMinor: amountMinor,
@@ -213,6 +214,7 @@ class FakeRecurringUseCases implements RecurringUseCases {
       name: name,
       amountKind: amountKind,
       remindDaysBefore: remindDaysBefore,
+      countsTowardBudget: countsTowardBudget,
     ),
   );
 

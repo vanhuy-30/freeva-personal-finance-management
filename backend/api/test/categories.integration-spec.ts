@@ -319,6 +319,15 @@ describe('BE-P1-006 HTTP + PostgreSQL', () => {
     expect(recent.slice(0, 2)).toEqual(ids.slice(0, 2).sort());
     expect((await request('GET', '/categories/recent', undefined, otherToken)).body.items).toEqual([]);
   });
+  it('recent puts the categories used most in the last 90 days first', async () => {
+    const often = await category('Often'), latest = await category('Latest'), old = await category('Old');
+    const day = 86_400_000;
+    for (const [id, daysAgo] of [[often.id, 5], [often.id, 6], [often.id, 7], [latest.id, 1], [old.id, 200], [old.id, 201], [old.id, 202], [old.id, 203]] as const) {
+      const row = (await request('POST', '/transactions', await expense(id))).body.legs[0];
+      await prisma.transaction.update({ where: { id: row.id }, data: { createdAt: new Date(Date.now() - daysAgo * day) } });
+    }
+    expect((await request('GET', '/categories/recent')).body.items.map((c: { id: string }) => c.id)).toEqual([often.id, latest.id, old.id]);
+  });
   it('rolls back already moved transactions when category deletion fails', async () => {
     const source = await category(), target = await category('Target');
     const tx = (await request('POST', '/transactions', await expense(source.id))).body.legs[0];

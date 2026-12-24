@@ -162,6 +162,18 @@ BigInt _periodsPerYear(LoanFrequency f) => BigInt.from(switch (f) {
   LoanFrequency.yearly => 1,
 });
 
+/// Interest of one period on [outstanding], rounded half up like the API. A
+/// payment that does not exceed it never clears the loan.
+BigInt periodInterest(
+  BigInt outstanding,
+  int rateBps,
+  LoanFrequency frequency,
+) {
+  final divisor = BigInt.from(10000) * _periodsPerYear(frequency);
+  return (outstanding * BigInt.from(rateBps) + divisor ~/ BigInt.two) ~/
+      divisor;
+}
+
 /// Fixed payment that clears [principal] in [periods] equal periods at
 /// [rateBps] a year, rounded up; same formula as the API (100.000.000, 12%,
 /// 12 months → 8.884.879). Null when [periods] is out of 1..600.

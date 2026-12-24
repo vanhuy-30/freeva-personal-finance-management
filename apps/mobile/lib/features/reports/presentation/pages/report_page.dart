@@ -5,16 +5,20 @@ import '../../../../core/di/injection.dart';
 import '../../../../core/router/top_location.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/widgets/freeva_top_bar.dart';
-import '../../../insights/presentation/viewmodels/insights_view_model.dart';
 import '../../../wallets/domain/wallet.dart';
 import '../../../wallets/presentation/viewmodels/wallet_view_model.dart';
 import '../../domain/report.dart';
+import '../../domain/report_period.dart';
 import '../viewmodels/report_view_model.dart';
 import '../widgets/report_body.dart';
 
 /// Báo cáo, a tab root (bottom nav stays).
 class ReportPage extends StatefulWidget {
-  const ReportPage({super.key});
+  const ReportPage({this.on, super.key});
+
+  /// Opens the month holding this date (`yyyy-MM-dd`) instead of the current
+  /// one. Taken out of the address once used, so the tab does not jump back.
+  final String? on;
 
   @override
   State<ReportPage> createState() => _ReportPageState();
@@ -37,13 +41,6 @@ class _ReportPageState extends State<ReportPage> {
     if (!mounted || identical(wallets, _walletsSeen)) return;
     _walletsSeen = wallets;
     model.reload();
-    _loadInsights();
-  }
-
-  void _loadInsights() {
-    if (!getIt.isRegistered<InsightsViewModel>()) return;
-    final insights = getIt<InsightsViewModel>();
-    if (!insights.loading) Future.microtask(insights.load);
   }
 
   @override
@@ -51,11 +48,25 @@ class _ReportPageState extends State<ReportPage> {
     super.initState();
     _walletsSeen = _walletModel?.wallets;
     _walletModel?.addListener(_walletsChanged);
-    model = getIt<ReportViewModel>();
-    model.beginVisit();
-    Future.microtask(() => model.load(const ReportPeriodQuery.month()));
-    // The month's findings for the "Nhận định" card; not registered in some tests.
-    _loadInsights();
+    model = getIt<ReportViewModel>()..beginVisit();
+    _visit(widget.on);
+  }
+
+  @override
+  void didUpdateWidget(ReportPage old) {
+    super.didUpdateWidget(old);
+    if (widget.on != null && widget.on != old.on) _visit(widget.on);
+  }
+
+  void _visit(String? on) {
+    final month = on != null && isCalendarDate(on) ? on : null;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      // Also drops the reload started by coming back to the tab.
+      model.beginVisit();
+      model.load(ReportPeriodQuery.month(on: month));
+      if (on != null) _router?.go('/reports');
+    });
   }
 
   @override
@@ -74,7 +85,6 @@ class _ReportPageState extends State<ReportPage> {
     final path = router == null ? null : topLocation(router);
     if (path == '/reports' && _lastPath != null && _lastPath != '/reports') {
       model.reload();
-      _loadInsights();
     }
     _lastPath = path;
   }

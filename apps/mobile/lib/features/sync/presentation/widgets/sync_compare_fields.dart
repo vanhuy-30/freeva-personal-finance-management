@@ -1,4 +1,5 @@
 import '../../../../core/l10n/generated/app_localizations.dart';
+import '../../../../core/widgets/balances_hidden_scope.dart';
 import '../../../../core/money/money_text.dart';
 import '../../../transactions/presentation/viewmodels/transaction_view_model.dart';
 import '../../domain/sync_item.dart';
@@ -21,8 +22,9 @@ List<CompareField> compareFields(
   S s,
   SyncQueueItem item,
   TransactionViewModel tx,
-  String locale,
-) {
+  String locale, {
+  bool hideIncome = false,
+}) {
   final server = item.server!;
   int digits(String code) =>
       tx.currencies
@@ -38,11 +40,12 @@ List<CompareField> compareFields(
     return trimmed == null || trimmed.isEmpty ? _none : trimmed;
   }
 
-  final savedAmount = signedMoney(
-    server.amountMinor,
-    digits(server.currencyCode),
-    locale,
-  );
+  // "ẩn số dư" covers money coming in.
+  String amount(String minor, String code) =>
+      hideIncome && !minor.startsWith('-')
+      ? maskedMoney
+      : signedMoney(minor, digits(code), locale);
+  final savedAmount = amount(server.amountMinor, server.currencyCode);
   if (item.action == SyncAction.delete) {
     return [
       CompareField(s.syncFieldAmount, s.syncCompareDeleted, savedAmount),
@@ -62,7 +65,7 @@ List<CompareField> compareFields(
         );
   final mineAmount = leg == null
       ? _none
-      : signedMoney(leg.amountMinor, digits(leg.currencyCode), locale);
+      : amount(leg.amountMinor, leg.currencyCode);
   final fields = [
     CompareField(s.syncFieldAmount, mineAmount, savedAmount),
     CompareField(

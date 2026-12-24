@@ -10,9 +10,9 @@ import '../../../profile/presentation/viewmodels/profile_view_model.dart';
 import '../../../profile/presentation/widgets/income_band_list.dart';
 import '../../../server_config/domain/app_limits.dart';
 
-/// Edits the declared income band (Cá nhân) in the account currency, the
-/// same list as the first-run income question: a tap saves the band, "Không muốn chia sẻ" clears it. Saved
-/// through `PUT /profile/declared-income`.
+/// Edits the declared income band (Cá nhân) in the account currency:
+/// a tap saves the band, "Không muốn chia sẻ" clears it. Saved through
+/// `PUT /profile/declared-income`.
 Future<void> showIncomeSheet(BuildContext context, ProfileViewModel profile) {
   final s = S.of(context);
   return showFreevaSheet<void>(

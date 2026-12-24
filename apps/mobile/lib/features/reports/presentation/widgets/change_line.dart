@@ -38,15 +38,18 @@ class ChangeLine extends StatelessWidget {
     final s = S.of(context);
     final c = context.colors;
     final locale = Localizations.localeOf(context).toString();
-    final up = bps > 0;
-    final flat = bps == 0;
+    // Below 5 it would read "0,0%".
+    final flat = bps.abs() < 5;
+    final up = !flat && bps > 0;
     final good = up == higherIsBetter;
     final tone = flat
         ? c.textSecondary
         : good
         ? c.moneyIncome
         : c.statusDanger;
-    final number = points
+    final number = flat
+        ? s.reportNoChange
+        : points
         ? s.reportChangePoints(
             NumberFormat('#,##0.0', locale).format(bps.abs() / 100),
           )

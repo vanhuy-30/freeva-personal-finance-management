@@ -14,8 +14,8 @@ class NetWorthSplit extends StatelessWidget {
     required this.balance,
     required this.digits,
     required this.hidden,
-    required this.onOpenAssets,
-    required this.onOpenDebts,
+    required this.onShowAssets,
+    required this.onShowDebts,
     this.investedMinor,
     super.key,
   });
@@ -24,8 +24,8 @@ class NetWorthSplit extends StatelessWidget {
   final int digits;
   final bool hidden;
   final BigInt? investedMinor;
-  final VoidCallback onOpenAssets;
-  final VoidCallback onOpenDebts;
+  final VoidCallback onShowAssets;
+  final VoidCallback onShowDebts;
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +36,7 @@ class NetWorthSplit extends StatelessWidget {
     final positive = assets > BigInt.zero;
     final invested = investedMinor;
     final investShare = positive && invested != null && invested > BigInt.zero
-        ? _share(invested, assets)
+        ? _share(invested, assets).clamp(0, 100)
         : null;
     final debtShare = positive && debts > BigInt.zero
         ? _share(debts, assets)
@@ -52,7 +52,7 @@ class NetWorthSplit extends StatelessWidget {
             digits: digits,
             hidden: hidden,
             note: investShare == null
-                ? s.homeAssetsWallets(balance.walletCount)
+                ? s.homeAssetsBreakdownHint
                 : s.homeAssetsInvestShare(investShare),
             bar: [
               if (investShare == null)
@@ -62,7 +62,7 @@ class NetWorthSplit extends StatelessWidget {
                 (investShare / 100, c.roleProgress),
               ],
             ],
-            onTap: onOpenAssets,
+            onTap: onShowAssets,
           ),
         ),
         const SizedBox(width: FreevaSpace.s2),
@@ -77,6 +77,8 @@ class NetWorthSplit extends StatelessWidget {
                 ? s.homeDebtsNone
                 : debtShare == null
                 ? ''
+                : debtShare >= 1000
+                ? s.homeDebtsShareOver
                 : s.homeDebtsShare(debtShare),
             bar: [
               (
@@ -86,18 +88,16 @@ class NetWorthSplit extends StatelessWidget {
                 c.roleNeutral,
               ),
             ],
-            onTap: onOpenDebts,
+            onTap: onShowDebts,
           ),
         ),
       ],
     );
   }
 
-  /// Whole percent of [part] in [whole], at most 100.
-  static int _share(BigInt part, BigInt whole) {
-    final value = (part * BigInt.from(100) ~/ whole).toInt();
-    return value > 100 ? 100 : value;
-  }
+  /// Whole percent of [part] in [whole]; debts can be more than the assets.
+  static int _share(BigInt part, BigInt whole) =>
+      (part * BigInt.from(100) ~/ whole).toInt();
 }
 
 class _Box extends StatelessWidget {

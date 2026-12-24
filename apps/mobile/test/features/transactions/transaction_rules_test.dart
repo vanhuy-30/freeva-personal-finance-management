@@ -101,7 +101,32 @@ void main() {
       ),
       'card',
     );
-    expect(defaultCategoryId(categories), 'food');
+  });
+
+  test('moving money or paying a card does not change the default wallet', () {
+    final wallets = [
+      _wallet('cash', order: 0),
+      _wallet('card', order: 1, type: WalletType.credit),
+      _wallet('bank', order: 2),
+    ];
+    expect(
+      defaultAccountId(
+        wallets: wallets,
+        recentLegs: [
+          _leg('card', type: TransactionType.transfer),
+          _leg('cash', type: TransactionType.debt),
+          _leg('bank'),
+        ],
+      ),
+      'bank',
+    );
+    expect(
+      defaultAccountId(
+        wallets: wallets,
+        recentLegs: [_leg('card', type: TransactionType.transfer)],
+      ),
+      'cash',
+    );
   });
 
   test('accepts optional occurredTime HH:mm and rejects invalid clocks', () {
@@ -332,13 +357,16 @@ Wallet _wallet(
   archived: false,
 );
 
-TxLeg _leg(String accountId) => TxLeg(
+TxLeg _leg(
+  String accountId, {
+  TransactionType type = TransactionType.expense,
+}) => TxLeg(
   id: accountId,
   clientId: '11111111-1111-4111-8111-111111111111',
   accountId: accountId,
   currencyCode: 'VND',
   amountMinor: BigInt.from(-1),
-  type: TransactionType.expense,
+  type: type,
   occurredOn: '2026-01-02',
   categoryId: 'food',
   notes: null,

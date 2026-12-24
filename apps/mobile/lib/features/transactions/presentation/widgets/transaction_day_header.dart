@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/widgets/balances_hidden_scope.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/money/money_text.dart';
 import '../../../../core/theme/theme_context.dart';
@@ -91,6 +92,12 @@ class TransactionDayHeader extends StatelessWidget {
         ifAbsent: () => leg.amountMinor,
       );
     }
+    // A net that counts anything but spending would give it away.
+    final earned = rows.any(
+      (row) =>
+          row.type != TransactionType.expense &&
+          row.type != TransactionType.transfer,
+    );
     String sign(BigInt v) => v > BigInt.zero
         ? '+'
         : v < BigInt.zero
@@ -98,7 +105,7 @@ class TransactionDayHeader extends StatelessWidget {
         : '';
     final parts = [
       for (final MapEntry(key: code, value: minor) in net.entries)
-        '${sign(minor)}${formatMoneyText(minor.abs(), digitsOf(code), locale)}'
+        '${earned && BalancesHiddenScope.of(context) ? maskedMoney : '${sign(minor)}${formatMoneyText(minor.abs(), digitsOf(code), locale)}'}'
             '${code == mainCurrency ? '' : ' $code'}',
     ];
     final style = FreevaTypography.bodyS.copyWith(

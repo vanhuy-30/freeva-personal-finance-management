@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'balances_hidden_scope.dart';
+
 import '../l10n/generated/app_localizations.dart';
 import '../money/money_text.dart';
 import '../theme/theme_context.dart';
@@ -13,8 +15,8 @@ enum MoneyTone { plain, expense, income, transfer }
 /// Tabular amount in minor units. On display amounts the currency mark sits
 /// 6 px after the number at half size (16 on `moneyL`), weight 500, in the
 /// muted colour; on small styles (≤ 17) it is part of the same span ("9.320.000
-/// ₫" in one weight and colour). `hidden` masks it as •••••• and reads
-/// "balance hidden" to screen readers. Amounts never truncate with "…".
+/// ₫" in one weight and colour). While balances are hidden, a [sensitive] amount
+/// is masked as •••••• and reads "balance hidden" to screen readers. Amounts never truncate with "…".
 class MoneyDisplay extends StatelessWidget {
   const MoneyDisplay({
     required this.minor,
@@ -24,6 +26,7 @@ class MoneyDisplay extends StatelessWidget {
     this.style = FreevaTypography.moneyDisplay,
     this.showCurrency = true,
     this.hidden = false,
+    this.sensitive,
     this.muted = false,
     this.semanticsLabel,
     this.currencyColor,
@@ -40,6 +43,11 @@ class MoneyDisplay extends StatelessWidget {
   /// Lists drop the ₫ mark; headline amounts keep it.
   final bool showCurrency;
   final bool hidden;
+
+  /// Whether "ẩn số dư" covers this figure. By default everything except
+  /// spending and transfers, so a new screen does not forget to; budget figures
+  /// pass false.
+  final bool? sensitive;
 
   /// Keeps the sign but uses the muted colour (deleted transactions).
   final bool muted;
@@ -59,6 +67,11 @@ class MoneyDisplay extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final masked =
+        hidden ||
+        ((sensitive ??
+                (tone != MoneyTone.expense && tone != MoneyTone.transfer)) &&
+            BalancesHiddenScope.of(context));
     final locale = Localizations.localeOf(context).toString();
     final number = formatMoneyText(minor.abs(), minorDigits, locale);
     final sign = switch (tone) {
@@ -74,7 +87,7 @@ class MoneyDisplay extends StatelessWidget {
             MoneyTone.expense => c.moneyExpense,
             MoneyTone.plain => style.color ?? c.textPrimary,
           };
-    final text = hidden ? '••••••' : '$sign$number';
+    final text = masked ? maskedMoney : '$sign$number';
     final fontSize = style.fontSize ?? 15;
     final symbolSize =
         currencySize ??
@@ -100,7 +113,7 @@ class MoneyDisplay extends StatelessWidget {
       maxScaleFactor: maxScale,
       child: Semantics(
         container: true,
-        label: hidden
+        label: masked
             ? S.of(context).balanceHiddenSemantics
             : semanticsLabel ?? '$sign$number ${symbolFor(currency)}',
         excludeSemantics: true,
@@ -109,7 +122,7 @@ class MoneyDisplay extends StatelessWidget {
             children: [
               TextSpan(
                 text: text,
-                style: hidden ? const TextStyle(letterSpacing: 2) : null,
+                style: masked ? const TextStyle(letterSpacing: 2) : null,
               ),
               if (mark && inlineMark) TextSpan(text: ' ${symbolFor(currency)}'),
               if (mark && !inlineMark) ...[

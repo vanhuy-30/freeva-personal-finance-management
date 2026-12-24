@@ -26,10 +26,13 @@ class RecTag extends StatelessWidget {
     ),
     child: Center(
       widthFactor: 1,
-      child: Text(
-        label,
-        maxLines: 1,
-        style: FreevaTypography.label.copyWith(color: color),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          label,
+          maxLines: 1,
+          style: FreevaTypography.label.copyWith(color: color),
+        ),
       ),
     ),
   );

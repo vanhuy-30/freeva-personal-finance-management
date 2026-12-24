@@ -22,6 +22,7 @@ class RecentRowData {
     required this.currency,
     required this.tone,
     this.bundle,
+    this.sensitive,
   });
 
   final IconData icon;
@@ -30,6 +31,7 @@ class RecentRowData {
   final BigInt minor;
   final String currency;
   final MoneyTone tone;
+  final bool? sensitive;
 
   /// Server transaction; null while queued on this device.
   final TransactionBundle? bundle;
@@ -84,6 +86,7 @@ class RecentRowNames {
       minor: label.minor,
       currency: label.currency,
       tone: label.tone,
+      sensitive: label.sensitive,
       bundle: row,
     );
   }
@@ -108,7 +111,16 @@ class RecentRowNames {
 }
 
 /// Spoken form for screen readers: "trừ 65.000 đồng, Phở Thìn, Ăn uống · Tiền mặt".
-String spoken(S s, RecentRowData row, int digits, String locale) {
+String spoken(
+  S s,
+  RecentRowData row,
+  int digits,
+  String locale, {
+  bool hideIncome = false,
+}) {
+  if (hideIncome && (row.sensitive ?? row.tone == MoneyTone.income)) {
+    return s.homeSpokenRow(s.balanceHiddenSemantics, row.title, row.detail);
+  }
   final amount = formatMoneyText(row.minor, digits, locale);
   final currency = row.currency == 'VND' ? s.homeSpokenVnd : row.currency;
   final signed = switch (row.tone) {

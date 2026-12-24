@@ -25,6 +25,9 @@ class AnimatedBrandSymbol extends StatelessWidget {
     final glow = reduceMotion
         ? 0.0
         : math.sin(math.pi * ((progress - .57) / .26).clamp(0.0, 1.0));
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final halo = dark ? FreevaPrimitive.cyan300 : FreevaPrimitive.white;
+    final base = dark ? .10 : .20;
     return Semantics(
       label: S.of(context).appTitle,
       image: true,
@@ -39,10 +42,8 @@ class AnimatedBrandSymbol extends StatelessWidget {
                   shape: BoxShape.circle,
                   gradient: RadialGradient(
                     colors: [
-                      FreevaPrimitive.white.withAlpha(
-                        ((.20 + glow * .18) * 255).round(),
-                      ),
-                      FreevaPrimitive.white.withAlpha(0),
+                      halo.withAlpha(((base + glow * .18) * 255).round()),
+                      halo.withAlpha(0),
                     ],
                   ),
                 ),

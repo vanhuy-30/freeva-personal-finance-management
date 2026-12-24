@@ -53,6 +53,8 @@ Firebase Cloud Messaging là nhà cung cấp push ([ADR 013](adr/013-fcm-push.md
 
 **Giờ yên.** Evaluate không tạo hàng trong giờ yên, và bước gửi bỏ qua hàng khi đang giờ yên mà không nhận. Hết giờ yên, hàng còn chưa đọc thì gửi đúng một lần.
 
+**Bấm vào thông báo** (`notification_route.dart`, chung cho hộp thư và push): ngân sách → Chi tiêu tháng, tháng đã qua → ngân sách của tháng đó; thẻ → ví thẻ; định kỳ và hóa đơn → Định kỳ; nợ → khoản nợ; nhắc ghi chi → Ghi chi. Push chỉ có `kind` nên mở danh sách.
+
 **Payload.** Chữ vi/en dựng ở server theo `User.locale`, cùng câu với hộp thư: chỉ ngưỡng %, ngày, số ngày. `data` chỉ có `notificationId` và `kind`. Không số dư, số tài khoản, email, tên rule/ví hay id phiên. Hàng có trước migration không bao giờ được push.
 
 **Mobile.** `PushRegistrationListener` đăng ký token sau khi mở khóa và khi resume, chỉ nếu đã được cấp quyền. Quyền được xin khi người dùng bật một loại thông báo (không xin lúc mở app). Đăng xuất / `forgetDevice` xóa token FCM trên máy; server cascade lo phía API. Build thiếu `google-services.json` / `GoogleService-Info.plist` thì push tắt, không lỗi.

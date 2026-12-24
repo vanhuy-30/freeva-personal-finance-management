@@ -32,6 +32,7 @@ class FieldTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     return Semantics(
+      container: true,
       button: true,
       label: '$label, $value',
       excludeSemantics: true,

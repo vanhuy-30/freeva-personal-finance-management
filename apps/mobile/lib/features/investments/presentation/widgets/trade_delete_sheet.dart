@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:mobile/core/theme/lucide_icons.g.dart';
 
+import '../../../../core/widgets/balances_hidden_scope.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/theme/tokens.g.dart';
@@ -25,87 +26,80 @@ Future<bool> showTradeDeleteSheet(
     builder: (context) {
       final c = context.colors;
       final locale = Localizations.localeOf(context).toString();
-      return Padding(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Center(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: c.statusDangerBg,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: SizedBox.square(
-                  dimension: 44,
-                  child: Icon(
-                    LucideIcons.trash,
-                    size: 20,
-                    color: c.statusDanger,
-                  ),
-                ),
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Center(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: c.statusDangerBg,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: SizedBox.square(
+                dimension: 44,
+                child: Icon(LucideIcons.trash, size: 20, color: c.statusDanger),
               ),
             ),
-            const SizedBox(height: 12),
-            Text(
-              s.tradeDeleteTitle(date),
-              textAlign: TextAlign.center,
-              style: FreevaTypography.titleL.copyWith(color: c.textPrimary),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              line,
-              textAlign: TextAlign.center,
-              style: FreevaTypography.bodyM.copyWith(color: c.textSecondary),
-            ),
-            if (walletName != null) ...[
-              const SizedBox(height: 16),
-              FreevaCard(
-                list: true,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 15,
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        s.tradeRefund(walletName),
-                        style: FreevaTypography.bodyM.copyWith(
-                          color: c.textPrimary,
-                        ),
-                      ),
-                    ),
-                    Text(
-                      investmentSigned(amountMinor, digits, locale),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            s.tradeDeleteTitle(date),
+            textAlign: TextAlign.center,
+            style: FreevaTypography.titleL.copyWith(color: c.textPrimary),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            line,
+            textAlign: TextAlign.center,
+            style: FreevaTypography.bodyM.copyWith(color: c.textSecondary),
+          ),
+          if (walletName != null) ...[
+            const SizedBox(height: 16),
+            FreevaCard(
+              list: true,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      s.tradeRefund(walletName),
                       style: FreevaTypography.bodyM.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: c.moneyIncome,
-                        fontFeatures: const [FontFeature.tabularFigures()],
+                        color: c.textPrimary,
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                  Text(
+                    maskMoney(
+                      context,
+                      investmentSigned(amountMinor, digits, locale),
+                    ),
+                    style: FreevaTypography.bodyM.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: c.moneyIncome,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ],
               ),
-            ],
-            const SizedBox(height: 20),
-            FreevaButton(
-              label: s.tradeDeleteConfirm,
-              size: FreevaButtonSize.l,
-              expand: true,
-              onPressed: () => Navigator.of(context).pop(true),
-            ),
-            const SizedBox(height: 10),
-            FreevaButton(
-              label: s.tradeKeep,
-              variant: FreevaButtonVariant.secondary,
-              size: FreevaButtonSize.l,
-              expand: true,
-              onPressed: () => Navigator.of(context).pop(false),
             ),
           ],
-        ),
+          const SizedBox(height: 20),
+          FreevaButton(
+            label: s.tradeDeleteConfirm,
+            size: FreevaButtonSize.l,
+            expand: true,
+            onPressed: () => Navigator.of(context).pop(true),
+          ),
+          const SizedBox(height: 10),
+          FreevaButton(
+            label: s.tradeKeep,
+            variant: FreevaButtonVariant.secondary,
+            size: FreevaButtonSize.l,
+            expand: true,
+            onPressed: () => Navigator.of(context).pop(false),
+          ),
+        ],
       );
     },
   );

@@ -8,14 +8,15 @@ import '../../../../core/router/nav_back.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/theme/tokens.g.dart';
 import '../../../../core/widgets/error_retry.dart';
-import '../../../../core/widgets/freeva_button.dart';
+import '../../../../core/widgets/first_use.dart';
 import '../../../../core/widgets/freeva_chip.dart';
 import '../../../../core/widgets/freeva_icon_button.dart';
 import '../../../../core/widgets/freeva_top_bar.dart';
 import '../../../../core/widgets/settings_group.dart';
 import '../../../../core/widgets/skeleton.dart';
+import '../../../net_worth/presentation/widgets/net_worth_labels.dart';
 import '../../../reports/presentation/widgets/report_labels.dart';
-import '../widgets/shown_balances.dart';
+import '../../../settings/presentation/widgets/balances_hidden_builder.dart';
 import '../../domain/investment.dart';
 import '../viewmodels/investment_view_model.dart';
 import '../widgets/investment_labels.dart';
@@ -42,6 +43,27 @@ class _InvestmentsPageState extends State<InvestmentsPage> {
     Future.microtask(model.load);
   }
 
+  /// Second line of a category card: the names of what is in it. Deposits
+  /// share one count and the nearest maturity instead (their names are the
+  /// bank or a term, many of them alike, and say little).
+  List<String> _subtitle(BuildContext context, S s, InvestmentKind kind) {
+    if (kind != InvestmentKind.savingsDeposit) return model.names(kind);
+    final deposits = model.ofKind(kind);
+    if (deposits.isEmpty) return const [];
+    final today = model.today;
+    final next = [
+      for (final d in deposits)
+        if (d.maturityDate != null && d.maturityDate!.compareTo(today) >= 0)
+          d.maturityDate!,
+    ]..sort();
+    final locale = Localizations.localeOf(context).toString();
+    return [
+      s.depositKindCount(deposits.length),
+      if (next.isNotEmpty)
+        s.depositKindNext(netWorthDate(next.first, locale, year: true)),
+    ];
+  }
+
   /// A category opens its screen; a lone deposit opens its detail directly.
   void _openKind(BuildContext context, InvestmentKind kind) {
     final deposits = model.ofKind(kind);
@@ -56,7 +78,7 @@ class _InvestmentsPageState extends State<InvestmentsPage> {
   Widget build(BuildContext context) {
     final s = S.of(context);
     final margin = context.screenMargin;
-    return ShownBalances(
+    return BalancesHiddenBuilder(
       builder: (context, hidden) => ListenableBuilder(
         listenable: model,
         builder: (context, _) => Scaffold(
@@ -71,18 +93,20 @@ class _InvestmentsPageState extends State<InvestmentsPage> {
                   )
                 : null,
           ),
-          body: RefreshIndicator(
-            onRefresh: model.load,
-            child: ListView(
-              padding: EdgeInsets.fromLTRB(
-                margin,
-                FreevaSpace.s2,
-                margin,
-                FreevaSpace.s8,
-              ),
-              children: _body(context, hidden),
-            ),
-          ),
+          body: model.loaded && model.isEmpty
+              ? const _Empty()
+              : RefreshIndicator(
+                  onRefresh: model.load,
+                  child: ListView(
+                    padding: EdgeInsets.fromLTRB(
+                      margin,
+                      FreevaSpace.s2,
+                      margin,
+                      FreevaSpace.s8,
+                    ),
+                    children: _body(context, hidden),
+                  ),
+                ),
         ),
       ),
     );
@@ -90,7 +114,6 @@ class _InvestmentsPageState extends State<InvestmentsPage> {
 
   List<Widget> _body(BuildContext context, bool hidden) {
     final s = S.of(context);
-    final c = context.colors;
     const gap = SizedBox(height: FreevaSpace.s4);
     if (!model.loaded) {
       if (model.failure != null && !model.loading) {
@@ -109,66 +132,7 @@ class _InvestmentsPageState extends State<InvestmentsPage> {
       ];
     }
     final total = model.total;
-    if (model.isEmpty || total == null) {
-      return [
-        const SizedBox(height: 80),
-        Center(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: c.tintBlue,
-              borderRadius: BorderRadius.circular(FreevaRadius.xl),
-            ),
-            child: SizedBox.square(
-              dimension: 72,
-              child: Icon(
-                LucideIcons.trendingUp,
-                size: 32,
-                color: c.tintBlueFg,
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 22),
-        Text(
-          s.investmentsEmptyTitle,
-          textAlign: TextAlign.center,
-          style: FreevaTypography.titleL.copyWith(color: c.textPrimary),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          s.investmentsEmptyBody,
-          textAlign: TextAlign.center,
-          style: FreevaTypography.bodyM.copyWith(color: c.textSecondary),
-        ),
-        const SizedBox(height: 22),
-        Wrap(
-          alignment: WrapAlignment.center,
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final k in const [
-              InvestmentKind.gold,
-              InvestmentKind.savingsDeposit,
-              InvestmentKind.stock,
-            ])
-              FreevaChip(
-                label: investmentKindName(s, k),
-                selected: false,
-                icon: investmentKindIcon(k),
-                onTap: () =>
-                    context.push('/me/investments/new?kind=${k.apiValue}'),
-              ),
-          ],
-        ),
-        const SizedBox(height: 28),
-        FreevaButton(
-          label: s.investmentAdd,
-          size: FreevaButtonSize.l,
-          expand: true,
-          onPressed: () => context.push('/me/investments/new'),
-        ),
-      ];
-    }
+    if (total == null) return const [];
     return [
       InvestmentSummaryCard(
         total: total,
@@ -183,7 +147,7 @@ class _InvestmentsPageState extends State<InvestmentsPage> {
       for (final row in model.kinds) ...[
         InvestmentKindCard(
           row: row,
-          names: model.names(row.kind!),
+          names: _subtitle(context, s, row.kind!),
           expectedInterest: row.kind == InvestmentKind.savingsDeposit
               ? model.expectedDepositInterest
               : null,
@@ -194,5 +158,43 @@ class _InvestmentsPageState extends State<InvestmentsPage> {
         const SizedBox(height: 12),
       ],
     ];
+  }
+}
+
+class _Empty extends StatelessWidget {
+  const _Empty();
+
+  @override
+  Widget build(BuildContext context) {
+    final s = S.of(context);
+    final c = context.colors;
+    return FirstUse(
+      icon: LucideIcons.trendingUp,
+      iconBackground: c.tintBlue,
+      iconColor: c.tintBlueFg,
+      title: s.investmentsEmptyTitle,
+      body: s.investmentsEmptyBody,
+      action: s.investmentAdd,
+      onAction: () => context.push('/me/investments/new'),
+      extra: Wrap(
+        alignment: WrapAlignment.center,
+        spacing: FreevaSpace.s2,
+        runSpacing: FreevaSpace.s2,
+        children: [
+          for (final k in const [
+            InvestmentKind.gold,
+            InvestmentKind.savingsDeposit,
+            InvestmentKind.stock,
+          ])
+            FreevaChip(
+              label: investmentKindName(s, k),
+              selected: false,
+              icon: investmentKindIcon(k),
+              onTap: () =>
+                  context.push('/me/investments/new?kind=${k.apiValue}'),
+            ),
+        ],
+      ),
+    );
   }
 }

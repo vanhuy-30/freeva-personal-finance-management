@@ -121,3 +121,81 @@ class SkeletonRows extends StatelessWidget {
     );
   }
 }
+
+/// Skeleton for a form that is loading the record it edits: a label line and
+/// a field-sized block per field, in the screen margins. Holds the layout so
+/// the form does not jump in when it arrives.
+class SkeletonForm extends StatelessWidget {
+  const SkeletonForm({this.fields = 4, super.key});
+
+  final int fields;
+
+  @override
+  Widget build(BuildContext context) {
+    final margin = context.screenMargin;
+    return Semantics(
+      label: S.of(context).commonLoading,
+      child: ExcludeSemantics(
+        child: SingleChildScrollView(
+          physics: const NeverScrollableScrollPhysics(),
+          padding: EdgeInsets.fromLTRB(margin, FreevaSpace.s4, margin, 0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (var i = 0; i < fields; i++) ...[
+                if (i > 0) const SizedBox(height: FreevaSpace.s5),
+                SkeletonBox(width: i.isEven ? 88 : 64, height: 12),
+                const SizedBox(height: FreevaSpace.s2),
+                const SkeletonBox(
+                  height: FreevaSize.button,
+                  radius: FreevaComponent.inputRadius,
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Skeleton for a page of reading text: a heading line, then paragraphs of
+/// lines with a shorter last line.
+class SkeletonText extends StatelessWidget {
+  const SkeletonText({this.paragraphs = 3, super.key});
+
+  final int paragraphs;
+
+  @override
+  Widget build(BuildContext context) {
+    final margin = context.screenMargin;
+    return Semantics(
+      label: S.of(context).commonLoading,
+      child: ExcludeSemantics(
+        child: SingleChildScrollView(
+          physics: const NeverScrollableScrollPhysics(),
+          padding: EdgeInsets.fromLTRB(margin, FreevaSpace.s2, margin, 0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const FractionallySizedBox(
+                widthFactor: .55,
+                child: SkeletonBox(height: 20),
+              ),
+              for (var p = 0; p < paragraphs; p++) ...[
+                const SizedBox(height: FreevaSpace.s6),
+                for (final f in [1.0, .96, 1.0, p.isEven ? .62 : .48]) ...[
+                  FractionallySizedBox(
+                    widthFactor: f,
+                    child: const SkeletonBox(height: 12),
+                  ),
+                  const SizedBox(height: FreevaSpace.s2h),
+                ],
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

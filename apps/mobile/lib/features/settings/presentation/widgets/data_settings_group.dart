@@ -26,12 +26,6 @@ class DataSettingsGroup extends StatelessWidget {
         ),
         SettingsRow(
           minHeight: rowHeight,
-          icon: LucideIcons.download,
-          title: s.meExportData,
-          onTap: () => context.push('/me/export'),
-        ),
-        SettingsRow(
-          minHeight: rowHeight,
           icon: LucideIcons.shieldCheck,
           title: s.privacyTitle,
           onTap: () => context.push('/me/privacy'),

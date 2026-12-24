@@ -1,5 +1,4 @@
 import '../../budgets/domain/budget.dart';
-import '../../calendar/domain/calendar_month.dart';
 import '../../investments/domain/investment.dart';
 import '../../loans/domain/loan.dart';
 import '../../net_worth/domain/net_worth_history.dart';
@@ -24,11 +23,11 @@ class OverviewData {
     this.monthBefore,
     this.previousBudget,
     this.budget,
+    this.pace,
     this.multiCurrency = true,
     this.netWorthTrend,
     this.investments,
     this.loans,
-    this.calendar,
   });
 
   final NetWorthReport netWorth;
@@ -47,6 +46,10 @@ class OverviewData {
   /// Monthly budget for the current fiscal month; null when unset or failed.
   final BudgetSummary? budget;
 
+  /// This month's spending pace and what is still to pay; null when the server
+  /// did not say.
+  final Pace? pace;
+
   /// Whether wallets or transactions use two or more currencies. When false
   /// the converted totals, rate lines and display-currency choice are hidden
   /// (MOB-P3-004); stored rates are kept.
@@ -59,12 +62,8 @@ class OverviewData {
   /// Held investments; null when it failed.
   final InvestmentSummary? investments;
 
-  /// Loans, for the "Sắp phải trả" tile; null when it failed.
+  /// Loans, for the first-run checklist; null when it failed.
   final List<Loan>? loans;
-
-  /// Calendar months from today to the end of the fiscal month (bills and
-  /// recurring items); null when any of them failed.
-  final List<CalendarMonth>? calendar;
 
   /// Active (not hidden) wallets.
   final List<Wallet> wallets;
@@ -90,6 +89,7 @@ class CurrencyBalance {
     required this.walletCount,
     BigInt? assetsMinor,
     BigInt? liabilitiesMinor,
+    this.parts,
   }) : _assets = assetsMinor,
        _liabilities = liabilitiesMinor;
 
@@ -100,6 +100,9 @@ class CurrencyBalance {
   final int walletCount;
   final BigInt? _assets;
   final BigInt? _liabilities;
+
+  /// What "Có" and "Nợ" are made of; null when the server did not say.
+  final NetWorthParts? parts;
 
   /// "Có" on the net worth card.
   BigInt get assetsMinor => _assets ?? minor;

@@ -27,7 +27,7 @@ Canvas: trang **09 · Ví và tài sản**, khối P, Q (Tài sản ròng). Spec
 | P.10 | Cập nhật giá (sheet) | Giá một chỉ, giá trước, Ngày báo giá, Lưu giá | Giá theo tài sản |
 | P.11 | Chi tiết tiền gửi | Thẻ tổng (Gốc · Lãi tạm tính), Lãi suất, Ngày gửi, Đáo hạn · còn N ngày, Lấy từ ví, Rút tiền gửi, Sửa · Xoá | Đã đáo hạn: giá trị dừng ở ngày đáo hạn |
 | P.12 | Rút tiền gửi (sheet) | Tiền nhận về (điền sẵn gốc + lãi, sửa được), Ngày rút, **VỀ VÍ** | Rút hết |
-| Q.1 | Tài sản ròng | Số hôm nay, thay đổi từ đầu khoảng, biểu đồ, chip 7 ngày → Tất cả, Tài sản · Nợ, **TRONG TÀI SẢN** Ví · Đầu tư | Mở từ ô "Tài sản ròng" ở Cá nhân; chạm điểm hiện ngày và số |
+| Q.1 | Tài sản ròng | Số hôm nay, thay đổi từ đầu khoảng, biểu đồ, chip 7 ngày → Tất cả, Tài sản · Nợ, **TRONG TÀI SẢN** Ví · Tiền cho mượn (khi có) · Đầu tư | Mở từ ô "Tài sản ròng" ở Cá nhân; chạm điểm hiện ngày và số |
 
 Lưới Cá nhân (`MeHome`) có thêm ô **Đầu tư** và **Tài sản ròng**.
 

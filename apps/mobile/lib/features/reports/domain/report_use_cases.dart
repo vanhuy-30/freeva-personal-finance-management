@@ -16,17 +16,18 @@ abstract class ReportUseCases {
     ReportPeriodQuery query,
   );
 
-  /// Totals of the period before [period]; the screen works without them.
-  Future<Either<AuthFailure, CashflowReport>> loadPrevious(ReportPeriod period);
+  /// Totals of the period before [period], cut to the days of it that have
+  /// passed by [today]; the screen works without them.
+  Future<Either<AuthFailure, CashflowReport>> loadPrevious(
+    ReportPeriod period, {
+    String? today,
+  });
 
   /// Points of the cash flow chart for [period]; the screen works without them.
   Future<Either<AuthFailure, FlowReport>> loadFlow(ReportPeriod period);
 
   /// Debt and investment changes during [period]; the screen works without them.
   Future<Either<AuthFailure, HoldingsReport>> loadHoldings(ReportPeriod period);
-
-  /// Month review for the fiscal month that holds [on] (today when null).
-  Future<Either<AuthFailure, NamedMonthReview>> loadMonthReview({String? on});
 
   Future<Either<AuthFailure, TrendReport>> loadTrend(
     ReportPeriodKind kind, {
@@ -66,11 +67,19 @@ class DefaultReportUseCases implements ReportUseCases {
 
   @override
   Future<Either<AuthFailure, CashflowReport>> loadPrevious(
-    ReportPeriod period,
-  ) async {
+    ReportPeriod period, {
+    String? today,
+  }) async {
     final query = previousPeriod(period);
     if (query == null) return left(const AuthFailure(AuthError.invalidInput));
-    return _reports.cashflow(query);
+    // The server owns the bounds of the period before; ask for it first.
+    final whole = await _reports.cashflow(query);
+    return _and(whole, (report) async {
+      final same = today == null
+          ? null
+          : comparableRange(report.period, period, today);
+      return same == null ? right(report) : _reports.cashflow(same);
+    });
   }
 
   @override
@@ -81,26 +90,6 @@ class DefaultReportUseCases implements ReportUseCases {
   Future<Either<AuthFailure, HoldingsReport>> loadHoldings(
     ReportPeriod period,
   ) => _reports.holdings(queryOf(period));
-
-  @override
-  Future<Either<AuthFailure, NamedMonthReview>> loadMonthReview({
-    String? on,
-  }) async {
-    if (on != null && invalidPeriod(ReportPeriodQuery.month(on: on)) != null) {
-      return left(const AuthFailure(AuthError.invalidInput));
-    }
-    final review = await _reports.monthReview(on: on);
-    return _and(review, (report) async {
-      final categories = await _categories.manage();
-      return _and(categories, (catalog) async {
-        final currencies = await _wallets.currencies();
-        return currencies.fold(
-          left,
-          (codes) => nameMonthReview(report, catalog.items, codes),
-        );
-      });
-    });
-  }
 
   @override
   Future<Either<AuthFailure, TrendReport>> loadTrend(

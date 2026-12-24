@@ -68,8 +68,8 @@ Canvas tổ chức **theo khu vực sản phẩm**, không theo đợt làm vi�
 | **L** Định kỳ và hóa đơn | **Chốt** 2026-11-03, **đã code** (`MOB-P3-001`) | [patterns/L-recurring-bills.md](patterns/L-recurring-bills.md) |
 | **M** Ví, hoàn tiền, trả góp | **Chốt** 2026-11-03; màn 1 (khớp số dư) **đã code** (`MOB-P3-005`), màn 2–4 (hoàn tiền) **đã code** (`MOB-P3-008`), màn 5–7 (trả góp) **đã code** (`MOB-P3-009`) | [patterns/M-wallet-refund-installment.md](patterns/M-wallet-refund-installment.md) |
 | **N** Dự báo, soát tháng, ngân sách, nhắc | **Chốt** 2026-11-03; màn 1–2 (dự báo số dư) **đã code** (`MOB-P3-E04`), màn 3 (soát tháng) **đã code** (`MOB-P3-002`), màn 4 (ngưỡng ngân sách) **đã code** (`MOB-P3-003`), màn 5–6 (Thông báo, chọn giờ nhắc) **đã code** (`MOB-P3-006`) | [patterns/N-forecast-alerts.md](patterns/N-forecast-alerts.md) |
-| **O** Cá nhân và dữ liệu | **Chốt** 2026-11-03; màn 3 (Xuất dữ liệu) **đã code** (`MOB-P3-010`), màn 1–2 (lưới Cá nhân, Thu nhập và kỳ tính) và 4–8 (Nhập giao dịch) **đã code** (`MOB-P3-010`, `MOB-P3-011`) | [patterns/O-profile-data.md](patterns/O-profile-data.md) |
-| **A3** Onboarding ba câu | **Chốt** 2026-11-03, làm lại 2026-11-19 (Hoàn tất, sheet ngân sách, thu nhập theo khoảng) | [patterns/A3-onboarding-three-questions.md](patterns/A3-onboarding-three-questions.md) |
+| **O** Cá nhân và dữ liệu | **Chốt** 2026-11-03; màn 3 (Xuất dữ liệu) **đã code** (`MOB-P3-010`), màn 1–2 (lưới Cá nhân, Thiết lập tài chính) và 4–8 (Nhập giao dịch) **đã code** (`MOB-P3-010`, `MOB-P3-011`) | [patterns/O-profile-data.md](patterns/O-profile-data.md) |
+| **A3** Onboarding hai bước | **Chốt** 2026-12-23 (`MOB-P6-017`: mục đích, tiền tệ và ngân sách, thẻ việc kế tiếp), thay bản bốn câu | [patterns/A3-onboarding-three-questions.md](patterns/A3-onboarding-three-questions.md) |
 
 Cùng đợt (2026-11-03), canvas được sửa cho khớp app đang chạy (theo golden): mật khẩu 8 ký tự (AuRegister, AuReset), chip "Xem tổng theo VND" (BMulti), dòng "Xem bản soát tháng" (RepMonth), các dòng Định kỳ / Hóa đơn / Lịch và bỏ "Định dạng ngày" (MeHome), "Xuất dữ liệu" (MeProfile), các dòng Thông báo (MeNotify), "Số trả tối thiểu" và nhãn "Loại ví" (WCredit, WAddCredit). Trang 05 có thêm hàng **P2 · Đã có trong app, chưa từng vẽ** (`Cur*.dc.html`, `RevMonth.dc.html`): Ngân sách, Lịch, Hộp thư, Soát tháng, Định kỳ và Hóa đơn bản đang chạy, vẽ lại đúng app để làm mốc.
 
@@ -92,6 +92,7 @@ Dọn trùng (2026-11-17): onboarding A3 (ObGoals3, ObIncome, ObSaving, ObBudget
 | **S** Đáng chú ý và dự báo chi | **Chốt** 2026-11-11 | [patterns/R-suggestions-insights.md](patterns/R-suggestions-insights.md) |
 | **T** Ngày dự kiến đạt mục tiêu | **Chốt** 2026-11-11 | [patterns/R-suggestions-insights.md](patterns/R-suggestions-insights.md) |
 | **U** Gợi ý tự động | **Chốt** 2026-11-11 | [patterns/R-suggestions-insights.md](patterns/R-suggestions-insights.md) |
+| **Gộp màn chi tiêu** (Chi tiêu tháng, Báo cáo, Ngân sách) | **Chốt** 2026-12-23 (`MOB-P6-018`, trang 16) | [patterns/F-reports.md](patterns/F-reports.md), [patterns/R-suggestions-insights.md](patterns/R-suggestions-insights.md) |
 
 Chủ dự án bỏ what-if ("Thử bớt chi") và nút "Không đúng" (2026-11-11).
 
@@ -100,6 +101,7 @@ Chủ dự án bỏ what-if ("Thử bớt chi") và nút "Không đúng" (2026-1
 | Phần | Trạng thái | Tài liệu |
 |---|---|---|
 | **V** Quyền riêng tư và đồng ý | **Chờ duyệt** 2026-12-16 (4 board + dòng mới ở `MeHome`; chưa code) | [patterns/V-consent.md](patterns/V-consent.md) |
+| **A0** Màn chờ khi mở app | **Đã duyệt** 2026-12-18, code `MOB-P6-013` (board `LoadSplash`, trang 06); splash và bản tối duyệt 2026-12-23, code `MOB-P6-016` (`Splash`, `SplashDark`, `LoadSplashDark`) | [patterns/A-onboarding-auth.md](patterns/A-onboarding-auth.md) |
 
 ### Website (trang 14 · Website của canvas)
 
@@ -133,6 +135,7 @@ Thứ tự đã chốt: nền tảng → B → C → D → E → F → G → A �
 | M Trả góp thẻ (Phase 3) | Xong | `MOB-P3-009`: hàng "Chuyển thành trả góp" trong chi tiết khoản chi trên thẻ, màn tạo lịch (số kỳ, mỗi kỳ, kỳ đầu, xem trước từ API), lịch trả góp và kết thúc sớm, thẻ "Phải trả kỳ này" + nhóm TRẢ GÓP trên chi tiết thẻ. Golden sáng/tối + 1.3×, đối chiếu board bằng `design_compare` nhóm `M`. Khác board: icon theo danh mục khoản chi, màn hẹp xếp chồng hai ô, popup xác nhận kết thúc (board chưa vẽ) |
 | A3 Onboarding ba câu (Phase 3) | Xong | `MOB-P3-012`: ba câu (mục tiêu sử dụng, thu nhập, mục tiêu tiết kiệm), gợi ý ngân sách có/không mục tiêu, sheet mời bật nhắc ghi chi trên Tổng quan, dòng Thu nhập ở Cá nhân. Số cần để dành từ `POST /goals/preview`. Golden sáng/tối, test 320 pt chữ 1.3×, đối chiếu board bằng `design_compare` nhóm `A`. Khác board: màn thu nhập có bàn phím số, thanh để dành dùng token `data.saving` (#2F9E76 thay #3FA57E), màn hẹp xếp chồng hai ô |
 | A3 Onboarding làm lại (Phase 6) | Xong | `MOB-P6-004` / `BE-P6-002` (2026-11-19): sáu mục tiêu chọn nhiều, thu nhập theo khoảng (`declaredIncome`, Cá nhân chọn khoảng), mục tiêu tài chính thêm Nghỉ hưu / Con cái / Kinh doanh / Sức khỏe và tên cho "Khác", màn Hoàn tất (hình vẽ bằng `CustomPainter`), bỏ ví / PIN / gợi ý ngân sách khỏi onboarding, sheet Đặt ngân sách lần đầu vào Tổng quan, checklist "Thêm ví đầu tiên". Golden sáng/tối, đối chiếu board bằng `design_compare` nhóm `A`. Icon chip Nghỉ hưu / Con cái / Khác trên canvas đổi theo icon app (ghế, em bé, ngôi sao) |
+| A0 Màn chờ khi mở app (Phase 6) | Xong | `MOB-P6-013` (2026-12-18): `FreevaLoadingScreen` thay vòng xoay ở `AuthGate`, `ConsentGate`, `ServerConfigBoundary`; cảnh núi vẽ bằng `LoadingScenePainter`. Golden 390×844 và 375×667 (`test/core/widgets/goldens/loading_screen*.png`), đối chiếu tay với board. Các chỗ tải sâu trong app đổi sang skeleton (`SkeletonForm`, `SkeletonText`). `MOB-P6-016` (2026-12-23): splash, màn chờ và màn khởi động hệ điều hành có bản tối; golden `splash_dark.png`, `loading_screen_dark*.png` |
 
 ### Rà soát độ khớp UI (`DS-P2-006`, 2026-10-26)
 

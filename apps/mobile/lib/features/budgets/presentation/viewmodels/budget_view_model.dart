@@ -17,6 +17,9 @@ abstract class BudgetViewModel extends ChangeNotifier {
   bool get loaded;
   AuthFailure? get failure;
   BudgetSummary? get summary;
+
+  /// Set while the month in progress is the one loaded.
+  Pace? get pace => null;
   BudgetPeriod? get period;
   List<FinanceCategory> get expenseCategories;
   String get currency;
@@ -28,6 +31,10 @@ abstract class BudgetViewModel extends ChangeNotifier {
   /// Fiscal-month anchor when editing a specific month (`period.from`).
   String? get monthOn;
   bool get isOverride;
+
+  /// Spent this month in a category that has a saved limit; null without one,
+  /// or while editing a template this month does not use.
+  BigInt? spentIn(String categoryId) => null;
   Future<void> selectApplyTo(BudgetApplyTo value);
   void setLimitDigits(String digits);
   void setLimit(BigInt value);
@@ -71,6 +78,8 @@ class DefaultBudgetViewModel extends BudgetViewModel {
   @override
   BudgetSummary? summary;
   @override
+  Pace? pace;
+  @override
   BudgetPeriod? period;
   @override
   List<FinanceCategory> expenseCategories = const [];
@@ -93,6 +102,15 @@ class DefaultBudgetViewModel extends BudgetViewModel {
   bool get isOverride => summary?.isOverride ?? false;
 
   @override
+  BigInt? spentIn(String categoryId) {
+    if (applyTo == BudgetApplyTo.defaultTemplate && pace == null) return null;
+    return summary?.categories
+        .where((line) => line.categoryId == categoryId)
+        .firstOrNull
+        ?.spentMinor;
+  }
+
+  @override
   String get currency =>
       _profile.saved?.currency ?? CurrencyCatalog.current.defaultCode;
 
@@ -101,6 +119,7 @@ class DefaultBudgetViewModel extends BudgetViewModel {
     _stage = _auth.stage;
     _epoch++;
     summary = null;
+    pace = null;
     period = null;
     loaded = false;
     failure = null;
@@ -220,10 +239,29 @@ class DefaultBudgetViewModel extends BudgetViewModel {
         monthOn = value.period.from;
       }
       _applyDraft(value.budget);
+      pace = value.pace;
       loaded = true;
     });
+    if (queryApplyTo != null) await _loadPace(epoch);
+    if (epoch != _epoch) return;
     busy = false;
     notifyListeners();
+  }
+
+  /// The pace of the month in progress; none while editing a template that
+  /// this month does not use.
+  Future<void> _loadPace(int epoch) async {
+    final current = await _cases.current();
+    if (epoch != _epoch) return;
+    pace = current.fold(
+      (_) => null,
+      (value) =>
+          value.period.from != period?.from ||
+              applyTo == BudgetApplyTo.defaultTemplate &&
+                  (value.budget?.isOverride ?? false)
+          ? null
+          : value.pace,
+    );
   }
 
   @override
@@ -277,6 +315,8 @@ class DefaultBudgetViewModel extends BudgetViewModel {
       },
     );
     if (ok && !savingMonth) await _clearDraftPreference();
+    // The save answers with the budget only; the pace moved with the limit.
+    if (ok) await _loadPace(_epoch);
     busy = false;
     notifyListeners();
     return ok;

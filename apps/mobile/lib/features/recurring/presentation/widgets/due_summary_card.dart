@@ -6,18 +6,22 @@ import '../../../../core/theme/theme_context.dart';
 import '../../../../core/theme/tokens.g.dart';
 import '../../../../core/widgets/freeva_card.dart';
 
-/// "Cần trả 7.330.000 · 3 hóa đơn chưa trả · xem trên lịch"; opens the
+/// "Cần trả 7.330.000 · 3 hóa đơn đến 30/11 · xem trên lịch"; opens the
 /// calendar. [total] is already formatted.
 class DueSummaryCard extends StatelessWidget {
   const DueSummaryCard({
     required this.total,
     required this.count,
+    required this.until,
     required this.onTap,
     super.key,
   });
 
   final String total;
   final int count;
+
+  /// Last day counted, "30/11".
+  final String until;
   final VoidCallback onTap;
 
   @override
@@ -52,7 +56,7 @@ class DueSummaryCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  s.recDueCount(count),
+                  s.recDueCount(count, until),
                   style: FreevaTypography.label.copyWith(
                     fontWeight: FontWeight.w400,
                     color: c.textSecondary,

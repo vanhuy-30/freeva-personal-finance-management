@@ -23,6 +23,7 @@ class RecurringRule {
     this.amountKind = 'fixed',
     required this.remindDaysBefore,
     this.overdue = false,
+    this.countsTowardBudget = true,
   });
 
   final String id;
@@ -55,6 +56,9 @@ class RecurringRule {
   /// Remind rules only: active and the due day is before today.
   final bool overdue;
 
+  /// false leaves it out of the budget and the spending forecast.
+  final bool countsTowardBudget;
+
   bool get isRemind => mode == 'remind';
   bool get isOneOff => endDate != null && endDate == startDate;
 
@@ -81,6 +85,7 @@ class RecurringRule {
     String? name,
     String? amountKind,
     int? remindDaysBefore,
+    bool? countsTowardBudget,
   }) => RecurringRule(
     id: id,
     clientId: clientId,
@@ -111,6 +116,7 @@ class RecurringRule {
     amountKind: amountKind ?? this.amountKind,
     remindDaysBefore: remindDaysBefore ?? this.remindDaysBefore,
     overdue: overdue,
+    countsTowardBudget: countsTowardBudget ?? this.countsTowardBudget,
   );
 }
 
@@ -137,6 +143,7 @@ class RecurringDraft {
     this.amountKind = 'fixed',
     required this.remindDaysBefore,
     this.repeat = true,
+    this.countsTowardBudget = true,
   });
 
   final String clientId;
@@ -162,6 +169,7 @@ class RecurringDraft {
 
   /// false makes a one-off bill (the API sets endDate = startDate).
   final bool repeat;
+  final bool countsTowardBudget;
 }
 
 class RecurringRunResult {

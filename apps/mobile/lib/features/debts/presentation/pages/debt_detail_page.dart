@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mobile/core/theme/lucide_icons.g.dart';
 
+import '../../../../core/widgets/balances_hidden_scope.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/money/money_text.dart';
@@ -119,7 +120,8 @@ class _DebtDetailPageState extends State<DebtDetailPage> {
     final c = context.colors;
     final locale = Localizations.localeOf(context).toString();
     final digits = model.digitsOf(debt.currencyCode);
-    String money(BigInt value) => formatMoneyText(value, digits, locale);
+    String money(BigInt value) =>
+        maskMoney(context, formatMoneyText(value, digits, locale));
     String walletName(String id) => model.wallet(id)?.draft.name ?? '—';
     String movedOn(String day, String? id, {required bool into}) {
       final date = debtDay(day);

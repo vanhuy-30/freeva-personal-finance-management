@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/core/di/injection.dart';
-import 'package:mobile/features/insights/domain/insight.dart';
 import 'package:mobile/features/reports/domain/category_detail.dart';
 import 'package:mobile/features/reports/domain/report_breakdown.dart';
 import 'package:mobile/features/reports/presentation/pages/report_breakdown_page.dart';
@@ -11,7 +10,6 @@ import 'package:mobile/features/reports/presentation/pages/report_page.dart';
 import 'package:mobile/features/reports/presentation/viewmodels/report_view_model.dart';
 
 import '../../core/widgets/widget_test_app.dart' show loadTestFonts;
-import '../insights/insights_fakes.dart' show StubInsightsViewModel;
 import 'f1_stub.dart';
 
 // macOS only (see core_widgets_golden_test.dart).
@@ -25,9 +23,8 @@ void main() {
     String name, {
     bool dark = false,
     double scale = 1,
-    Size size = const Size(390, 1500),
+    Size size = const Size(390, 1640),
     StubReportCases? cases,
-    bool insights = true,
     Widget page = const ReportPage(),
     Future<void> Function()? then,
   }) async {
@@ -40,15 +37,7 @@ void main() {
         dark: dark,
         scale: scale,
         cases: cases,
-        insights: insights
-            ? StubInsightsViewModel(
-                period: const InsightPeriod(
-                  from: '2026-10-01',
-                  to: '2026-10-31',
-                  today: '2026-10-21',
-                ),
-              )
-            : null,
+        budget: MonthBudget(limit: 15000000, spent: 9320000),
       ),
     );
     await tester.pump(const Duration(milliseconds: 400));
@@ -66,19 +55,42 @@ void main() {
   testWidgets('month dark', skip: !Platform.isMacOS, (tester) async {
     await shot(tester, 'month_dark', dark: true);
   });
+  testWidgets('month narrow', skip: !Platform.isMacOS, (tester) async {
+    await shot(tester, 'month_narrow', size: const Size(320, 1700));
+  });
+  testWidgets('finished month', skip: !Platform.isMacOS, (tester) async {
+    await shot(
+      tester,
+      'month_finished',
+      cases: StubReportCases(finished: true),
+      page: const ReportPage(on: '2026-09-12'),
+    );
+  });
+  testWidgets('holdings open', skip: !Platform.isMacOS, (tester) async {
+    await shot(
+      tester,
+      'holdings',
+      size: const Size(390, 1980),
+      then: () async {
+        await tester.tap(find.text('Nợ và vay'));
+        await tester.tap(find.text('Đầu tư'));
+        await tester.pump(const Duration(milliseconds: 300));
+      },
+    );
+  });
   testWidgets('month compact', skip: !Platform.isMacOS, (tester) async {
     await shot(
       tester,
       'month_compact',
       scale: 1.3,
-      size: const Size(320, 2000),
+      size: const Size(320, 2300),
     );
   });
   testWidgets('wallets', skip: !Platform.isMacOS, (tester) async {
     await shot(
       tester,
       'wallets',
-      size: const Size(390, 1500),
+      size: const Size(390, 1560),
       then: () async {
         await tester.tap(find.text('Ví'));
         await tester.pump(const Duration(milliseconds: 300));
@@ -102,7 +114,7 @@ void main() {
     await shot(
       tester,
       'range',
-      size: const Size(390, 1500),
+      size: const Size(390, 1560),
       then: () async {
         await getIt<ReportViewModel>().applyRange('2026-10-06', '2026-10-19');
         await tester.pump(const Duration(milliseconds: 400));
@@ -111,12 +123,7 @@ void main() {
     );
   });
   testWidgets('no cash flow', skip: !Platform.isMacOS, (tester) async {
-    await shot(
-      tester,
-      'flow_empty',
-      cases: StubReportCases(flowEmpty: true),
-      insights: false,
-    );
+    await shot(tester, 'flow_empty', cases: StubReportCases(flowEmpty: true));
   });
   testWidgets('whole breakdown', skip: !Platform.isMacOS, (tester) async {
     await shot(

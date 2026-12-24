@@ -52,13 +52,15 @@ class _WalletPageState extends State<WalletPage> {
         appBar: FreevaTopBar(
           title: s.walletTitle,
           onLeading: () => context.popOrGo('/home'),
-          action: FreevaIconButton(
-            icon: LucideIcons.plus,
-            label: s.walletAdd,
-            onPressed: model.currencies.isEmpty || model.needsReload
-                ? null
-                : _add,
-          ),
+          action: model.active.isEmpty && !model.busy
+              ? null
+              : FreevaIconButton(
+                  icon: LucideIcons.plus,
+                  label: s.walletAdd,
+                  onPressed: model.currencies.isEmpty || model.needsReload
+                      ? null
+                      : _add,
+                ),
         ),
         body: BalancesHiddenBuilder(
           builder: (context, hidden) => WalletListBody(

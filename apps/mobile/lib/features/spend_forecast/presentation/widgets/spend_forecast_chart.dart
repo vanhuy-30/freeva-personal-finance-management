@@ -9,10 +9,10 @@ import '../../domain/spending_forecast.dart';
 import 'spend_forecast_chart_painter.dart';
 import 'spend_forecast_labels.dart';
 
-/// S.3 cumulative chart, 176 high: spent so far as an area under a line,
-/// a dashed line from today to the month-end forecast, the budget as a
-/// dotted line, and "01/11 · Hôm nay · 30/11" under it. Read out as one
-/// sentence.
+/// Cumulative chart of Chi tiêu tháng (board MgSpend), 142 high: spent so far
+/// as an area under a line, a dashed line from today to the month-end
+/// forecast, the budget as a dotted line, and "01/11 · Hôm nay · 30/11" under
+/// it. Read out as one sentence.
 class SpendForecastChart extends StatelessWidget {
   const SpendForecastChart({
     required this.forecast,
@@ -25,8 +25,8 @@ class SpendForecastChart extends StatelessWidget {
   final SpendForecastPeriod? period;
   final int digits;
 
-  static const height = 176.0;
-  static const _labelTop = 157.0;
+  static const height = 142.0;
+  static const _labelTop = 128.0;
 
   /// Room between today's label centre and an edge date.
   static const _edgeGap = 56.0;
@@ -64,6 +64,16 @@ class SpendForecastChart extends StatelessWidget {
               // "Hôm nay" wins over an edge date it would run into.
               final showFrom = todayX - SpendChartGeometry.left > _edgeGap;
               final showTo = g.right - todayX > _edgeGap;
+              final end = g.end;
+              final endText = end == null
+                  ? ''
+                  : s.spendForecastEnd(
+                      compactMoney(g.forecastMinor!, digits, locale, units),
+                    );
+              final endStyle = small.copyWith(
+                fontWeight: FontWeight.w600,
+                color: c.textPrimary,
+              );
               return Stack(
                 clipBehavior: Clip.none,
                 children: [
@@ -85,6 +95,12 @@ class SpendForecastChart extends StatelessWidget {
                         ),
                         style: small,
                       ),
+                    ),
+                  if (end != null && end.dx > todayX)
+                    Positioned(
+                      right: box.maxWidth - g.right,
+                      top: g.endLabelTop(_width(context, endText, endStyle)),
+                      child: Text(endText, style: endStyle),
                     ),
                   if (range != null) ...[
                     if (showFrom)
@@ -120,6 +136,20 @@ class SpendForecastChart extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  static double _width(BuildContext context, String text, TextStyle style) {
+    final painter = TextPainter(
+      text: TextSpan(
+        text: text,
+        style: DefaultTextStyle.of(context).style.merge(style),
+      ),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout();
+    final width = painter.width;
+    painter.dispose();
+    return width;
   }
 
   /// `yyyy-MM-dd` → `dd/MM`.

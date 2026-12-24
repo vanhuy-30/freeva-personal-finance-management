@@ -18,6 +18,8 @@ class CalendarRepositoryImpl implements CalendarRepository {
         amountMinor: BigInt.parse(json['amountMinor'] as String),
         currencyCode: json['currencyCode'] as String,
         categoryName: json['categoryName'] as String?,
+        name: json['name'] as String?,
+        categoryId: json['categoryId'] as String?,
       );
 
   CalendarRecurringItem _recurring(Map<String, dynamic> json) =>
@@ -27,6 +29,8 @@ class CalendarRepositoryImpl implements CalendarRepository {
         amountMinor: BigInt.parse(json['amountMinor'] as String),
         currencyCode: json['currencyCode'] as String,
         categoryName: json['categoryName'] as String?,
+        name: json['name'] as String?,
+        categoryId: json['categoryId'] as String?,
         occurredOn: json['occurredOn'] as String,
       );
 
@@ -39,6 +43,7 @@ class CalendarRepositoryImpl implements CalendarRepository {
     currencyCode: json['currencyCode'] as String,
     paid: json['paid'] as bool,
     overdue: json['overdue'] as bool,
+    categoryId: json['categoryId'] as String?,
   );
 
   CalendarDay _day(Map<String, dynamic> json) => CalendarDay(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:mobile/core/theme/lucide_icons.g.dart';
 
+import '../../../../core/widgets/balances_hidden_scope.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/money/money_text.dart';
 import '../../../../core/theme/theme_context.dart';
@@ -40,7 +41,7 @@ class WalletTotalHeader extends StatelessWidget {
     final others = totals.skip(1).map((t) {
       final amount = hidden
           ? '•••••• ${t.currency}'
-          : '${formatMoneyText(t.minor, digitsOf(t.currency), locale)} '
+          : '${maskMoney(context, formatMoneyText(t.minor, digitsOf(t.currency), locale))} '
                 '${t.currency}';
       return s.walletOtherTotal(amount, t.count);
     }).toList();

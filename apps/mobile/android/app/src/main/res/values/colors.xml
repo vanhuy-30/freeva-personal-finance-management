@@ -9,4 +9,6 @@
     <color name="widget_action">#3F67D1</color>
     <color name="widget_on_action">#FFFFFF</color>
     <color name="widget_secondary">#F4F6FB</color>
+    <!-- Launch screen background, the first colour of the splash (white). -->
+    <color name="launch_background">#FFFFFF</color>
 </resources>

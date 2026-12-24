@@ -96,3 +96,19 @@ int daysUntil(String day, String today) =>
           ),
         )
         .inDays;
+
+/// "Tiền gửi 12 tháng · 6%/năm": the name of a deposit left unnamed.
+String depositAutoName(
+  S s,
+  String locale, {
+  required String start,
+  required String? maturity,
+  required int rateBps,
+}) {
+  final days = depositTermDays(start, maturity ?? start);
+  final months = (days / 30.4375).round();
+  return s.depositAutoName(
+    months < 1 ? 1 : months,
+    '${depositRateText(rateBps, locale)}%',
+  );
+}

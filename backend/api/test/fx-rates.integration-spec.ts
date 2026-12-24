@@ -125,6 +125,7 @@ describe('BE-P2-013 display conversion HTTP + PostgreSQL', () => {
     expect(report.body.items).toHaveLength(3);
     expect(report.body.converted).toEqual({
       currency: 'VND', assetsMinor: '40864000', liabilitiesMinor: '0', netWorthMinor: '40864000',
+      parts: { walletsMinor: '40864000', lentMinor: '0', investmentsMinor: '0', cardsMinor: '0', loansMinor: '0', borrowedMinor: '0' },
       unconverted: [{ currency: 'JPY', reason: 'FRACTIONAL' }],
     });
     expect((await call('GET', 'reports/net-worth')).body.converted).toBeUndefined();

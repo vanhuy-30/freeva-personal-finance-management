@@ -39,23 +39,36 @@ class ReportTrendCard extends StatelessWidget {
     final trend = model.trend;
     if (trend == null && model.trendFailed) return const SizedBox.shrink();
     final locale = Localizations.localeOf(context).toString();
-    final series = trend == null ? null : trendSeries(trend, currency);
+    final series = trend == null
+        ? null
+        : trendSeries(trend, currency, today: today);
     final partial = series == null ? null : _partial(series.bars.last, today);
+    // While the period runs, the one before is shown cut to the same days.
+    final before = partial == null ? null : model.previous;
+    final same = before == null
+        ? null
+        : (
+            label: _sameDaysLabel(s, model.trendKind, before.period),
+            expense: before.totals
+                .where((row) => row.currency == currency)
+                .fold(BigInt.zero, (sum, row) => sum + row.expenseMinor.abs()),
+          );
     return FreevaCard(
       padding: const EdgeInsets.all(18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
+          // At large text the tag drops to its own line.
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: FreevaSpace.s2,
             children: [
-              Expanded(
-                child: Text(
-                  s.reportTrendTitle,
-                  style: FreevaTypography.titleM.copyWith(color: c.textPrimary),
-                ),
+              Text(
+                s.reportTrendTitle,
+                style: FreevaTypography.titleM.copyWith(color: c.textPrimary),
               ),
-              if (partial != null) ...[
-                const SizedBox(width: FreevaSpace.s2),
+              if (partial != null)
                 DecoratedBox(
                   decoration: BoxDecoration(
                     color: c.tintBlue,
@@ -75,7 +88,6 @@ class ReportTrendCard extends StatelessWidget {
                     ),
                   ),
                 ),
-              ],
             ],
           ),
           const SizedBox(height: 14),
@@ -92,25 +104,31 @@ class ReportTrendCard extends StatelessWidget {
             if (partial != null) ...[
               const SizedBox(height: FreevaSpace.s2),
               Text(
-                switch (model.trendKind) {
-                  ReportPeriodKind.week => s.reportTrendPartialWeek(
-                    partial.elapsed,
-                    partial.total,
-                  ),
-                  ReportPeriodKind.year => s.reportTrendPartialYear(
-                    '${DateTime.parse(series.bars.last.from).year}',
-                    partial.elapsed,
-                    partial.total,
-                  ),
-                  _ => s.reportTrendPartialMonth(
-                    '${trendBarMonth(series.bars.last)}',
-                    partial.elapsed,
-                    partial.total,
-                  ),
-                },
+                s.reportTrendPartial(partial.elapsed, partial.total),
                 style: FreevaTypography.label.copyWith(
                   fontWeight: FontWeight.w400,
                   color: c.textSecondary,
+                ),
+              ),
+            ],
+            if (same != null) ...[
+              const SizedBox(height: FreevaSpace.s2),
+              Text.rich(
+                TextSpan(
+                  children: [
+                    TextSpan(text: same.label),
+                    TextSpan(
+                      text: formatMoneyText(same.expense, digits, locale),
+                      style: TextStyle(
+                        color: c.textPrimary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+                style: FreevaTypography.bodyS.copyWith(
+                  color: c.textSecondary,
+                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
             ],
@@ -143,6 +161,16 @@ class ReportTrendCard extends StatelessWidget {
       ),
     );
   }
+}
+
+String _sameDaysLabel(S s, ReportPeriodKind kind, ReportPeriod before) {
+  final from = DateTime.parse(before.from);
+  final days = periodLength(before) ?? 0;
+  return switch (kind) {
+    ReportPeriodKind.week => s.reportTrendSameWeek(days),
+    ReportPeriodKind.year => s.reportTrendSameYear('${from.year}', days),
+    _ => s.reportTrendSameMonth('${from.month}', days),
+  };
 }
 
 /// How far a bar that is still running has got: days so far and in all, or

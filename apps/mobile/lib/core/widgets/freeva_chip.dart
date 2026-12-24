@@ -37,6 +37,7 @@ class FreevaChip extends StatelessWidget {
     this.iconSize = FreevaSize.iconChip,
     this.trailingIcon,
     this.accent = false,
+    this.expand = false,
     super.key,
   });
 
@@ -55,6 +56,10 @@ class FreevaChip extends StatelessWidget {
 
   /// Selected state in the app blue (border and text) instead of ink.
   final bool accent;
+
+  /// Fills the width it is given, label centred and shrunk to fit (a row of
+  /// equal chips).
+  final bool expand;
 
   @override
   Widget build(BuildContext context) {
@@ -113,15 +118,28 @@ class FreevaChip extends StatelessWidget {
                 minWidth: FreevaSize.touch,
               ),
               child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: padding),
+                padding: EdgeInsets.symmetric(
+                  horizontal: expand ? FreevaSpace.s1 : padding,
+                ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: expand
+                      ? MainAxisAlignment.center
+                      : MainAxisAlignment.start,
                   children: [
                     if (icon != null) ...[
                       Icon(icon, size: iconSize, color: fg),
                       const SizedBox(width: 6),
                     ],
-                    Text(label, style: style),
+                    if (expand)
+                      Flexible(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(label, style: style, maxLines: 1),
+                        ),
+                      )
+                    else
+                      Text(label, style: style),
                     if (trailingIcon != null) ...[
                       const SizedBox(width: 4),
                       Icon(trailingIcon, size: FreevaSize.iconXs, color: fg),

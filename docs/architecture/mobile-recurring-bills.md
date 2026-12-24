@@ -5,8 +5,8 @@ Một màn **Định kỳ và hóa đơn** (`/me/recurring`, qua AuthGate, khôn
 ## Hành vi
 
 - Vào từ Cá nhân → "Định kỳ". Dòng "Hóa đơn" và route `/me/bills` đã bỏ (API `/bills` đã bỏ).
-- Danh sách: thẻ "Cần trả X · N hóa đơn chưa trả · xem trên lịch" (mở `/me/calendar`) cộng từ các rule `remind` đang bật cùng loại tiền (ưu tiên tiền tệ hồ sơ; hóa đơn ước tính tính theo số ước tính). Nhóm **CẦN TRẢ** (rule `remind`, hạn gần nhất trước; rule tạm dừng xuống cuối, không có nút) và **GHI TỰ ĐỘNG** (rule `auto`, "Ngày 5 hằng tháng", số có dấu). Tag: "Quá hạn" lấy từ `overdue` của API; "Hôm nay" / "Còn N ngày" khi hạn trong 7 ngày; "Tạm dừng".
-- "Đã trả" mở sheet: số thật (điền sẵn số của rule), ví trả (mặc định ví của rule, cùng loại tiền), ngày trả (mặc định hôm nay). Gọi `POST /recurring-transactions/{id}/confirm` với `occurredOn` = `nextExecutionDate`; chỉ gửi `amountMinor` khi khác số của rule và `paidOn` khi khác hôm nay. "Đã ghi khoản chi này rồi? Chọn khoản đó" chọn trong 30 khoản chi gần nhất và gửi `transactionId` (không tạo giao dịch mới). Bấm lại hoặc thử lại cùng hạn trả kết quả cũ (`replayed`), không ghi hai lần.
+- Danh sách: thẻ "Cần trả X · N hóa đơn đến 30/11 · xem trên lịch" (mở `/me/calendar`) cộng từ các rule `remind` đang bật cùng loại tiền, có hạn đến cuối tháng tài chính này (gồm quá hạn) (ưu tiên tiền tệ hồ sơ; hóa đơn ước tính tính theo số ước tính). Nhóm **CẦN TRẢ** (rule `remind`, hạn gần nhất trước; rule tạm dừng xuống cuối, không có nút) và **GHI TỰ ĐỘNG** (rule `auto`, "Ngày 5 hằng tháng", số có dấu). Tag: "Quá hạn" lấy từ `overdue` của API; "Hôm nay" / "Còn N ngày" khi hạn trong 7 ngày; "Tạm dừng".
+- "Ghi đã trả" mở sheet: số thật (điền sẵn số của rule), ví trả (mặc định ví của rule, cùng loại tiền), ngày trả (mặc định hôm nay). Gọi `POST /recurring-transactions/{id}/confirm` với `occurredOn` = `nextExecutionDate`; chỉ gửi `amountMinor` khi khác số của rule và `paidOn` khi khác hôm nay. "Đã ghi khoản chi này rồi? Chọn khoản đó" chọn trong 30 khoản chi gần nhất và gửi `transactionId` (không tạo giao dịch mới). Bấm lại hoặc thử lại cùng hạn trả kết quả cũ (`replayed`), không ghi hai lần. Khoản chi vừa ghi mang tên hóa đơn ở `merchant`; khoản chọn sẵn giữ nguyên chữ của nó.
 - Thêm/sửa: Chi · Thu · Chuyển; nhóm radio "Ghi tự động" / "Hỏi trước khi ghi" (mặc định hỏi trước); tên, số tiền, công tắc "Số tiền mỗi kỳ có thể khác" (`amountKind`), Lặp lại (Một lần chỉ cho hóa đơn, còn lại Hằng ngày/tuần/tháng/năm), Hạn đầu tiên / Lần tới, chip Nhắc trước 0/1/3/7 (mặc định 3), ví, danh mục. Sửa có "Tạm dừng" (`active`) và "Xoá định kỳ" (có hộp xác nhận).
 - Thu và Chuyển chỉ ghi tự động: API chỉ cho hóa đơn (`remind`) là khoản chi có tên, không có chân đối ứng. Dòng "Hỏi trước khi ghi" mờ đi khi chọn Thu/Chuyển.
 - Loại và cách ghi của rule đã tạo không đổi được (`PATCH` không nhận `type`/`mode`), nên hiện chỉ đọc.
@@ -20,7 +20,7 @@ Một màn **Định kỳ và hóa đơn** (`/me/recurring`, qua AuthGate, khôn
 - Tiêu đề sheet "Đã trả {tên}?" giữ nguyên hoa/thường của tên (board viết "tiền điện" thường).
 - Danh mục trống ở hóa đơn hiện "Chọn danh mục" (board luôn có danh mục); hóa đơn không bắt buộc danh mục.
 - Danh sách chọn khoản chi gắn sẵn chưa vẽ trên board; dùng sheet danh sách đơn giản theo token.
-- Lịch (`/calendar`) vẫn trả và hiển thị mục `bills` như trước; không đổi.
+- Lịch dùng cùng dòng `RecurringRow` và cùng sheet "Ghi đã trả", xem [calendar.md](calendar.md).
 
 ## Test
 

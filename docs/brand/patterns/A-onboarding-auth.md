@@ -5,9 +5,29 @@ Canvas: trang **06 · Onboarding và tài khoản**, khối A1, A2.
 (<https://claude.ai/artifact/SmyaVvz57doJiAM6Kn678T>, riêng tư). Spec chung:
 [design-system.md](../design-system.md).
 
+## Màn chờ khi mở app (A0, duyệt 2026-12-18, `MOB-P6-013`)
+
+Board `LoadSplash`, hàng **A0** trang 06. Thay vòng xoay khi app đang kiểm tra đăng nhập (`AuthGate`), đồng ý xử lý dữ liệu (`ConsentGate`) và tải cấu hình máy chủ (`ServerConfigBoundary`). Theo giao diện sáng/tối của app (bản tối bên dưới).
+
+- Trên: logo ngang (lockup) rộng 224, cách đỉnh 168; câu "Hành trình tự do tài chính của bạn." (25/33, 500, ink900, rộng tối đa 300); nét sóng nhỏ có đoạn xanh chạy dọc + "Đang tải dữ liệu" (15/22, 500, ink500).
+- Dưới: cảnh 390 × 560 vẽ bằng code (`LoadingScenePainter`): ba lớp núi xa có sương, thung lũng, con đường uốn chữ S theo phối cảnh (y = chân trời + K/d, rộng ∝ 1/d) tan vào sương dưới mặt trời, vạch giữa đường, cây và bốn cột đèn nhỏ dần theo độ xa, hai bờ đồi ở góc. Chỉ dùng màu token (cảnh phai sang trắng bằng cách trộn token với trắng).
+- Chuyển động: sương trôi 9 s, chim 4 s, cột đèn sáng lần lượt 1,4 s, nét sóng 1,2 s. Giảm chuyển động: đứng yên.
+- Màn thấp: chữ dời lên (không cao hơn vùng an toàn + 24); nếu chữ vẫn chạm đàn chim (cảnh y 140) thì cảnh trượt xuống.
+- Phương án đã bỏ (18/12): logo + thanh mảnh, biểu tượng dựng nét, vòng quỹ đạo (quá đơn giản); bầu trời máy bay giấy, ruộng bậc thang. Con đường bản đầu (từng đoạn khuất sau đồi) bị chê xấu, thay bằng đường phối cảnh liền.
+- Ngoại lệ của "Logo chỉ ở splash": màn chờ này coi như phần nối của splash nên được dùng logo.
+
+### Bản tối: splash và màn chờ (duyệt 2026-12-23, `MOB-P6-016`)
+
+Hàng A0 xếp theo thứ tự mở app: trên là bản sáng (`Splash`, `LoadSplash`), dưới là bản tối (`SplashDark`, `LoadSplashDark`). Bản tối hiện khi app đang ở giao diện tối, để lúc mở app không lóe nền trắng.
+
+- Màn khởi động của hệ điều hành: nền trắng, hoặc navy900 khi máy để giao diện tối (iOS màu `LaunchBackground`, Android `@color/launch_background`, có `values-night`, Android 12+ thêm `windowSplashScreenBackground`). Màn này theo máy, không theo cài đặt trong app.
+- Splash tối: nền navy900 → navy800 → navy700, góc dưới trái violet500 .24, sau biểu tượng quầng blue800 .45 và cyan300 .10; vòng cung trắng quanh biểu tượng (có sẵn) hiện rõ trên nền tối. FREEVA ink50, câu dưới navy300.
+- Màn chờ tối: nền navy900; trăng (ink50 → lavender300) có quầng cyan300 thay mặt trời; 32 ngôi sao, sao lớn nhấp nháy 3 s; không có chim. Núi navy600/blue800/blue700, thung lũng blue700 → blue900, đường lavender300 như dưới trăng, vạch blue400, đèn cyan. Chữ ink50, "Đang tải dữ liệu" navy300, nét sóng navy600 + blue400.
+- Logo ngang bản chữ sáng `freeva-logo-lockup-dark.png`: chữ FREEVA ink50, giữ nguyên biểu tượng và tam giác xanh. Chỉ dùng trên nền tối.
+
 ## Thay đổi 2026-11-19 (`MOB-P6-004`)
 
-Onboarding mới ở [A3-onboarding-three-questions.md](A3-onboarding-three-questions.md): ba câu → Hoàn tất → vào app. Thiết lập tài chính (A1.6), gợi ý ngân sách và các bước PIN / Face ID không còn trong onboarding: thêm ví và khoá app nằm ở checklist trang chính, ngân sách hỏi bằng sheet lần đầu vào app. Màn A2.4–A2.6 giữ nguyên, mở từ checklist hoặc Bảo mật. A1.2 đổi câu phụ thành "Bắt đầu hành trình quản lý tài chính thông minh cùng Freeva."; A2.5 bỏ câu "Không khớp sẽ được nhập lại từ đầu."; A2.6 đổi câu phụ thành "Mở khoá Freeva nhanh hơn với Face ID". Bảng A1 và luồng bên dưới là bản cũ.
+Onboarding hiện tại ở [A3-onboarding-three-questions.md](A3-onboarding-three-questions.md): hai bước → Hoàn tất → vào app (`MOB-P6-017`, 2026-12-23). Thêm ví và khoá app nhắc bằng thẻ việc kế tiếp trên Tổng quan. Màn A2.4–A2.6 giữ nguyên, mở từ thẻ đó hoặc Bảo mật. A1.2 đổi câu phụ thành "Bắt đầu hành trình quản lý tài chính thông minh cùng Freeva."; A2.5 bỏ câu "Không khớp sẽ được nhập lại từ đầu."; A2.6 đổi câu phụ thành "Mở khoá Freeva nhanh hơn với Face ID". Bảng A1 và luồng bên dưới là bản cũ.
 
 ## Thay đổi chốt 2026-11-02 (`DS-P3-012`)
 

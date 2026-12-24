@@ -158,13 +158,14 @@ void main() {
   });
 
   testWidgets(
-    'new expense: recent defaults, keypad amount, saved in five taps',
+    'new expense: recent wallet, keypad amount, a quick category, saved in '
+    'six taps',
     (tester) async {
       await tester.pumpWidget(editor());
       await tester.pumpAndSettle();
       expect(model.preferredAccountId(), 'card');
-      expect(find.text('Ăn uống'), findsWidgets);
       expect(find.text('card'), findsOneWidget);
+      await tester.tap(find.text('Ăn uống').first);
       // 4 key taps + save: well under the 10 s target (QA-P1-001).
       await keys(tester, ['2', '5', '000']);
       expect(find.textContaining('25.000', findRichText: true), findsOneWidget);
@@ -209,6 +210,7 @@ void main() {
   testWidgets('blank merchant and a new tag still save', (tester) async {
     await tester.pumpWidget(editor());
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Ăn uống').first);
     await keys(tester, ['2', '5', '000']);
     await tester.ensureVisible(find.text('Ghi chú, cửa hàng, nhãn'));
     await tester.pumpAndSettle();

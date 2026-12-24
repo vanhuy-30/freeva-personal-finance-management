@@ -29,7 +29,14 @@ import 'package:mobile/core/money/display_converted.dart';
 
 /// Credit card like the D artboards: debt 11.450.000 of 20.000.000, closes
 /// on the 20th, due on the 25th.
-Wallet creditCard({int balance = -11450000, int? limit = 20000000}) => Wallet(
+Wallet creditCard({
+  int balance = -11450000,
+  int? limit = 20000000,
+  int? closeDay = 20,
+  int? minimum,
+  int? statementRemaining,
+  String? openedOn,
+}) => Wallet(
   id: 'card',
   createdAt: DateTime.utc(2026),
   draft: WalletDraft(
@@ -38,13 +45,16 @@ Wallet creditCard({int balance = -11450000, int? limit = 20000000}) => Wallet(
     currency: 'VND',
     initialBalance: BigInt.zero,
     creditLimit: limit == null ? null : b(limit),
-    closeDay: 20,
+    closeDay: closeDay,
+    minimumPayment: minimum == null ? null : b(minimum),
     dueDay: 25,
   ),
   balance: b(balance),
   version: 1,
   sortOrder: 3,
   archived: false,
+  openedOn: openedOn,
+  statementRemaining: statementRemaining == null ? null : b(statementRemaining),
 );
 
 /// Wallets of the D artboards; "Ví du lịch" is hidden.

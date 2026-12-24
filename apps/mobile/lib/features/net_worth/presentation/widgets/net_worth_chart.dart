@@ -43,7 +43,8 @@ class NetWorthChart extends StatelessWidget {
       billion: s.reportUnitBillion,
     );
     final points = series.points;
-    String compact(BigInt v) => compactMoney(v, digits, locale, units);
+    String compact(BigInt v) =>
+        '${v.isNegative ? '−' : ''}${compactMoney(v, digits, locale, units)}';
     final first = points.first;
     final last = points.last;
     final label = s.netWorthChartSemantics(

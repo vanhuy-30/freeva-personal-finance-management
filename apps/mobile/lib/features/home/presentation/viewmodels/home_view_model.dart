@@ -3,6 +3,7 @@ import 'package:injectable/injectable.dart';
 
 import '../../../auth/domain/auth_repository.dart';
 import '../../../auth/presentation/viewmodels/auth_view_model.dart';
+import '../../../onboarding/domain/onboarding_answers.dart';
 import '../../../profile/presentation/viewmodels/profile_view_model.dart';
 import '../../../settings/presentation/viewmodels/settings_view_model.dart';
 import '../../../sync/domain/sync_item.dart';
@@ -45,14 +46,15 @@ abstract class HomeViewModel extends ChangeNotifier {
   /// "Để sau" on the checklist's PIN step, kept on this phone.
   bool get pinStepSkipped => false;
 
-  /// ✕ on the "Bắt đầu nào" card, kept on this phone.
+  /// ✕ on the next-step card, kept on this phone.
   bool get checklistHidden => false;
 
   /// The second row of quick actions is open, kept on this phone.
   bool get quickActionsExpanded => false;
 
-  /// Goals picked at onboarding (`OnboardingGoal` names).
-  Set<String> get onboardingGoals => const {};
+  /// What the person uses Freeva for: orders the shortcuts and tiles, and adds
+  /// steps to the checklist.
+  List<OnboardingGoal> get purposes => const [];
 
   /// Checklist steps answered "Không có", kept on this phone.
   Set<String> get checklistSkipped => const {};
@@ -60,17 +62,6 @@ abstract class HomeViewModel extends ChangeNotifier {
   Future<void> skipChecklistStep(String step) async {}
   Future<void> hideChecklist() async {}
   Future<void> setQuickActionsExpanded(bool value) async {}
-
-  /// Whether the user picked "Quản lý thu nhập và chi tiêu": the daily log
-  /// reminder is offered after the first transaction.
-  bool get trackGoal => false;
-
-  /// Midpoint of the declared income band, for the first budget suggestion;
-  /// null when not shared.
-  BigInt? get incomeMidpointMinor => null;
-
-  /// Whether the user picked "Tiết kiệm": the goals block shows under the balance.
-  bool get saveGoal => false;
 
   /// Today, for the greeting date.
   DateTime get today;
@@ -135,12 +126,6 @@ class DefaultHomeViewModel extends HomeViewModel {
   String? get displayName => _profile.saved?.displayName;
 
   @override
-  bool get trackGoal => _profile.saved?.goals.contains('track') ?? false;
-  @override
-  bool get saveGoal => _profile.saved?.goals.contains('save') ?? false;
-  @override
-  BigInt? get incomeMidpointMinor => _profile.saved?.incomeMidpointIn(currency);
-  @override
   String get currency =>
       _profile.saved?.currency ?? CurrencyCatalog.current.defaultCode;
   @override
@@ -163,7 +148,7 @@ class DefaultHomeViewModel extends HomeViewModel {
   @override
   bool get quickActionsExpanded => _settings.quickActionsExpanded;
   @override
-  Set<String> get onboardingGoals => {...?_profile.saved?.goals};
+  List<OnboardingGoal> get purposes => _profile.saved?.purposes ?? const [];
   @override
   Set<String> get checklistSkipped => _settings.checklistSkipped;
   @override

@@ -7,7 +7,6 @@ import '../../../sync/domain/sync_item.dart';
 import '../../../wallets/domain/wallet.dart';
 import '../../domain/transaction.dart';
 import '../../domain/transaction_money.dart';
-import '../../domain/transaction_rules.dart';
 import 'transaction_view_model.dart';
 
 /// State of one record/edit form. The amount is typed on Freeva's keypad as
@@ -43,7 +42,7 @@ class TransactionComposer extends ChangeNotifier {
           .firstOrNull
           ?.id;
     }
-    categoryId = from?.categoryId ?? _defaultCategory();
+    categoryId = from?.categoryId;
     // A copy is a new transaction today (C1.5) with the current clock.
     occurredOn = (copy ? null : from?.occurredOn) ?? model.today() ?? '';
     occurredTime = copy || from == null ? model.nowTime() : from.occurredTime;
@@ -105,7 +104,6 @@ class TransactionComposer extends ChangeNotifier {
   /// user changes anything (MOB-P6-001).
   ComposerMissing? missing;
   bool _accountTouched = false;
-  bool _categoryTouched = false;
   late String _rateSeed;
   late String _initial;
 
@@ -218,13 +216,11 @@ class TransactionComposer extends ChangeNotifier {
         !(category?.kind.fits(value == TransactionType.income) ?? true)) {
       categoryId = null;
     }
-    categoryId ??= transfer ? null : _defaultCategory();
     _changed();
   }
 
   void pickCategory(String id) {
     categoryId = id;
-    _categoryTouched = true;
     _changed();
   }
 
@@ -321,16 +317,6 @@ class TransactionComposer extends ChangeNotifier {
     return ok;
   }
 
-  String? _defaultCategory() {
-    if (type != TransactionType.expense) return null;
-    // Recent categories mix both types: an income one ("Lương") must not
-    // become the default of an expense.
-    final fits = model.recentCategories
-        .where((c) => !c.archived && c.kind.fits(false))
-        .toList();
-    return defaultCategoryId(fits);
-  }
-
   void _syncDefaults() {
     if (!isNew) return;
     var changed = false;
@@ -342,12 +328,6 @@ class TransactionComposer extends ChangeNotifier {
         accountId = preferred;
         changed = true;
       }
-    }
-    if (!_categoryTouched &&
-        categoryId == null &&
-        type == TransactionType.expense) {
-      categoryId = _defaultCategory();
-      changed = categoryId != null || changed;
     }
     if (changed) {
       _initial = _snapshot();

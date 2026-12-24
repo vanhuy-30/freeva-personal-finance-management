@@ -9,6 +9,7 @@ import '../../../../core/widgets/freeva_top_bar.dart';
 import '../../../debts/presentation/widgets/debt_parts.dart';
 import '../viewmodels/loan_view_model.dart';
 import '../widgets/loan_schedule_row.dart';
+import '../../../../core/widgets/skeleton.dart';
 
 /// "Xem cả lịch": every period left, same rows as the detail.
 class LoanSchedulePage extends StatefulWidget {
@@ -51,7 +52,12 @@ class _LoanSchedulePageState extends State<LoanSchedulePage> {
                 context.popOrGo('/me/debts/loans/${widget.loanId}'),
           ),
           body: rows == null
-              ? const Center(child: CircularProgressIndicator())
+              ? Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: context.screenMargin,
+                  ),
+                  child: const SkeletonRows(count: 6),
+                )
               : ListView(
                   padding: EdgeInsets.fromLTRB(
                     context.screenMargin,

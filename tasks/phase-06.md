@@ -189,6 +189,78 @@
 - Làm: `resolveSystemLanguage`/`systemLanguage` (`core/l10n/system_language.dart`); `ProfileViewModel.followSystemLanguage`; đăng ký và OAuth gửi `locale` tùy chọn (`vi`|`en`, thiếu = vi); OpenAPI cập nhật.
 - Verification 2026-12-17: backend auth 106 test pass, tsc sạch; `flutter analyze` sạch, test mobile pass. Chưa chạy trên máy thật hay simulator.
 
+### MOB-P6-020 / BE-P6-009 — Sửa bảy lỗi từ lần rà soát 24/12
+- Status: in review — 2026-12-24 (nhánh `fix/MOB-P6-020-review-top-bugs`, cắt từ `develop`).
+- Module: 01, 02, 03, 08, 09, 10
+- Gate: v1
+- Depends: MOB-P6-010, MOB-P6-017, MOB-P6-018, MOB-P6-019
+- DoD: thiết lập lần đầu không lưu gì trước khi đồng ý xử lý dữ liệu; đăng nhập lại mà mất PIN thì được mời đặt lại, Cá nhân ghi đúng trạng thái PIN và số thông báo đang bật; Định kỳ và Tổng quan dùng cùng mốc cho số cần trả; chuyển ví, trả thẻ, trả nợ vay chọn được ngày; khoản chi từ hóa đơn giữ tên hóa đơn; nút + ở Định kỳ dùng được ngay; Tài sản ròng tách tiền cho mượn khỏi Ví và ghi đúng tỉ lệ nợ.
+- Làm: backend ghi tên quy tắc vào giao dịch và thêm `lentMinor` vào `/reports/net-worth/history` (OpenAPI); còn lại ở app. Khoản đã ghi trước đây không có tên thì giữ nguyên.
+- Verification 2026-12-24: `flutter analyze` sạch, 1555 test mobile pass; backend 736 unit và 315 integration pass, tsc và eslint sạch. Đã chạy cả bảy chỗ trên simulator iPhone 17 với backend cục bộ (riêng trả thẻ chỉ qua test, dùng chung form chuyển ví). Chưa chạy trên máy thật.
+
+### MOB-P6-022 / BE-P6-011 — Tám điểm UI/UX từ lần rà soát 24/12
+- Status: in review — 2026-12-24 (cùng nhánh `fix/MOB-P6-020-review-top-bugs`).
+- Module: 01, 03, 04, 05, 07, 08, 14, 15
+- Gate: v1
+- Depends: MOB-P6-021
+- DoD: Lịch mở được từng khoản, ghi đã trả tại chỗ, có phần sắp tới; Trả thẻ có bảng riêng với số gợi ý; Hay dùng xếp theo số lần dùng và không chọn sẵn; màu ngân sách theo mức đã dùng giống nhau ở mọi màn; dự báo bỏ khoản chi lớn khi chưa có lịch sử, không hiện phần trăm vô nghĩa; thanh chọn, màn trống, nút chính dùng chung một kiểu; người mới tạo ví thẳng từ màn ghi; trình đọc màn hình đọc nút một lần, dòng cài đặt là nút, biểu đồ giữ dấu âm. Khớp board `CurCalendar`, `CurCalendarDay`, `WPayCard`.
+- Verification 2026-12-24: `flutter analyze` sạch, 1609 test mobile pass; backend 746 unit và 317 integration pass, tsc và eslint sạch. Đã chạy trên simulator iPhone 17 với backend cục bộ: Lịch, Trả thẻ, ghi chi, Tổng quan, Báo cáo, màn trống Định kỳ. Chỉ qua test: ghi đã trả từ Lịch, tạo ví của người mới, dự báo với khoản lớn, bản tiếng Anh, chế độ tối. Chưa chạy trên máy thật, chưa nghe bằng VoiceOver/TalkBack.
+
+### MOB-P6-021 / BE-P6-010 — Sửa bảy lỗi nhỏ từ lần rà soát 24/12
+- Status: in review — 2026-12-24 (cùng nhánh `fix/MOB-P6-020-review-top-bugs`).
+- Module: 01, 02, 03, 08, 10, 11, 14
+- Gate: v1
+- Depends: MOB-P6-020
+- DoD: khoản vay trả không đủ lãi có cảnh báo (vẫn lưu được) và nói vì sao chưa có lịch trả; ví mặc định theo khoản thu/chi gần nhất, không theo trả thẻ hay chuyển ví; bấm thông báo mở đúng màn, thông báo ngân sách ghi tên tháng, chuông có dấu chưa đọc; tắt gợi ý thì không còn dự báo; câu lỗi ở form mục tiêu và đăng nhập mất khi sửa, mật khẩu được giữ; ví và giao dịch chờ tự thử lại khi app đang mở; các bảng ở Đầu tư, Vay nợ, "Nợ gồm" thẳng lề.
+- Verification 2026-12-24: `flutter analyze` sạch, 1578 test mobile pass; backend 741 unit và 316 integration pass, tsc và eslint sạch. Đã chạy trên simulator iPhone 17 với backend cục bộ, trừ lỗi ở form mục tiêu, thông báo hóa đơn/thẻ và push (chỉ qua test). Chưa chạy trên máy thật.
+
+### MOB-P6-019 — Nút "Ghi đã trả", tiến độ từng danh mục, số phải trả của thẻ
+- Status: in review — 2026-12-23 (nhánh `feat/MOB-P6-019-clear-pay-and-limits`, cắt từ `develop`).
+- Module: 03, 07, 08
+- Gate: v1
+- Depends: MOB-P6-018, MOB-P3-009, MOB-P3-001
+- DoD: nút ở Định kỳ đọc ra là hành động; Ngân sách cho biết danh mục nào sắp vượt hoặc đã vượt; chi tiết thẻ có trả góp chỉ có một số phải trả kỳ này, phần còn lại ghi rõ trả ở kỳ sau. Khớp board `RecList`, `MgBudget`, `WCredit`.
+- Verification 2026-12-23: `flutter analyze` sạch, 1532 test mobile pass, golden sáng/tối đối chiếu board. Không đổi backend. Chưa chạy trên simulator hoặc máy thật.
+
+### MOB-P6-018 / BE-P6-008 — Gộp các màn chi tiêu còn ba
+- Status: in review — 2026-12-23 (nhánh `feat/MOB-P6-018-merge-spending-screens`, cắt từ `develop`; board trang 16 owner duyệt 2026-12-23).
+- Module: 07, 14
+- Gate: v1
+- Depends: MOB-P5-E06, MOB-P2-E08
+- DoD: Chi tiêu tháng, Báo cáo, Ngân sách mỗi màn trả lời một câu hỏi và không lặp số; mọi lối vào màn cũ dẫn tới màn mới; khớp board sáng/tối, dùng được ở 320 pt và chữ lớn.
+- Làm:
+  - Backend: báo thiếu tiền tính cả chi hằng ngày (owner chốt 2026-12-23), một số cho Tổng quan và Chi tiêu tháng; `Pace.expectedShortfall` (ngày và mức thiếu nhiều nhất, tách khoản phải trả, sắp nhận, chi hằng ngày); OpenAPI.
+  - App: `/spending` nhận phần Phân tích và Dự báo; Báo cáo sắp lại, nhận `?on=`; Ngân sách thay thẻ tiến độ bằng dòng dẫn sang Chi tiêu tháng; gỡ `InsightsPage`, `SpendForecastPage`, `MonthReviewPage` và phần chỉ các màn đó dùng.
+- Verification 2026-12-23: backend 736 unit pass, tsc và eslint (`pace`) sạch; `flutter analyze` sạch, toàn bộ test mobile pass; golden đối chiếu board `Mg*`. Đã chạy trên simulator iPhone 17 với backend cục bộ (sáng/tối, có và không có thẻ thiếu tiền); sửa: nhãn dự báo đè nét đứt cuối tháng, phần trăm lệch 87/88 giữa hai nhóm, màn không tải lại khi quay về. Integration backend 311/312, test gửi email lỗi một lần, chạy lại 2 lần đều 35/35. Chưa chạy trên máy thật.
+
+### MOB-P6-017 / BE-P6-007 — Onboarding hai bước, Tổng quan theo mục đích
+- Status: in review — 2026-12-23 (nhánh `feat/MOB-P6-017-onboarding-two-steps`, cắt từ `develop`; board owner duyệt 2026-12-23).
+- Module: 01, 02
+- Gate: v1
+- Depends: MOB-P6-005, MOB-P6-009
+- DoD: onboarding hai bước (mục đích; tiền tệ chọn sẵn theo máy kèm ngân sách tháng), "Thiết lập sau" và quay lại được; Tổng quan xếp nút và ô theo mục đích, hiện một việc kế tiếp; mục đích sửa được ở Cá nhân; tài khoản và cài đặt cũ vẫn đọc được. Chi tiết: [mobile-onboarding-three-questions.md](../docs/architecture/mobile-onboarding-three-questions.md).
+- Làm:
+  - Backend: migration `20261223090000_more_currencies` (22 tiền tệ), config `onboarding.budgetOptions…`, `incomeBands…` cho mọi tiền tệ; web admin có nhãn cho khoá mới.
+  - App: `BudgetStep`, `PurposeCards`, `NextStepCard`, `overview_order.dart`, `purpose_sheet.dart`; gỡ câu tiền tệ, thu nhập, mục tiêu, sheet ngân sách, mục tiêu nháp.
+  - Sửa kèm: app nhận cấu hình server đổi nội dung dù `version` giữ nguyên (trước đó khoá mới không tới app đã cài); ô tiền dùng chung hiểu cả `,` và `.` là dấu thập phân (app tiếng Anh, bàn phím vùng Việt Nam gõ `1234,56` từng thành 123.456); màn Ghi giao dịch tải lỗi thì hiện lỗi và "Thử lại" thay vì báo chưa có ví; thẻ `ErrorRetry` không còn giãn hết trang; ô tiền của khoản vay có phím thập phân theo tiền tệ; tài khoản mới luôn mở vào Tổng quan, không mở ở tab tài khoản trước vừa đăng xuất.
+- Verification 2026-12-23: backend 730 unit pass, integration 311/312 (`auth.integration-spec` "emails a link…" lỗi một lần, chạy lại 3/3 pass); web admin 50 test, tsc và lint sạch; `flutter analyze` sạch; 1519 test mobile, chạy chia hai phần có 3 lỗi và chạy lại theo file đều pass: hai test PIN hết 30 giây khi máy tải nặng, golden `V.6 paused` phụ thuộc thứ tự chạy (có sẵn trên `develop`), đã sửa: nạp font trước từng test để xoá bộ nhớ đệm dàn chữ, chụp lại ảnh mẫu. Simulator iPhone 17, app tiếng Anh, múi giờ Việt Nam: đi hết từ tạo tài khoản đến ghi khoản chi đầu tiên, sửa mục đích ở Cá nhân. Lỗi tải ở màn Ghi giao dịch, phím khoản vay và tab mở đầu mới kiểm bằng widget test. Chưa chạy trên máy thật và Android.
+
+### MOB-P6-016 — Splash và màn chờ có giao diện tối
+- Status: in review — 2026-12-23 (nhánh `feat/MOB-P6-016-dark-launch`, cắt từ `develop`; board `SplashDark`, `LoadSplashDark` owner duyệt 2026-12-23).
+- Module: 01
+- Gate: v1
+- Depends: MOB-P6-013
+- DoD: ở giao diện tối, splash và màn chờ dùng bản tối của board (nền navy, cảnh đêm có trăng và sao, logo chữ sáng); màn khởi động iOS/Android đổi nền tối khi máy để giao diện tối; bản sáng không đổi (golden cũ giữ nguyên); giảm chuyển động thì đứng yên. Giao diện mặc định khi mới cài là "Theo máy" (trước là Sáng), đổi được trong Cài đặt; ngôn ngữ vẫn theo máy như trước. Câu dưới logo trên splash có bản tiếng Việt.
+- Làm: `LoadingScenePainter(dark:)` với bảng màu ngày/đêm, `FreevaLoadingScreen`, `SplashBackground`, `SplashBrandContent`, `AnimatedBrandSymbol` đọc độ sáng của theme; asset `freeva-logo-lockup-dark.png`; iOS `LaunchBackground.colorset`, Android `launch_background` (values, values-night, v31). Golden `splash_dark.png`, `loading_screen_dark.png`, `loading_screen_dark_small.png`.
+
+### MOB-P6-013 — Màn chờ khi mở app và bỏ vòng xoay
+- Status: in review — 2026-12-18 (nhánh `feat/MOB-P6-013-loading-screen`, cắt từ `develop`; board A0 owner duyệt 2026-12-18).
+- Module: 01
+- Gate: v1
+- Depends: MOB-P1-004
+- DoD: lúc mở app, các lớp kiểm tra đăng nhập, đồng ý xử lý dữ liệu và cấu hình máy chủ hiện màn chờ A0 (logo, "Hành trình tự do tài chính của bạn.", "Đang tải dữ liệu", cảnh núi có con đường) thay vòng xoay; giảm chuyển động thì đứng yên; màn thấp và chữ lớn không đè cảnh. Chỗ tải sâu trong app: màn sửa (khoản vay, khoản nợ, định kỳ, đầu tư, giao dịch mua bán, giao dịch, ghi giao dịch, sửa mục đồng bộ) dùng skeleton form; lịch trả khoản vay dùng skeleton dòng; chi tiết ví dùng khối thẻ + skeleton dòng; trang Điều khoản dùng skeleton chữ; xem trước lịch trả góp dùng hai dòng skeleton. Vòng xoay nhỏ giữ ở nút đang lưu, tạo nhãn, ảnh đại diện, gửi lại mục đồng bộ.
+- Làm: `FreevaLoadingScreen`, `LoadingScenePainter` (`core/widgets/`), `SkeletonForm`, `SkeletonText`; asset `assets/brand/freeva-logo-lockup.png` (896 px); chuỗi `loadingTagline`, `loadingData` (vi, en). Golden 390×844 và 375×667.
+
 ### MOB-P6-012 — Ghi nhanh từ màn hình chính (widget và phím tắt icon)
 - Status: in review — 2026-12-17 (nhánh `feat/MOB-P6-012-quick-record`, cắt từ `develop`).
 - Module: 04, 22

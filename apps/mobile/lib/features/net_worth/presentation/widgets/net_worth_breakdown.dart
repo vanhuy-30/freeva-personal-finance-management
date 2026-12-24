@@ -105,6 +105,7 @@ class NetWorthBreakdown extends StatelessWidget {
 
     final wallet = point.walletMinor;
     final invested = point.investmentMinor;
+    final lent = point.lentMinor ?? BigInt.zero;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -129,6 +130,17 @@ class NetWorthBreakdown extends StatelessWidget {
                   c.roleMoneyBg,
                   c.roleMoney,
                 ),
+                if (lent > BigInt.zero) ...[
+                  Divider(height: 1, color: c.borderDivider),
+                  row(
+                    LucideIcons.handCoins,
+                    s.homePartLent,
+                    lent,
+                    c.roleMoneyBg,
+                    c.roleMoney,
+                    route: '/me/debts',
+                  ),
+                ],
                 Divider(height: 1, color: c.borderDivider),
                 row(
                   LucideIcons.chartLine,

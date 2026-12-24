@@ -6,6 +6,7 @@ Hóa đơn không còn là bảng riêng. Một `RecurringRule` có hai chế đ
 
 - `mode = remind`: chỉ nhắc, **không bao giờ tự ghi giao dịch**. Bắt buộc `type = expense` và `name`; ví và danh mục tùy chọn (dùng làm mặc định khi xác nhận). Số tiền âm như mọi rule; `amountKind` = `fixed` | `estimated`; `remindDaysBefore` 0–30 (mặc định 3).
 - Hóa đơn một lần = rule không lặp (`repeat: false` → `endDate = startDate`). Xác nhận xong thì `active = false`.
+- `countsTowardBudget` ("Tính vào ngân sách"): mặc định bật với khoản lặp, tắt với khoản một lần; giao dịch ghi ra mang theo cờ này. Client cũ PATCH không gửi trường thì giữ nguyên. Deploy API trước app.
 - Hạn tiếp theo là `nextExecutionDate`. Quá hạn **tính khi đọc** (`overdue`): đang `active` và hạn trước hôm nay theo `User.timezone`. Quá hạn không tự ghi.
 - Mỗi lần "Đã trả" ghi một `RecurringOccurrence` (`unique(ruleId, occurredOn)`) trỏ tới `clientId` của giao dịch.
 

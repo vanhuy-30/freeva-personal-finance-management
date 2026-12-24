@@ -18,6 +18,7 @@ class RestoreButton extends StatelessWidget {
     final c = context.colors;
     return Tooltip(
       message: label,
+      excludeFromSemantics: true,
       child: Semantics(
         button: true,
         label: label,

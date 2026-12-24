@@ -140,12 +140,15 @@ class InstallmentDue {
 
 /// "Phải trả kỳ này" of a card with plans. The card debt already holds every
 /// purchase in full, so the periods due after this due date are taken off;
-/// [installmentMinor] is the part of the plans due in this period.
+/// [installmentMinor] is the part of the plans due in this period. When the
+/// closed statement is known, only it and the installments are due now and
+/// [nextPeriodMinor] waits for the next statement.
 class CardPeriodDue {
   const CardPeriodDue({
     required this.dueOn,
     required this.amountMinor,
     required this.installmentMinor,
+    required this.nextPeriodMinor,
   });
 
   /// From the card debt and the installments due after [dueOn]; never
@@ -155,18 +158,26 @@ class CardPeriodDue {
     required BigInt debtMinor,
     required BigInt laterMinor,
     required BigInt installmentMinor,
+    BigInt? statementMinor,
   }) {
-    final left = debtMinor - laterMinor;
+    final rest = debtMinor - laterMinor;
+    final left = rest < BigInt.zero ? BigInt.zero : rest;
+    final billed = statementMinor == null
+        ? left
+        : statementMinor + installmentMinor;
+    final amount = billed < left ? billed : left;
     return CardPeriodDue(
       dueOn: dueOn,
-      amountMinor: left < BigInt.zero ? BigInt.zero : left,
+      amountMinor: amount,
       installmentMinor: installmentMinor,
+      nextPeriodMinor: left - amount,
     );
   }
 
   final DateTime dueOn;
   final BigInt amountMinor;
   final BigInt installmentMinor;
+  final BigInt nextPeriodMinor;
 }
 
 /// The due day of the period before [due]: same day a month earlier,

@@ -1,5 +1,7 @@
+import 'package:mobile/features/transactions/domain/transaction.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mobile/core/widgets/balances_hidden_scope.dart';
 import 'package:mobile/core/di/injection.dart';
 import 'package:mobile/features/auth/domain/auth_repository.dart';
 import 'package:mobile/features/transactions/domain/transaction_filter.dart';
@@ -35,6 +37,25 @@ void main() {
     expect(find.text('Nạp MoMo'), findsOneWidget);
     expect(find.text('Vietcombank → MoMo'), findsOneWidget);
     expect(find.text('#Đi làm'.substring(1)), findsOneWidget);
+  });
+
+  testWidgets('hidden balances: income and nets with income are masked', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      await c1App(
+        const BalancesHiddenScope(hidden: true, child: TransactionPage()),
+        model: StubTransactionViewModel(),
+      ),
+    );
+    await tester.pump();
+    final handle = tester.ensureSemantics();
+    expect(rich('18.500.000'), findsNothing);
+    expect(find.bySemanticsLabel(RegExp(r'18\.500\.000')), findsNothing);
+    // Spending stays.
+    expect(rich('−880.000'), findsOneWidget);
+    expect(find.text('−168.000'), findsOneWidget);
+    handle.dispose();
   });
 
   testWidgets('list load fails offline: calm offline card, not an error', (
@@ -171,5 +192,38 @@ void main() {
     );
     await tester.pump();
     expect(tester.takeException(), isNull);
+  });
+  testWidgets('hidden balances: borrowed and lent money is masked', (
+    tester,
+  ) async {
+    final rows = groupTransactionLegs([
+      tx(
+        '1',
+        account: 'cash',
+        amount: 5000000,
+        type: TransactionType.debt,
+        day: '2026-10-20',
+      ),
+      tx(
+        '2',
+        account: 'cash',
+        amount: -3000000,
+        type: TransactionType.debt,
+        day: '2026-10-19',
+      ),
+    ]);
+    await tester.pumpWidget(
+      await c1App(
+        const BalancesHiddenScope(hidden: true, child: TransactionPage()),
+        model: StubTransactionViewModel(rows: rows),
+      ),
+    );
+    await tester.pump();
+    final handle = tester.ensureSemantics();
+    for (final secret in [r'5\.000\.000', r'3\.000\.000']) {
+      expect(rich(secret.replaceAll(r'\', '')), findsNothing);
+      expect(find.bySemanticsLabel(RegExp(secret)), findsNothing);
+    }
+    handle.dispose();
   });
 }

@@ -30,6 +30,7 @@ function response(rule: RecurringRule, today: string) {
     endDate: rule.endDate ? dayString(rule.endDate) : null,
     nextExecutionDate: dayString(rule.nextExecutionDate),
     active: rule.active,
+    countsTowardBudget: rule.countsTowardBudget,
     version: rule.version,
     createdAt: rule.createdAt.toISOString(),
     updatedAt: rule.updatedAt.toISOString(),
@@ -46,6 +47,8 @@ export class RecurringService {
   async create(userId: string, dto: CreateRecurringDto) {
     const mode = dto.mode ?? 'auto';
     const startDate = parseDay(dto.startDate);
+    const endDate = dto.repeat === false ? startDate : dto.endDate == null ? null : parseDay(dto.endDate);
+    const once = endDate !== null && endDate.getTime() === startDate.getTime();
     const result = await this.repository.create(userId, {
       clientId: dto.clientId,
       type: dto.type,
@@ -64,9 +67,10 @@ export class RecurringService {
       counterCurrencyCode: dto.counterCurrencyCode === undefined ? null : dto.counterCurrencyCode,
       fxRate: dto.fxRate == null ? null : normalizeRate(dto.fxRate),
       startDate,
-      endDate: dto.repeat === false ? startDate : dto.endDate == null ? null : parseDay(dto.endDate),
+      endDate,
       nextExecutionDate: parseDay(dto.nextExecutionDate),
       active: dto.active ?? true,
+      countsTowardBudget: dto.type === 'expense' ? dto.countsTowardBudget ?? !once : true,
     });
     return { rule: response(result.rule, await this.repository.todayForUser(userId)), created: result.created };
   }

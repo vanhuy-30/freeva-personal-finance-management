@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 import '../widgets/splash_background.dart';
@@ -41,18 +42,22 @@ class _SplashPageState extends State<SplashPage>
   @override
   Widget build(BuildContext context) {
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final dark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
-      body: SplashBackground(
-        child: SizedBox.expand(
-          child: SafeArea(
-            child: Center(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(24),
-                child: AnimatedBuilder(
-                  animation: _controller,
-                  builder: (context, child) => SplashBrandContent(
-                    progress: _controller.value,
-                    reduceMotion: reduceMotion,
+      body: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+        child: SplashBackground(
+          child: SizedBox.expand(
+            child: SafeArea(
+              child: Center(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(24),
+                  child: AnimatedBuilder(
+                    animation: _controller,
+                    builder: (context, child) => SplashBrandContent(
+                      progress: _controller.value,
+                      reduceMotion: reduceMotion,
+                    ),
                   ),
                 ),
               ),

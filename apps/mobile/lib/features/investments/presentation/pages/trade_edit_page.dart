@@ -18,7 +18,7 @@ import '../../../../core/widgets/freeva_top_bar.dart';
 import '../../../../core/widgets/money_display.dart';
 import '../../../auth/presentation/widgets/auth_message.dart';
 import '../../../net_worth/presentation/widgets/net_worth_labels.dart';
-import '../widgets/shown_balances.dart';
+import '../../../settings/presentation/widgets/balances_hidden_builder.dart';
 import '../../../transactions/presentation/widgets/composer/date_picker_sheet.dart';
 import '../../../wallets/presentation/widgets/editor/form_pair.dart';
 import '../../../server_config/domain/app_limits.dart';
@@ -28,6 +28,7 @@ import '../widgets/investment_labels.dart';
 import '../widgets/investment_wallet_list.dart';
 import '../widgets/trade_delete_sheet.dart';
 import '../../../../core/money/currency_catalog.dart';
+import '../../../../core/widgets/skeleton.dart';
 
 /// Sửa lần mua (board P.7): quantity, price, date, wallet and note of one
 /// buy. The server replays the position, so later sales' profit is
@@ -137,18 +138,15 @@ class _TradeEditPageState extends State<TradeEditPage> {
     final picked = await showFreevaSheet<String>(
       context: context,
       title: S.of(context).investmentFromWallet,
-      builder: (sheet) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-        child: InvestmentWalletList(
-          wallets: [
-            for (final w in model.wallets)
-              if (w.draft.currency == inv?.currencyCode) w,
-          ],
-          selected: walletId,
-          digitsOf: model.digitsOf,
-          hidden: hidden,
-          onChanged: (id) => Navigator.of(sheet).pop(id ?? none),
-        ),
+      builder: (sheet) => InvestmentWalletList(
+        wallets: [
+          for (final w in model.wallets)
+            if (w.draft.currency == inv?.currencyCode) w,
+        ],
+        selected: walletId,
+        digitsOf: model.digitsOf,
+        hidden: hidden,
+        onChanged: (id) => Navigator.of(sheet).pop(id ?? none),
       ),
     );
     if (picked == null) return;
@@ -245,7 +243,7 @@ class _TradeEditPageState extends State<TradeEditPage> {
     final s = S.of(context);
     final margin = context.screenMargin;
     final locale = Localizations.localeOf(context).toString();
-    return ShownBalances(
+    return BalancesHiddenBuilder(
       builder: (context, hidden) => Scaffold(
         appBar: FreevaTopBar(
           title: s.tradeEditTitle,
@@ -253,7 +251,7 @@ class _TradeEditPageState extends State<TradeEditPage> {
           onLeading: () => context.popOrGo('/me/investments'),
         ),
         body: !ready || inv == null || trade == null
-            ? const Center(child: CircularProgressIndicator())
+            ? const SkeletonForm()
             : Column(
                 children: [
                   Expanded(child: _form(context, s, margin, hidden, locale)),

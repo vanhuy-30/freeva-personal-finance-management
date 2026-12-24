@@ -11,6 +11,7 @@ import 'package:mobile/features/auth/data/auth_repository_impl.dart';
 import 'package:mobile/features/auth/domain/auth_repository.dart';
 import 'package:mobile/features/auth/domain/auth_use_cases.dart';
 import 'package:mobile/features/auth/presentation/viewmodels/auth_view_model.dart';
+import 'package:mobile/features/consent/presentation/widgets/account_exit.dart';
 import 'package:mobile/features/profile/domain/profile.dart';
 import 'package:mobile/features/profile/domain/profile_use_cases.dart';
 import 'package:mobile/features/profile/presentation/viewmodels/profile_view_model.dart';
@@ -211,4 +212,20 @@ class G1 {
       ),
     );
   }
+}
+
+/// Stands in for the Privacy screen's "Xoá tài khoản" action: the same shared
+/// flow (`confirmDeleteAccount`) without the consent fakes.
+class DeleteAccountHost extends StatelessWidget {
+  const DeleteAccountHost({super.key});
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: Center(
+      child: TextButton(
+        onPressed: () => confirmDeleteAccount(context),
+        child: const Text('Xoá tài khoản'),
+      ),
+    ),
+  );
 }

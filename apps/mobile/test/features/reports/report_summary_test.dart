@@ -139,7 +139,7 @@ void main() {
       expect(s.averageChangeBps, isNull);
     });
 
-    test('a saving that turns negative is a drop of more than 100 percent', () {
+    test('MOB-P6-022 a saving that crosses zero has no percent', () {
       final s = reportSummary(
         report([total(100, 150)]),
         'VND',
@@ -147,16 +147,15 @@ void main() {
         previous: report([total(100, 50)]),
       );
       expect(s.savings, b(-50));
-      expect(s.savingsChangeBps, -20000);
+      expect(s.savingsChangeBps, isNull);
       expect(s.savingsRateBps, -5000);
-      // From a negative saving to a positive one is an increase.
       final back = reportSummary(
         report([total(100, 50)]),
         'VND',
         '2026-10-31',
         previous: report([total(100, 150)]),
       );
-      expect(back.savingsChangeBps, 20000);
+      expect(back.savingsChangeBps, isNull);
     });
 
     test('nothing recorded the period before means no comparison at all', () {
@@ -466,6 +465,81 @@ void main() {
       final first = of([0, 0, 0, 0, 0, 1250]);
       expect(first.average, isNull);
       expect(of([0, 0, 0, 0, 0, 0]).average, isNull);
+    });
+  });
+
+  group('same-day comparison', () {
+    test('income, spending, saving and rate of the spec', () {
+      final s = reportSummary(
+        report([
+          total(26000000, 22960000),
+        ], period: month('2026-11-01', '2026-11-30')),
+        'VND',
+        '2026-11-21',
+        previous: report([
+          total(18500000, 14400000),
+        ], period: month('2026-10-01', '2026-10-21')),
+      );
+      expect((s.incomeChangeBps, s.expenseChangeBps), (4054, 5944));
+      expect(s.savingsChangeBps, -2585);
+      expect((s.savingsRateBps, s.savingsRateChangeBps), (1169, -1047));
+    });
+
+    test('a running period is held against as many days of the last one', () {
+      final query = comparableRange(
+        month('2026-10-01', '2026-10-31'),
+        month('2026-11-01', '2026-11-30'),
+        '2026-11-21',
+      );
+      expect((query!.from, query.to), ('2026-10-01', '2026-10-21'));
+    });
+
+    test('a shorter previous period stops at its last day', () {
+      final query = comparableRange(
+        month('2026-02-01', '2026-02-28'),
+        month('2026-03-01', '2026-03-31'),
+        '2026-03-31',
+      );
+      expect((query!.from, query.to), ('2026-02-01', '2026-02-28'));
+    });
+
+    test('a finished period keeps the whole previous one', () {
+      expect(
+        comparableRange(
+          month('2026-09-01', '2026-09-30'),
+          month('2026-10-01', '2026-10-31'),
+          '2026-11-21',
+        ),
+        isNull,
+      );
+    });
+
+    test('the running bar stays out of the average', () {
+      TrendBucket bucket(String from, String to, int expense) => TrendBucket(
+        from: from,
+        to: to,
+        totals: [
+          TrendTotal(
+            currency: 'VND',
+            incomeMinor: b(0),
+            expenseMinor: b(-expense),
+          ),
+        ],
+      );
+      final series = trendSeries(
+        TrendReport(
+          kind: ReportPeriodKind.month,
+          buckets: [
+            bucket('2026-09-01', '2026-09-30', 200),
+            bucket('2026-10-01', '2026-10-31', 400),
+            bucket('2026-11-01', '2026-11-30', 9000),
+          ],
+        ),
+        'VND',
+        today: '2026-11-21',
+      );
+      expect(series.average, b(300));
+      expect(series.averageCount, 2);
     });
   });
 

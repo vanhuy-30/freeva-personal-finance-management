@@ -107,6 +107,7 @@ class _GoalEditorPageState extends State<GoalEditorPage> {
     kind = value;
     if (!nameTouched) {
       name.text = value == 'custom' ? '' : goalKindLabel(s, value);
+      nameError = null;
     }
   });
 
@@ -131,7 +132,11 @@ class _GoalEditorPageState extends State<GoalEditorPage> {
       digitsOf: model.digitsOf,
       hideBalances: hidden,
     );
-    if (picked != null) setState(() => walletId = picked);
+    if (picked == null) return;
+    setState(() {
+      walletId = picked;
+      walletError = null;
+    });
   }
 
   Future<void> _save() async {
@@ -300,7 +305,10 @@ class _GoalEditorPageState extends State<GoalEditorPage> {
                                   .requireLimits
                                   .goalNameMaxLength,
                               textInputAction: TextInputAction.next,
-                              onChanged: (_) => nameTouched = true,
+                              onChanged: (_) => setState(() {
+                                nameTouched = true;
+                                nameError = null;
+                              }),
                             ),
                             const SizedBox(height: 14),
                             Row(
@@ -454,6 +462,8 @@ class _GoalEditorPageState extends State<GoalEditorPage> {
       MoneyInputFormatter(minorDigits: digits, locale: locale),
       LengthLimitingTextInputFormatter(24),
     ],
-    onChanged: (_) => setState(() {}),
+    onChanged: (_) => setState(() {
+      if (controller == target) targetError = null;
+    }),
   );
 }
