@@ -731,6 +731,14 @@
   "budgetUsedThisMonth": "Tháng này đã dùng {percent}%",
   "@budgetUsedThisMonth": {"placeholders": {"percent": {"type": "String"}}},
   "budgetSeeSpending": "Xem chi tiêu",
+  "budgetCategoryUsed": "Đã dùng {percent}%",
+  "@budgetCategoryUsed": {"placeholders": {"percent": {"type": "String"}}},
+  "budgetCategoryLeft": "Còn {amount}",
+  "@budgetCategoryLeft": {"placeholders": {"amount": {"type": "String"}}},
+  "budgetCategoryOver": "Vượt {amount}",
+  "@budgetCategoryOver": {"placeholders": {"amount": {"type": "String"}}},
+  "budgetCategoryRemove": "Xoá hạn mức {name}",
+  "@budgetCategoryRemove": {"placeholders": {"name": {"type": "String"}}},
   "budgetThresholdsTitle": "Ngưỡng cảnh báo",
   "budgetThresholdsSheetTitle": "Báo khi đã dùng",
   "budgetThresholdsSheetSub": "Chọn tối đa {count} mốc.",
@@ -1356,8 +1364,8 @@
       }
     }
   },
-  "recPaid": "Đã trả",
-  "recPaidA11y": "Đã trả {name}",
+  "recPaid": "Ghi đã trả",
+  "recPaidA11y": "Ghi đã trả {name}",
   "@recPaidA11y": {
     "placeholders": {
       "name": {
@@ -1667,6 +1675,9 @@
   "creditDueThisPeriod": "Phải trả kỳ này · {date}",
   "creditDaysLeftTag": "{count, plural, =0{Hôm nay} other{Còn {count} ngày}}",
   "creditIncludes": "Gồm {installment} trả góp · tối thiểu {minimum}",
+  "creditMinimumOnly": "Tối thiểu {minimum}",
+  "@creditMinimumOnly": {"placeholders": {"minimum": {"type": "String"}}},
+  "creditNextPeriod": "Chưa chốt, trả ở kỳ sau",
   "creditIncludesNoMin": "Gồm {installment} trả góp",
   "installmentView": "Xem lịch trả góp",
   "installmentViewSub": "Các kỳ và số còn phải trả",

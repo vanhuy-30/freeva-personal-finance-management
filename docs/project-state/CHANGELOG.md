@@ -4,6 +4,7 @@ Nhật ký repo/process — không phải App Store release notes.
 
 ## 2026-12-23
 
+- `MOB-P6-019`: ba chỗ dễ hiểu nhầm. Nút ở Định kỳ đổi thành "Ghi đã trả". Ngân sách có thanh đã dùng cho từng danh mục, thấy ngay danh mục sắp vượt hoặc đã vượt. Thẻ tín dụng có trả góp chỉ hiện một số phải trả kỳ này, phần chưa chốt sao kê tách riêng là trả ở kỳ sau.
 - `MOB-P6-018` / `BE-P6-008`: sáu màn nói về chi tiêu còn ba. Chi tiêu tháng gồm luôn dự báo, điều đáng chú ý và cảnh báo sẽ thiếu bao nhiêu tiền; Báo cáo ngắn lại, xem được tháng cũ từ thẻ đầu tháng; Ngân sách chỉ để đặt hạn mức. Gỡ màn Phân tích, Dự báo chi, Soát tháng.
 - `MOB-P6-017` / `BE-P6-007`: onboarding còn hai bước (mục đích; tiền tệ kèm ngân sách tháng), bỏ câu thu nhập và mục tiêu, "Thiết lập sau", quay lại được. 22 tiền tệ. Tổng quan xếp nút và ô theo mục đích, danh sách "Bắt đầu nào" thành thẻ việc kế tiếp, bỏ bố cục riêng cho lần đầu. Cá nhân → Thiết lập tài chính sửa được mục đích.
 

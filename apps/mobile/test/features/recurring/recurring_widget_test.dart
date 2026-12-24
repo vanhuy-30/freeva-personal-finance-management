@@ -65,11 +65,11 @@ void main() {
     expect(find.text('Hạn 20/11 · 123.000'), findsOneWidget);
   });
 
-  testWidgets('Đã trả asks for the real amount and confirms the due day', (
+  testWidgets('Ghi đã trả asks for the real amount and confirms the due day', (
     t,
   ) async {
     final h = await open(t, const RecurringPage());
-    await t.tap(find.text('Đã trả').at(1));
+    await t.tap(find.text('Ghi đã trả').at(1));
     await settle(t);
     expect(find.text('Đã trả Tiền điện?'), findsOneWidget);
     await t.enterText(find.byType(TextField), '872000');
@@ -86,7 +86,7 @@ void main() {
 
   testWidgets('keeping the estimate sends no amount override', (t) async {
     final h = await open(t, const RecurringPage());
-    await t.tap(find.text('Đã trả').at(1));
+    await t.tap(find.text('Ghi đã trả').at(1));
     await settle(t);
     await t.tap(find.text('Xác nhận đã trả'));
     await settle(t);

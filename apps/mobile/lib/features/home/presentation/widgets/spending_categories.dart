@@ -11,6 +11,7 @@ import '../../../../core/widgets/group_more_row.dart';
 import '../../../../core/widgets/money_display.dart';
 import '../../../../core/widgets/progress_bar.dart';
 import '../../../budgets/domain/budget.dart';
+import '../../../budgets/presentation/widgets/budget_limit_row.dart';
 import '../../../categories/domain/finance_category.dart';
 import '../../../categories/presentation/widgets/category_icon_tile.dart';
 import '../../../reports/domain/category_detail.dart';
@@ -178,7 +179,7 @@ class _Row extends StatelessWidget {
                           child: FreevaProgressBar(
                             value: line.percentBps / 10000,
                             height: 6,
-                            color: _color(c, line),
+                            color: budgetUseColor(c, line.percentBps),
                           ),
                         ),
                       Text(
@@ -217,11 +218,4 @@ class _Row extends StatelessWidget {
       ),
     );
   }
-
-  static Color _color(FreevaColors c, BudgetCategoryLine line) =>
-      switch (line.percentBps) {
-        > 10000 => c.statusDanger,
-        >= 8000 => FreevaPrimitive.amber500,
-        _ => c.roleProgress,
-      };
 }

@@ -21,7 +21,7 @@ Canvas: trang **09 · Ví và tài sản**, khối M (chi tiết khoản chi và
 | 4 | Xoá khoản chi có hoàn tiền (popup) | "Xoá khoản chi này?", "Khoản này đã được hoàn 300.000." Hai lựa chọn: "Xoá cả hoàn tiền · Ví bớt đi 300.000" (mặc định) · "Giữ hoàn tiền · Chuyển thành một khoản thu". Huỷ · Xoá | |
 | 5 | Chuyển thành trả góp | Đóng · "Trả góp". Thẻ khoản mua. Chip Số kỳ 3 / 6 / 9 / 12 / Khác. Mỗi kỳ (sửa được) + Kỳ đầu. Xem trước 3 kỳ + "… thêm 3 kỳ, xong 25/04/2027". Gợi ý một dòng. "Tạo lịch trả góp" | "Khác" mở ô nhập 2–60 |
 | 6 | Lịch trả góp | Thẻ "Còn phải trả" / tổng, thanh tím, "Đã trả 1/6 kỳ · Thẻ chính". Danh sách kỳ: kỳ đã qua có dấu tích muted, "Kỳ tới". "Mỗi kỳ cộng vào số phải trả của thẻ." Nút chữ đỏ "Kết thúc trả góp" · "Dùng khi đã trả hết sớm" | |
-| 7 | Chi tiết thẻ có trả góp | Như D.4, thêm thẻ "Phải trả kỳ này · 25/11" + "Gồm 4.000.000 trả góp · tối thiểu 1.545.000". Nhóm **TRẢ GÓP**: dòng "Điện thoại · Kỳ 2/6 · 25/12 · 4.000.000". Giao dịch có dòng phụ "đã hoàn 300.000" | |
+| 7 | Chi tiết thẻ có trả góp | Như D.4, thêm thẻ "Phải trả kỳ này · 25/11" + "Gồm 500.000 trả góp · tối thiểu 1.040.000", dưới là "Chưa chốt, trả ở kỳ sau" (`MOB-P6-019`): chỉ một số là phải trả ngay. Nhóm **TRẢ GÓP**: dòng "Điện thoại · Kỳ 2/6 · 25/12 · 4.000.000". Giao dịch có dòng phụ "đã hoàn 300.000" | |
 
 ## Thành phần mới
 

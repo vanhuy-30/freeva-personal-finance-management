@@ -595,7 +595,7 @@
    "y": 6898
   },
   "CurBudget.dc.html": {
-   "h": 990,
+   "h": 1100,
    "is_interactive": true,
    "page": "ov",
    "title": "N · 9. Ngân sách tháng",
@@ -2347,7 +2347,7 @@
    "x": 940,
    "y": 1976,
    "w": 390,
-   "h": 782,
+   "h": 872,
    "title": "3. Ngân sách",
    "page": "0c2a23eb4bcd"
   }

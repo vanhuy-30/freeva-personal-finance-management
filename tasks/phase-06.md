@@ -189,6 +189,14 @@
 - Làm: `resolveSystemLanguage`/`systemLanguage` (`core/l10n/system_language.dart`); `ProfileViewModel.followSystemLanguage`; đăng ký và OAuth gửi `locale` tùy chọn (`vi`|`en`, thiếu = vi); OpenAPI cập nhật.
 - Verification 2026-12-17: backend auth 106 test pass, tsc sạch; `flutter analyze` sạch, test mobile pass. Chưa chạy trên máy thật hay simulator.
 
+### MOB-P6-019 — Nút "Ghi đã trả", tiến độ từng danh mục, số phải trả của thẻ
+- Status: in review — 2026-12-23 (nhánh `feat/MOB-P6-019-clear-pay-and-limits`, cắt từ `develop`).
+- Module: 03, 07, 08
+- Gate: v1
+- Depends: MOB-P6-018, MOB-P3-009, MOB-P3-001
+- DoD: nút ở Định kỳ đọc ra là hành động; Ngân sách cho biết danh mục nào sắp vượt hoặc đã vượt; chi tiết thẻ có trả góp chỉ có một số phải trả kỳ này, phần còn lại ghi rõ trả ở kỳ sau. Khớp board `RecList`, `MgBudget`, `WCredit`.
+- Verification 2026-12-23: `flutter analyze` sạch, 1532 test mobile pass, golden sáng/tối đối chiếu board. Không đổi backend. Chưa chạy trên simulator hoặc máy thật.
+
 ### MOB-P6-018 / BE-P6-008 — Gộp các màn chi tiêu còn ba
 - Status: in review — 2026-12-23 (nhánh `feat/MOB-P6-018-merge-spending-screens`, cắt từ `develop`; board trang 16 owner duyệt 2026-12-23).
 - Module: 07, 14

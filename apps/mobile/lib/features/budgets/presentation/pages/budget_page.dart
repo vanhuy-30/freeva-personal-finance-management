@@ -22,6 +22,7 @@ import '../../../settings/presentation/widgets/choice_sheet.dart';
 import '../../domain/budget.dart';
 import '../viewmodels/budget_view_model.dart';
 import '../widgets/budget_amount_sheet.dart';
+import '../widgets/budget_limit_row.dart';
 import '../widgets/threshold_sheet.dart';
 
 class BudgetPage extends StatefulWidget {
@@ -303,35 +304,12 @@ class _BudgetPageState extends State<BudgetPage> {
                 for (final line in model.draftLines)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 8),
-                    child: FreevaCard(
-                      list: true,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 12,
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              names[line.categoryId] ?? s.budgetUnknownCategory,
-                              style: FreevaTypography.titleM,
-                            ),
-                          ),
-                          Text(
-                            formatMoneyText(line.limitMinor, _digits, locale),
-                            style: FreevaTypography.titleM,
-                          ),
-                          IconButton(
-                            onPressed: () =>
-                                model.removeCategory(line.categoryId),
-                            icon: Icon(
-                              LucideIcons.trash2,
-                              size: 18,
-                              color: c.statusDanger,
-                            ),
-                          ),
-                        ],
-                      ),
+                    child: BudgetLimitRow(
+                      name: names[line.categoryId] ?? s.budgetUnknownCategory,
+                      limit: line.limitMinor,
+                      spent: model.spentIn(line.categoryId),
+                      digits: _digits,
+                      onRemove: () => model.removeCategory(line.categoryId),
                     ),
                   ),
               const SizedBox(height: FreevaSpace.s4),
