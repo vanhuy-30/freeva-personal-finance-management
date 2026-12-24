@@ -118,6 +118,8 @@ class FakeNotificationViewModel extends NotificationViewModel {
     return true;
   }
 
+  void notify() => notifyListeners();
+
   final List<String> readIds = [];
 
   @override

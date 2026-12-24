@@ -101,19 +101,16 @@ class _RepaySheetState extends State<_RepaySheet> {
     final picked = await showFreevaSheet<String>(
       context: context,
       title: debt.lent ? s.debtToWallet : s.debtFromWalletShort,
-      builder: (sheet) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-        child: InvestmentWalletList(
-          wallets: _wallets,
-          selected: recordOnly ? null : walletId,
-          digitsOf: model.digitsOf,
-          hidden: hidden,
-          existingTitle: s.debtRecordOnly,
-          existingSubtitle: debt.lent
-              ? s.debtRecordOnlyLentHint
-              : s.debtRecordOnlyBorrowedHint,
-          onChanged: (id) => Navigator.of(sheet).pop(id ?? none),
-        ),
+      builder: (sheet) => InvestmentWalletList(
+        wallets: _wallets,
+        selected: recordOnly ? null : walletId,
+        digitsOf: model.digitsOf,
+        hidden: hidden,
+        existingTitle: s.debtRecordOnly,
+        existingSubtitle: debt.lent
+            ? s.debtRecordOnlyLentHint
+            : s.debtRecordOnlyBorrowedHint,
+        onChanged: (id) => Navigator.of(sheet).pop(id ?? none),
       ),
     );
     if (picked == null || !mounted) return;

@@ -25,6 +25,7 @@ class NetWorthPoint {
     required this.liabilitiesMinor,
     required this.netWorthMinor,
     this.investmentMinor,
+    this.lentMinor,
   });
 
   /// `YYYY-MM-DD`.
@@ -38,9 +39,13 @@ class NetWorthPoint {
   /// Held investments on [asOf]; null when that history could not be read.
   final BigInt? investmentMinor;
 
-  /// Assets outside investments (wallets and money owed to the user).
-  BigInt? get walletMinor =>
-      investmentMinor == null ? null : assetsMinor - investmentMinor!;
+  /// Money still owed to the user on [asOf]; null when the server does not say.
+  final BigInt? lentMinor;
+
+  /// Assets outside investments and money lent.
+  BigInt? get walletMinor => investmentMinor == null
+      ? null
+      : assetsMinor - investmentMinor! - (lentMinor ?? BigInt.zero);
 }
 
 /// Oldest-first points of the default currency.

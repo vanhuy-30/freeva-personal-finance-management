@@ -10,7 +10,7 @@ import '../../../../core/router/nav_back.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/theme/tokens.g.dart';
 import '../../../../core/widgets/error_retry.dart';
-import '../../../../core/widgets/freeva_button.dart';
+import '../../../../core/widgets/first_use.dart';
 import '../../../../core/widgets/freeva_card.dart';
 import '../../../../core/widgets/freeva_icon_button.dart';
 import '../../../../core/widgets/freeva_top_bar.dart';
@@ -82,7 +82,7 @@ class _GoalsPageState extends State<GoalsPage> {
         child: const SkeletonRows(count: 3),
       );
     }
-    if (empty && model.archived.isEmpty) return _Empty(margin: margin);
+    if (empty && model.archived.isEmpty) return const _Empty();
     return RefreshIndicator(
       onRefresh: model.load,
       child: ListView(
@@ -186,86 +186,31 @@ class _Totals extends StatelessWidget {
 }
 
 class _Empty extends StatelessWidget {
-  const _Empty({required this.margin});
-
-  final double margin;
+  const _Empty();
 
   @override
   Widget build(BuildContext context) {
     final s = S.of(context);
     final c = context.colors;
-    return Padding(
-      padding: EdgeInsets.fromLTRB(margin, 0, margin, 28),
-      child: Column(
+    return FirstUse(
+      icon: LucideIcons.target,
+      iconBackground: c.rolePlanBg,
+      iconColor: c.rolePlan,
+      title: s.goalsEmptyTitle,
+      body: s.goalsEmptyBody,
+      action: s.goalsCreate,
+      onAction: () => context.push('/me/goals/new'),
+      extra: Wrap(
+        alignment: WrapAlignment.center,
+        spacing: FreevaSpace.s2,
+        runSpacing: FreevaSpace.s2,
         children: [
-          Expanded(
-            child: Center(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: 72,
-                      height: 72,
-                      decoration: BoxDecoration(
-                        color: c.rolePlanBg,
-                        borderRadius: BorderRadius.circular(FreevaRadius.xl),
-                      ),
-                      child: Icon(
-                        LucideIcons.target,
-                        size: 32,
-                        color: c.rolePlan,
-                      ),
-                    ),
-                    const SizedBox(height: 22),
-                    Text(
-                      s.goalsEmptyTitle,
-                      textAlign: TextAlign.center,
-                      style: FreevaTypography.titleS.copyWith(
-                        height: 26 / 20,
-                        color: c.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      s.goalsEmptyBody,
-                      textAlign: TextAlign.center,
-                      style: FreevaTypography.body.copyWith(
-                        height: 22 / 15,
-                        color: c.textSecondary,
-                      ),
-                    ),
-                    const SizedBox(height: 22),
-                    Wrap(
-                      alignment: WrapAlignment.center,
-                      spacing: FreevaSpace.s2,
-                      runSpacing: FreevaSpace.s2,
-                      children: [
-                        for (final kind in const [
-                          'emergency',
-                          'travel',
-                          'home',
-                        ])
-                          GoalKindChip(
-                            kind: kind,
-                            label: goalKindLabel(s, kind),
-                            onTap: () =>
-                                context.push('/me/goals/new?kind=$kind'),
-                          ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
+          for (final kind in const ['emergency', 'travel', 'home'])
+            GoalKindChip(
+              kind: kind,
+              label: goalKindLabel(s, kind),
+              onTap: () => context.push('/me/goals/new?kind=$kind'),
             ),
-          ),
-          FreevaButton(
-            label: s.goalsCreate,
-            size: FreevaButtonSize.l,
-            expand: true,
-            onPressed: () => context.push('/me/goals/new'),
-          ),
         ],
       ),
     );

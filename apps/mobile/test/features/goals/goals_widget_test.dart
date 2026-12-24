@@ -126,6 +126,27 @@ void main() {
       expect(find.text('Nhập số cần có.'), findsOneWidget);
       expect(h.cases.created, isEmpty);
     });
+
+    testWidgets('an error goes away once its field is filled in', (t) async {
+      tall(t);
+      final h = await goalsApp(const GoalEditorPage());
+      await t.pumpWidget(h.app);
+      await t.pumpAndSettle();
+      final fields = find.byType(TextField);
+      await t.enterText(fields.at(0), '');
+      await t.tap(find.text('Tạo mục tiêu'));
+      await t.pumpAndSettle();
+      expect(find.text('Đặt tên cho mục tiêu nhé.'), findsOneWidget);
+
+      await t.enterText(fields.at(0), 'Mua xe');
+      await t.pumpAndSettle();
+      expect(find.text('Đặt tên cho mục tiêu nhé.'), findsNothing);
+      expect(find.text('Nhập số cần có.'), findsOneWidget);
+
+      await t.enterText(fields.at(1), '5000000');
+      await t.pumpAndSettle();
+      expect(find.text('Nhập số cần có.'), findsNothing);
+    });
   });
 
   group('Chi tiết mục tiêu', () {

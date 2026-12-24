@@ -83,6 +83,39 @@ void main() {
       size: const Size(320, 700),
     );
   });
+  for (final dark in const [false, true]) {
+    final name = dark ? 'pay_card_dark' : 'pay_card';
+    testWidgets(name, skip: !Platform.isMacOS, (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final wallets = [
+        ...canvasWallets().where((w) => w.id != 'card'),
+        creditCard(
+          minimum: 500000,
+          statementRemaining: 6200000,
+          openedOn: '2026-10-20',
+        ),
+      ];
+      await tester.pumpWidget(
+        await d1App(
+          card,
+          model: StubWalletViewModel(wallets: wallets),
+          detail: StubWalletDetail(walletId: 'card', rows: creditRows()),
+          dark: dark,
+        ),
+      );
+      await tester.pump();
+      await tester.tap(find.text('Trả thẻ'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.textContaining('Kỳ này'));
+      await tester.pumpAndSettle();
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('goldens/d1_$name.png'),
+      );
+    });
+  }
   testWidgets('credit', skip: !Platform.isMacOS, (tester) async {
     await shot(
       tester,

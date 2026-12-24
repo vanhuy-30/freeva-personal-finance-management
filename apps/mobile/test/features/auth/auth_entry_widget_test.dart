@@ -12,6 +12,7 @@ import 'package:mobile/features/auth/domain/auth_use_cases.dart';
 import 'package:mobile/features/auth/presentation/pages/auth_page.dart';
 import 'package:mobile/features/auth/presentation/pages/setup_page.dart';
 import 'package:mobile/features/auth/presentation/viewmodels/auth_view_model.dart';
+import 'package:mobile/features/consent/presentation/viewmodels/consent_view_model.dart';
 
 import 'fakes.dart';
 import 'setup_deps.dart';
@@ -115,6 +116,33 @@ void main() {
     await tester.pumpAndSettle();
     expect(api.calls, 2);
     expect(model.stage, AuthStage.setup);
+  });
+
+  testWidgets('setup asks for consent before it saves any answer', (t) async {
+    t.view.physicalSize = const Size(390, 1000);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    deps.consent.stage = ConsentStage.required;
+    await t.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        locale: const Locale('vi'),
+        localizationsDelegates: S.localizationsDelegates,
+        supportedLocales: S.supportedLocales,
+        home: SetupPage(model: model),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(find.text('Đồng ý và tiếp tục'), findsNothing);
+    await t.tap(find.text('Xong'));
+    await t.pumpAndSettle();
+    expect(find.text('Đồng ý và tiếp tục'), findsOneWidget);
+    expect(find.text('Trả nợ'), findsNothing);
+
+    await t.tap(find.text('Đồng ý và tiếp tục'));
+    await t.pumpAndSettle();
+    expect(deps.consent.calls, contains('agree:false:false'));
+    expect(find.text('Trả nợ'), findsOneWidget);
   });
 
   testWidgets(

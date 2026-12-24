@@ -82,52 +82,13 @@ class _PartsBody extends StatelessWidget {
         fontWeight: bold ? FontWeight.w700 : FontWeight.w600,
       ),
     );
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-      child: FreevaCard(
-        list: true,
-        padding: EdgeInsets.zero,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (final (icon, label, minor) in shown) ...[
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: FreevaSpace.s4,
-                  vertical: 14,
-                ),
-                child: Row(
-                  children: [
-                    DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: assets ? c.roleMoneyBg : c.roleNeutralBg,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: SizedBox.square(
-                        dimension: 32,
-                        child: Icon(
-                          icon,
-                          size: 16,
-                          color: assets ? c.roleMoney : c.roleNeutral,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        label,
-                        style: FreevaTypography.bodyM.copyWith(
-                          fontWeight: FontWeight.w500,
-                          color: c.textPrimary,
-                        ),
-                      ),
-                    ),
-                    amount(minor),
-                  ],
-                ),
-              ),
-              Divider(height: 1, color: c.borderDivider),
-            ],
+    return FreevaCard(
+      list: true,
+      padding: EdgeInsets.zero,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final (icon, label, minor) in shown) ...[
             Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: FreevaSpace.s4,
@@ -135,21 +96,57 @@ class _PartsBody extends StatelessWidget {
               ),
               child: Row(
                 children: [
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: assets ? c.roleMoneyBg : c.roleNeutralBg,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: SizedBox.square(
+                      dimension: 32,
+                      child: Icon(
+                        icon,
+                        size: 16,
+                        color: assets ? c.roleMoney : c.roleNeutral,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      s.homePartsTotal,
+                      label,
                       style: FreevaTypography.bodyM.copyWith(
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w500,
                         color: c.textPrimary,
                       ),
                     ),
                   ),
-                  amount(total, bold: true),
+                  amount(minor),
                 ],
               ),
             ),
+            Divider(height: 1, color: c.borderDivider),
           ],
-        ),
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: FreevaSpace.s4,
+              vertical: 14,
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    s.homePartsTotal,
+                    style: FreevaTypography.bodyM.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: c.textPrimary,
+                    ),
+                  ),
+                ),
+                amount(total, bold: true),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

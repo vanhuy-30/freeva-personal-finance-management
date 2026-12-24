@@ -36,7 +36,7 @@ class NetWorthSplit extends StatelessWidget {
     final positive = assets > BigInt.zero;
     final invested = investedMinor;
     final investShare = positive && invested != null && invested > BigInt.zero
-        ? _share(invested, assets)
+        ? _share(invested, assets).clamp(0, 100)
         : null;
     final debtShare = positive && debts > BigInt.zero
         ? _share(debts, assets)
@@ -77,6 +77,8 @@ class NetWorthSplit extends StatelessWidget {
                 ? s.homeDebtsNone
                 : debtShare == null
                 ? ''
+                : debtShare >= 1000
+                ? s.homeDebtsShareOver
                 : s.homeDebtsShare(debtShare),
             bar: [
               (
@@ -93,11 +95,9 @@ class NetWorthSplit extends StatelessWidget {
     );
   }
 
-  /// Whole percent of [part] in [whole], at most 100.
-  static int _share(BigInt part, BigInt whole) {
-    final value = (part * BigInt.from(100) ~/ whole).toInt();
-    return value > 100 ? 100 : value;
-  }
+  /// Whole percent of [part] in [whole]; debts can be more than the assets.
+  static int _share(BigInt part, BigInt whole) =>
+      (part * BigInt.from(100) ~/ whole).toInt();
 }
 
 class _Box extends StatelessWidget {

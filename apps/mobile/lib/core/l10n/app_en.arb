@@ -127,7 +127,8 @@
   "transactionCancel": "Cancel",
   "transactionEmpty": "No transactions yet.",
   "transactionDeletedEmpty": "No deleted transactions.",
-  "transactionNoWallet": "Add an active wallet before recording a transaction.",
+  "transactionNoWallet": "Create your first wallet",
+  "transactionNoWalletBody": "Cash or a bank account both work, then you can record right away.",
   "transactionCreateWallet": "Create wallet",
   "transactionShowDeleted": "Show deleted transactions",
   "transactionSearch": "Search notes",
@@ -258,6 +259,7 @@
   "homeGreetingAnon": "Hi there",
   "homeSearch": "Search transactions",
   "homeNotifications": "Notifications",
+  "homeNotificationsUnread": "Notifications, some unread",
   "homeOtherCurrency": "{amount} {currency} · {count} wallets",
   "@homeOtherCurrency": {
     "placeholders": {
@@ -765,6 +767,11 @@
   },
   "creditNotSet": "Not set",
   "creditRecordFrom": "Record from card",
+  "cardPayPeriod": "This period {amount}",
+  "@cardPayPeriod": {"placeholders": {"amount": {"type": "String"}}},
+  "cardPayHint": "Money moves from the wallet to the card, it isn’t a new expense.",
+  "cardPayOver": "That’s more than what’s owed, the rest stays on the card.",
+  "cardPaySaved": "Card payment saved",
   "creditPay": "Pay card",
   "walletLoadError": "Couldn't load wallets",
   "cardName": "Card name",
@@ -1057,6 +1064,7 @@
   "@reportBudgetLeft": {"placeholders": {"amount": {"type": "String"}}},
   "reportBudgetOver": "{amount} over",
   "@reportBudgetOver": {"placeholders": {"amount": {"type": "String"}}},
+  "reportNoChange": "No change",
   "reportCompareNoData": "No data for the period before",
   "reportTrendPartial": "* {elapsed} of {total} days so far, left out of the average",
   "@reportTrendPartial": {"placeholders": {"elapsed": {"type": "int"}, "total": {"type": "int"}}},
@@ -1282,7 +1290,7 @@
   "reportSortSmallest": "Smallest",
   "reportSortLabel": "Sort transactions",
   "reportLargestError": "Couldn't load transactions",
-  "meTitle": "You",
+  "meTitle": "Me",
   "meGroupApp": "App",
   "meWallets": "My wallets",
   "meCategories": "Categories",
@@ -1292,18 +1300,18 @@
   "meCurrency": "Default currency",
   "calendarTitle": "Money calendar",
   "calendarLoadError": "Couldn’t load calendar",
-  "calendarEmptyTitle": "Nothing this month",
-  "calendarEmptyBody": "No posted transactions, recurring runs, or bills in this month.",
+  "calendarUpcoming": "Coming up this month",
+  "calendarUpcomingEmpty": "Nothing else coming up.",
+  "calendarDayEmpty": "Nothing on this day",
+  "calendarAutoOn": "Posts itself on {date}",
+  "@calendarAutoOn": {"placeholders": {"date": {"type": "String"}}},
+  "calendarDayA11y": "{date}, {count, plural, one{1 item} other{{count} items}}",
+  "@calendarDayA11y": {"placeholders": {"date": {"type": "String"}, "count": {"type": "int"}}},
   "calendarPrevMonth": "Previous month",
   "calendarNextMonth": "Next month",
   "calendarSectionTransactions": "Transactions",
   "calendarSectionRecurring": "Recurring",
   "calendarSectionBills": "Bills",
-  "calendarLegend": "Dots mark item types on each day",
-  "calendarTransfer": "Transfer",
-  "calendarEstimated": "Estimated",
-  "billsStatusOpen": "Open",
-  "billsStatusOverdue": "Overdue",
   "billsStatusPaid": "Paid",
   "recurringTitle": "Recurring and bills",
   "recurringAdd": "Add recurring",
@@ -1600,13 +1608,14 @@
     }
   },
   "notifyMarkAllRead": "Mark all read",
-  "notifyInboxBudgetTitle": "Budget reached {threshold}%",
+  "notifyInboxBudgetTitle": "{month} budget reached {threshold}%",
   "@notifyInboxBudgetTitle": {
     "placeholders": {
+      "month": { "type": "String" },
       "threshold": { "type": "String" }
     }
   },
-  "notifyInboxBudgetBody": "You have used {threshold}% of this month’s budget.",
+  "notifyInboxBudgetBody": "You have used {threshold}% of that month’s budget.",
   "@notifyInboxBudgetBody": {
     "placeholders": {
       "threshold": { "type": "String" }
@@ -1662,7 +1671,7 @@
   "authResendPrompt": "Didn’t get it?",
   "authResendLink": "Send again",
   "authVerificationSent": "Confirmation link sent again.",
-  "authVerifyLater": "You can confirm later in Profile.",
+  "authVerifyLater": "You can confirm later in Me.",
   "authSendResetLink": "Send reset link",
   "authResetSentTitle": "Check your email",
   "authResetSent": "If {email} has an account, Freeva sent a reset link.",
@@ -1711,6 +1720,8 @@
   "authForgotPin": "Forgot your PIN?",
   "authForgotPinMessage": "You’ll sign in again with your email and password.",
   "authForgotPinConfirm": "Sign in again",
+  "pinOfferTitle": "Set your PIN again?",
+  "pinOfferBody": "You signed in again, so your old PIN is gone. Set a new one so only you can open Freeva on this phone.",
   "authCancel": "Cancel",
   "pinDigitsEntered": "{count} of {total} digits entered",
   "@pinDigitsEntered": {
@@ -1724,7 +1735,7 @@
     }
   },
   "meSecPinSetTitle": "Set a PIN",
-  "meSecPinNone": "Not set",
+  "meSecPinNone": "No PIN",
   "authUseFaceId": "Unlock with Face ID",
   "meSecPinSetDone": "PIN set",
   "welcomeTitleLine1": "Money, made clear.",
@@ -2229,11 +2240,14 @@
       }
     }
   },
-  "recDueCount": "{count, plural, one{1 bill unpaid} other{{count} bills unpaid}} · see calendar",
+  "recDueCount": "{count, plural, one{1 bill} other{{count} bills}} by {date} · see calendar",
   "@recDueCount": {
     "placeholders": {
       "count": {
         "type": "int"
+      },
+      "date": {
+        "type": "String"
       }
     }
   },
@@ -2545,7 +2559,12 @@
   "loanWalletLeft": "{amount} left",
   "@loanWalletLeft": {"placeholders": {"amount": {"type": "String"}}},
   "loanPrincipalHint": "Only the principal lowers what is owed.",
+  "loanBelowInterest": "This does not cover the interest each period ({amount}), so the debt will not go down.",
+  "@loanBelowInterest": {"placeholders": {"amount": {"type": "String"}}},
+  "loanNoSchedule": "The payment is too low to work out a schedule.",
   "loanTooMuch": "The principal is more than what is owed.",
+  "notifyInboxBillDueTitle": "Bill due soon",
+  "notifyInboxBillOverdueTitle": "Bill overdue",
   "notifyInboxDebtDueTitle": "A debt is due soon",
   "notifyInboxDebtDueLentTitle": "Money owed to you is due",
   "notifyInboxDebtOverdueTitle": "A debt is overdue",
@@ -3039,8 +3058,8 @@
   "goalForecastPastMonthsBody": "The date uses past months' contributions, not this month's yet.",
   "goalDue": "Due date",
   "homeNetWorth": "Net worth",
-  "homeNetWorthChange": "{percent} this month",
-  "@homeNetWorthChange": {"placeholders": {"percent": {"type": "String"}}},
+  "homeNetWorthChange": "{change} this month",
+  "@homeNetWorthChange": {"placeholders": {"change": {"type": "String"}}},
   "homeAssets": "Assets",
   "homeDebts": "Debts",
   "homeAssetsInvestShare": "{percent}% invested",
@@ -3049,6 +3068,7 @@
   "@homeAssetsWallets": {"placeholders": {"count": {"type": "int"}}},
   "homeDebtsShare": "{percent}% of assets",
   "@homeDebtsShare": {"placeholders": {"percent": {"type": "int"}}},
+  "homeDebtsShareOver": "Over 10× assets",
   "homeDebtsNone": "No debts",
   "homeAssetsBreakdownHint": "See breakdown",
   "homeAssetsPartsTitle": "Assets include",

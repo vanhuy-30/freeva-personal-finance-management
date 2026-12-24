@@ -8,6 +8,7 @@ import '../../../../core/theme/theme_context.dart';
 import '../../../../core/theme/tokens.g.dart';
 import '../../../../core/widgets/money_display.dart';
 import '../../../budgets/domain/budget.dart';
+import '../../../budgets/presentation/widgets/budget_limit_row.dart';
 import '../../../budgets/presentation/widgets/pace_labels.dart';
 import 'glance_painters.dart';
 import 'glance_tile.dart';
@@ -80,9 +81,7 @@ class MonthTile extends StatelessWidget {
             size: context.isCompactScreen ? 72 : 88,
             stroke: context.isCompactScreen ? 8 : 9,
             value: b?.ratio ?? 0,
-            color: b == null || label == null
-                ? c.roleProgress
-                : paceColors(context, label).$2,
+            color: budgetUseColor(c, usedBps ?? 0),
             track: c.bgTrack,
             marker: b == null ? null : (passed / total).clamp(0, 1).toDouble(),
             markerColor: c.textPrimary,

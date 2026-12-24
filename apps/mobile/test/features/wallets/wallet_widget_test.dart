@@ -8,6 +8,7 @@ import 'package:mobile/features/auth/domain/auth_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mobile/core/theme/lucide_icons.g.dart';
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/core/l10n/generated/app_localizations.dart';
 import 'package:mobile/core/theme/app_theme.dart';
@@ -126,6 +127,33 @@ void main() {
     expect(find.text('Private draft'), findsNothing);
     expect(model.wallets, isEmpty);
     expect(tester.takeException(), isNull);
+  });
+  test('a failed load tries again by itself, with the error left on', () {
+    fakeAsync((async) {
+      api.failure = const AuthFailure(AuthError.network);
+      final fresh = DefaultWalletViewModel(
+        DefaultWalletUseCases(
+          WalletRepositoryImpl(api),
+          testServerConfigModel(),
+        ),
+        auth,
+      );
+      fresh.load();
+      async.flushMicrotasks();
+      expect(fresh.failure?.code, AuthError.network);
+      expect(fresh.wallets, isEmpty);
+
+      var hidError = false;
+      fresh.addListener(() => hidError |= fresh.failure == null);
+      async.elapse(const Duration(seconds: 12));
+      expect(hidError, isFalse);
+
+      api.failure = null;
+      async.elapse(const Duration(seconds: 61));
+      expect(fresh.failure, isNull);
+      expect(fresh.wallets, isNotEmpty);
+      fresh.dispose();
+    });
   });
   testWidgets('wallet list shows the total, exact balances and hidden link', (
     tester,

@@ -12,6 +12,7 @@ import '../../../../core/widgets/settings_group.dart';
 import '../../../auth/presentation/viewmodels/auth_view_model.dart';
 import '../../../auto_suggest/presentation/viewmodels/auto_suggest_view_model.dart';
 import '../../../auth/presentation/widgets/session_alert_banner.dart';
+import '../../../notifications/presentation/viewmodels/notification_view_model.dart';
 import '../../../profile/presentation/viewmodels/avatar_view_model.dart';
 import '../../../profile/presentation/viewmodels/profile_view_model.dart';
 import '../../../tags/domain/tag_use_cases.dart';
@@ -41,6 +42,13 @@ class _SettingsPageState extends State<SettingsPage> {
       getIt.isRegistered<AutoSuggestViewModel>()
       ? getIt<AutoSuggestViewModel>()
       : null;
+  final AuthViewModel auth = getIt<AuthViewModel>();
+
+  /// Not registered in some widget tests.
+  final NotificationViewModel? notifications =
+      getIt.isRegistered<NotificationViewModel>()
+      ? getIt<NotificationViewModel>()
+      : null;
   int? tagCount;
 
   @override
@@ -52,8 +60,16 @@ class _SettingsPageState extends State<SettingsPage> {
       settings.refreshBiometrics();
       // Fresh copy: first run saves the budget draft through another writer.
       settings.load();
+      notifications?.loadPreferences();
     });
     _loadTags();
+  }
+
+  /// The sign-in alert is kept on the phone, the others on the account.
+  int? get _notificationsOn {
+    final preferences = notifications?.preferences;
+    if (preferences == null) return null;
+    return preferences.enabledCount + (settings.sessionAlertsEnabled ? 1 : 0);
   }
 
   Future<void> _loadTags() async {
@@ -75,7 +91,7 @@ class _SettingsPageState extends State<SettingsPage> {
       confirmLabel: s.meLogout,
       destructive: true,
     );
-    if (ok) await getIt<AuthViewModel>().logout();
+    if (ok) await auth.logout();
   }
 
   @override
@@ -84,6 +100,8 @@ class _SettingsPageState extends State<SettingsPage> {
       settings,
       profile,
       avatar,
+      auth,
+      if (notifications != null) notifications!,
       if (autoSuggest != null) autoSuggest!,
     ]),
     builder: (context, _) {
@@ -117,7 +135,12 @@ class _SettingsPageState extends State<SettingsPage> {
               tagCount: tagCount,
               autoSuggest: autoSuggest,
             ),
-            AppSettingsGroup(settings: settings, profile: profile),
+            AppSettingsGroup(
+              settings: settings,
+              profile: profile,
+              hasPin: auth.hasPin,
+              notificationsOn: _notificationsOn,
+            ),
             const DataSettingsGroup(),
             const SizedBox(height: FreevaSpace.s4),
             DangerTextButton(

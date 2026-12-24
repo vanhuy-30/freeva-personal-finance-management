@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/core/di/injection.dart';
 import 'package:mobile/features/auth/domain/auth_repository.dart';
 import 'package:mobile/features/goals/presentation/viewmodels/goal_view_model.dart';
+import 'package:mobile/features/notifications/domain/notification_models.dart';
+import 'package:mobile/features/notifications/presentation/viewmodels/notification_view_model.dart';
 import 'package:mobile/features/profile/presentation/pages/profile_page.dart';
 import 'package:mobile/features/settings/presentation/pages/security_page.dart';
 import 'package:mobile/features/settings/presentation/pages/sessions_page.dart';
@@ -15,6 +17,7 @@ import 'package:mobile/features/wallets/presentation/viewmodels/wallet_view_mode
 
 import '../../core/widgets/widget_test_app.dart' show loadTestFonts;
 import '../goals/goal_stub.dart' show FakeGoalUseCases;
+import '../notifications/fake_notification_view_model.dart';
 import '../wallets/d1_stub.dart' show StubWalletViewModel;
 import 'g1_harness.dart';
 import 'g2_test.dart' show FakeTags;
@@ -45,6 +48,11 @@ void main() {
       ),
     ))!;
     addTearDown(g.dispose);
+    final notifications = FakeNotificationViewModel();
+    for (final kind in NotificationKind.values) {
+      await notifications.setKindEnabled(kind, false);
+    }
+    getIt.registerSingleton<NotificationViewModel>(notifications);
     final wallets = StubWalletViewModel();
     final goals = GoalViewModel(FakeGoalUseCases(), wallets, g.profile, g.auth);
     await t.runAsync(goals.load);

@@ -95,6 +95,17 @@ class NotificationPreferences {
   final int version;
   final DateTime updatedAt;
 
+  /// Kinds with a working switch on the Thông báo screen that are on.
+  int get enabledCount => kinds
+      .where(
+        (k) =>
+            k.enabled &&
+            k.available &&
+            !k.managedLocally &&
+            k.kind != NotificationKind.insight,
+      )
+      .length;
+
   NotificationKindToggle? toggle(NotificationKind kind) {
     for (final item in kinds) {
       if (item.kind == kind) return item;

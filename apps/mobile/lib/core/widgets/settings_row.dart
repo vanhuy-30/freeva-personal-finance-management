@@ -43,7 +43,12 @@ class SettingsRow extends StatelessWidget {
        chevron = false,
        destructive = false,
        onTap = (() => onChanged(!on)),
-       trailing = FreevaSwitch(value: on, onChanged: onChanged);
+       trailing = FreevaSwitch(
+         value: on,
+         onChanged: onChanged,
+         // With a link in it the row cannot be read as one switch.
+         label: subtitleLink == null ? null : title,
+       );
 
   final IconData icon;
   final String title;
@@ -82,7 +87,7 @@ class SettingsRow extends StatelessWidget {
                   ? (c.roleMoneyBg, c.roleMoney)
                   : (c.roleNeutralBg, c.roleNeutral));
     const gap = SizedBox(width: FreevaSpace.s3);
-    return InkWell(
+    final row = InkWell(
       onTap: onTap,
       splashFactory: NoSplash.splashFactory,
       highlightColor: c.bgSubtle,
@@ -155,6 +160,14 @@ class SettingsRow extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+    // Read as one thing: a button, or a switch with its state.
+    if (subtitleLink != null) return row;
+    return MergeSemantics(
+      child: Semantics(
+        button: onTap != null && trailing is! FreevaSwitch ? true : null,
+        child: row,
       ),
     );
   }

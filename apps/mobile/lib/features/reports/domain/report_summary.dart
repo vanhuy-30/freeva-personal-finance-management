@@ -100,7 +100,9 @@ ReportSummary reportSummary(
     expenseChangeBps: beforeExpense == null
         ? null
         : changeBps(expense, beforeExpense),
-    savingsChangeBps: beforeSavings == null
+    savingsChangeBps:
+        // A percent across zero says nothing.
+        beforeSavings == null || beforeSavings.isNegative || savings.isNegative
         ? null
         : changeBps(savings, beforeSavings),
     savingsRateChangeBps: rate == null || beforeRate == null
@@ -112,7 +114,8 @@ ReportSummary reportSummary(
     walletChangeBps:
         compare == null ||
             balance == null ||
-            balance.previousEndMinor <= BigInt.zero
+            balance.previousEndMinor <= BigInt.zero ||
+            balance.endMinor.isNegative
         ? null
         : changeBps(balance.endMinor, balance.previousEndMinor),
   );
@@ -143,6 +146,9 @@ BigInt? averagePerDay(BigInt expense, ReportPeriod period, String today) {
   final twice = expense * BigInt.two ~/ BigInt.from(days);
   return (twice + BigInt.one) ~/ BigInt.two;
 }
+
+/// Past this a percent only says "a lot", so it is not shown.
+const maxChangeBps = 99900;
 
 /// (current − previous) ÷ |previous| in basis points (1234 = 12,34%), rounded
 /// half away from zero; null when previous is zero.

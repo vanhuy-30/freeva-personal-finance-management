@@ -15,6 +15,7 @@ abstract class NotificationViewModel extends ChangeNotifier {
   AuthFailure? get failure;
   NotificationPreferences? get preferences;
   List<InboxNotification> get items;
+  bool get hasUnread => items.any((item) => !item.isRead);
   Future<void> loadPreferences();
   Future<void> loadInbox();
   Future<void> refreshInbox();
@@ -29,6 +30,8 @@ abstract class NotificationViewModel extends ChangeNotifier {
   Future<bool> setDailyLogTime(String hm);
   Future<void> markRead(String id);
   Future<void> markAllRead();
+
+  /// Looks for new notifications in the background, for the bell.
   Future<void> evaluateQuietly();
 }
 
@@ -73,6 +76,8 @@ class DefaultNotificationViewModel extends NotificationViewModel {
       failure = null;
       busy = false;
       notifyListeners();
+    } else if (_stage == AuthStage.unlocked) {
+      evaluateQuietly();
     }
   }
 
@@ -238,7 +243,15 @@ class DefaultNotificationViewModel extends NotificationViewModel {
   @override
   Future<void> evaluateQuietly() async {
     if (_auth.stage != AuthStage.unlocked) return;
+    final epoch = _epoch;
     await _cases.evaluate();
+    final result = await _cases.list();
+    // A list on screen that is loading or marking something read wins.
+    if (epoch != _epoch || busy) return;
+    result.fold((_) {}, (value) {
+      items = value;
+      notifyListeners();
+    });
   }
 
   // Kept for callers that need the profile zone (quiet-hour checks).

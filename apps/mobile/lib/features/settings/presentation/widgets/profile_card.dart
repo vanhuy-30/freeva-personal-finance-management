@@ -43,6 +43,8 @@ class ProfileCard extends StatelessWidget {
               children: [
                 Text(
                   name ?? email ?? '',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: FreevaTypography.titleL.copyWith(color: c.textPrimary),
                 ),
                 if (name != null && email != null)

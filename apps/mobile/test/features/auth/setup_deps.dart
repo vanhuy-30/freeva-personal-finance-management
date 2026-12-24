@@ -6,6 +6,8 @@ import 'package:mobile/features/auth/data/auth_repository_impl.dart';
 import 'package:mobile/features/auth/domain/auth_repository.dart';
 import 'package:mobile/features/auth/domain/auth_use_cases.dart';
 import 'package:mobile/features/budgets/domain/budget_use_cases.dart';
+import 'package:mobile/features/consent/domain/consent_state.dart';
+import 'package:mobile/features/consent/presentation/viewmodels/consent_view_model.dart';
 import 'package:mobile/features/goals/domain/goal_use_cases.dart';
 import 'package:mobile/features/profile/domain/profile_use_cases.dart';
 import 'package:mobile/features/settings/data/settings_repository_impl.dart';
@@ -16,6 +18,7 @@ import 'package:mobile/features/wallets/domain/wallet_use_cases.dart';
 import 'package:mobile/features/settings/domain/settings_use_cases.dart';
 import 'package:mobile/features/settings/presentation/viewmodels/settings_view_model.dart';
 
+import '../consent/consent_fakes.dart';
 import '../goals/goal_stub.dart';
 import '../onboarding/budget_fakes.dart';
 import '../profile/fakes.dart';
@@ -93,6 +96,12 @@ class SetupDeps {
   final analytics = RecordingAnalytics();
   final goals = FakeGoalUseCases(goals: []);
   final budgets = FakeBudgets();
+
+  /// Agreed already, so tests of the later steps reach them directly.
+  final consent = StubConsentViewModel(
+    ConsentStage.active,
+    stateOf(ConsentStatus.active),
+  );
   late final DefaultSettingsViewModel settings;
 }
 
@@ -127,6 +136,7 @@ Future<SetupDeps> registerSetupDeps() async {
     ..registerSingleton<WalletUseCases>(walletCases)
     ..registerSingleton<GoalUseCases>(deps.goals)
     ..registerSingleton<BudgetUseCases>(deps.budgets)
+    ..registerSingleton<ConsentViewModel>(deps.consent)
     ..registerSingleton<SettingsUseCases>(cases)
     ..registerSingleton<SettingsViewModel>(deps.settings);
   return deps;

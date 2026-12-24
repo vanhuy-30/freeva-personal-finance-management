@@ -13,6 +13,7 @@ import '../../../../core/widgets/progress_bar.dart';
 import '../../../../core/widgets/skeleton.dart';
 import '../../../budgets/domain/budget.dart';
 import '../../../budgets/domain/budget_use_cases.dart';
+import '../../../budgets/presentation/widgets/budget_limit_row.dart';
 import '../../domain/report.dart';
 
 /// Board MgReport: one line saying how much of the month's budget is used. The
@@ -207,10 +208,7 @@ class _ReportBudgetRowState extends State<ReportBudgetRow> {
             ],
           ),
           const SizedBox(height: 10),
-          FreevaProgressBar(
-            value: bps / 10000,
-            color: over ? c.statusDanger : c.roleProgress,
-          ),
+          FreevaProgressBar(value: bps / 10000, color: budgetUseColor(c, bps)),
         ],
       ),
     );

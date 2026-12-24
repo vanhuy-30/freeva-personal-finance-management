@@ -52,7 +52,7 @@ class ReportTotalCard extends StatelessWidget {
       required bool better,
       bool points = false,
       String? words,
-    }) => bps == null
+    }) => bps == null || (!points && bps.abs() > maxChangeBps)
         ? null
         : ChangeLine(
             bps: bps,

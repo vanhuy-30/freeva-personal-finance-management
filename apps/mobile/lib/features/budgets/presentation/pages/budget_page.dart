@@ -204,12 +204,11 @@ class _BudgetPageState extends State<BudgetPage> {
           final showClear = model.applyTo == BudgetApplyTo.defaultTemplate
               ? model.summary != null && !model.isOverride
               : model.isOverride;
-          return ListView(
-            padding: EdgeInsets.fromLTRB(margin, FreevaSpace.s2, margin, 40),
+          final form = ListView(
+            padding: EdgeInsets.fromLTRB(margin, FreevaSpace.s2, margin, 20),
             children: [
               FreevaSegmented<BudgetApplyTo>(
                 expand: true,
-                style: FreevaSegmentedStyle.raised,
                 selected: model.applyTo,
                 onChanged: model.selectApplyTo,
                 segments: [
@@ -349,14 +348,6 @@ class _BudgetPageState extends State<BudgetPage> {
                   ],
                 ),
               ),
-              const SizedBox(height: FreevaSpace.s5),
-              FreevaButton(
-                label: s.budgetSave,
-                loading: model.busy,
-                onPressed: model.draftLimit <= BigInt.zero || model.busy
-                    ? null
-                    : _save,
-              ),
               if (showClear) ...[
                 const SizedBox(height: FreevaSpace.s3),
                 FreevaButton(
@@ -367,6 +358,28 @@ class _BudgetPageState extends State<BudgetPage> {
                   onPressed: model.busy ? null : _clear,
                 ),
               ],
+            ],
+          );
+          return Column(
+            children: [
+              Expanded(child: form),
+              Padding(
+                padding: EdgeInsets.fromLTRB(
+                  margin,
+                  FreevaSpace.s3,
+                  margin,
+                  28,
+                ),
+                child: FreevaButton(
+                  label: s.budgetSave,
+                  size: FreevaButtonSize.l,
+                  expand: true,
+                  loading: model.busy,
+                  onPressed: model.draftLimit <= BigInt.zero || model.busy
+                      ? null
+                      : _save,
+                ),
+              ),
             ],
           );
         },

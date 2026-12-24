@@ -39,39 +39,36 @@ Future<void> showMaturedPaidSheet(
   return showFreevaSheet<void>(
     context: context,
     title: s.depositMaturedPaidTitle,
-    builder: (context) => Padding(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final payout in payouts)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Text(
-                s.depositMaturedPaidBody(
-                  payout.deposit.name,
-                  _money(
-                    context,
-                    model,
-                    payout.deposit,
-                    payout.amountMinor,
-                    locale,
-                  ),
-                  payout.walletName,
+    builder: (context) => Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final payout in payouts)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Text(
+              s.depositMaturedPaidBody(
+                payout.deposit.name,
+                _money(
+                  context,
+                  model,
+                  payout.deposit,
+                  payout.amountMinor,
+                  locale,
                 ),
-                style: FreevaTypography.bodyM.copyWith(color: c.textPrimary),
+                payout.walletName,
               ),
+              style: FreevaTypography.bodyM.copyWith(color: c.textPrimary),
             ),
-          const SizedBox(height: 6),
-          FreevaButton(
-            label: s.commonClose,
-            size: FreevaButtonSize.l,
-            expand: true,
-            onPressed: () => Navigator.of(context).pop(),
           ),
-        ],
-      ),
+        const SizedBox(height: 6),
+        FreevaButton(
+          label: s.commonClose,
+          size: FreevaButtonSize.l,
+          expand: true,
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+      ],
     ),
   );
 }
@@ -138,81 +135,73 @@ class _ChoiceSheetState extends State<_ChoiceSheet> {
     final deposit = widget.deposit;
     final payout = model.maturityPayout(deposit);
     return BalancesHiddenBuilder(
-      builder: (context, hidden) => Padding(
-        padding: EdgeInsets.fromLTRB(
-          20,
-          0,
-          20,
-          MediaQuery.viewInsetsOf(context).bottom + 20,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              s.depositMaturedChoiceBody(
-                deposit.name,
-                hidden
-                    ? '••••••'
-                    : _money(context, model, deposit, payout, locale),
-              ),
-              style: FreevaTypography.bodyM.copyWith(color: c.textSecondary),
+      builder: (context, hidden) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            s.depositMaturedChoiceBody(
+              deposit.name,
+              hidden
+                  ? '••••••'
+                  : _money(context, model, deposit, payout, locale),
             ),
-            if (wallets.isNotEmpty) ...[
-              SectionHeader(s.depositToWallet),
-              InvestmentWalletList(
-                wallets: [for (final w in wallets) w],
-                selected: walletId,
-                digitsOf: model.digitsOf,
-                hidden: hidden,
-                allowExisting: false,
-                onChanged: (id) => setState(() => walletId = id),
-              ),
-              const SizedBox(height: 16),
-              FreevaButton(
-                label: s.depositMaturedToWallet,
-                size: FreevaButtonSize.l,
-                expand: true,
-                loading: saving,
-                onPressed: saving || walletId == null
-                    ? null
-                    : () => _run(
-                        () => model.withdraw(
-                          deposit,
-                          amountMinor: payout,
-                          accountId: walletId!,
-                          tradedOn: deposit.maturityDate!,
-                          clientId: clientId,
-                        ),
-                      ),
-              ),
-              const SizedBox(height: 8),
-            ] else
-              const SizedBox(height: 16),
+            style: FreevaTypography.bodyM.copyWith(color: c.textSecondary),
+          ),
+          if (wallets.isNotEmpty) ...[
+            SectionHeader(s.depositToWallet),
+            InvestmentWalletList(
+              wallets: [for (final w in wallets) w],
+              selected: walletId,
+              digitsOf: model.digitsOf,
+              hidden: hidden,
+              allowExisting: false,
+              onChanged: (id) => setState(() => walletId = id),
+            ),
+            const SizedBox(height: 16),
             FreevaButton(
-              label: s.depositMaturedRenew,
+              label: s.depositMaturedToWallet,
               size: FreevaButtonSize.l,
               expand: true,
-              variant: wallets.isEmpty
-                  ? FreevaButtonVariant.primary
-                  : FreevaButtonVariant.secondary,
-              onPressed: saving
+              loading: saving,
+              onPressed: saving || walletId == null
                   ? null
-                  : () => _run(() => model.renewDeposit(deposit)),
+                  : () => _run(
+                      () => model.withdraw(
+                        deposit,
+                        amountMinor: payout,
+                        accountId: walletId!,
+                        tradedOn: deposit.maturityDate!,
+                        clientId: clientId,
+                      ),
+                    ),
             ),
-            const SizedBox(height: 4),
-            TextButton(
-              onPressed: saving ? null : () => Navigator.of(context).pop(),
-              child: Text(
-                s.depositMaturedLater,
-                style: FreevaTypography.bodyM.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: c.textLink,
-                ),
+            const SizedBox(height: 8),
+          ] else
+            const SizedBox(height: 16),
+          FreevaButton(
+            label: s.depositMaturedRenew,
+            size: FreevaButtonSize.l,
+            expand: true,
+            variant: wallets.isEmpty
+                ? FreevaButtonVariant.primary
+                : FreevaButtonVariant.secondary,
+            onPressed: saving
+                ? null
+                : () => _run(() => model.renewDeposit(deposit)),
+          ),
+          const SizedBox(height: 4),
+          TextButton(
+            onPressed: saving ? null : () => Navigator.of(context).pop(),
+            child: Text(
+              s.depositMaturedLater,
+              style: FreevaTypography.bodyM.copyWith(
+                fontWeight: FontWeight.w600,
+                color: c.textLink,
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

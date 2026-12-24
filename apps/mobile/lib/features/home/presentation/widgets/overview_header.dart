@@ -3,10 +3,12 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:mobile/core/theme/lucide_icons.g.dart';
 
+import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/theme/tokens.g.dart';
 import '../../../../core/widgets/freeva_icon_button.dart';
+import '../../../notifications/presentation/viewmodels/notification_view_model.dart';
 
 /// "Thứ Ba, 21/10" · "Chào Minh", search and the notification bell.
 class OverviewHeader extends StatelessWidget {
@@ -57,12 +59,29 @@ class OverviewHeader extends StatelessWidget {
           onPressed: () => context.push('/transactions/search'),
         ),
         const SizedBox(width: FreevaSpace.s3),
-        FreevaIconButton(
-          icon: LucideIcons.bell,
-          label: s.homeNotifications,
-          onPressed: () => context.push('/notifications'),
-        ),
+        const _Bell(),
       ],
+    );
+  }
+}
+
+class _Bell extends StatelessWidget {
+  const _Bell();
+
+  @override
+  Widget build(BuildContext context) {
+    final s = S.of(context);
+    Widget bell({bool unread = false}) => FreevaIconButton(
+      icon: LucideIcons.bell,
+      label: unread ? s.homeNotificationsUnread : s.homeNotifications,
+      dot: unread,
+      onPressed: () => context.push('/notifications'),
+    );
+    if (!getIt.isRegistered<NotificationViewModel>()) return bell();
+    final model = getIt<NotificationViewModel>();
+    return ListenableBuilder(
+      listenable: model,
+      builder: (_, _) => bell(unread: model.hasUnread),
     );
   }
 }

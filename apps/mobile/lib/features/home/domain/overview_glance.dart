@@ -1,19 +1,35 @@
 import '../../investments/domain/investment.dart';
 import '../../net_worth/domain/net_worth_history.dart';
 
-/// Net worth change since the end of the day before [monthFrom], in basis
-/// points of that day's value. Null without such a point or when it was not
-/// above zero.
-int? netWorthChangeBps(NetWorthSeries? series, String monthFrom) {
+/// How far net worth moved this month; [bps] only where a percent means
+/// something.
+typedef NetWorthChange = ({BigInt minor, int? bps});
+
+/// Above this a percent only says "a lot".
+const _maxChangeBps = 99900;
+
+/// Net worth change since the end of the day before [monthFrom]. The percent
+/// is of that day's value and left out when either end is not above zero or it
+/// runs past 999%. Null without such a day, when it was zero (a new account),
+/// or when nothing worth a line changed.
+NetWorthChange? netWorthChange(NetWorthSeries? series, String monthFrom) {
   final points = series?.points ?? const <NetWorthPoint>[];
   if (points.length < 2) return null;
   NetWorthPoint? base;
   for (final point in points) {
     if (point.asOf.compareTo(monthFrom) < 0) base = point;
   }
-  if (base == null || base.netWorthMinor <= BigInt.zero) return null;
-  final change = points.last.netWorthMinor - base.netWorthMinor;
-  return (change * BigInt.from(10000) ~/ base.netWorthMinor).toInt();
+  if (base == null || base.netWorthMinor == BigInt.zero) return null;
+  final now = points.last.netWorthMinor;
+  final change = now - base.netWorthMinor;
+  if (change == BigInt.zero) return null;
+  if (base.netWorthMinor.isNegative || now <= BigInt.zero) {
+    return (minor: change, bps: null);
+  }
+  final bps = (change * BigInt.from(10000) ~/ base.netWorthMinor).toInt();
+  // Would read "0,0%".
+  if (bps.abs() < 5) return null;
+  return (minor: change, bps: bps.abs() > _maxChangeBps ? null : bps);
 }
 
 /// "Đầu tư" tile: value, gain and the faint line, in one currency.

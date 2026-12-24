@@ -45,9 +45,9 @@ class BalanceSection extends StatelessWidget {
       onOpenAssets: () => context.push('/wallets'),
       onShowAssets: () => _showParts(context, summary.main, data, true),
       onShowDebts: () => _showParts(context, summary.main, data, false),
-      changeBps: summary.isConverted || trend?.currency != main
+      change: summary.isConverted || trend?.currency != main
           ? null
-          : netWorthChangeBps(trend, data.month.period.from),
+          : netWorthChange(trend, data.month.period.from),
       investedMinor: data.investments?.totalOf(main)?.currentValueMinor,
       onPickCurrency: !data.multiCurrency || model.currencyChoices.isEmpty
           ? null

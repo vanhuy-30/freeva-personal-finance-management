@@ -35,7 +35,6 @@ class ReportPeriodNav extends StatelessWidget {
       children: [
         FreevaSegmented<ReportPeriodKind>(
           expand: true,
-          style: FreevaSegmentedStyle.raised,
           selected: model.kind,
           onChanged: model.busy
               ? (_) {}

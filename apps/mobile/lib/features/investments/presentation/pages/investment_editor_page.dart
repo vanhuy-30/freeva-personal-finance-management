@@ -370,7 +370,6 @@ class _InvestmentEditorPageState extends State<InvestmentEditorPage> {
         const SizedBox(height: 14),
         FreevaSegmented<String>(
           expand: true,
-          accent: true,
           selected: unit,
           segments: [
             FreevaSegment('chi', s.investmentGoldByChi),

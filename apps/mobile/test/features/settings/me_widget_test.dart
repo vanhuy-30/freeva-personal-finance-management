@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/core/widgets/freeva_switch.dart';
 import 'package:mobile/core/di/injection.dart';
 import 'package:mobile/features/auth/domain/auth_repository.dart';
+import 'package:mobile/features/notifications/domain/notification_models.dart';
 import 'package:mobile/features/onboarding/domain/onboarding_answers.dart';
 import 'package:mobile/features/profile/domain/declared_income.dart';
 import 'package:mobile/features/profile/presentation/pages/profile_page.dart';
@@ -20,6 +21,9 @@ import 'package:mobile/features/settings/presentation/pages/settings_page.dart';
 
 import 'package:mobile/features/profile/domain/avatar_picker.dart';
 
+import 'package:mobile/features/notifications/presentation/viewmodels/notification_view_model.dart';
+
+import '../notifications/fake_notification_view_model.dart';
 import '../profile/avatar_fakes.dart';
 import 'g1_harness.dart';
 
@@ -70,12 +74,47 @@ void main() {
       expect(find.text('Theo máy'), findsOneWidget);
       expect(find.text('Tiếng Việt'), findsOneWidget);
       expect(find.text('PIN · Sinh trắc'), findsOneWidget);
-      expect(find.text('1 đang bật'), findsOneWidget);
       expect(find.text('Định dạng ngày'), findsNothing);
       await tester.drag(find.byType(ListView), const Offset(0, -1200));
       await tester.pumpAndSettle();
       expect(find.text('Điều khoản và chính sách'), findsOneWidget);
       expect(find.text('Phiên bản 0.0.1'), findsOneWidget);
+    });
+
+    testWidgets('MOB-P6-020 counts the notifications that are really on', (
+      tester,
+    ) async {
+      tall(tester);
+      final notifications = FakeNotificationViewModel();
+      getIt.registerSingleton<NotificationViewModel>(notifications);
+      await tester.pumpWidget(g.app(const SettingsPage()));
+      await tester.pumpAndSettle();
+      // Budget, recurring and the new sign-in alert kept on the phone.
+      expect(find.text('3 đang bật'), findsOneWidget);
+      await notifications.setKindEnabled(NotificationKind.debt, true);
+      await tester.pumpAndSettle();
+      expect(find.text('4 đang bật'), findsOneWidget);
+    });
+
+    testWidgets('MOB-P6-020 says nothing until the switches are known', (
+      tester,
+    ) async {
+      tall(tester);
+      getIt.registerSingleton<NotificationViewModel>(
+        FakeNotificationViewModel()..preferences = null,
+      );
+      await tester.pumpWidget(g.app(const SettingsPage()));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('đang bật'), findsNothing);
+    });
+
+    testWidgets('MOB-P6-020 Bảo mật says when no PIN is set', (tester) async {
+      tall(tester);
+      g.auth.hasPin = false;
+      await tester.pumpWidget(g.app(const SettingsPage()));
+      await tester.pumpAndSettle();
+      expect(find.text('PIN · Sinh trắc'), findsNothing);
+      expect(find.text('Chưa đặt PIN'), findsOneWidget);
     });
 
     testWidgets('picking a currency or a day saves at once', (tester) async {

@@ -72,7 +72,6 @@ abstract class TransactionViewModel extends ChangeNotifier {
   /// Local clock `HH:mm` in the profile timezone (`MOB-P2-E09`).
   String? nowTime();
   String? preferredAccountId();
-  String? preferredCategoryId();
   Future<void> load();
   Future<void> loadMore();
   Future<void> setFilter(TransactionFilter value);
@@ -343,9 +342,6 @@ class DefaultTransactionViewModel extends TransactionViewModel {
   @override
   String? preferredAccountId() =>
       defaultAccountId(wallets: wallets, recentLegs: _recentLegs);
-
-  @override
-  String? preferredCategoryId() => defaultCategoryId(recentCategories);
 
   Future<bool> _references(int epoch) async {
     final profileFuture = _profile.load();

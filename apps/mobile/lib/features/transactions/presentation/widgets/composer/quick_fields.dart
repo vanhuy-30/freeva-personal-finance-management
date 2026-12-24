@@ -9,7 +9,7 @@ import '../../../../../core/widgets/freeva_chip.dart';
 import '../../../../categories/presentation/widgets/category_badge.dart';
 import '../../../../wallets/presentation/widgets/wallet_type_glyph.dart';
 import '../../viewmodels/transaction_composer.dart';
-import '../transaction_day_header.dart';
+import 'composer_date_tile.dart';
 import 'composer_pickers.dart';
 import 'field_tile.dart';
 
@@ -26,8 +26,6 @@ class QuickFields extends StatelessWidget {
     final s = S.of(context);
     final c = context.colors;
     final pick = ComposerPickers(context, composer);
-    final locale = Localizations.localeOf(context).toString();
-    final today = composer.model.today() ?? '';
     final source = composer.source;
     final (bg, fg) = (c.roleMoneyBg, c.roleMoney);
     return Column(
@@ -94,21 +92,7 @@ class QuickFields extends StatelessWidget {
               ),
             ),
             const SizedBox(width: FreevaSpace.s2),
-            Expanded(
-              child: FieldTile(
-                icon: LucideIcons.calendar,
-                label: s.txDateLabel,
-                value: composer.occurredOn.isEmpty
-                    ? ''
-                    : TransactionDayHeader.tile(
-                        s,
-                        composer.occurredOn,
-                        today,
-                        locale,
-                      ),
-                onTap: pick.date,
-              ),
-            ),
+            Expanded(child: ComposerDateTile(composer: composer)),
           ],
         ),
         const SizedBox(height: 18),

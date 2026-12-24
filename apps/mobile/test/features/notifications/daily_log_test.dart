@@ -4,7 +4,7 @@ import 'package:mobile/features/auth/data/authorized_api.dart';
 import 'package:mobile/features/auth/domain/auth_repository.dart';
 import 'package:mobile/features/notifications/data/notification_repository_impl.dart';
 import 'package:mobile/features/notifications/domain/notification_models.dart';
-import 'package:mobile/features/notifications/domain/push_registrar.dart';
+import 'package:mobile/features/notifications/domain/notification_route.dart';
 
 class _Api implements AuthorizedApi {
   final calls = <({String method, String path, Map<String, dynamic>? body})>[];
@@ -109,8 +109,12 @@ void main() {
     expect(formatHm(7, 5), '07:05');
   });
 
-  test('tapping a daily_log push opens Ghi chi; others just open the app', () {
+  test('a tapped push opens the screen it is about', () {
     expect(routeForOpenedKind('daily_log'), '/record?type=expense');
-    expect(routeForOpenedKind('budget'), isNull);
+    expect(routeForOpenedKind('budget'), '/spending');
+    expect(routeForOpenedKind('card'), '/wallets');
+    expect(routeForOpenedKind('recurring'), '/me/recurring');
+    expect(routeForOpenedKind('debt'), '/me/debts');
+    expect(routeForOpenedKind('security'), isNull);
   });
 }

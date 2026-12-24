@@ -356,8 +356,11 @@ class SEn extends S {
   String get transactionDeletedEmpty => 'No deleted transactions.';
 
   @override
-  String get transactionNoWallet =>
-      'Add an active wallet before recording a transaction.';
+  String get transactionNoWallet => 'Create your first wallet';
+
+  @override
+  String get transactionNoWalletBody =>
+      'Cash or a bank account both work, then you can record right away.';
 
   @override
   String get transactionCreateWallet => 'Create wallet';
@@ -659,6 +662,9 @@ class SEn extends S {
 
   @override
   String get homeNotifications => 'Notifications';
+
+  @override
+  String get homeNotificationsUnread => 'Notifications, some unread';
 
   @override
   String homeOtherCurrency(String amount, String currency, int count) {
@@ -1311,6 +1317,22 @@ class SEn extends S {
   String get creditRecordFrom => 'Record from card';
 
   @override
+  String cardPayPeriod(String amount) {
+    return 'This period $amount';
+  }
+
+  @override
+  String get cardPayHint =>
+      'Money moves from the wallet to the card, it isn’t a new expense.';
+
+  @override
+  String get cardPayOver =>
+      'That’s more than what’s owed, the rest stays on the card.';
+
+  @override
+  String get cardPaySaved => 'Card payment saved';
+
+  @override
   String get creditPay => 'Pay card';
 
   @override
@@ -1893,6 +1915,9 @@ class SEn extends S {
   }
 
   @override
+  String get reportNoChange => 'No change';
+
+  @override
   String get reportCompareNoData => 'No data for the period before';
 
   @override
@@ -2233,7 +2258,7 @@ class SEn extends S {
   String get reportLargestError => 'Couldn\'t load transactions';
 
   @override
-  String get meTitle => 'You';
+  String get meTitle => 'Me';
 
   @override
   String get meGroupApp => 'App';
@@ -2263,11 +2288,29 @@ class SEn extends S {
   String get calendarLoadError => 'Couldn’t load calendar';
 
   @override
-  String get calendarEmptyTitle => 'Nothing this month';
+  String get calendarUpcoming => 'Coming up this month';
 
   @override
-  String get calendarEmptyBody =>
-      'No posted transactions, recurring runs, or bills in this month.';
+  String get calendarUpcomingEmpty => 'Nothing else coming up.';
+
+  @override
+  String get calendarDayEmpty => 'Nothing on this day';
+
+  @override
+  String calendarAutoOn(String date) {
+    return 'Posts itself on $date';
+  }
+
+  @override
+  String calendarDayA11y(String date, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$date, $_temp0';
+  }
 
   @override
   String get calendarPrevMonth => 'Previous month';
@@ -2283,21 +2326,6 @@ class SEn extends S {
 
   @override
   String get calendarSectionBills => 'Bills';
-
-  @override
-  String get calendarLegend => 'Dots mark item types on each day';
-
-  @override
-  String get calendarTransfer => 'Transfer';
-
-  @override
-  String get calendarEstimated => 'Estimated';
-
-  @override
-  String get billsStatusOpen => 'Open';
-
-  @override
-  String get billsStatusOverdue => 'Overdue';
 
   @override
   String get billsStatusPaid => 'Paid';
@@ -2962,13 +2990,13 @@ class SEn extends S {
   String get notifyMarkAllRead => 'Mark all read';
 
   @override
-  String notifyInboxBudgetTitle(String threshold) {
-    return 'Budget reached $threshold%';
+  String notifyInboxBudgetTitle(String month, String threshold) {
+    return '$month budget reached $threshold%';
   }
 
   @override
   String notifyInboxBudgetBody(String threshold) {
-    return 'You have used $threshold% of this month’s budget.';
+    return 'You have used $threshold% of that month’s budget.';
   }
 
   @override
@@ -3058,7 +3086,7 @@ class SEn extends S {
   String get authVerificationSent => 'Confirmation link sent again.';
 
   @override
-  String get authVerifyLater => 'You can confirm later in Profile.';
+  String get authVerifyLater => 'You can confirm later in Me.';
 
   @override
   String get authSendResetLink => 'Send reset link';
@@ -3189,6 +3217,13 @@ class SEn extends S {
   String get authForgotPinConfirm => 'Sign in again';
 
   @override
+  String get pinOfferTitle => 'Set your PIN again?';
+
+  @override
+  String get pinOfferBody =>
+      'You signed in again, so your old PIN is gone. Set a new one so only you can open Freeva on this phone.';
+
+  @override
   String get authCancel => 'Cancel';
 
   @override
@@ -3200,7 +3235,7 @@ class SEn extends S {
   String get meSecPinSetTitle => 'Set a PIN';
 
   @override
-  String get meSecPinNone => 'Not set';
+  String get meSecPinNone => 'No PIN';
 
   @override
   String get authUseFaceId => 'Unlock with Face ID';
@@ -4271,14 +4306,14 @@ class SEn extends S {
   }
 
   @override
-  String recDueCount(int count) {
+  String recDueCount(int count, String date) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count bills unpaid',
-      one: '1 bill unpaid',
+      other: '$count bills',
+      one: '1 bill',
     );
-    return '$_temp0 · see calendar';
+    return '$_temp0 by $date · see calendar';
   }
 
   @override
@@ -4973,7 +5008,21 @@ class SEn extends S {
   String get loanPrincipalHint => 'Only the principal lowers what is owed.';
 
   @override
+  String loanBelowInterest(String amount) {
+    return 'This does not cover the interest each period ($amount), so the debt will not go down.';
+  }
+
+  @override
+  String get loanNoSchedule => 'The payment is too low to work out a schedule.';
+
+  @override
   String get loanTooMuch => 'The principal is more than what is owed.';
+
+  @override
+  String get notifyInboxBillDueTitle => 'Bill due soon';
+
+  @override
+  String get notifyInboxBillOverdueTitle => 'Bill overdue';
 
   @override
   String get notifyInboxDebtDueTitle => 'A debt is due soon';
@@ -6588,8 +6637,8 @@ class SEn extends S {
   String get homeNetWorth => 'Net worth';
 
   @override
-  String homeNetWorthChange(String percent) {
-    return '$percent this month';
+  String homeNetWorthChange(String change) {
+    return '$change this month';
   }
 
   @override
@@ -6612,6 +6661,9 @@ class SEn extends S {
   String homeDebtsShare(int percent) {
     return '$percent% of assets';
   }
+
+  @override
+  String get homeDebtsShareOver => 'Over 10× assets';
 
   @override
   String get homeDebtsNone => 'No debts';

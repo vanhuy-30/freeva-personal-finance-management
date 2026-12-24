@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mobile/core/theme/lucide_icons.g.dart';
 
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/theme/tokens.g.dart';
-import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/error_retry.dart';
+import '../../../../core/widgets/first_use.dart';
 import '../../../../core/widgets/freeva_card.dart';
 import '../../../../core/widgets/hidden_items_link.dart';
 import '../../../../core/widgets/skeleton.dart';
@@ -69,6 +70,16 @@ class WalletListBody extends StatelessWidget {
             count: hiddenCount,
             onTap: () => context.push('/wallets/hidden'),
           );
+    if (active.isEmpty) {
+      return FirstUse(
+        icon: LucideIcons.walletMinimal,
+        title: s.walletEmptyTitle,
+        body: s.walletEmptyBody,
+        action: s.walletAdd,
+        onAction: onAdd,
+        extra: link,
+      );
+    }
     return RefreshIndicator(
       onRefresh: model.load,
       child: ListView(
@@ -79,53 +90,44 @@ class WalletListBody extends StatelessWidget {
           FreevaSpace.s8,
         ),
         children: [
-          if (active.isEmpty)
-            EmptyState(
-              title: s.walletEmptyTitle,
-              message: s.walletEmptyBody,
-              actionLabel: s.walletAdd,
-              onAction: onAdd,
-            )
-          else ...[
-            WalletTotalHeader(
-              totals: walletTotals(active, model.mainCurrency),
-              digitsOf: _digits,
-              hidden: hidden,
-              onToggleHidden: onToggleHidden,
-              onSort: active.length < 2
-                  ? null
-                  : () => context.push('/wallets/sort'),
+          WalletTotalHeader(
+            totals: walletTotals(active, model.mainCurrency),
+            digitsOf: _digits,
+            hidden: hidden,
+            onToggleHidden: onToggleHidden,
+            onSort: active.length < 2
+                ? null
+                : () => context.push('/wallets/sort'),
+          ),
+          // Board: 16 under the header, whose amount line is ~2 taller
+          // than ours (the ₫ span's own leading).
+          const SizedBox(height: 18),
+          FreevaCard(
+            list: true,
+            padding: const EdgeInsets.symmetric(
+              horizontal: FreevaSpace.s4,
+              vertical: FreevaSpace.s1,
             ),
-            // Board: 16 under the header, whose amount line is ~2 taller
-            // than ours (the ₫ span's own leading).
-            const SizedBox(height: 18),
-            FreevaCard(
-              list: true,
-              padding: const EdgeInsets.symmetric(
-                horizontal: FreevaSpace.s4,
-                vertical: FreevaSpace.s1,
-              ),
-              child: Column(
-                children: [
-                  for (final (i, w) in active.indexed) ...[
-                    if (i > 0)
-                      Divider(
-                        height: 1,
-                        thickness: 1,
-                        color: context.colors.listDivider,
-                      ),
-                    WalletListRow(
-                      wallet: w,
-                      minorDigits: _digits(w.draft.currency),
-                      today: model.today,
-                      hidden: hidden,
-                      onTap: () => context.push('/wallets/${w.id}'),
+            child: Column(
+              children: [
+                for (final (i, w) in active.indexed) ...[
+                  if (i > 0)
+                    Divider(
+                      height: 1,
+                      thickness: 1,
+                      color: context.colors.listDivider,
                     ),
-                  ],
+                  WalletListRow(
+                    wallet: w,
+                    minorDigits: _digits(w.draft.currency),
+                    today: model.today,
+                    hidden: hidden,
+                    onTap: () => context.push('/wallets/${w.id}'),
+                  ),
                 ],
-              ),
+              ],
             ),
-          ],
+          ),
           if (link != null) ...[const SizedBox(height: FreevaSpace.s4), link],
         ],
       ),

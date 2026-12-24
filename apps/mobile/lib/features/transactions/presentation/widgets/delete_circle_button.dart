@@ -19,6 +19,7 @@ class DeleteCircleButton extends StatelessWidget {
     final c = context.colors;
     return Tooltip(
       message: label,
+      excludeFromSemantics: true,
       child: OutlinedButton(
         onPressed: onPressed,
         style: OutlinedButton.styleFrom(

@@ -26,6 +26,7 @@ const _preferenceKeys = {
   'importOffered',
   'diagnosticsEnabled',
   'consentCache',
+  'hadPin',
   // No longer used (MOB-P6-017), but older versions stored them and an
   // unknown key rejects every setting.
   'pendingGoal',
@@ -68,6 +69,7 @@ AppPreferences decodePreferences(String raw) {
     importOffered: _preferenceFlag(json, 'importOffered', false),
     diagnosticsEnabled: _preferenceFlag(json, 'diagnosticsEnabled', false),
     consentCache: _preferenceText(json, 'consentCache'),
+    hadPin: _preferenceFlag(json, 'hadPin', false),
   );
 }
 
@@ -120,4 +122,5 @@ String encodePreferences(AppPreferences value) => jsonEncode({
   if (value.importOffered) 'importOffered': true,
   if (value.diagnosticsEnabled) 'diagnosticsEnabled': true,
   if (value.consentCache != null) 'consentCache': value.consentCache,
+  if (value.hadPin) 'hadPin': true,
 });

@@ -143,7 +143,6 @@ void main() {
 
   test('defaults to the recent active wallet and pages legs', () async {
     expect(model.preferredAccountId(), 'card');
-    expect(model.preferredCategoryId(), 'food');
     expect(model.timeZone, 'Asia/Ho_Chi_Minh');
     api.paginate = true;
     await model.load();
@@ -398,7 +397,6 @@ void main() {
       }
       expect(model.composerReady, isTrue);
       expect(model.canWrite, isTrue);
-      expect(model.preferredCategoryId(), 'food');
       expect(model.preferredAccountId(), 'cash');
       expect(model.rows, isEmpty);
       final saving = model.save(_draft(model.newClientId()));

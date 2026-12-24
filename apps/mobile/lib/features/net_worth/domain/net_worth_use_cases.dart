@@ -67,6 +67,7 @@ class DefaultNetWorthUseCases implements NetWorthUseCases {
       liabilitiesMinor: row?.liabilitiesMinor ?? BigInt.zero,
       netWorthMinor: row?.netWorthMinor ?? BigInt.zero,
       investmentMinor: investment,
+      lentMinor: row?.lentMinor,
     );
   }
 }

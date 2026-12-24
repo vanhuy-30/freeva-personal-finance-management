@@ -125,20 +125,23 @@ class _QuickActionsState extends State<QuickActions> {
           const SizedBox(height: FreevaSpace.s4),
           row(actions.skip(_perRow)),
         ],
-        Center(
+        // At the end, clear of the "+" in the middle of the tab bar.
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
           child: Semantics(
             button: true,
             expanded: expanded,
             label: expanded ? s.homeQuickLess : s.homeQuickMore,
+            onTap: _toggle,
             excludeSemantics: true,
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: _toggle,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(
+                padding: const EdgeInsetsDirectional.fromSTEB(
                   FreevaSpace.s5,
                   FreevaSpace.s2,
-                  FreevaSpace.s5,
+                  0,
                   0,
                 ),
                 child: Container(
@@ -183,6 +186,7 @@ class _Action extends StatelessWidget {
       child: Semantics(
         button: true,
         label: label,
+        onTap: onTap,
         excludeSemantics: true,
         child: PressScale(
           child: GestureDetector(

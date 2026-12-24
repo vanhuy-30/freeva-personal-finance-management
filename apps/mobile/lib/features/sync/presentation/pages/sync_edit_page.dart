@@ -90,7 +90,7 @@ class _SyncEditPageState extends State<SyncEditPage> {
             title: s.transactionEdit,
             kind: FreevaTopBarKind.modal,
           ),
-          body: EmptyState(title: s.transactionError),
+          body: Center(child: EmptyState(title: s.transactionError)),
         );
       }
       _item = item;

@@ -6,6 +6,7 @@ import '../../../../../core/theme/tokens.g.dart';
 import '../../../../category_suggest/presentation/viewmodels/category_suggest_view_model.dart';
 import '../../viewmodels/transaction_composer.dart';
 import '../transaction_labels.dart';
+import 'composer_date_tile.dart';
 import 'details_fields.dart';
 import 'quick_fields.dart';
 import 'transfer_fields.dart';
@@ -48,7 +49,16 @@ class ComposerBody extends StatelessWidget {
         ],
       );
     }
-    if (composer.transfer) return TransferFields(composer: composer);
+    if (composer.transfer) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TransferFields(composer: composer),
+          const SizedBox(height: FreevaSpace.s4),
+          ComposerDateTile(composer: composer),
+        ],
+      );
+    }
     return QuickFields(composer: composer, onMore: onMore);
   }
 }

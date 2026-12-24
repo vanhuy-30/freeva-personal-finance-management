@@ -5,18 +5,18 @@ import '../../../../core/theme/theme_context.dart';
 import '../../../../core/theme/tokens.g.dart';
 import '../../../categories/domain/finance_category.dart';
 import '../../../categories/presentation/widgets/category_icon_tile.dart';
-import '../../domain/recurring_rule.dart';
 import 'rec_tag.dart';
 
 /// One row of the Định kỳ và hóa đơn lists: 40 icon tile, title (+ tag),
 /// second line, then either the "Đã trả" pill ([onPaid]) or the amount.
 class RecurringRow extends StatelessWidget {
   const RecurringRow({
-    required this.rule,
+    required this.type,
     required this.title,
     required this.subtitle,
     required this.amount,
     required this.onTap,
+    this.active = true,
     this.category,
     this.tag,
     this.tagBackground,
@@ -27,10 +27,12 @@ class RecurringRow extends StatelessWidget {
     super.key,
   });
 
-  final RecurringRule rule;
+  /// `expense`, `income` or `transfer`.
+  final String type;
+  final bool active;
   final FinanceCategory? category;
   final String title;
-  final String subtitle;
+  final String? subtitle;
 
   /// Signed text shown at the end when there is no "Đã trả" button.
   final String amount;
@@ -45,10 +47,10 @@ class RecurringRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final paused = !rule.active;
+    final paused = !active;
     final amountColor = paused
         ? c.textDisabled
-        : rule.type == 'income'
+        : type == 'income'
         ? c.moneyIncome
         : c.textPrimary;
     return Semantics(
@@ -62,7 +64,7 @@ class RecurringRow extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: Row(
               children: [
-                _Tile(rule: rule, category: category, paused: paused),
+                _Tile(type: type, category: category, paused: paused),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -90,16 +92,18 @@ class RecurringRow extends StatelessWidget {
                             ),
                         ],
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        subtitle,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: FreevaTypography.label.copyWith(
-                          fontWeight: FontWeight.w400,
-                          color: c.textSecondary,
+                      if (subtitle != null) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          subtitle!,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: FreevaTypography.label.copyWith(
+                            fontWeight: FontWeight.w400,
+                            color: c.textSecondary,
+                          ),
                         ),
-                      ),
+                      ],
                     ],
                   ),
                 ),
@@ -127,26 +131,26 @@ class RecurringRow extends StatelessWidget {
 
 class _Tile extends StatelessWidget {
   const _Tile({
-    required this.rule,
+    required this.type,
     required this.category,
     required this.paused,
   });
 
-  final RecurringRule rule;
+  final String type;
   final FinanceCategory? category;
   final bool paused;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    if (rule.type == 'expense') {
+    if (type == 'expense') {
       return CategoryIconTile(
         iconToken: category?.iconToken ?? 'bills',
         colorToken: category?.colorToken,
         muted: paused,
       );
     }
-    final income = rule.type == 'income';
+    final income = type == 'income';
     return ExcludeSemantics(
       child: Container(
         width: 40,
@@ -186,6 +190,7 @@ class _PaidButton extends StatelessWidget {
     return Semantics(
       button: true,
       label: label,
+      onTap: onTap,
       excludeSemantics: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,

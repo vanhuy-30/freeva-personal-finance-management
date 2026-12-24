@@ -128,66 +128,56 @@ class _WithdrawSheetState extends State<_WithdrawSheet> {
     final ok =
         !saving && walletId != null && value != null && value > BigInt.zero;
     return BalancesHiddenBuilder(
-      builder: (context, hidden) => Padding(
-        padding: EdgeInsets.fromLTRB(
-          20,
-          0,
-          20,
-          MediaQuery.viewInsetsOf(context).bottom + 20,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            FreevaTextField(
-              label: s.depositReceive,
-              textInputAction: TextInputAction.done,
-              controller: amount,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              inputFormatters: [
-                MoneyInputFormatter(minorDigits: digits, locale: locale),
-              ],
-              tabular: true,
-              suffix: MoneyDisplay.symbolFor(deposit.currencyCode),
-              onChanged: (_) => setState(() {}),
+      builder: (context, hidden) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          FreevaTextField(
+            label: s.depositReceive,
+            textInputAction: TextInputAction.done,
+            controller: amount,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            inputFormatters: [
+              MoneyInputFormatter(minorDigits: digits, locale: locale),
+            ],
+            tabular: true,
+            suffix: MoneyDisplay.symbolFor(deposit.currencyCode),
+            onChanged: (_) => setState(() {}),
+          ),
+          const SizedBox(height: 14),
+          PickerField(
+            chevron: false,
+            label: s.depositWithdrawDate,
+            value: netWorthDate(on, locale, year: true),
+            leading: FieldIconTile(
+              icon: Icons.calendar_today_outlined,
+              background: c.bgSubtle,
+              foreground: c.textOnWash,
             ),
-            const SizedBox(height: 14),
-            PickerField(
-              chevron: false,
-              label: s.depositWithdrawDate,
-              value: netWorthDate(on, locale, year: true),
-              leading: FieldIconTile(
-                icon: Icons.calendar_today_outlined,
-                background: c.bgSubtle,
-                foreground: c.textOnWash,
-              ),
-              onTap: _pickDate,
-            ),
-            SectionHeader(s.depositToWallet),
-            InvestmentWalletList(
-              wallets: [for (final w in _wallets) w],
-              selected: walletId,
-              digitsOf: model.digitsOf,
-              hidden: hidden,
-              allowExisting: false,
-              onChanged: (id) => setState(() => walletId = id),
-            ),
-            const SizedBox(height: 16),
-            FreevaButton(
-              label: value == null
-                  ? s.depositWithdraw
-                  : s.depositWithdrawButton(
-                      '${maskMoney(context, formatMoneyText(value, digits, locale))} ${MoneyDisplay.symbolFor(deposit.currencyCode)}',
-                    ),
-              size: FreevaButtonSize.l,
-              expand: true,
-              loading: saving,
-              onPressed: ok ? () => _save(locale) : null,
-            ),
-          ],
-        ),
+            onTap: _pickDate,
+          ),
+          SectionHeader(s.depositToWallet),
+          InvestmentWalletList(
+            wallets: [for (final w in _wallets) w],
+            selected: walletId,
+            digitsOf: model.digitsOf,
+            hidden: hidden,
+            allowExisting: false,
+            onChanged: (id) => setState(() => walletId = id),
+          ),
+          const SizedBox(height: 16),
+          FreevaButton(
+            label: value == null
+                ? s.depositWithdraw
+                : s.depositWithdrawButton(
+                    '${maskMoney(context, formatMoneyText(value, digits, locale))} ${MoneyDisplay.symbolFor(deposit.currencyCode)}',
+                  ),
+            size: FreevaButtonSize.l,
+            expand: true,
+            loading: saving,
+            onPressed: ok ? () => _save(locale) : null,
+          ),
+        ],
       ),
     );
   }
@@ -294,18 +284,15 @@ class _EditSheetState extends State<_EditSheet> {
     final picked = await showFreevaSheet<String>(
       context: context,
       title: S.of(context).investmentFromWallet,
-      builder: (sheet) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-        child: InvestmentWalletList(
-          wallets: [
-            for (final w in widget.model.wallets)
-              if (w.draft.currency == deposit.currencyCode) w,
-          ],
-          selected: walletId,
-          digitsOf: widget.model.digitsOf,
-          hidden: hidden,
-          onChanged: (id) => Navigator.of(sheet).pop(id ?? none),
-        ),
+      builder: (sheet) => InvestmentWalletList(
+        wallets: [
+          for (final w in widget.model.wallets)
+            if (w.draft.currency == deposit.currencyCode) w,
+        ],
+        selected: walletId,
+        digitsOf: widget.model.digitsOf,
+        hidden: hidden,
+        onChanged: (id) => Navigator.of(sheet).pop(id ?? none),
       ),
     );
     if (picked == null) return;
@@ -419,74 +406,65 @@ class _EditSheetState extends State<_EditSheet> {
         ?.draft
         .name;
     return BalancesHiddenBuilder(
-      builder: (context, hidden) => Padding(
-        padding: EdgeInsets.fromLTRB(
-          20,
-          0,
-          20,
-          MediaQuery.viewInsetsOf(context).bottom + 20,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            FreevaTextField(
-              label: s.depositPlaceLabel,
-              controller: name,
-              maxLength: getIt<AppLimitsSource>()
-                  .requireLimits
-                  .investmentNameMaxLength,
+      builder: (context, hidden) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          FreevaTextField(
+            label: s.depositPlaceLabel,
+            controller: name,
+            maxLength:
+                getIt<AppLimitsSource>().requireLimits.investmentNameMaxLength,
+          ),
+          const SizedBox(height: 14),
+          FormPair(
+            first: money(
+              s.investmentDepositAmount,
+              principal,
+              digits,
+              suffix: MoneyDisplay.symbolFor(deposit.currencyCode),
             ),
-            const SizedBox(height: 14),
-            FormPair(
-              first: money(
-                s.investmentDepositAmount,
-                principal,
-                digits,
-                suffix: MoneyDisplay.symbolFor(deposit.currencyCode),
-              ),
-              second: money(s.investmentRate, rate, 2, suffix: '%'),
+            second: money(s.investmentRate, rate, 2, suffix: '%'),
+          ),
+          const SizedBox(height: 14),
+          FormPair(
+            first: date(
+              s.investmentDepositDate,
+              start,
+              () => _pickDate(maturityDay: false),
             ),
-            const SizedBox(height: 14),
-            FormPair(
-              first: date(
-                s.investmentDepositDate,
-                start,
-                () => _pickDate(maturityDay: false),
-              ),
-              second: date(
-                s.investmentMaturity,
-                maturity,
-                () => _pickDate(maturityDay: true),
-              ),
+            second: date(
+              s.investmentMaturity,
+              maturity,
+              () => _pickDate(maturityDay: true),
             ),
-            const SizedBox(height: 14),
-            PickerField(
-              label: s.investmentFromWallet,
-              value: walletName ?? s.investmentExisting,
-              leading: FieldIconTile(
-                icon: Icons.account_balance_wallet_outlined,
-                background: c.bgSubtle,
-                foreground: c.textOnWash,
-              ),
-              onTap: () => _pickWallet(hidden),
+          ),
+          const SizedBox(height: 14),
+          PickerField(
+            label: s.investmentFromWallet,
+            value: walletName ?? s.investmentExisting,
+            leading: FieldIconTile(
+              icon: Icons.account_balance_wallet_outlined,
+              background: c.bgSubtle,
+              foreground: c.textOnWash,
             ),
-            const SizedBox(height: 14),
-            FreevaTextField(
-              label: s.investmentNote,
-              controller: note,
-              maxLength: getIt<AppLimitsSource>().requireLimits.noteMaxLength,
-            ),
-            const SizedBox(height: 20),
-            FreevaButton(
-              label: s.depositEditSave,
-              size: FreevaButtonSize.l,
-              expand: true,
-              loading: saving,
-              onPressed: _valid(locale) ? () => _save(locale) : null,
-            ),
-          ],
-        ),
+            onTap: () => _pickWallet(hidden),
+          ),
+          const SizedBox(height: 14),
+          FreevaTextField(
+            label: s.investmentNote,
+            controller: note,
+            maxLength: getIt<AppLimitsSource>().requireLimits.noteMaxLength,
+          ),
+          const SizedBox(height: 20),
+          FreevaButton(
+            label: s.depositEditSave,
+            size: FreevaButtonSize.l,
+            expand: true,
+            loading: saving,
+            onPressed: _valid(locale) ? () => _save(locale) : null,
+          ),
+        ],
       ),
     );
   }

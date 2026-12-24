@@ -724,8 +724,14 @@ abstract class S {
   /// No description provided for @transactionNoWallet.
   ///
   /// In en, this message translates to:
-  /// **'Add an active wallet before recording a transaction.'**
+  /// **'Create your first wallet'**
   String get transactionNoWallet;
+
+  /// No description provided for @transactionNoWalletBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash or a bank account both work, then you can record right away.'**
+  String get transactionNoWalletBody;
 
   /// No description provided for @transactionCreateWallet.
   ///
@@ -1284,6 +1290,12 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Notifications'**
   String get homeNotifications;
+
+  /// No description provided for @homeNotificationsUnread.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications, some unread'**
+  String get homeNotificationsUnread;
 
   /// No description provided for @homeOtherCurrency.
   ///
@@ -2377,6 +2389,30 @@ abstract class S {
   /// **'Record from card'**
   String get creditRecordFrom;
 
+  /// No description provided for @cardPayPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'This period {amount}'**
+  String cardPayPeriod(String amount);
+
+  /// No description provided for @cardPayHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Money moves from the wallet to the card, it isn’t a new expense.'**
+  String get cardPayHint;
+
+  /// No description provided for @cardPayOver.
+  ///
+  /// In en, this message translates to:
+  /// **'That’s more than what’s owed, the rest stays on the card.'**
+  String get cardPayOver;
+
+  /// No description provided for @cardPaySaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Card payment saved'**
+  String get cardPaySaved;
+
   /// No description provided for @creditPay.
   ///
   /// In en, this message translates to:
@@ -3361,6 +3397,12 @@ abstract class S {
   /// **'{amount} over'**
   String reportBudgetOver(String amount);
 
+  /// No description provided for @reportNoChange.
+  ///
+  /// In en, this message translates to:
+  /// **'No change'**
+  String get reportNoChange;
+
   /// No description provided for @reportCompareNoData.
   ///
   /// In en, this message translates to:
@@ -3916,7 +3958,7 @@ abstract class S {
   /// No description provided for @meTitle.
   ///
   /// In en, this message translates to:
-  /// **'You'**
+  /// **'Me'**
   String get meTitle;
 
   /// No description provided for @meGroupApp.
@@ -3973,17 +4015,35 @@ abstract class S {
   /// **'Couldn’t load calendar'**
   String get calendarLoadError;
 
-  /// No description provided for @calendarEmptyTitle.
+  /// No description provided for @calendarUpcoming.
   ///
   /// In en, this message translates to:
-  /// **'Nothing this month'**
-  String get calendarEmptyTitle;
+  /// **'Coming up this month'**
+  String get calendarUpcoming;
 
-  /// No description provided for @calendarEmptyBody.
+  /// No description provided for @calendarUpcomingEmpty.
   ///
   /// In en, this message translates to:
-  /// **'No posted transactions, recurring runs, or bills in this month.'**
-  String get calendarEmptyBody;
+  /// **'Nothing else coming up.'**
+  String get calendarUpcomingEmpty;
+
+  /// No description provided for @calendarDayEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing on this day'**
+  String get calendarDayEmpty;
+
+  /// No description provided for @calendarAutoOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Posts itself on {date}'**
+  String calendarAutoOn(String date);
+
+  /// No description provided for @calendarDayA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'{date}, {count, plural, one{1 item} other{{count} items}}'**
+  String calendarDayA11y(String date, int count);
 
   /// No description provided for @calendarPrevMonth.
   ///
@@ -4014,36 +4074,6 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Bills'**
   String get calendarSectionBills;
-
-  /// No description provided for @calendarLegend.
-  ///
-  /// In en, this message translates to:
-  /// **'Dots mark item types on each day'**
-  String get calendarLegend;
-
-  /// No description provided for @calendarTransfer.
-  ///
-  /// In en, this message translates to:
-  /// **'Transfer'**
-  String get calendarTransfer;
-
-  /// No description provided for @calendarEstimated.
-  ///
-  /// In en, this message translates to:
-  /// **'Estimated'**
-  String get calendarEstimated;
-
-  /// No description provided for @billsStatusOpen.
-  ///
-  /// In en, this message translates to:
-  /// **'Open'**
-  String get billsStatusOpen;
-
-  /// No description provided for @billsStatusOverdue.
-  ///
-  /// In en, this message translates to:
-  /// **'Overdue'**
-  String get billsStatusOverdue;
 
   /// No description provided for @billsStatusPaid.
   ///
@@ -5230,13 +5260,13 @@ abstract class S {
   /// No description provided for @notifyInboxBudgetTitle.
   ///
   /// In en, this message translates to:
-  /// **'Budget reached {threshold}%'**
-  String notifyInboxBudgetTitle(String threshold);
+  /// **'{month} budget reached {threshold}%'**
+  String notifyInboxBudgetTitle(String month, String threshold);
 
   /// No description provided for @notifyInboxBudgetBody.
   ///
   /// In en, this message translates to:
-  /// **'You have used {threshold}% of this month’s budget.'**
+  /// **'You have used {threshold}% of that month’s budget.'**
   String notifyInboxBudgetBody(String threshold);
 
   /// No description provided for @notifyInboxRecurringTitle.
@@ -5380,7 +5410,7 @@ abstract class S {
   /// No description provided for @authVerifyLater.
   ///
   /// In en, this message translates to:
-  /// **'You can confirm later in Profile.'**
+  /// **'You can confirm later in Me.'**
   String get authVerifyLater;
 
   /// No description provided for @authSendResetLink.
@@ -5623,6 +5653,18 @@ abstract class S {
   /// **'Sign in again'**
   String get authForgotPinConfirm;
 
+  /// No description provided for @pinOfferTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set your PIN again?'**
+  String get pinOfferTitle;
+
+  /// No description provided for @pinOfferBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You signed in again, so your old PIN is gone. Set a new one so only you can open Freeva on this phone.'**
+  String get pinOfferBody;
+
   /// No description provided for @authCancel.
   ///
   /// In en, this message translates to:
@@ -5644,7 +5686,7 @@ abstract class S {
   /// No description provided for @meSecPinNone.
   ///
   /// In en, this message translates to:
-  /// **'Not set'**
+  /// **'No PIN'**
   String get meSecPinNone;
 
   /// No description provided for @authUseFaceId.
@@ -7486,8 +7528,8 @@ abstract class S {
   /// No description provided for @recDueCount.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, one{1 bill unpaid} other{{count} bills unpaid}} · see calendar'**
-  String recDueCount(int count);
+  /// **'{count, plural, one{1 bill} other{{count} bills}} by {date} · see calendar'**
+  String recDueCount(int count, String date);
 
   /// No description provided for @recGroupDue.
   ///
@@ -8641,11 +8683,35 @@ abstract class S {
   /// **'Only the principal lowers what is owed.'**
   String get loanPrincipalHint;
 
+  /// No description provided for @loanBelowInterest.
+  ///
+  /// In en, this message translates to:
+  /// **'This does not cover the interest each period ({amount}), so the debt will not go down.'**
+  String loanBelowInterest(String amount);
+
+  /// No description provided for @loanNoSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'The payment is too low to work out a schedule.'**
+  String get loanNoSchedule;
+
   /// No description provided for @loanTooMuch.
   ///
   /// In en, this message translates to:
   /// **'The principal is more than what is owed.'**
   String get loanTooMuch;
+
+  /// No description provided for @notifyInboxBillDueTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill due soon'**
+  String get notifyInboxBillDueTitle;
+
+  /// No description provided for @notifyInboxBillOverdueTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill overdue'**
+  String get notifyInboxBillOverdueTitle;
 
   /// No description provided for @notifyInboxDebtDueTitle.
   ///
@@ -10928,8 +10994,8 @@ abstract class S {
   /// No description provided for @homeNetWorthChange.
   ///
   /// In en, this message translates to:
-  /// **'{percent} this month'**
-  String homeNetWorthChange(String percent);
+  /// **'{change} this month'**
+  String homeNetWorthChange(String change);
 
   /// No description provided for @homeAssets.
   ///
@@ -10960,6 +11026,12 @@ abstract class S {
   /// In en, this message translates to:
   /// **'{percent}% of assets'**
   String homeDebtsShare(int percent);
+
+  /// No description provided for @homeDebtsShareOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Over 10× assets'**
+  String get homeDebtsShareOver;
 
   /// No description provided for @homeDebtsNone.
   ///

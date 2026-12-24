@@ -6,6 +6,7 @@ import '../../features/auth/presentation/viewmodels/auth_view_model.dart';
 import '../../features/auth/presentation/widgets/auth_gate.dart';
 import '../../features/categories/presentation/pages/category_page.dart';
 import '../../features/consent/presentation/pages/privacy_page.dart';
+import '../../features/auth/presentation/widgets/pin_offer_host.dart';
 import '../../features/consent/presentation/widgets/consent_gate.dart';
 import '../../features/categories/presentation/pages/hidden_categories_page.dart';
 import '../../features/home/presentation/pages/home_page.dart';
@@ -146,7 +147,9 @@ GoRouter _createAppRouter(Listenable refresh, AppLogger logger) {
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => AuthGate(
           child: ConsentGate(
-            child: SyncDuplicateHost(child: AppShell(navigationShell: shell)),
+            child: PinOfferHost(
+              child: SyncDuplicateHost(child: AppShell(navigationShell: shell)),
+            ),
           ),
         ),
         branches: [
