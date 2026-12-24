@@ -189,6 +189,31 @@
 - Làm: `resolveSystemLanguage`/`systemLanguage` (`core/l10n/system_language.dart`); `ProfileViewModel.followSystemLanguage`; đăng ký và OAuth gửi `locale` tùy chọn (`vi`|`en`, thiếu = vi); OpenAPI cập nhật.
 - Verification 2026-12-17: backend auth 106 test pass, tsc sạch; `flutter analyze` sạch, test mobile pass. Chưa chạy trên máy thật hay simulator.
 
+### MOB-P6-020 / BE-P6-009 — Sửa bảy lỗi từ lần rà soát 24/12
+- Status: in review — 2026-12-24 (nhánh `fix/MOB-P6-020-review-top-bugs`, cắt từ `develop`).
+- Module: 01, 02, 03, 08, 09, 10
+- Gate: v1
+- Depends: MOB-P6-010, MOB-P6-017, MOB-P6-018, MOB-P6-019
+- DoD: thiết lập lần đầu không lưu gì trước khi đồng ý xử lý dữ liệu; đăng nhập lại mà mất PIN thì được mời đặt lại, Cá nhân ghi đúng trạng thái PIN và số thông báo đang bật; Định kỳ và Tổng quan dùng cùng mốc cho số cần trả; chuyển ví, trả thẻ, trả nợ vay chọn được ngày; khoản chi từ hóa đơn giữ tên hóa đơn; nút + ở Định kỳ dùng được ngay; Tài sản ròng tách tiền cho mượn khỏi Ví và ghi đúng tỉ lệ nợ.
+- Làm: backend ghi tên quy tắc vào giao dịch và thêm `lentMinor` vào `/reports/net-worth/history` (OpenAPI); còn lại ở app. Khoản đã ghi trước đây không có tên thì giữ nguyên.
+- Verification 2026-12-24: `flutter analyze` sạch, 1555 test mobile pass; backend 736 unit và 315 integration pass, tsc và eslint sạch. Đã chạy cả bảy chỗ trên simulator iPhone 17 với backend cục bộ (riêng trả thẻ chỉ qua test, dùng chung form chuyển ví). Chưa chạy trên máy thật.
+
+### MOB-P6-022 / BE-P6-011 — Tám điểm UI/UX từ lần rà soát 24/12
+- Status: in review — 2026-12-24 (cùng nhánh `fix/MOB-P6-020-review-top-bugs`).
+- Module: 01, 03, 04, 05, 07, 08, 14, 15
+- Gate: v1
+- Depends: MOB-P6-021
+- DoD: Lịch mở được từng khoản, ghi đã trả tại chỗ, có phần sắp tới; Trả thẻ có bảng riêng với số gợi ý; Hay dùng xếp theo số lần dùng và không chọn sẵn; màu ngân sách theo mức đã dùng giống nhau ở mọi màn; dự báo bỏ khoản chi lớn khi chưa có lịch sử, không hiện phần trăm vô nghĩa; thanh chọn, màn trống, nút chính dùng chung một kiểu; người mới tạo ví thẳng từ màn ghi; trình đọc màn hình đọc nút một lần, dòng cài đặt là nút, biểu đồ giữ dấu âm. Khớp board `CurCalendar`, `CurCalendarDay`, `WPayCard`.
+- Verification 2026-12-24: `flutter analyze` sạch, 1609 test mobile pass; backend 746 unit và 317 integration pass, tsc và eslint sạch. Đã chạy trên simulator iPhone 17 với backend cục bộ: Lịch, Trả thẻ, ghi chi, Tổng quan, Báo cáo, màn trống Định kỳ. Chỉ qua test: ghi đã trả từ Lịch, tạo ví của người mới, dự báo với khoản lớn, bản tiếng Anh, chế độ tối. Chưa chạy trên máy thật, chưa nghe bằng VoiceOver/TalkBack.
+
+### MOB-P6-021 / BE-P6-010 — Sửa bảy lỗi nhỏ từ lần rà soát 24/12
+- Status: in review — 2026-12-24 (cùng nhánh `fix/MOB-P6-020-review-top-bugs`).
+- Module: 01, 02, 03, 08, 10, 11, 14
+- Gate: v1
+- Depends: MOB-P6-020
+- DoD: khoản vay trả không đủ lãi có cảnh báo (vẫn lưu được) và nói vì sao chưa có lịch trả; ví mặc định theo khoản thu/chi gần nhất, không theo trả thẻ hay chuyển ví; bấm thông báo mở đúng màn, thông báo ngân sách ghi tên tháng, chuông có dấu chưa đọc; tắt gợi ý thì không còn dự báo; câu lỗi ở form mục tiêu và đăng nhập mất khi sửa, mật khẩu được giữ; ví và giao dịch chờ tự thử lại khi app đang mở; các bảng ở Đầu tư, Vay nợ, "Nợ gồm" thẳng lề.
+- Verification 2026-12-24: `flutter analyze` sạch, 1578 test mobile pass; backend 741 unit và 316 integration pass, tsc và eslint sạch. Đã chạy trên simulator iPhone 17 với backend cục bộ, trừ lỗi ở form mục tiêu, thông báo hóa đơn/thẻ và push (chỉ qua test). Chưa chạy trên máy thật.
+
 ### MOB-P6-019 — Nút "Ghi đã trả", tiến độ từng danh mục, số phải trả của thẻ
 - Status: in review — 2026-12-23 (nhánh `feat/MOB-P6-019-clear-pay-and-limits`, cắt từ `develop`).
 - Module: 03, 07, 08

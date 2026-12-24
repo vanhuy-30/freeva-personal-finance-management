@@ -10,7 +10,7 @@ Người dùng tắt cả ba loại gợi ý của Phase 5 bằng một công t�
 
 `User.autoSuggestEnabled`, mặc định `true` (user cũ cũng bật). `GET /profile` trả trường này (chỉ đọc trên `PUT /profile`); `PUT /profile/auto-suggest` `{ "enabled": false }` lưu ngay, không kiểm version.
 
-`AutoSuggestPolicy.allows(feature, userId)` (module `category-suggestions`, export cho module khác) là câu trả lời duy nhất cho "user này có được gợi ý không": cờ server của tính năng (`category_suggest`, `insights` hoặc `forecast`) bật cho user **và** công tắc của user bật. `E03`, `E04`, `E06` gọi nó trước khi tính; `false` thì trả kết quả rỗng (không lỗi), để app chỉ cần ẩn khối. Cờ tắt thì không đọc DB user.
+`AutoSuggestPolicy.allows(feature, userId)` (module `category-suggestions`, export cho module khác) là câu trả lời duy nhất cho "user này có được gợi ý không": cờ server của tính năng (`category_suggest`, `insights` hoặc `forecast`) bật cho user **và** công tắc của user bật. `E03`, `E04`, `E06` gọi nó trước khi tính; `false` thì trả kết quả rỗng (không lỗi), để app chỉ cần ẩn khối. Cờ tắt thì không đọc DB user. Nhịp chi (`pace`) không có cờ riêng nên chỉ hỏi công tắc của user (`AutoSuggestPolicy.agreed`).
 
 ## Dữ liệu đã học
 
