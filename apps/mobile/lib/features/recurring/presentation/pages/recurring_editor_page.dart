@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mobile/core/theme/lucide_icons.g.dart';
 
+import '../../../categories/domain/category_rules.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/money/money_input_formatter.dart';
@@ -394,6 +395,7 @@ class _RecurringEditorPageState extends State<RecurringEditorPage> {
           leadingIcon: category == null
               ? LucideIcons.receiptText
               : categoryIcon(category.iconToken),
+          leadingEmoji: categoryEmoji(category?.iconToken),
           leadingTint: category == null
               ? null
               : categoryTwoTone(context, category.colorToken),

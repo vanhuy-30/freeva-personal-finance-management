@@ -318,7 +318,7 @@ void main() {
 
     test('due within 7 days', () {
       final card = creditCards([
-        wallet('c', 'C', type: WalletType.credit, dueDay: 25),
+        wallet('c', 'C', type: WalletType.credit, dueDay: 25, balance: -1000),
       ], today).single;
       expect(card.dueWithin(today, 7), isTrue);
       expect(card.dueWithin(DateTime(2026, 10, 10), 7), isFalse);

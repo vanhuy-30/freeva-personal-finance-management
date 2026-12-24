@@ -25,10 +25,12 @@ void main() {
       theme: AppThemePreference.dark,
       onboardingCompleted: true,
     );
+    // Written by older versions; an unknown key would reject every setting.
     expect(
-      decodePreferences(encodePreferences(const AppPreferences(hadPin: true)))
-          .hadPin,
-      isTrue,
+      () => decodePreferences(
+        '{"theme":"dark","onboardingCompleted":true,"hadPin":true}',
+      ),
+      returnsNormally,
     );
     expect(decodePreferences(encodePreferences(saved)).theme, saved.theme);
     expect(

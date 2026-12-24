@@ -1,0 +1,3 @@
+NSFaceIDUsageDescription = "Xác thực để mở khóa Freeva.";
+NSPhotoLibraryUsageDescription = "Freeva cần đọc ảnh bạn chọn để đặt làm ảnh đại diện.";
+NSCameraUsageDescription = "Freeva dùng camera để bạn chụp ảnh đại diện.";

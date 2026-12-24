@@ -76,6 +76,7 @@ Future<void> openTransactionDetail(
               accountId: bundle.legs.first.accountId,
               title: label.title,
               icon: label.icon,
+              emoji: label.emoji,
               walletName: naming.wallet(bundle.legs.first.accountId),
               occurredOn: bundle.occurredOn,
               amountMinor: label.minor,

@@ -18,6 +18,7 @@ import '../widgets/income_sheet.dart';
 import '../widgets/profile_actions.dart';
 import '../widgets/purpose_sheet.dart';
 import '../../../server_config/domain/app_limits.dart';
+import '../../../../core/widgets/balances_hidden_scope.dart';
 
 /// Thiết lập tài chính (board `MeMoney`): what the person uses Freeva for,
 /// monthly income, default currency and the day each month starts.
@@ -120,13 +121,16 @@ class _MoneySettingsPageState extends State<MoneySettingsPage> {
                   title: s.meIncome,
                   value: saved?.declaredIncome == null
                       ? s.meIncomeNone
-                      : incomeBandLabel(
-                          s,
-                          saved!.declaredIncome!,
-                          // MOB-P6-005: the band keeps the currency it was
-                          // declared in.
-                          saved.declaredIncomeCurrency!,
-                          s.localeName,
+                      : maskMoney(
+                          context,
+                          incomeBandLabel(
+                            s,
+                            saved!.declaredIncome!,
+                            // MOB-P6-005: the band keeps the currency it was
+                            // declared in.
+                            saved.declaredIncomeCurrency!,
+                            s.localeName,
+                          ),
                         ),
                   // No bands for the account currency and nothing to clear:
                   // the sheet would be empty. With a band kept from before,

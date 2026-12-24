@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'glyph_icon.dart';
 import '../theme/theme_context.dart';
 import '../theme/tokens.g.dart';
 import 'money_display.dart';
@@ -11,6 +12,7 @@ import 'transaction_row_text.dart';
 class TransactionRow extends StatelessWidget {
   const TransactionRow({
     required this.icon,
+    this.emoji,
     required this.title,
     required this.subtitle,
     required this.amount,
@@ -28,6 +30,9 @@ class TransactionRow extends StatelessWidget {
   });
 
   final IconData icon;
+
+  /// Drawn instead of [icon] when set.
+  final String? emoji;
   final String title;
   final String subtitle;
 
@@ -90,8 +95,9 @@ class TransactionRow extends StatelessWidget {
                         shape: BoxShape.circle,
                         color: iconBg ?? toneBg,
                       ),
-                      child: Icon(
+                      child: GlyphIcon(
                         icon,
+                        emoji: emoji,
                         size: FreevaSize.iconSm,
                         color: iconColor ?? toneFg,
                       ),

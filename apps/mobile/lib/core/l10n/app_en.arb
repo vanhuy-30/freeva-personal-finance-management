@@ -146,7 +146,7 @@
   "categoryColor": "Color",
   "categoryIcon": "Icon",
   "categoryHiddenEmpty": "No hidden categories.",
-  "categoryInvalid": "Check the name and main category.",
+  "categoryInvalid": "Check the category name.",
   "categoryConflict": "This category changed elsewhere. Open it again to edit.",
   "categoryError": "Couldn't save the category. Try again.",
   "reportTitle": "Financial report",
@@ -860,14 +860,6 @@
       }
     }
   },
-  "categoryToggleSemantics": "{name}: show or hide subcategories",
-  "@categoryToggleSemantics": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "categoryHiddenTitle": "Hidden categories",
   "categoryHiddenHint": "Past transactions keep these categories.",
   "categoryRestoreShort": "Restore",
@@ -951,12 +943,7 @@
   "categoryIconGroupHome": "Getting around · home",
   "categoryIconGroupLife": "Health · family · fun",
   "categoryIconGroupMoney": "Income · money",
-  "categoryLevelMain": "Main category",
-  "categoryLevelChild": "Subcategory",
-  "categoryParentField": "Under",
   "categoryPickParent": "Pick a main category",
-  "categoryParentSheet": "Main category",
-  "categoryParentMissing": "Pick a main category.",
   "categoryNameMissing": "Give it a name.",
   "categoryMoreIcons": "More icons",
   "categoryIconSearch": "Search: fuel, pets…",
@@ -1720,8 +1707,8 @@
   "authForgotPin": "Forgot your PIN?",
   "authForgotPinMessage": "You’ll sign in again with your email and password.",
   "authForgotPinConfirm": "Sign in again",
-  "pinOfferTitle": "Set your PIN again?",
-  "pinOfferBody": "You signed in again, so your old PIN is gone. Set a new one so only you can open Freeva on this phone.",
+  "pinOfferTitle": "Sign in faster?",
+  "pinOfferBody": "Use a PIN, your face or fingerprint instead of typing your password next time.",
   "authCancel": "Cancel",
   "pinDigitsEntered": "{count} of {total} digits entered",
   "@pinDigitsEntered": {
@@ -3254,5 +3241,33 @@
   "loadingData": "Loading your data",
   "@loadingData": {
     "description": "Small status next to the loader on the full-screen loading screen."
-  }
+  },
+  "passwordLockSubtitle": "Enter your password to continue",
+  "socialLockSubtitle": "Sign in again to continue",
+  "lockOtherAccount": "Create a new account",
+  "lockSignOutTitle": "Sign out to create a new account?",
+  "lockSignOutBody": "You can sign back in to this account later.",
+  "lockSignOutConfirm": "Sign out",
+  "authOtherAccount": "Sign in with the account already used on this phone.",
+  "categorySubTitle": "Subcategories",
+  "categorySubAdd": "Add subcategory",
+  "categorySubEdit": "Edit subcategory",
+  "categorySubSave": "Save",
+  "categoryEmojiLabel": "Your emoji",
+  "categoryEmojiHint": "Or type your own emoji",
+  "creditPaidPeriod": "Paid",
+  "creditNextDue": "Next due",
+  "creditNextDueOn": "Next due {date}",
+  "@creditNextDueOn": {"placeholders": {"date": {"type": "String"}}},
+  "creditOverdue": "Overdue",
+  "walletPaidPeriod": "paid",
+  "walletOverdue": "overdue {date}",
+  "@walletOverdue": {"placeholders": {"date": {"type": "String"}}},
+  "homeCardPaid": "{name} · paid",
+  "@homeCardPaid": {"placeholders": {"name": {"type": "String"}}},
+  "homeCardOverdue": "{name} · overdue {date}",
+  "@homeCardOverdue": {"placeholders": {"name": {"type": "String"}, "date": {"type": "String"}}},
+  "offlineUnlockReason": "No connection. Use your phone lock to open Freeva",
+  "passwordLockWrong": "Wrong password.",
+  "categoryEmojiValue": "Emoji"
 }

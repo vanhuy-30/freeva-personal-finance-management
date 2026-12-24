@@ -13,6 +13,8 @@ import '../../../domain/wallet.dart';
 import '../../../domain/wallet_flow.dart';
 import '../wallet_labels.dart';
 import '../wallet_type_glyph.dart';
+import '../../../../settings/presentation/widgets/balances_eye_button.dart';
+import '../../../../../core/widgets/freeva_icon_button.dart';
 
 /// Wash card of a wallet: "Ngân hàng · VND", balance, money in / out this
 /// month (transfers included).
@@ -103,9 +105,8 @@ class WalletBalanceCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 10),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
+          AmountWithEye(
+            kind: FreevaIconButtonKind.onCard,
             child: MoneyDisplay(
               minor: wallet.balance,
               currency: currency,

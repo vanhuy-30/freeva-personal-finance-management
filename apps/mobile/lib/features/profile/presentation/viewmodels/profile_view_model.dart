@@ -8,6 +8,8 @@ import '../../../../core/time/device_time_zone.dart';
 import '../../../auth/domain/auth_repository.dart';
 import '../../../auth/presentation/viewmodels/auth_view_model.dart';
 import '../../../onboarding/domain/onboarding_answers.dart';
+import '../../../categories/domain/category_use_cases.dart';
+import '../../../settings/presentation/viewmodels/settings_view_model.dart';
 import '../../domain/account_export_use_case.dart';
 import '../../domain/declared_income.dart';
 import '../../domain/profile.dart';
@@ -19,8 +21,8 @@ abstract class ProfileViewModel extends ChangeNotifier {
   ProfileOptions? get options;
   String get locale;
 
-  /// The phone's language changed: while no profile is loaded (signed out,
-  /// locked), the app follows it. A loaded profile keeps its own choice.
+  /// The phone's language changed: the app follows it only until a language
+  /// has been chosen in the app.
   void followSystemLanguage();
   bool get loading;
   bool get succeeded;
@@ -52,11 +54,14 @@ class DefaultProfileViewModel extends ProfileViewModel {
     this._useCases,
     this._auth,
     this._export, {
+    SettingsViewModel? settings,
+    this.categories,
     @ignoreParam DeviceTimeZone? deviceZone,
     @ignoreParam String Function()? language,
-  }) : _deviceZone = deviceZone ?? const SystemTimeZone(),
+  }) : _settings = settings,
+       _deviceZone = deviceZone ?? const SystemTimeZone(),
        _language = language ?? systemLanguage {
-    locale = _language();
+    locale = settings?.language ?? _language();
     _stage = _auth.stage;
     _auth.addListener(_authChanged);
     if (_stage == AuthStage.unlocked) Future.microtask(load);
@@ -64,6 +69,8 @@ class DefaultProfileViewModel extends ProfileViewModel {
   final ProfileUseCases _useCases;
   final AuthViewModel _auth;
   final AccountExportUseCase _export;
+  final SettingsViewModel? _settings;
+  final CategoryUseCases? categories;
   final DeviceTimeZone _deviceZone;
   final String Function() _language;
   late AuthStage _stage;
@@ -95,7 +102,9 @@ class DefaultProfileViewModel extends ProfileViewModel {
     failure = null;
     loading = false;
     succeeded = false;
-    if (_stage == AuthStage.signedOut) locale = _language();
+    if (_stage == AuthStage.signedOut) {
+      locale = _settings?.language ?? _language();
+    }
     if (_stage == AuthStage.unlocked) {
       load();
     } else {
@@ -110,7 +119,7 @@ class DefaultProfileViewModel extends ProfileViewModel {
 
   @override
   void followSystemLanguage() {
-    if (saved != null) return;
+    if (saved != null || _settings?.language != null) return;
     final next = _language();
     if (next == locale) return;
     locale = next;
@@ -143,6 +152,7 @@ class DefaultProfileViewModel extends ProfileViewModel {
           timezones: {...value.timezones, saved!.timezone}.toList()..sort(),
         );
         locale = saved!.locale;
+        unawaited(_settings?.setLanguage(locale));
       });
     }
     if (epoch != _epoch) return;
@@ -206,11 +216,14 @@ class DefaultProfileViewModel extends ProfileViewModel {
     notifyListeners();
     final result = await _useCases.save(draft!, options!);
     if (epoch != _epoch) return;
+    final language = saved?.locale;
     await result.fold((e) => _fail(e), (value) async {
       saved = value;
       draft = value;
+      if (value.locale != language) categories?.renamed();
       unawaited(_auth.rememberName(value.displayName));
       locale = value.locale;
+      unawaited(_settings?.setLanguage(locale));
       succeeded = true;
     });
     if (epoch != _epoch) return;

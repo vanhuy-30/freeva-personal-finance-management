@@ -56,12 +56,8 @@ import 'package:mobile/features/calendar/domain/calendar_use_cases.dart'
     as _i471;
 import 'package:mobile/features/calendar/presentation/viewmodels/calendar_view_model.dart'
     as _i622;
-import 'package:mobile/features/categories/data/category_expansion_repository_impl.dart'
-    as _i226;
 import 'package:mobile/features/categories/data/category_repository_impl.dart'
     as _i613;
-import 'package:mobile/features/categories/domain/category_expansion_repository.dart'
-    as _i444;
 import 'package:mobile/features/categories/domain/category_repository.dart'
     as _i561;
 import 'package:mobile/features/categories/domain/category_use_cases.dart'
@@ -296,8 +292,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i719.AvatarPicker>(() => _i906.GalleryAvatarPicker());
     gh.lazySingleton<_i810.DeviceBiometrics>(
         () => _i810.LocalDeviceBiometrics());
-    gh.lazySingleton<_i444.CategoryExpansionRepository>(
-        () => _i226.CategoryExpansionRepositoryImpl());
     gh.lazySingleton<_i766.AppLogger>(() => _i760.AppLoggerImpl());
     gh.lazySingleton<_i1007.AccountFileSharer>(
         () => _i429.ShareAccountFileSharer());
@@ -311,16 +305,17 @@ extension GetItInjectableX on _i174.GetIt {
           gh<_i467.AppConfig>(),
           gh<_i766.AppLogger>(),
         ));
+    gh.lazySingleton<_i1056.SettingsRepository>(
+        () => _i1018.SettingsRepositoryImpl(gh<_i1060.PreferenceVault>()));
+    gh.lazySingleton<_i1020.AnalyticsService>(
+        () => _i862.DebugAnalyticsService(gh<_i766.AppLogger>()));
     gh.lazySingleton<_i173.AuthRepository>(() => _i274.AuthRepositoryImpl(
           gh<_i88.AuthApi>(),
           gh<_i810.AuthVault>(),
           gh<_i810.DeviceBiometrics>(),
           gh<_i855.AppLimitsSource>(),
+          settings: gh<_i1056.SettingsRepository>(),
         ));
-    gh.lazySingleton<_i1056.SettingsRepository>(
-        () => _i1018.SettingsRepositoryImpl(gh<_i1060.PreferenceVault>()));
-    gh.lazySingleton<_i1020.AnalyticsService>(
-        () => _i862.DebugAnalyticsService(gh<_i766.AppLogger>()));
     gh.lazySingleton<_i443.AuthorizedApi>(
         () => authDataModule.authorizedApi(gh<_i173.AuthRepository>()));
     gh.lazySingleton<_i519.SettingsUseCases>(
@@ -489,6 +484,11 @@ extension GetItInjectableX on _i174.GetIt {
               gh<_i1020.AnalyticsService>(),
               gh<_i338.NotificationUseCases>(),
             ));
+    gh.lazySingleton<_i961.CategoryViewModel>(
+        () => _i961.DefaultCategoryViewModel(
+              gh<_i221.CategoryUseCases>(),
+              gh<_i990.AuthViewModel>(),
+            ));
     gh.lazySingleton<_i1017.FeatureFlagService>(() =>
         serverConfigModule.featureFlags(gh<_i315.ServerConfigViewModel>()));
     gh.lazySingleton<_i82.InsightsViewModel>(
@@ -546,12 +546,6 @@ extension GetItInjectableX on _i174.GetIt {
               gh<_i999.InvestmentUseCases>(),
               gh<_i572.LoanUseCases>(),
             ));
-    gh.lazySingleton<_i961.CategoryViewModel>(
-        () => _i961.DefaultCategoryViewModel(
-              gh<_i221.CategoryUseCases>(),
-              gh<_i990.AuthViewModel>(),
-              gh<_i444.CategoryExpansionRepository>(),
-            ));
     gh.factory<_i587.ImportViewModel>(() => _i587.DefaultImportViewModel(
           gh<_i272.ImportUseCases>(),
           gh<_i336.WalletUseCases>(),
@@ -560,10 +554,49 @@ extension GetItInjectableX on _i174.GetIt {
           gh<_i990.AuthViewModel>(),
           gh<_i855.AppLimitsSource>(),
         ));
+    gh.lazySingleton<_i887.ProfileViewModel>(
+        () => _i887.DefaultProfileViewModel(
+              gh<_i281.ProfileUseCases>(),
+              gh<_i990.AuthViewModel>(),
+              gh<_i410.AccountExportUseCase>(),
+              settings: gh<_i421.SettingsViewModel>(),
+              categories: gh<_i221.CategoryUseCases>(),
+            ));
+    gh.lazySingleton<_i571.ConsentViewModel>(
+        () => _i571.DefaultConsentViewModel(
+              gh<_i123.ConsentRepository>(),
+              gh<_i421.SettingsViewModel>(),
+              gh<_i887.ProfileViewModel>(),
+            ));
+    gh.factory<_i1008.DataExportViewModel>(
+        () => _i1008.DefaultDataExportViewModel(
+              gh<_i281.ProfileUseCases>(),
+              gh<_i336.WalletUseCases>(),
+              gh<_i292.TransactionUseCases>(),
+              gh<_i421.TransactionsCsvExportUseCase>(),
+              gh<_i887.ProfileViewModel>(),
+              gh<_i990.AuthViewModel>(),
+              gh<_i855.AppLimitsSource>(),
+            ));
+    gh.lazySingleton<_i137.BudgetViewModel>(() => _i137.DefaultBudgetViewModel(
+          gh<_i245.BudgetUseCases>(),
+          gh<_i561.CategoryRepository>(),
+          gh<_i887.ProfileViewModel>(),
+          gh<_i1056.SettingsRepository>(),
+          gh<_i990.AuthViewModel>(),
+          gh<_i855.AppLimitsSource>(),
+        ));
     gh.factory<_i276.CategorySuggestViewModel>(
         () => _i276.CategorySuggestViewModel(
               gh<_i353.CategorySuggestRepository>(),
               gh<_i1017.FeatureFlagService>(),
+            ));
+    gh.lazySingleton<_i921.NotificationViewModel>(
+        () => _i921.DefaultNotificationViewModel(
+              gh<_i338.NotificationUseCases>(),
+              gh<_i990.AuthViewModel>(),
+              gh<_i887.ProfileViewModel>(),
+              gh<_i911.PushRegistrar>(),
             ));
     gh.lazySingleton<_i488.SyncViewModel>(() => _i488.DefaultSyncViewModel(
           gh<_i665.SyncUseCases>(),
@@ -580,12 +613,6 @@ extension GetItInjectableX on _i174.GetIt {
               gh<_i428.SpendingForecastRepository>(),
               gh<_i1017.FeatureFlagService>(),
               gh<_i990.AuthViewModel>(),
-            ));
-    gh.lazySingleton<_i887.ProfileViewModel>(
-        () => _i887.DefaultProfileViewModel(
-              gh<_i281.ProfileUseCases>(),
-              gh<_i990.AuthViewModel>(),
-              gh<_i410.AccountExportUseCase>(),
             ));
     gh.lazySingleton<_i814.GoalViewModel>(() => _i814.GoalViewModel(
           gh<_i840.GoalUseCases>(),
@@ -613,30 +640,6 @@ extension GetItInjectableX on _i174.GetIt {
           gh<_i887.ProfileViewModel>(),
           gh<_i990.AuthViewModel>(),
         ));
-    gh.lazySingleton<_i571.ConsentViewModel>(
-        () => _i571.DefaultConsentViewModel(
-              gh<_i123.ConsentRepository>(),
-              gh<_i421.SettingsViewModel>(),
-              gh<_i887.ProfileViewModel>(),
-            ));
-    gh.factory<_i1008.DataExportViewModel>(
-        () => _i1008.DefaultDataExportViewModel(
-              gh<_i281.ProfileUseCases>(),
-              gh<_i336.WalletUseCases>(),
-              gh<_i292.TransactionUseCases>(),
-              gh<_i421.TransactionsCsvExportUseCase>(),
-              gh<_i887.ProfileViewModel>(),
-              gh<_i990.AuthViewModel>(),
-              gh<_i855.AppLimitsSource>(),
-            ));
-    gh.lazySingleton<_i137.BudgetViewModel>(() => _i137.DefaultBudgetViewModel(
-          gh<_i245.BudgetUseCases>(),
-          gh<_i561.CategoryRepository>(),
-          gh<_i887.ProfileViewModel>(),
-          gh<_i1056.SettingsRepository>(),
-          gh<_i990.AuthViewModel>(),
-          gh<_i855.AppLimitsSource>(),
-        ));
     gh.lazySingleton<_i987.InstallmentViewModel>(
         () => _i987.InstallmentViewModel(
               gh<_i238.CardInstallmentUseCases>(),
@@ -657,13 +660,6 @@ extension GetItInjectableX on _i174.GetIt {
           gh<_i990.AuthViewModel>(),
           gh<_i855.AppLimitsSource>(),
         ));
-    gh.lazySingleton<_i921.NotificationViewModel>(
-        () => _i921.DefaultNotificationViewModel(
-              gh<_i338.NotificationUseCases>(),
-              gh<_i990.AuthViewModel>(),
-              gh<_i887.ProfileViewModel>(),
-              gh<_i911.PushRegistrar>(),
-            ));
     gh.lazySingleton<_i1044.ReportViewModel>(
         () => _i1044.DefaultReportViewModel(
               gh<_i146.ReportUseCases>(),

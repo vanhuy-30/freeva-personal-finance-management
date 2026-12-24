@@ -12,6 +12,19 @@ class PlatformImportFilePicker implements ImportFilePicker {
       allowedExtensions: const ['csv', 'txt'],
     );
     if (file == null) return null;
-    return PickedImportFile(file.name, await file.readAsBytes());
+    try {
+      return PickedImportFile(file.name, await file.readAsBytes());
+    } finally {
+      await _dropCopies();
+    }
+  }
+
+  /// The picker copies the statement into the app's temporary folder.
+  Future<void> _dropCopies() async {
+    try {
+      await FilePicker.clearTemporaryFiles();
+    } on Object {
+      // The OS empties that folder later; the import goes on.
+    }
   }
 }

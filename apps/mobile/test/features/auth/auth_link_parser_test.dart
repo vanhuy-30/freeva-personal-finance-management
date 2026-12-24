@@ -37,6 +37,13 @@ void main() {
       expect(tokenOf('freeva://reset-password?token=%20$token%20'), token);
     });
 
+    test('the language in an English email link is ignored', () {
+      expect(
+        tokenOf('https://freeva.io.vn/reset-password#token=$token&lang=en'),
+        token,
+      );
+    });
+
     test('the query wins when both query and fragment carry a token', () {
       expect(
         tokenOf('freeva://reset-password?token=$token#token=${'cd' * 32}'),

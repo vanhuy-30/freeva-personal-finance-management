@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:mobile/core/theme/lucide_icons.g.dart';
 
+import '../../domain/category_rules.dart';
+import '../../../../core/widgets/glyph_icon.dart';
 import '../../../../core/theme/tokens.g.dart';
 
 /// Lucide icon for a category token (36 picker icons plus older tokens).
@@ -59,7 +61,12 @@ class CategoryBadge extends StatelessWidget {
       radius: 16,
       backgroundColor:
           categoryBadgeColor(colorToken) ?? scheme.surfaceContainerHighest,
-      child: Icon(categoryIcon(iconToken), size: 18, color: scheme.onSurface),
+      child: GlyphIcon(
+        categoryIcon(iconToken),
+        emoji: categoryEmoji(iconToken),
+        size: 18,
+        color: scheme.onSurface,
+      ),
     );
   }
 }

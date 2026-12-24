@@ -28,7 +28,7 @@
 		</dict>
 	</array>
 	<key>NSFaceIDUsageDescription</key>
-	<string>Xác thực để mở khóa Freeva / Authenticate to unlock Freeva.</string>
+	<string>Confirm it is you to unlock Freeva.</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
@@ -40,9 +40,9 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Freeva cần đọc ảnh bạn chọn để đặt làm ảnh đại diện.</string>
+	<string>Freeva reads the photo you pick to use as your profile picture.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Freeva dùng camera để bạn chụp ảnh đại diện.</string>
+	<string>Freeva uses the camera so you can take a profile picture.</string>
 	<key>CFBundleName</key>
 	<string>Freeva</string>
 	<key>CFBundlePackageType</key>

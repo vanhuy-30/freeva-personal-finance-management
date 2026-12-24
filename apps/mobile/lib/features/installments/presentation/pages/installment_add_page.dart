@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:mobile/core/theme/lucide_icons.g.dart';
 
+import '../../../../core/widgets/glyph_icon.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/money/money_input_formatter.dart';
 import '../../../../core/money/money_text.dart';
@@ -26,6 +27,7 @@ import 'installment_detail_page.dart';
 import '../../../server_config/domain/app_limits.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/widgets/skeleton.dart';
+import '../../../../core/widgets/balances_hidden_scope.dart';
 
 /// The purchase being split, as the expense detail shows it.
 class InstallmentPurchase {
@@ -34,6 +36,7 @@ class InstallmentPurchase {
     required this.accountId,
     required this.title,
     required this.icon,
+    this.emoji,
     required this.walletName,
     required this.occurredOn,
     required this.amountMinor,
@@ -44,6 +47,7 @@ class InstallmentPurchase {
   final String accountId;
   final String title;
   final IconData icon;
+  final String? emoji;
   final String walletName;
   final String occurredOn;
   final BigInt amountMinor;
@@ -298,7 +302,7 @@ class _InstallmentAddPageState extends State<InstallmentAddPage> {
           label: s.installmentEach,
           value: (each ?? shown?.installmentMinor) == null
               ? '—'
-              : money((each ?? shown!.installmentMinor)),
+              : maskMoney(context, money((each ?? shown!.installmentMinor))),
           placeholder: each == null && shown == null,
           trailing: Icon(LucideIcons.penLine, size: 16, color: c.textSecondary),
           onTap: () => _editEach(s, locale),
@@ -445,7 +449,12 @@ class _PurchaseCard extends StatelessWidget {
                 shape: BoxShape.circle,
                 color: c.bgSubtle,
               ),
-              child: Icon(purchase.icon, size: 18, color: c.textOnWash),
+              child: GlyphIcon(
+                purchase.icon,
+                emoji: purchase.emoji,
+                size: 18,
+                color: c.textOnWash,
+              ),
             ),
             const SizedBox(width: 12),
             Expanded(

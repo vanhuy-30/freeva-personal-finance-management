@@ -46,6 +46,9 @@ class SecureAuthVault implements AuthVault {
 abstract class DeviceBiometrics {
   Future<bool> available();
   Future<bool> authenticate(String reason);
+
+  /// Face ID, fingerprint or the phone's passcode.
+  Future<bool> authenticateOwner(String reason);
 }
 
 @LazySingleton(as: DeviceBiometrics)
@@ -62,5 +65,10 @@ class LocalDeviceBiometrics implements DeviceBiometrics {
       biometricOnly: true,
       stickyAuth: false,
     ),
+  );
+  @override
+  Future<bool> authenticateOwner(String reason) => _auth.authenticate(
+    localizedReason: reason,
+    options: const AuthenticationOptions(stickyAuth: false),
   );
 }

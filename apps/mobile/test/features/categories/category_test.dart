@@ -105,10 +105,13 @@ class CategoryTransport implements AuthorizedApi {
     if (!mutation) return left(const AuthFailure(AuthError.unavailable));
     writes++;
     if (method == 'POST') {
+      final id = rows.any((row) => row['id'] == 'tea') ? 'new$writes' : 'tea';
       final created = {
-        ...categoryJson('tea', name: body!['name'] as String),
+        ...categoryJson(id, name: body!['name'] as String),
+        'colorToken': null,
+        'iconToken': null,
         ...body,
-        'id': 'tea',
+        'id': id,
         'isSystem': false,
         'archivedAt': null,
         'version': 1,

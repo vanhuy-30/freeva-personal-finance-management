@@ -3,7 +3,8 @@ import 'package:dartz/dartz.dart';
 import 'session_notice.dart';
 
 /// [setup] is the first run after sign-up (confirm email, then an optional
-/// PIN); everything in it can be skipped. Without a PIN the app never locks.
+/// PIN); everything in it can be skipped. Without a PIN a locked app asks for
+/// the account's own sign-in again.
 enum AuthStage { signedOut, setup, locked, unlocked }
 
 enum AuthAction {
@@ -70,6 +71,10 @@ enum AuthError {
   /// was never checked against the server, or the phone clock went back.
   /// Not a wrong PIN and not counted as an attempt.
   offlineRequired,
+
+  /// Unlocking with a different Apple or Google account than the one on this
+  /// phone.
+  otherAccount,
 }
 
 class AuthFailure {
@@ -139,6 +144,18 @@ abstract class AuthRepository {
     String reason,
   );
   Future<Either<AuthFailure, Unit>> unlockPin(String pin);
+
+  /// Signs in again on the lock screen of a phone without a PIN. True when
+  /// the server did it; false when there was no network and the phone checked
+  /// on its own: the password, or for Apple / Google its own lock ([reason]).
+  Future<Either<AuthFailure, bool>> reauthenticate({
+    String? password,
+    String reason,
+  });
+
+  /// `apple` or `google` when the account signed in that way; null for a
+  /// password (and for sessions saved before it was kept).
+  Future<Either<AuthFailure, String?>> signInProvider();
 
   /// Whether this device has a PIN. Skipping it at sign-up leaves none.
   Future<Either<AuthFailure, bool>> pinSet();

@@ -10,14 +10,9 @@ void main() {
   CategoryForm form({
     FinanceCategory? category,
     CategoryKind tab = CategoryKind.expense,
-  }) => CategoryForm(
-    categories: all,
-    clientId: 'c',
-    tabKind: tab,
-    category: category,
-  );
+  }) => CategoryForm(clientId: 'c', tabKind: tab, category: category);
 
-  test('new main category takes the tab kind; empty name is an error', () {
+  test('new category is a main one with the tab kind; a name is needed', () {
     final f = form(tab: CategoryKind.income);
     expect(f.build('  '), isNull);
     expect(f.errors, {CategoryFormError.name});
@@ -28,31 +23,11 @@ void main() {
     );
   });
 
-  test('a subcategory needs a parent from the same tab', () {
-    final f = form()..setChild(true);
-    expect(f.build('Trà sữa'), isNull);
-    expect(f.errors, {CategoryFormError.parent});
-    final names = f.parentChoices.map((c) => c.id);
-    expect(names, containsAll(['food', 'bills', 'gift']));
-    expect(names, isNot(contains('salary')));
-    expect(names, isNot(contains('snack')));
-    expect(names, isNot(contains('school')));
-    f.setParent('food');
-    expect(f.build('Trà sữa')!.parentId, 'food');
-    f.setChild(false);
-    expect(f.build('Trà sữa')!.parentId, isNull);
-  });
-
-  test('a main category with subcategories stays main; edits keep fields', () {
-    final food = form(category: byId('food'));
-    expect(food.canBeChild, isFalse);
-    food.setChild(true);
-    expect(food.child, isFalse);
-    final snack = form(category: byId('snack'));
+  test('editing keeps the parent, colour and icon', () {
+    final draft = form(category: byId('snack')).build('Ăn vặt')!;
     expect(
-      (snack.child, snack.parentId, snack.colorToken),
-      (true, 'food', 'color.brand.accent'),
+      (draft.parentId, draft.colorToken, draft.iconToken),
+      ('food', 'color.brand.accent', 'food'),
     );
-    expect(snack.parentChoices.map((c) => c.id), isNot(contains('snack')));
   });
 }

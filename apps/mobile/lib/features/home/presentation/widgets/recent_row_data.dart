@@ -16,6 +16,7 @@ import '../../../wallets/domain/wallet.dart';
 class RecentRowData {
   const RecentRowData({
     required this.icon,
+    this.emoji,
     required this.title,
     required this.detail,
     required this.minor,
@@ -26,6 +27,7 @@ class RecentRowData {
   });
 
   final IconData icon;
+  final String? emoji;
   final String title;
   final String detail;
   final BigInt minor;
@@ -77,6 +79,7 @@ class RecentRowNames {
     final day = DateTime.tryParse(row.occurredOn);
     return RecentRowData(
       icon: label.icon,
+      emoji: label.emoji,
       title: label.title,
       detail: [
         label.detail,
@@ -96,6 +99,7 @@ class RecentRowNames {
     final leg = item.legs.isEmpty ? null : item.legs.first;
     return RecentRowData(
       icon: _icon(item.type, item.categoryId),
+      emoji: _naming.emoji(item.type, item.categoryId),
       title: title(item.merchant, item.notes, cat),
       detail: pendingLabel,
       minor: BigInt.tryParse(leg?.amountMinor ?? '')?.abs() ?? BigInt.zero,

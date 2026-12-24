@@ -48,6 +48,10 @@ abstract class SettingsViewModel extends ChangeNotifier {
 
   /// Last known core consent on this phone: `active:<version>` or `paused`.
   String? get consentCache => null;
+
+  /// The language last chosen in the app on this phone.
+  String? get language => null;
+  Future<void> setLanguage(String value) async {}
   Future<void> setDiagnosticsEnabled(bool value) async {}
   Future<void> setConsentCache(String? value) async {}
   Future<void> skipPinStep() async {}
@@ -162,6 +166,15 @@ class DefaultSettingsViewModel extends SettingsViewModel {
   String? get consentCache => _preferences.consentCache;
 
   @override
+  String? get language => _preferences.language;
+
+  @override
+  Future<void> setLanguage(String value) async {
+    if (language == value) return;
+    await _update((p) => p.copyWith(language: value));
+  }
+
+  @override
   Future<void> setDiagnosticsEnabled(bool value) async {
     diagnosticsGate.allowed = value;
     if (diagnosticsEnabled == value) return;
@@ -200,9 +213,22 @@ class DefaultSettingsViewModel extends SettingsViewModel {
     await _update((p) => p.copyWith(sessionAlertsEnabled: value));
   }
 
+  Future<void>? _writing;
+
+  /// One change at a time: two that read the same stored value would drop
+  /// one of them.
+  Future<void> _update(AppPreferences Function(AppPreferences) change) async {
+    while (_writing != null) {
+      await _writing;
+    }
+    final write = _apply(change);
+    _writing = write.whenComplete(() => _writing = null);
+    await write;
+  }
+
   /// Applies [change] to the stored preferences, not to this copy: other
   /// writers (Welcome, the budget draft, session alerts) save them too.
-  Future<void> _update(AppPreferences Function(AppPreferences) change) async {
+  Future<void> _apply(AppPreferences Function(AppPreferences) change) async {
     final loaded = await _cases.load();
     final fresh = loaded.fold<AppPreferences?>((_) => null, (value) => value);
     if (fresh == null) {

@@ -103,8 +103,6 @@ class CategoryListBody extends StatelessWidget {
                     if (i > 0) Divider(height: 1, color: c.listDivider),
                     CategoryGroupRows(
                       group: group,
-                      expanded: model.expanded.contains(group.parent.id),
-                      onToggle: () => model.toggleExpanded(group.parent.id),
                       onOpen: onOpen,
                       actionsOf: onHide == null || onDelete == null
                           ? null

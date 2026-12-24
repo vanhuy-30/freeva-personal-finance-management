@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:mobile/core/theme/lucide_icons.g.dart';
 
+import '../../../categories/domain/category_rules.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/widgets/money_display.dart';
 import '../../../categories/domain/finance_category.dart';
@@ -16,6 +17,7 @@ import '../../domain/transaction.dart';
 class TransactionLabel {
   const TransactionLabel({
     required this.icon,
+    this.emoji,
     required this.title,
     required this.detail,
     required this.category,
@@ -27,6 +29,9 @@ class TransactionLabel {
   });
 
   final IconData icon;
+
+  /// The category's own emoji, drawn instead of [icon].
+  final String? emoji;
   final String title;
   final String detail;
   final String category;
@@ -70,6 +75,15 @@ class TransactionNaming {
     TransactionType.refund => LucideIcons.rotateCcw,
     TransactionType.investment => LucideIcons.chartLine,
     _ => categoryIcon(_categories[categoryId]?.iconToken),
+  };
+
+  String? emoji(TransactionType? type, String? categoryId) => switch (type) {
+    TransactionType.transfer ||
+    TransactionType.adjustment ||
+    TransactionType.debt ||
+    TransactionType.refund ||
+    TransactionType.investment => null,
+    _ => categoryEmoji(_categories[categoryId]?.iconToken),
   };
 
   String kind(TransactionType type) => switch (type) {
@@ -124,6 +138,7 @@ class TransactionNaming {
     }
     return TransactionLabel(
       icon: icon(row.type, row.categoryId),
+      emoji: emoji(row.type, row.categoryId),
       title: title,
       detail: detail,
       category: category,

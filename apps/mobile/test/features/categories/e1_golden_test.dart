@@ -34,26 +34,20 @@ void main() {
     );
   }
 
-  StubCategoryViewModel open() => StubCategoryViewModel(open: {'food'});
-
   testWidgets('list', skip: !Platform.isMacOS, (tester) async {
-    await shot(
-      tester,
-      await e1App(const CategoryPage(), model: open()),
-      'list',
-    );
+    await shot(tester, await e1App(const CategoryPage()), 'list');
   });
   testWidgets('list dark', skip: !Platform.isMacOS, (tester) async {
     await shot(
       tester,
-      await e1App(const CategoryPage(), model: open(), dark: true),
+      await e1App(const CategoryPage(), dark: true),
       'list_dark',
     );
   });
   testWidgets('list compact', skip: !Platform.isMacOS, (tester) async {
     await shot(
       tester,
-      await e1App(const CategoryPage(), model: open(), scale: 1.3),
+      await e1App(const CategoryPage(), scale: 1.3),
       'list_compact',
       size: const Size(320, 700),
     );

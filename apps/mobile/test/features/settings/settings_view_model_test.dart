@@ -49,6 +49,17 @@ void main() {
     await auth.setupPin('123456', false, 'unlock');
   }
 
+  test('MOB-P6-023 settings saved at the same moment are all kept', () async {
+    await model.load();
+    await Future.wait([
+      model.setLanguage('vi'),
+      model.setConsentCache('paused'),
+    ]);
+    final kept = decodePreferences(preferences.value!);
+    expect(kept.language, 'vi');
+    expect(kept.consentCache, 'paused');
+  });
+
   test(
     'loaded theme is applied and a failed save keeps the previous one',
     () async {

@@ -36,9 +36,10 @@ class _LockPageState extends State<LockPage> {
   void initState() {
     super.initState();
     // Face ID opens by itself, like banking apps; the keypad stays under it.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await widget.model.refreshBiometric();
       if (mounted && widget.autoBiometric && widget.model.biometricAvailable) {
-        _biometric();
+        await _biometric();
       }
     });
   }

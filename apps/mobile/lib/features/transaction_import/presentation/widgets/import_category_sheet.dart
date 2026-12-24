@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:mobile/core/theme/lucide_icons.g.dart';
 
+import '../../../categories/domain/category_rules.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/money/money_text.dart';
 import '../../../../core/theme/theme_context.dart';
@@ -112,6 +113,7 @@ class _BodyState extends State<_Body> {
         ImportCategoryTile(
           label: cat.name,
           icon: categoryIcon(cat.iconToken),
+          emoji: categoryEmoji(cat.iconToken),
           selected: selected == cat.id,
           onTap: () => setState(() => selected = cat.id),
         ),
@@ -161,6 +163,7 @@ class _BodyState extends State<_Body> {
               ImportCategoryTile(
                 label: suggestion.categoryName,
                 icon: categoryIcon(suggestion.iconToken),
+                emoji: categoryEmoji(suggestion.iconToken),
                 selected: selected == suggestion.categoryId,
                 onTap: () => setState(() => selected = suggestion.categoryId),
               ),

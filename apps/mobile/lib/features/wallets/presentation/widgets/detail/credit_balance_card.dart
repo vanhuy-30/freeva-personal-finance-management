@@ -12,6 +12,8 @@ import '../../../domain/credit_card_status.dart';
 import '../credit_level_color.dart';
 import '../../../../server_config/domain/app_limits.dart';
 import '../../../../../core/di/injection.dart';
+import '../../../../settings/presentation/widgets/balances_eye_button.dart';
+import '../../../../../core/widgets/freeva_icon_button.dart';
 
 /// Wash card of a credit card: debt, limit bar, "Còn dùng được … · Hạn mức".
 class CreditBalanceCard extends StatelessWidget {
@@ -49,9 +51,8 @@ class CreditBalanceCard extends StatelessWidget {
             style: text.copyWith(fontWeight: FontWeight.w500),
           ),
           const SizedBox(height: FreevaSpace.s2),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
+          AmountWithEye(
+            kind: FreevaIconButtonKind.onCard,
             child: MoneyDisplay(
               minor: card.used,
               currency: currency,
