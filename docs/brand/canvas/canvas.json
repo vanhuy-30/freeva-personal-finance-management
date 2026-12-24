@@ -427,22 +427,22 @@
    "y": 0
   },
   "BSpend.dc.html": {
-   "h": 1060,
-   "is_interactive": true,
-   "page": "ov",
-   "title": "B · 10. Chi tiêu tháng · có ngân sách",
+   "x": 0,
+   "y": 2190,
    "w": 390,
-   "x": 6440,
-   "y": 0
+   "h": 1160,
+   "title": "B · 10. Chi tiêu tháng",
+   "page": "ov",
+   "is_interactive": true
   },
   "BSpendNone.dc.html": {
-   "h": 1060,
-   "is_interactive": true,
-   "page": "ov",
-   "title": "B · 11. Chi tiêu tháng · chưa có ngân sách",
+   "x": 1380,
+   "y": 2190,
    "w": 390,
-   "x": 6900,
-   "y": 0
+   "h": 1112,
+   "title": "B · 11. Chi tiêu tháng · chưa có ngân sách",
+   "page": "ov",
+   "is_interactive": true
   },
   "BillPaid.dc.html": {
    "h": 900,
@@ -460,7 +460,7 @@
    "title": "N · 4. Ngưỡng cảnh báo ngân sách",
    "w": 390,
    "x": 0,
-   "y": 7270
+   "y": 8460
   },
   "Buttons.dc.html": {
    "h": 680,
@@ -595,13 +595,13 @@
    "y": 6898
   },
   "CurBudget.dc.html": {
-   "h": 1100,
-   "is_interactive": true,
-   "page": "ov",
-   "title": "N · 9. Ngân sách tháng",
-   "w": 390,
    "x": 1840,
-   "y": 7270
+   "y": 8460,
+   "w": 390,
+   "h": 872,
+   "title": "N · 9. Ngân sách tháng",
+   "page": "ov",
+   "is_interactive": true
   },
   "CurBudgetCents.dc.html": {
    "h": 1100,
@@ -609,7 +609,7 @@
    "title": "N · 9b. Ngân sách tháng · tiền có xu (sheet hạn mức, phím dấu phẩy)",
    "w": 390,
    "x": 2300,
-   "y": 7270
+   "y": 8460
   },
   "CurCalendar.dc.html": {
    "h": 900,
@@ -618,7 +618,7 @@
    "title": "N · 10. Lịch tài chính",
    "w": 390,
    "x": 2760,
-   "y": 7270
+   "y": 8460
   },
   "CurCalendarDay.dc.html": {
    "h": 900,
@@ -627,7 +627,7 @@
    "title": "N · 10b. Lịch · một ngày khác",
    "w": 390,
    "x": 3220,
-   "y": 7270
+   "y": 8460
   },
   "DailyLogAsk.dc.html": {
    "h": 844,
@@ -857,7 +857,7 @@
    "title": "N · 7. Hộp thư thông báo",
    "w": 390,
    "x": 920,
-   "y": 7270
+   "y": 8460
   },
   "Inbox3Empty.dc.html": {
    "h": 844,
@@ -866,7 +866,7 @@
    "title": "N · 8. Hộp thư · chưa có",
    "w": 390,
    "x": 1380,
-   "y": 7270
+   "y": 8460
   },
   "Inputs.dc.html": {
    "h": 980,
@@ -875,24 +875,6 @@
    "w": 1280,
    "x": 0,
    "y": 800
-  },
-  "InsAnalysis.dc.html": {
-   "h": 1000,
-   "is_interactive": true,
-   "page": "ov",
-   "title": "S · 2. Phân tích",
-   "w": 390,
-   "x": 0,
-   "y": 8830
-  },
-  "InsAnalysisEmpty.dc.html": {
-   "h": 844,
-   "is_interactive": true,
-   "page": "ov",
-   "title": "S · 2b. Phân tích · trống",
-   "w": 390,
-   "x": 460,
-   "y": 8830
   },
   "InsHome.dc.html": {
    "h": 1630,
@@ -1207,7 +1189,7 @@
    "title": "N · 6. Chọn giờ nhắc",
    "w": 390,
    "x": 460,
-   "y": 7270
+   "y": 8460
   },
   "ObAccount.dc.html": {
    "h": 844,
@@ -1549,7 +1531,7 @@
    "title": "F · 1b. Cơ cấu chi tiêu (toàn bộ)",
    "w": 390,
    "x": 0,
-   "y": 5470
+   "y": 6700
   },
   "RepCashflowStates.dc.html": {
    "h": 1340,
@@ -1558,7 +1540,7 @@
    "title": "F · 1d. Dòng tiền · các trường hợp",
    "w": 390,
    "x": 920,
-   "y": 5470
+   "y": 6700
   },
   "RepCategory.dc.html": {
    "h": 844,
@@ -1566,8 +1548,8 @@
    "page": "ov",
    "title": "F · 3. Một danh mục trong kỳ",
    "w": 390,
-   "x": 920,
-   "y": 2190
+   "x": 1380,
+   "y": 4350
   },
   "RepCategoryOther.dc.html": {
    "h": 844,
@@ -1576,7 +1558,7 @@
    "title": "F · 3b. Khác · bấm từng danh mục",
    "w": 390,
    "x": 1380,
-   "y": 5470
+   "y": 6700
   },
   "RepCategorySort.dc.html": {
    "h": 844,
@@ -1585,7 +1567,7 @@
    "title": "F · 3c. Sắp xếp giao dịch (sheet)",
    "w": 390,
    "x": 1840,
-   "y": 5470
+   "y": 6700
   },
   "RepEmpty.dc.html": {
    "h": 844,
@@ -1593,17 +1575,17 @@
    "page": "ov",
    "title": "F · 5. Kỳ chưa có số liệu",
    "w": 390,
-   "x": 1840,
-   "y": 2190
+   "x": 2300,
+   "y": 4350
   },
   "RepMonth.dc.html": {
-   "h": 2820,
-   "is_interactive": true,
-   "page": "ov",
-   "title": "F · 1. Báo cáo tài chính",
-   "w": 390,
    "x": 0,
-   "y": 2190
+   "y": 4350,
+   "w": 390,
+   "h": 1916,
+   "title": "F · 1. Báo cáo tài chính",
+   "page": "ov",
+   "is_interactive": true
   },
   "RepMonthRange.dc.html": {
    "h": 580,
@@ -1612,7 +1594,7 @@
    "title": "F · 1c. Báo cáo · khoảng tuỳ chọn (không so sánh)",
    "w": 390,
    "x": 460,
-   "y": 5470
+   "y": 6700
   },
   "RepRange.dc.html": {
    "h": 844,
@@ -1620,8 +1602,8 @@
    "page": "ov",
    "title": "F · 4. Khoảng tuỳ chọn (popup)",
    "w": 390,
-   "x": 1380,
-   "y": 2190
+   "x": 1840,
+   "y": 4350
   },
   "RepWallets.dc.html": {
    "h": 844,
@@ -1629,17 +1611,8 @@
    "page": "ov",
    "title": "F · 2. Theo ví",
    "w": 390,
-   "x": 460,
-   "y": 2190
-  },
-  "RevMonth.dc.html": {
-   "h": 844,
-   "is_interactive": true,
-   "page": "ov",
-   "title": "N · 11. Soát tháng",
-   "w": 390,
-   "x": 3680,
-   "y": 7270
+   "x": 920,
+   "y": 4350
   },
   "SettingsScreen.dc.html": {
    "h": 844,
@@ -1656,24 +1629,6 @@
    "w": 390,
    "x": 0,
    "y": 740
-  },
-  "SpendForecast.dc.html": {
-   "h": 1440,
-   "is_interactive": true,
-   "page": "ov",
-   "title": "S · 3. Dự báo chi cuối tháng",
-   "w": 390,
-   "x": 920,
-   "y": 8830
-  },
-  "SpendForecastOut.dc.html": {
-   "h": 1570,
-   "is_interactive": true,
-   "page": "ov",
-   "title": "S · 3b. Dự báo chi · hết tiền",
-   "w": 390,
-   "x": 1380,
-   "y": 8830
   },
   "Splash.dc.html": {
    "h": 844,
@@ -2065,15 +2020,6 @@
    "x": 1840,
    "y": 0
   },
-  "WPayCard.dc.html": {
-   "h": 920,
-   "is_interactive": true,
-   "page": "wa",
-   "title": "D · 4b. Trả thẻ (sheet)",
-   "w": 390,
-   "x": 4600,
-   "y": 0
-  },
   "WDaySheet.dc.html": {
    "h": 844,
    "is_interactive": true,
@@ -2304,61 +2250,38 @@
    "page": "me",
    "is_interactive": true
   },
-  "MgSpend.dc.html": {
-   "x": 0,
-   "y": 0,
-   "w": 390,
-   "h": 1160,
-   "title": "1. Chi tiêu tháng",
-   "page": "0c2a23eb4bcd"
-  },
-  "MgSpendNotes.dc.html": {
-   "x": 470,
-   "y": 0,
+  "BSpendNotes.dc.html": {
+   "x": 460,
+   "y": 2190,
    "w": 390,
    "h": 930,
-   "title": "1a. Chạm \"Xem cả 4\"",
-   "page": "0c2a23eb4bcd"
+   "title": "B · 10a. Chạm \"Xem cả 4\"",
+   "page": "ov"
   },
-  "MgSpendOut.dc.html": {
-   "x": 940,
-   "y": 0,
+  "BSpendOut.dc.html": {
+   "x": 920,
+   "y": 2190,
    "w": 390,
    "h": 1556,
-   "title": "1b. Dự báo thiếu tiền",
-   "page": "0c2a23eb4bcd"
+   "title": "B · 10b. Dự báo thiếu tiền",
+   "page": "ov"
   },
-  "MgSpendNone.dc.html": {
-   "x": 1410,
-   "y": 0,
-   "w": 390,
-   "h": 1112,
-   "title": "1c. Chưa có ngân sách",
-   "page": "0c2a23eb4bcd"
-  },
-  "MgReport.dc.html": {
-   "x": 0,
-   "y": 1976,
-   "w": 390,
-   "h": 1916,
-   "title": "2. Báo cáo",
-   "page": "0c2a23eb4bcd"
-  },
-  "MgReportPrev.dc.html": {
-   "x": 470,
-   "y": 1976,
+  "RepMonthPrev.dc.html": {
+   "x": 460,
+   "y": 4350,
    "w": 390,
    "h": 1858,
-   "title": "2a. Tháng trước (thay Soát tháng)",
-   "page": "0c2a23eb4bcd"
+   "title": "F · 1e. Tháng trước",
+   "page": "ov"
   },
-  "MgBudget.dc.html": {
-   "x": 940,
-   "y": 1976,
+  "WPayCard.dc.html": {
+   "h": 920,
+   "is_interactive": true,
+   "page": "wa",
+   "title": "D · 4b. Trả thẻ (sheet)",
    "w": 390,
-   "h": 872,
-   "title": "3. Ngân sách",
-   "page": "0c2a23eb4bcd"
+   "x": 4600,
+   "y": 0
   }
  },
  "createdOnFiles": {
@@ -2431,7 +2354,7 @@
    "text": "F · Báo cáo: xem chi tiết",
    "w": 240,
    "x": 0,
-   "y": 5170
+   "y": 6400
   },
   "n_pace": {
    "fill": "orange",
@@ -2439,7 +2362,7 @@
    "text": "Quy tắc nhịp chi, dùng chung cho mọi màn\n\nDự báo = đã chi + (chi thường ngày trung bình × số ngày còn lại) + hóa đơn, định kỳ thuộc ngân sách chưa trả\n• Chi thường ngày không gồm hóa đơn, định kỳ và khoản bất thường (từ 3 lần mức thường)\n• Trả thẻ, trả gốc vay, chuyển ví không tính là chi\n\nHóa đơn, định kỳ có tính vào ngân sách không\n• Lặp lại (tháng, tuần, năm): mặc định tính\n• Một lần: mặc định không tính\n• Đổi bằng công tắc \"Tính vào ngân sách\" khi thêm hoặc sửa\n• Khoản không tính: không vào phần trăm đã dùng, dự báo chi và nhãn; vẫn vào Sắp phải trả, số dư cuối tháng và Báo cáo\n\nNhãn, lấy điều đúng đầu tiên\n1. Thiếu tiền (đỏ): ví không đủ trả các khoản sắp đến\n2. Đã vượt (đỏ): đã chi quá 100% ngân sách\n3. 7 ngày đầu tháng: không gắn nhãn; đã dùng từ 80% thì Hơi nhanh\n4. Dễ vượt (đỏ): dự báo trên 115%\n5. Hơi nhanh (vàng): dự báo trên 100% đến 115%\n6. Đúng nhịp (xanh lá): dự báo đến 100%\nNhãn 4 đến 6 chỉ đổi khi kết quả mới giữ 2 ngày liền. Dự báo vượt thì luôn kèm lý do. Mốc 115% cần chỉnh lại khi có dữ liệu thật.\n\nNên chi mỗi ngày = số nhỏ hơn giữa (ngân sách còn lại − hóa đơn thuộc ngân sách chưa trả) và (tiền trong ví − mọi khoản sắp phải trả), chia số ngày còn lại. Nếu ra âm: hiện 0 và nói còn thiếu bao nhiêu.\n\nẨn số dư, áp dụng cho mọi màn\n• Che: tài sản, số dư ví, nợ, đầu tư, khoản thu, sắp phải trả\n• Vẫn hiện: khoản chi, ngân sách, phần trăm, nhãn, ngày đến hạn",
    "w": 560,
    "x": 1840,
-   "y": 8830
+   "y": 2190
   },
   "n_v_me": {
    "kind": "title1",
@@ -2493,7 +2416,7 @@
    "text": "N · Dự báo, soát tháng, ngân sách, nhắc",
    "w": 240,
    "x": 0,
-   "y": 6970
+   "y": 8160
   },
   "t3_5": {
    "kind": "title1",
@@ -2548,15 +2471,6 @@
    "w": 240,
    "x": 0,
    "y": 2384
-  },
-  "t5_1": {
-   "kind": "title1",
-   "maxW": 1770,
-   "page": "ov",
-   "text": "S · Điều đáng chú ý và dự báo chi",
-   "w": 240,
-   "x": 0,
-   "y": 8530
   },
   "t5_3": {
    "kind": "title1",
@@ -2655,7 +2569,7 @@
    "text": "F · Báo cáo",
    "w": 240,
    "x": 0,
-   "y": 1890
+   "y": 4050
   },
   "tg": {
    "kind": "title1",
@@ -2827,45 +2741,38 @@
    "x": 0,
    "y": -300
   },
-  "mg_t1": {
-   "kind": "title1",
-   "x": 0,
-   "y": -250,
-   "text": "Chi tiêu tháng: gộp Phân tích và Dự báo",
-   "maxW": 1800,
-   "page": "0c2a23eb4bcd"
-  },
-  "mg_t2": {
-   "kind": "title1",
-   "x": 0,
-   "y": 1726,
-   "text": "Báo cáo và Ngân sách",
-   "maxW": 1330,
-   "page": "0c2a23eb4bcd"
-  },
   "mg_n1": {
-   "x": 1880,
-   "y": 0,
+   "x": 2440,
+   "y": 2190,
    "w": 420,
    "fill": "blue",
-   "page": "0c2a23eb4bcd",
-   "text": "Lối vào mới\n\n• Ô chi tháng ở Tổng quan → Chi tiêu tháng\n• Thẻ \"Đáng chú ý\" ở Tổng quan → sheet 1a\n• Thẻ \"Xem lại tháng 10\" ở Tổng quan → Báo cáo tháng 10 (2a)\n• Cá nhân → Ngân sách (3)\n\nBỏ màn: Phân tích, Dự báo, Soát tháng"
+   "page": "ov",
+   "text": "Lối vào mới\n\n• Ô chi tháng ở Tổng quan → Chi tiêu tháng\n• Thẻ \"Đáng chú ý\" ở Tổng quan → sheet 1a\n• Thẻ \"Xem lại tháng 10\" ở Tổng quan → Báo cáo tháng 10 (2a)\n• Cá nhân → Ngân sách (3)"
   },
   "mg_n2": {
-   "x": 1880,
-   "y": 500,
+   "x": 2900,
+   "y": 2190,
    "w": 420,
    "fill": "blue",
-   "page": "0c2a23eb4bcd",
+   "page": "ov",
    "text": "Trạng thái không vẽ riêng\n\n• 3 ngày đầu tháng: chưa có đường dự báo\n• Không có điều đáng chú ý: ẩn khối\n• Tắt Gợi ý tự động: ẩn dự báo và Đáng chú ý\n• Danh mục chưa có hạn mức: chỉ ghi % tổng chi, không có thanh\n• Thẻ dự báo thiếu tiền (1b): chỉ hiện khi tiền trong ví không đủ trả các khoản sắp đến hạn. Nhiều hơn 3 khoản thì ghi 3 khoản lớn nhất và \"Còn N khoản khác\". Có khoản thu sắp về thì thêm dòng \"Sắp nhận\"\n• Ví còn ít hơn ngân sách còn lại: dưới Nên chi/ngày ghi \"theo tiền trong ví\"\n• Số thiếu ở 1b lấy ở ngày ví thiếu nhiều nhất trong tháng"
   },
   "mg_n3": {
-   "x": 1410,
-   "y": 1976,
+   "x": 2760,
+   "y": 4350,
    "w": 420,
    "fill": "blue",
-   "page": "0c2a23eb4bcd",
+   "page": "ov",
    "text": "Báo cáo\n\n• Dòng ngân sách: tháng này mở Chi tiêu tháng, tháng cũ chỉ để xem\n• Tuần, Năm, Tuỳ chọn: không có dòng ngân sách\n• Dòng tiền luôn mở. Nợ và vay, Đầu tư mặc định gập; không có số liệu thì ẩn\n• Dòng dưới tên kỳ: kỳ đang chạy ghi \"So với 21 ngày đầu tháng 10\", kỳ đã xong ghi \"So với tháng 9\"\n• Tuần: \"So với 3 ngày đầu tuần trước\" / \"So với tuần trước\". Năm: \"So với cùng kỳ 2025\" / \"So với 2025\"\n• Tuỳ chọn: không so sánh\n• Tháng không bắt đầu từ ngày 1: tên kỳ là khoảng ngày, bên dưới ghi \"So với 21 ngày đầu kỳ trước\""
+  },
+  "tbspend": {
+   "kind": "title1",
+   "page": "ov",
+   "x": 0,
+   "y": 1890,
+   "w": 240,
+   "maxW": 1770,
+   "text": "B · Chi tiêu tháng"
   }
  },
  "order": [
@@ -2926,7 +2833,6 @@
   "WSort.dc.html",
   "WDetail.dc.html",
   "WCredit.dc.html",
-  "WPayCard.dc.html",
   "WAdd.dc.html",
   "WAddCredit.dc.html",
   "WDaySheet.dc.html",
@@ -2973,7 +2879,6 @@
   "CurBudgetCents.dc.html",
   "CurCalendar.dc.html",
   "CurCalendarDay.dc.html",
-  "RevMonth.dc.html",
   "GoalList.dc.html",
   "GoalAdd.dc.html",
   "GoalDetail.dc.html",
@@ -3033,13 +2938,9 @@
   "SugImport.dc.html",
   "SugImportPick.dc.html",
   "InsHome.dc.html",
-  "InsAnalysis.dc.html",
-  "SpendForecast.dc.html",
-  "SpendForecastOut.dc.html",
   "GoalForecast.dc.html",
   "AutoSuggest.dc.html",
   "AutoSuggestClear.dc.html",
-  "InsAnalysisEmpty.dc.html",
   "AutoSuggestEmpty.dc.html",
   "TxExpenseIncome.dc.html",
   "TxTagsEmpty.dc.html",
@@ -3130,13 +3031,10 @@
   "TxDate.dc.html",
   "SplashDark.dc.html",
   "LoadSplashDark.dc.html",
-  "MgSpend.dc.html",
-  "MgSpendNotes.dc.html",
-  "MgSpendOut.dc.html",
-  "MgSpendNone.dc.html",
-  "MgReport.dc.html",
-  "MgReportPrev.dc.html",
-  "MgBudget.dc.html"
+  "BSpendNotes.dc.html",
+  "BSpendOut.dc.html",
+  "RepMonthPrev.dc.html",
+  "WPayCard.dc.html"
  ],
  "pages": [
   {
@@ -3198,10 +3096,6 @@
   {
    "id": "web3",
    "name": "15 · Website v5"
-  },
-  {
-   "id": "0c2a23eb4bcd",
-   "name": "16 · Gộp màn chi tiêu"
   }
  ],
  "title": "Freeva Design System",
