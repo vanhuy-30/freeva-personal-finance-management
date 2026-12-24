@@ -42,6 +42,7 @@ export interface TermsConsent {
 export interface MailJob {
   id: string;
   email: string;
+  locale: string;
   purpose: TokenPurpose;
   encryptedToken: string;
 }

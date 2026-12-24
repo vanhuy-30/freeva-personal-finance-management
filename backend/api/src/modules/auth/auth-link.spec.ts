@@ -81,6 +81,13 @@ describe('buildAuthLink', () => {
       .toBe('https://freeva.com/app/verify-email#token=a%20b%26c');
   });
 
+  it('tells the link page to use English for an English account, keeping it in the fragment', () => {
+    const url = new URL(buildAuthLink(settings, 'reset_password', token, 'en'));
+    expect(url.search).toBe('');
+    expect(url.hash).toBe(`#token=${token}&lang=en`);
+    expect(buildAuthLink(settings, 'reset_password', token, 'vi')).toBe(buildAuthLink(settings, 'reset_password', token));
+  });
+
   it('uses the shared public paths', () => {
     expect(Object.values(AUTH_LINK_PATHS).sort()).toEqual(['delete-account/confirm', 'reset-password', 'verify-email']);
     expect([...API_LINK_PAGES].sort()).toEqual(['reset-password', 'verify-email']);
@@ -120,5 +127,24 @@ describe('buildAuthEmail', () => {
     const { text } = buildAuthEmail(settings, 'reset_password', token);
     expect(text).toContain('đăng xuất mọi thiết bị');
     expect(text).toContain('bỏ qua email này');
+  });
+
+  it.each([
+    ['verify_email', 'Freeva — Verify your email', '24 hours'],
+    ['reset_password', 'Freeva — Reset your password', '30 minutes'],
+    ['delete_account', 'Freeva — Confirm account deletion', '30 minutes'],
+  ] as const)('%s email is in English for an English account', (purpose, subject, lifetime) => {
+    const message = buildAuthEmail(settings, purpose, token, 'en');
+    expect(message.subject).toBe(subject);
+    expect(message.text).toContain(buildAuthLink(settings, purpose, token, 'en'));
+    expect(message.text).toContain(lifetime);
+    expect(message.text.split(token)).toHaveLength(2);
+    // No Vietnamese left over.
+    expect(message.text).not.toMatch(/[àáảãạăâđèéêìíòóôơùúưỳý]/i);
+  });
+
+  it('keeps Vietnamese for any other stored locale', () => {
+    expect(buildAuthEmail(settings, 'verify_email', token, 'vi')).toEqual(buildAuthEmail(settings, 'verify_email', token));
+    expect(buildAuthEmail(settings, 'verify_email', token, 'fr').subject).toBe('Freeva — Xác thực email');
   });
 });

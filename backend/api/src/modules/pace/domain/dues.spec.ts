@@ -61,3 +61,24 @@ describe('buildDues', () => {
     expect(dues).toMatchObject([{ date: '2026-11-30' }]);
   });
 });
+
+describe('MOB-P6-023 buildDues with a closed statement', () => {
+  const statement = (patch: Partial<NonNullable<CardRow['statement']>> = {}) =>
+    ({ closedOn: '2026-12-05', dueOn: '2026-12-25', nextDueOn: '2027-01-25', remainingMinor: 0n, ...patch });
+  const dues = (patch: Partial<CardRow>, today = '2026-12-24', to = '2026-12-31') =>
+    buildDues(input({ today, to, cards: [card(patch)] })).dues.map(d => [d.date, d.amountMinor]);
+
+  it('owes nothing the day before the due date once the statement is paid', () => {
+    expect(dues({ statement: statement() })).toEqual([]);
+  });
+
+  it('owes what is left of the statement on its due date, or today once it is late', () => {
+    expect(dues({ statement: statement({ remainingMinor: 700n }) })).toEqual([['2026-12-25', 700n]]);
+    expect(dues({ statement: statement({ remainingMinor: 700n }) }, '2026-12-28')).toEqual([['2026-12-28', 700n]]);
+  });
+
+  it('adds the next statement when it falls due inside the period', () => {
+    expect(dues({ statement: statement({ remainingMinor: 700n }) }, '2026-12-24', '2027-01-31'))
+      .toEqual([['2026-12-25', 700n], ['2027-01-25', 9700n]]);
+  });
+});

@@ -90,6 +90,13 @@ describe('plan rows', () => {
     expect(rows[0].duplicateOf).toBe('e1');
     expect(run(`${header}2026-11-09,,expense,-1,VND,Ví lạ,Ăn uống,,,,e1\r\n`, 'freeva', existing, { walletMap: { 'ví lạ': 'a1' } })[0].status).toBe('duplicate');
   });
+  it('MOB-P6-023 matches a default category by its name in either language', () => {
+    const translated: ImportCategory = { id: 'c3', name: 'Food & drinks', kind: 'expense', aliases: ['Ăn uống'] };
+    const file = parseRows(parseCsv('Date,Category,Amount,Note,Wallet\r\n03/11/2026,Ăn uống,"-45,000",pho,Tiền mặt\r\n'), formatFor('money_lover')).rows;
+    expect(planRows(file, maps, [vnd], [translated], [])[0]).toMatchObject({ status: 'ready', categoryId: 'c3' });
+    // Their own category of that name wins over the default.
+    expect(planRows(file, maps, [vnd], [translated, food], [])[0]).toMatchObject({ categoryId: 'c1' });
+  });
   it('fails a file without a date or amount column', () => {
     expect(() => parseRows(parseCsv('foo,bar\r\n1,2\r\n'), formatFor('custom'))).toThrow();
     expect(detectPreset(['date', 'time', 'type', 'amount', 'currency', 'wallet', 'category', 'merchant', 'notes', 'tags', 'transaction_id'])).toBe('freeva');

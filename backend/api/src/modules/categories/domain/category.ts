@@ -1,3 +1,5 @@
+import { LOAN_INTEREST_CATEGORY } from '../../loans/domain/loan';
+
 export class CategoryError extends Error {
   constructor(readonly code: 'VALIDATION_ERROR' | 'CATEGORY_NOT_FOUND' | 'CATEGORY_CONFLICT') { super(code); }
 }
@@ -25,11 +27,23 @@ export const CATEGORY_PALETTE = [
   'color.category.pink', 'color.category.orange', 'color.category.brown', 'color.category.lime',
   'color.category.olive', 'color.category.plum', 'color.category.gray',
 ] as const;
+const EMOJI = /[\p{Extended_Pictographic}\p{Regional_Indicator}\u20E3]/u;
+const graphemes = new Intl.Segmenter();
+/** A write may pick a catalog icon or the person's own `emoji:<one emoji>`. */
+export function isCategoryIcon(value: unknown): boolean {
+  if (typeof value !== 'string') return false;
+  if ((CATEGORY_ICONS as readonly string[]).includes(value)) return true;
+  if (!value.startsWith('emoji:') || value.length > 40) return false;
+  const emoji = value.slice('emoji:'.length);
+  return EMOJI.test(emoji) && [...graphemes.segment(emoji)].length === 1;
+}
 export const CATEGORY_KINDS = ['expense', 'income', 'both'] as const;
 export type CategoryKind = 'expense' | 'income' | 'both';
 export type CategoryIcon = (typeof CATEGORY_ICONS)[number];
 export interface DefaultCategorySeed {
+  /** Vietnamese name. */
   name: string;
+  en: string;
   iconToken: CategoryIcon;
   kind: CategoryKind;
   /** Exact parent name; null = root. Only used when that parent is still active. */
@@ -37,37 +51,62 @@ export interface DefaultCategorySeed {
 }
 /** Original BE-P1-006 roots; kinds assigned on fresh bootstrap and on supplement. */
 export const LEGACY_DEFAULT_CATEGORIES: readonly DefaultCategorySeed[] = [
-  { name: 'Ăn uống', iconToken: 'food', kind: 'expense', parentName: null },
-  { name: 'Đi lại', iconToken: 'transport', kind: 'expense', parentName: null },
-  { name: 'Nhà ở', iconToken: 'housing', kind: 'expense', parentName: null },
-  { name: 'Hóa đơn', iconToken: 'electricity', kind: 'expense', parentName: null },
-  { name: 'Mua sắm', iconToken: 'shopping', kind: 'expense', parentName: null },
-  { name: 'Sức khỏe', iconToken: 'health', kind: 'expense', parentName: null },
-  { name: 'Giáo dục', iconToken: 'education', kind: 'expense', parentName: null },
-  { name: 'Giải trí', iconToken: 'entertainment', kind: 'expense', parentName: null },
-  { name: 'Gia đình', iconToken: 'family', kind: 'expense', parentName: null },
-  { name: 'Quà tặng', iconToken: 'gifts', kind: 'both', parentName: null },
-  { name: 'Du lịch', iconToken: 'travel', kind: 'expense', parentName: null },
-  { name: 'Lương', iconToken: 'salary', kind: 'income', parentName: null },
-  { name: 'Thưởng', iconToken: 'bonus', kind: 'income', parentName: null },
-  { name: 'Thu nhập khác', iconToken: 'other_income', kind: 'income', parentName: null },
-  { name: 'Chi khác', iconToken: 'other_expense', kind: 'expense', parentName: null },
+  { name: 'Ăn uống', en: 'Food & drinks', iconToken: 'food', kind: 'expense', parentName: null },
+  { name: 'Đi lại', en: 'Transport', iconToken: 'transport', kind: 'expense', parentName: null },
+  { name: 'Nhà ở', en: 'Housing', iconToken: 'housing', kind: 'expense', parentName: null },
+  { name: 'Hóa đơn', en: 'Bills', iconToken: 'electricity', kind: 'expense', parentName: null },
+  { name: 'Mua sắm', en: 'Shopping', iconToken: 'shopping', kind: 'expense', parentName: null },
+  { name: 'Sức khỏe', en: 'Health', iconToken: 'health', kind: 'expense', parentName: null },
+  { name: 'Giáo dục', en: 'Education', iconToken: 'education', kind: 'expense', parentName: null },
+  { name: 'Giải trí', en: 'Entertainment', iconToken: 'entertainment', kind: 'expense', parentName: null },
+  { name: 'Gia đình', en: 'Family', iconToken: 'family', kind: 'expense', parentName: null },
+  { name: 'Quà tặng', en: 'Gifts', iconToken: 'gifts', kind: 'both', parentName: null },
+  { name: 'Du lịch', en: 'Travel', iconToken: 'travel', kind: 'expense', parentName: null },
+  { name: 'Lương', en: 'Salary', iconToken: 'salary', kind: 'income', parentName: null },
+  { name: 'Thưởng', en: 'Bonus', iconToken: 'bonus', kind: 'income', parentName: null },
+  { name: 'Thu nhập khác', en: 'Other income', iconToken: 'other_income', kind: 'income', parentName: null },
+  { name: 'Chi khác', en: 'Other expenses', iconToken: 'other_expense', kind: 'expense', parentName: null },
 ];
 /** Spec names missing from the original 15; added once via supplement or fresh bootstrap. */
 export const SUPPLEMENT_CATEGORIES: readonly DefaultCategorySeed[] = [
-  { name: 'Cà phê', iconToken: 'coffee', kind: 'expense', parentName: null },
-  { name: 'Điện nước', iconToken: 'electricity', kind: 'expense', parentName: 'Hóa đơn' },
-  { name: 'Internet', iconToken: 'internet', kind: 'expense', parentName: 'Hóa đơn' },
-  { name: 'Điện thoại', iconToken: 'phone', kind: 'expense', parentName: 'Hóa đơn' },
-  { name: 'Subscription', iconToken: 'subscription', kind: 'expense', parentName: null },
-  { name: 'Bảo hiểm', iconToken: 'insurance', kind: 'expense', parentName: null },
-  { name: 'Thuế/phí', iconToken: 'bills', kind: 'expense', parentName: null },
-  { name: 'Freelance', iconToken: 'work', kind: 'income', parentName: null },
-  { name: 'Kinh doanh', iconToken: 'work', kind: 'income', parentName: null },
-  { name: 'Đầu tư', iconToken: 'investment', kind: 'income', parentName: null },
-  { name: 'Hoàn tiền', iconToken: 'other_income', kind: 'income', parentName: null },
+  { name: 'Cà phê', en: 'Coffee', iconToken: 'coffee', kind: 'expense', parentName: null },
+  { name: 'Điện nước', en: 'Electricity & water', iconToken: 'electricity', kind: 'expense', parentName: 'Hóa đơn' },
+  { name: 'Internet', en: 'Internet', iconToken: 'internet', kind: 'expense', parentName: 'Hóa đơn' },
+  { name: 'Điện thoại', en: 'Phone', iconToken: 'phone', kind: 'expense', parentName: 'Hóa đơn' },
+  { name: 'Subscription', en: 'Subscriptions', iconToken: 'subscription', kind: 'expense', parentName: null },
+  { name: 'Bảo hiểm', en: 'Insurance', iconToken: 'insurance', kind: 'expense', parentName: null },
+  { name: 'Thuế/phí', en: 'Taxes & fees', iconToken: 'bills', kind: 'expense', parentName: null },
+  { name: 'Freelance', en: 'Freelance', iconToken: 'work', kind: 'income', parentName: null },
+  { name: 'Kinh doanh', en: 'Business', iconToken: 'work', kind: 'income', parentName: null },
+  { name: 'Đầu tư', en: 'Investment', iconToken: 'investment', kind: 'income', parentName: null },
+  { name: 'Hoàn tiền', en: 'Refunds', iconToken: 'other_income', kind: 'income', parentName: null },
 ];
 export const DEFAULT_CATEGORIES: readonly DefaultCategorySeed[] = [...LEGACY_DEFAULT_CATEGORIES, ...SUPPLEMENT_CATEGORIES];
+/** Every category the server creates itself, with both of its names. */
+const SYSTEM_NAMES: readonly { name: string; en: string }[] = [...DEFAULT_CATEGORIES, LOAN_INTEREST_CATEGORY];
+const systemSeed = (name: string) => SYSTEM_NAMES.find(seed => seed.name === name || seed.en === name);
+export function systemCategoryName(seed: { name: string; en: string }, locale: string): string {
+  return locale === 'en' ? seed.en : seed.name;
+}
+/** The other name of a default, so a file written in the other language still matches it. */
+export function defaultCategoryAliases(name: string): string[] {
+  const seed = systemSeed(name);
+  return seed ? [seed.name, seed.en].filter(other => other !== name) : [];
+}
+/**
+ * Renames of the defaults to the account's language. One the user renamed matches neither name and is left alone, and
+ * no rename gives two categories the same name.
+ */
+export function localizePlan(rows: Pick<SupplementRow, 'id' | 'name' | 'isSystem'>[], locale: string): Array<{ id: string; name: string }> {
+  const taken = new Set(rows.map(row => row.name));
+  return rows.flatMap(row => {
+    const seed = row.isSystem ? systemSeed(row.name) : undefined;
+    const name = seed && systemCategoryName(seed, locale);
+    if (!name || taken.has(name)) return [];
+    taken.add(name);
+    return [{ id: row.id, name }];
+  });
+}
 /** Icons the supplement defaults had before DS-P2-003 (all generic). */
 const PREVIOUS_SUPPLEMENT_ICONS: Readonly<Record<string, CategoryIcon>> = {
   'Cà phê': 'food', 'Điện nước': 'bills', Internet: 'bills', 'Điện thoại': 'bills', Subscription: 'category',

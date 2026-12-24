@@ -6,6 +6,8 @@ import {
   AccountError, reorderedPositions, sameCreate, updatedFields,
   type AccountOrderItem, type AccountPatch, type AccountQuery, type CreateAccount, type FinancialAccount,
 } from '../domain/financial-account';
+import type { CardStatement } from '../domain/card-statement';
+import { loadCardStatements, userToday } from './card-statements';
 
 const select = {
   id: true, clientId: true, name: true, type: true, currencyCode: true,
@@ -54,10 +56,19 @@ export class PrismaFinancialAccountRepository implements FinancialAccountReposit
     `);
     const byId = new Map(totals.map(total => [total.accountId, BigInt(total.total)]));
     const paid = new Map(totals.map(total => [total.accountId, BigInt(total.paid)]));
+    const statements = await this.statements(tx, userId, rows);
     return rows.map(row => ({
       ...row, balanceMinor: row.initialBalanceMinor + (byId.get(row.id) ?? 0n), hasTransactions: byId.has(row.id),
       statementRemainingMinor: remaining(row.statementDueMinor, paid.get(row.id) ?? 0n),
+      cardStatement: statements.get(row.id) ?? null,
     }));
+  }
+
+  private async statements(tx: Prisma.TransactionClient, userId: string, rows: Row[]) {
+    const cards = rows.filter(row => row.type === 'credit');
+    return cards.length
+      ? loadCardStatements(tx, userId, cards, await userToday(tx, userId))
+      : new Map<string, CardStatement>();
   }
 
   private async currency(tx: Prisma.TransactionClient, code: string): Promise<void> {
@@ -81,7 +92,8 @@ export class PrismaFinancialAccountRepository implements FinancialAccountReposit
       const owner = await tx.user.findUnique({ where: { id: userId }, select: { timezone: true } });
       const openedOn = new Date(new Intl.DateTimeFormat('en-CA', { timeZone: owner?.timezone ?? 'Asia/Ho_Chi_Minh' }).format(new Date()));
       const row = await tx.financialAccount.create({ data: { ...input, userId, openedOn }, select });
-      return { account: { ...row, balanceMinor: row.initialBalanceMinor, hasTransactions: false, statementRemainingMinor: row.statementDueMinor }, created: true };
+      const [account] = await this.balances(tx, userId, [row]);
+      return { account: account!, created: true };
     }, true);
   }
 
@@ -116,7 +128,7 @@ export class PrismaFinancialAccountRepository implements FinancialAccountReposit
       const row = await tx.financialAccount.findFirstOrThrow({ where: { id, userId }, select });
       // Include deleted transactions: changing their denomination/type would corrupt restored history.
       const hasTransactions = await tx.transaction.count({ where: { accountId: id } }) > 0;
-      const fields = updatedFields({ ...row, balanceMinor: row.initialBalanceMinor, hasTransactions, statementRemainingMinor: null }, patch, hasTransactions);
+      const fields = updatedFields({ ...row, balanceMinor: row.initialBalanceMinor, hasTransactions, statementRemainingMinor: null, cardStatement: null }, patch, hasTransactions);
       await this.currency(tx, fields.currencyCode);
       const saved = await tx.financialAccount.update({
         where: { id, userId, version: patch.version },

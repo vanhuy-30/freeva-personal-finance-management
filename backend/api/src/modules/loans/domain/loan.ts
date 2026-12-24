@@ -189,7 +189,7 @@ export function dueInMonth(rows: ScheduleRow[] | null, nextDueDate: string | nul
 }
 
 /** Expense category of the interest part when the client sends none (created on first use). */
-export const LOAN_INTEREST_CATEGORY = { name: 'Lãi vay', iconToken: 'bills' } as const;
+export const LOAN_INTEREST_CATEGORY = { name: 'Lãi vay', en: 'Loan interest', iconToken: 'bills' } as const;
 
 export type LoanStatus = 'paid_off' | 'overdue' | 'active';
 

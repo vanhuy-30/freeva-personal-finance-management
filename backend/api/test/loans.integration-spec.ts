@@ -186,6 +186,20 @@ describe('BE-P3-E02 loans HTTP + PostgreSQL', () => {
     ]);
   });
 
+  it('MOB-P6-023: names the interest category in the account language', async () => {
+    const { id: other, bearer: otherToken } = await user();
+    await prisma.user.update({ where: { id: other }, data: { locale: 'en' } });
+    const source = await wallet(other);
+    const res = await request('POST', '/loans', {
+      clientId: randomUUID(), kind: 'personal', name: 'Loan', currencyCode: 'VND', principalMinor: '100000000',
+      interestRateBps: 1200, installmentMinor: '8884879', frequency: 'monthly', startDate: '2026-11-01', accountId: source.id,
+    }, otherToken);
+    expect(res.status).toBe(201);
+    await request('POST', `/loans/${res.body.id}/payments`, { clientId: randomUUID(), amountMinor: '2000000', paidOn: '2026-12-01' }, otherToken);
+    const categories = await prisma.category.findMany({ where: { userId: other } });
+    expect(categories.map(row => row.name)).toEqual(['Loan interest']);
+  });
+
   it('keeps the principal out of spending, budgets and savings rate but in the wallet balance', async () => {
     const { id: other, bearer: otherToken } = await user();
     const source = await wallet(other);

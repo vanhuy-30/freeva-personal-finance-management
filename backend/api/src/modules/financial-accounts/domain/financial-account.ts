@@ -1,3 +1,4 @@
+import type { CardStatement } from './card-statement';
 export const ACCOUNT_TYPES = ['cash', 'bank', 'ewallet', 'credit'] as const;
 export type AccountType = typeof ACCOUNT_TYPES[number];
 export interface AccountFields {
@@ -27,6 +28,8 @@ export interface FinancialAccount extends AccountFields {
   hasTransactions: boolean;
   /** What is still to pay of `statementDueMinor` after payments into the card since it was opened; null without one. */
   statementRemainingMinor: bigint | null;
+  /** Credit card with both days: the last closed statement; null otherwise. */
+  cardStatement: CardStatement | null;
 }
 export type CreateAccount = AccountFields & { clientId: string };
 export type AccountPatch = Partial<AccountFields> & { version: number; archived?: boolean };

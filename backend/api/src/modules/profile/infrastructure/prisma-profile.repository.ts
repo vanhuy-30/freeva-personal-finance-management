@@ -2,6 +2,7 @@ import { NEW_USER_CURRENCY_CODE } from '../../../core/money/currency';
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../../infrastructure/prisma/prisma.service';
+import { localizeDefaultCategories } from '../../categories/infrastructure/localize-default-categories';
 import { bandFromColumns, type DeclaredIncomeBand } from '../domain/declared-income';
 import {
   declaredIncomeView, type OnboardingAnswers, type Profile, type ProfileRepository, type ProfileUpdate,
@@ -145,6 +146,11 @@ export class PrismaProfileRepository implements ProfileRepository {
         data: { ...fields, version: { increment: 1 } },
       });
       if (changed.count !== 1) return null;
+      const owner = await tx.user.findUniqueOrThrow({
+        where: { id: userId }, select: { locale: true, categoryIconsRefreshedAt: true },
+      });
+      // Before their one-time upgrades, defaults must keep the Vietnamese names; bootstrap translates them afterwards.
+      if (owner.categoryIconsRefreshedAt) await localizeDefaultCategories(tx, userId, owner.locale);
       return toProfile(await tx.user.findUnique({ where: { id: userId }, select }));
     });
   }

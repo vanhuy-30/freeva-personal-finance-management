@@ -20,6 +20,7 @@ import {
   validateRate,
   type LoanRecord,
 } from '../domain/loan';
+import { systemCategoryName } from '../../categories/domain/category';
 import type {
   LoanContext,
   LoanCreateInput,
@@ -108,13 +109,14 @@ export class PrismaLoanRepository implements LoanRepository {
   private async interestCategory(tx: Prisma.TransactionClient, userId: string): Promise<string> {
     const seed = LOAN_INTEREST_CATEGORY;
     const found = await tx.category.findFirst({
-      where: { userId, name: seed.name, archivedAt: null, kind: { in: ['expense', 'both'] } },
+      where: { userId, name: { in: [seed.name, seed.en] }, archivedAt: null, kind: { in: ['expense', 'both'] } },
       orderBy: [{ isSystem: 'desc' }, { createdAt: 'asc' }],
       select: { id: true },
     });
     if (found) return found.id;
+    const { locale } = await tx.user.findUniqueOrThrow({ where: { id: userId }, select: { locale: true } });
     const created = await tx.category.create({
-      data: { userId, clientId: randomUUID(), name: seed.name, kind: 'expense', iconToken: seed.iconToken, isSystem: true },
+      data: { userId, clientId: randomUUID(), name: systemCategoryName(seed, locale), kind: 'expense', iconToken: seed.iconToken, isSystem: true },
       select: { id: true },
     });
     return created.id;

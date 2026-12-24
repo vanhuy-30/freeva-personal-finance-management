@@ -17,7 +17,7 @@ export type RowStatus = 'ready' | 'duplicate' | 'invalid';
 export type ImportType = 'income' | 'expense' | 'transfer';
 
 export interface ImportAccount { id: string; name: string; currencyCode: string; minorDigits: number }
-export interface ImportCategory { id: string; name: string; kind: 'expense' | 'income' | 'both' }
+export interface ImportCategory { id: string; name: string; kind: 'expense' | 'income' | 'both'; aliases?: string[] }
 export interface ExistingTransaction { id: string; accountId: string; occurredOn: string; amountMinor: bigint; type: string; merchant: string | null; notes: string | null }
 export interface ImportMaps {
   /** Source wallet name → Freeva account id. Keys are matched ignoring case and accents. */
@@ -186,7 +186,8 @@ function resolveCategory(row: number, name: string, type: 'income' | 'expense', 
     return categoryKindFits(type, category.kind) ? { id: category.id } : 'CATEGORY_KIND_MISMATCH';
   }
   if (!name) return type === 'income' ? { id: null } : 'CATEGORY_UNMAPPED';
-  const named = categories.filter(item => same(item.name, name));
+  let named = categories.filter(item => same(item.name, name));
+  if (!named.length) named = categories.filter(item => item.aliases?.some(alias => same(alias, name)));
   if (!named.length) return 'CATEGORY_UNMAPPED';
   const fitting = named.filter(item => categoryKindFits(type, item.kind));
   if (fitting.length === 1) return { id: fitting[0].id };
