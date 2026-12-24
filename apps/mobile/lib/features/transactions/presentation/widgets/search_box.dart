@@ -120,6 +120,7 @@ class _SearchBoxState extends State<SearchBox> {
           if (widget.clearable && controller.text.isNotEmpty)
             Tooltip(
               message: s.txSearchClear,
+              excludeFromSemantics: true,
               child: Semantics(
                 button: true,
                 label: s.txSearchClear,

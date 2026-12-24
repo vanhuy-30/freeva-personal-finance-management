@@ -41,7 +41,7 @@ describe('BE-P2-015 push service', () => {
     await service.drain('u1', noon);
     expect(send).toHaveBeenCalledTimes(1);
     const message = send.mock.calls[0][0];
-    expect(message.title).toBe('Ngân sách đã chạm 80%');
+    expect(message.title).toBe('Ngân sách tháng 10 đã chạm 80%');
     expect(message.data).toEqual({ notificationId: 'n1', kind: 'budget' });
     expect(JSON.stringify(message)).not.toMatch(/accountId|balance|email|periodFrom/i);
     expect(repo.release).not.toHaveBeenCalled();
@@ -51,7 +51,7 @@ describe('BE-P2-015 push service', () => {
     const send = jest.fn().mockResolvedValue('sent');
     const { service } = setup([row({ locale: 'en' })], send);
     await service.drain(null, noon);
-    expect(send.mock.calls[0][0].title).toBe('Budget reached 80%');
+    expect(send.mock.calls[0][0].title).toBe('October budget reached 80%');
   });
 
   it('leaves the row unclaimed during quiet hours so it goes out after', async () => {

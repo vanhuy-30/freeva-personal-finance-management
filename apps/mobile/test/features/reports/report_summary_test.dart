@@ -139,7 +139,7 @@ void main() {
       expect(s.averageChangeBps, isNull);
     });
 
-    test('a saving that turns negative is a drop of more than 100 percent', () {
+    test('MOB-P6-022 a saving that crosses zero has no percent', () {
       final s = reportSummary(
         report([total(100, 150)]),
         'VND',
@@ -147,16 +147,15 @@ void main() {
         previous: report([total(100, 50)]),
       );
       expect(s.savings, b(-50));
-      expect(s.savingsChangeBps, -20000);
+      expect(s.savingsChangeBps, isNull);
       expect(s.savingsRateBps, -5000);
-      // From a negative saving to a positive one is an increase.
       final back = reportSummary(
         report([total(100, 50)]),
         'VND',
         '2026-10-31',
         previous: report([total(100, 150)]),
       );
-      expect(back.savingsChangeBps, 20000);
+      expect(back.savingsChangeBps, isNull);
     });
 
     test('nothing recorded the period before means no comparison at all', () {

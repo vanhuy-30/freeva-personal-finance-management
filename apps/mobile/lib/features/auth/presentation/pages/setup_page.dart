@@ -7,6 +7,7 @@ import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/widgets/freeva_toast.dart';
 import '../../../budgets/domain/budget_use_cases.dart';
+import '../../../consent/presentation/widgets/consent_gate.dart';
 import '../../../onboarding/presentation/viewmodels/onboarding_view_model.dart';
 import '../../../onboarding/presentation/widgets/budget_step.dart';
 import '../../../onboarding/presentation/widgets/done_step.dart';
@@ -19,8 +20,10 @@ import '../widgets/verify_email_step.dart';
 
 enum SetupStep { verify, goals, budget, done }
 
-/// First run after sign-up (MOB-P6-017): confirm email, what the app is for,
-/// currency with the monthly budget, then Hoàn tất. Every step can be left;
+/// First run after sign-up (MOB-P6-017): confirm email, consent, what the app
+/// is for, currency with the monthly budget, then Hoàn tất. The consent comes
+/// before the questions because their answers are saved to the account
+/// (MOB-P6-020). Every other step can be left;
 /// "Khám phá Freeva" calls [AuthViewModel.finishSetup] and opens the app,
 /// where wallets and the PIN are set up. Quitting midway lands in the app on
 /// the next launch.
@@ -93,27 +96,30 @@ class _SetupPageState extends State<SetupPage> {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop && canGoBack && !_answers.saving) _back();
       },
-      child: switch (_step) {
-        SetupStep.verify => VerifyEmailStep(
-          model: widget.model,
-          onDone: () => _go(SetupStep.goals),
-        ),
-        SetupStep.goals => GoalsStep(
-          model: _answers,
-          onNext: () {
-            unawaited(_answers.saveGoals());
-            _go(SetupStep.budget);
-          },
-          onSkip: () => _go(SetupStep.budget),
-        ),
-        SetupStep.budget => BudgetStep(
-          model: _answers,
-          onNext: _saveBudget,
-          onSkip: _toDone,
-          onBack: _back,
-        ),
-        SetupStep.done => DoneStep(onStart: _openApp),
-      },
+      child: _step == SetupStep.verify
+          ? VerifyEmailStep(
+              model: widget.model,
+              onDone: () => _go(SetupStep.goals),
+            )
+          : ConsentGate(child: _question()),
     );
   }
+
+  Widget _question() => switch (_step) {
+    SetupStep.verify || SetupStep.goals => GoalsStep(
+      model: _answers,
+      onNext: () {
+        unawaited(_answers.saveGoals());
+        _go(SetupStep.budget);
+      },
+      onSkip: () => _go(SetupStep.budget),
+    ),
+    SetupStep.budget => BudgetStep(
+      model: _answers,
+      onNext: _saveBudget,
+      onSkip: _toDone,
+      onBack: _back,
+    ),
+    SetupStep.done => DoneStep(onStart: _openApp),
+  };
 }

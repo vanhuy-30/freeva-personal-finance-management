@@ -12,12 +12,15 @@ String paceLabelText(S s, PaceLabel label) => switch (label) {
   PaceLabel.onTrack => s.paceOnTrack,
 };
 
-/// Tag background and text colours; also the colour of the budget ring.
+/// Tag background and text colours: red only for what has happened or for
+/// money that will be missing; a forecast is amber. Bars and rings show how
+/// much is used instead (`budgetUseColor`).
 (Color, Color) paceColors(BuildContext context, PaceLabel label) {
   final c = context.colors;
   return switch (label) {
     PaceLabel.onTrack => (c.statusSuccessBg, c.statusSuccess),
-    PaceLabel.fast => (c.statusWarningBg, c.statusWarning),
+    PaceLabel.fast ||
+    PaceLabel.likelyOver => (c.statusWarningBg, c.statusWarning),
     _ => (c.statusDangerBg, c.statusDanger),
   };
 }

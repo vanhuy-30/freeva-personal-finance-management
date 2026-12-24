@@ -5,6 +5,7 @@ import 'package:injectable/injectable.dart';
 
 import '../../../../core/analytics/analytics_event.dart';
 import '../../../../core/analytics/analytics_service.dart';
+import '../../../../core/network/retry_timer.dart';
 import '../../../auth/domain/auth_repository.dart';
 import '../../../auth/presentation/viewmodels/auth_view_model.dart';
 import '../../domain/sync_item.dart';
@@ -73,6 +74,7 @@ class DefaultSyncViewModel extends SyncViewModel {
   bool _disposed = false;
   bool _retained = false;
   int _applied = 0;
+  final _again = RetryTimer();
 
   @override
   int get retainedCount => _retained ? items.length : 0;
@@ -86,6 +88,7 @@ class DefaultSyncViewModel extends SyncViewModel {
   @override
   void dispose() {
     _disposed = true;
+    _again.reset();
     _auth.removeListener(_authChanged);
     super.dispose();
   }
@@ -127,6 +130,7 @@ class DefaultSyncViewModel extends SyncViewModel {
     if (_auth.stage == _stage) return;
     final previous = _stage;
     _stage = _auth.stage;
+    _again.reset();
     if (_stage == AuthStage.signedOut && previous != AuthStage.signedOut) {
       unawaited(_signedOut());
       return;
@@ -194,6 +198,7 @@ class DefaultSyncViewModel extends SyncViewModel {
   @override
   Future<void> enqueue(SyncMutation mutation) async {
     _replaced(await _cases.enqueue(mutation));
+    _planNext();
   }
 
   @override
@@ -229,7 +234,19 @@ class DefaultSyncViewModel extends SyncViewModel {
   }
 
   @override
-  Future<void> flush() async {
+  Future<void> flush() => _flush();
+
+  /// While the app stays open nothing else would send what is waiting.
+  void _planNext() {
+    if (_disposed || _stage != AuthStage.unlocked || schemaMismatch) return;
+    if (waiting.isEmpty) {
+      _again.reset();
+    } else {
+      _again.schedule(() => _flush(automatic: true));
+    }
+  }
+
+  Future<void> _flush({bool automatic = false}) async {
     if (syncing || _stage != AuthStage.unlocked) return;
     syncing = true;
     notifyListeners();
@@ -245,15 +262,20 @@ class DefaultSyncViewModel extends SyncViewModel {
       AuthError.unavailable => SyncLink.unavailable,
       _ => SyncLink.ok,
     };
-    if (outcome.syncFailed) _analytics.track(AnalyticsEvent.syncFailed);
+    // Still no network on an automatic try is the same failure, not a new one.
+    if (outcome.syncFailed && !(automatic && link != SyncLink.ok)) {
+      _analytics.track(AnalyticsEvent.syncFailed);
+    }
     if (outcome.authError == AuthError.expired) _auth.sessionExpired();
     syncing = false;
     if (outcome.items.length < before) _applied++;
     notifyListeners();
+    _planNext();
   }
 
   @override
   Future<void> clear() async {
+    _again.reset();
     await _cases.clear();
     _retained = false;
     items = const [];

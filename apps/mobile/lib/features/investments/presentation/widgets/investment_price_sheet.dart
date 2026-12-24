@@ -113,70 +113,62 @@ class _PriceSheetState extends State<_PriceSheet> {
     final previous = inv.latestPriceMinor;
     final at = inv.latestPriceAt?.toLocal();
     final value = _value(locale);
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        20,
-        0,
-        20,
-        MediaQuery.viewInsetsOf(context).bottom + 20,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          FreevaTextField(
-            label: s.investmentPriceOne(inv.unit),
-            controller: price,
-            textInputAction: TextInputAction.done,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            inputFormatters: [
-              MoneyInputFormatter(minorDigits: digits, locale: locale),
-            ],
-            tabular: true,
-            suffix: MoneyDisplay.symbolFor(inv.currencyCode),
-            onChanged: (_) => setState(() {}),
-          ),
-          if (previous != null && at != null)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
-              child: Text(
-                s.investmentPricePrev(
-                  maskMoney(context, formatMoneyText(previous, digits, locale)),
-                  netWorthDate(
-                    '${at.year}-${at.month.toString().padLeft(2, '0')}-${at.day.toString().padLeft(2, '0')}',
-                    locale,
-                  ),
-                ),
-                style: FreevaTypography.bodyS.copyWith(
-                  color: c.textSecondary,
-                  fontFeatures: const [FontFeature.tabularFigures()],
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        FreevaTextField(
+          label: s.investmentPriceOne(inv.unit),
+          controller: price,
+          textInputAction: TextInputAction.done,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          inputFormatters: [
+            MoneyInputFormatter(minorDigits: digits, locale: locale),
+          ],
+          tabular: true,
+          suffix: MoneyDisplay.symbolFor(inv.currencyCode),
+          onChanged: (_) => setState(() {}),
+        ),
+        if (previous != null && at != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
+            child: Text(
+              s.investmentPricePrev(
+                maskMoney(context, formatMoneyText(previous, digits, locale)),
+                netWorthDate(
+                  '${at.year}-${at.month.toString().padLeft(2, '0')}-${at.day.toString().padLeft(2, '0')}',
+                  locale,
                 ),
               ),
+              style: FreevaTypography.bodyS.copyWith(
+                color: c.textSecondary,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
             ),
-          const SizedBox(height: 14),
-          PickerField(
-            chevron: false,
-            label: s.investmentQuoteDate,
-            value: netWorthDate(quotedOn, locale, year: true),
-            leading: FieldIconTile(
-              icon: Icons.calendar_today_outlined,
-              background: c.bgSubtle,
-              foreground: c.textOnWash,
-            ),
-            onTap: _pickDate,
           ),
-          const SizedBox(height: 20),
-          FreevaButton(
-            label: s.investmentSavePrice,
-            size: FreevaButtonSize.l,
-            expand: true,
-            loading: saving,
-            onPressed: !saving && value != null && !value.isNegative
-                ? () => _save(locale)
-                : null,
+        const SizedBox(height: 14),
+        PickerField(
+          chevron: false,
+          label: s.investmentQuoteDate,
+          value: netWorthDate(quotedOn, locale, year: true),
+          leading: FieldIconTile(
+            icon: Icons.calendar_today_outlined,
+            background: c.bgSubtle,
+            foreground: c.textOnWash,
           ),
-        ],
-      ),
+          onTap: _pickDate,
+        ),
+        const SizedBox(height: 20),
+        FreevaButton(
+          label: s.investmentSavePrice,
+          size: FreevaButtonSize.l,
+          expand: true,
+          loading: saving,
+          onPressed: !saving && value != null && !value.isNegative
+              ? () => _save(locale)
+              : null,
+        ),
+      ],
     );
   }
 }

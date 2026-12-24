@@ -118,7 +118,8 @@
   "transactionCancel": "Hủy",
   "transactionEmpty": "Chưa có giao dịch.",
   "transactionDeletedEmpty": "Không có giao dịch đã xóa.",
-  "transactionNoWallet": "Cần ít nhất một ví đang dùng trước khi ghi giao dịch.",
+  "transactionNoWallet": "Tạo ví đầu tiên",
+  "transactionNoWalletBody": "Tiền mặt hay tài khoản ngân hàng đều được, xong là ghi được ngay.",
   "transactionCreateWallet": "Tạo ví",
   "transactionShowDeleted": "Xem giao dịch đã xóa",
   "transactionSearch": "Tìm trong ghi chú",
@@ -212,6 +213,7 @@
   "homeGreetingAnon": "Chào bạn",
   "homeSearch": "Tìm giao dịch",
   "homeNotifications": "Thông báo",
+  "homeNotificationsUnread": "Thông báo, có tin chưa đọc",
   "homeOtherCurrency": "{amount} {currency} · {count} ví",
   "homeIncomeMonth": "Thu tháng {month}",
   "homeExpenseMonth": "Chi tháng {month}",
@@ -394,6 +396,11 @@
   "creditCloseValue": "Ngày {day} hằng tháng",
   "creditNotSet": "Chưa đặt",
   "creditRecordFrom": "Ghi từ thẻ này",
+  "cardPayPeriod": "Kỳ này {amount}",
+  "@cardPayPeriod": {"placeholders": {"amount": {"type": "String"}}},
+  "cardPayHint": "Tiền chuyển từ ví vào thẻ, không tính là khoản chi mới.",
+  "cardPayOver": "Nhiều hơn số đang nợ, phần dư sẽ nằm trong thẻ.",
+  "cardPaySaved": "Đã ghi khoản trả thẻ",
   "creditPay": "Trả thẻ",
   "walletLoadError": "Chưa tải được ví",
   "cardName": "Tên thẻ",
@@ -568,6 +575,7 @@
   "@reportBudgetLeft": {"placeholders": {"amount": {"type": "String"}}},
   "reportBudgetOver": "Vượt {amount}",
   "@reportBudgetOver": {"placeholders": {"amount": {"type": "String"}}},
+  "reportNoChange": "Không đổi",
   "reportCompareNoData": "Chưa có dữ liệu kỳ trước",
   "reportTrendPartial": "* Mới qua {elapsed}/{total} ngày, chưa tính vào trung bình",
   "@reportTrendPartial": {"placeholders": {"elapsed": {"type": "int"}, "total": {"type": "int"}}},
@@ -685,18 +693,18 @@
   "meCurrency": "Tiền tệ mặc định",
   "calendarTitle": "Lịch tài chính",
   "calendarLoadError": "Không tải được lịch",
-  "calendarEmptyTitle": "Tháng này trống",
-  "calendarEmptyBody": "Chưa có giao dịch, định kỳ hay hóa đơn trong tháng này.",
+  "calendarUpcoming": "Sắp tới trong tháng",
+  "calendarUpcomingEmpty": "Không còn khoản nào sắp tới.",
+  "calendarDayEmpty": "Không có khoản nào",
+  "calendarAutoOn": "Tự ghi ngày {date}",
+  "@calendarAutoOn": {"placeholders": {"date": {"type": "String"}}},
+  "calendarDayA11y": "{date}, {count} khoản",
+  "@calendarDayA11y": {"placeholders": {"date": {"type": "String"}, "count": {"type": "int"}}},
   "calendarPrevMonth": "Tháng trước",
   "calendarNextMonth": "Tháng sau",
   "calendarSectionTransactions": "Giao dịch",
   "calendarSectionRecurring": "Định kỳ",
   "calendarSectionBills": "Hóa đơn",
-  "calendarLegend": "Chấm màu theo loại mục trên ngày",
-  "calendarTransfer": "Chuyển khoản",
-  "calendarEstimated": "Ước tính",
-  "billsStatusOpen": "Mở",
-  "billsStatusOverdue": "Quá hạn",
   "billsStatusPaid": "Đã trả",
   "recurringTitle": "Định kỳ và hóa đơn",
   "recurringAdd": "Thêm định kỳ",
@@ -905,13 +913,14 @@
     }
   },
   "notifyMarkAllRead": "Đọc hết",
-  "notifyInboxBudgetTitle": "Ngân sách đã chạm {threshold}%",
+  "notifyInboxBudgetTitle": "Ngân sách tháng {month} đã chạm {threshold}%",
   "@notifyInboxBudgetTitle": {
     "placeholders": {
+      "month": { "type": "String" },
       "threshold": { "type": "String" }
     }
   },
-  "notifyInboxBudgetBody": "Bạn đã dùng đến {threshold}% hạn mức tháng này.",
+  "notifyInboxBudgetBody": "Bạn đã dùng đến {threshold}% hạn mức của tháng.",
   "@notifyInboxBudgetBody": {
     "placeholders": {
       "threshold": { "type": "String" }
@@ -1001,10 +1010,12 @@
   "authForgotPin": "Quên mã PIN?",
   "authForgotPinMessage": "Bạn sẽ đăng nhập lại bằng email và mật khẩu.",
   "authForgotPinConfirm": "Đăng nhập lại",
+  "pinOfferTitle": "Đặt lại mã PIN?",
+  "pinOfferBody": "Bạn vừa đăng nhập lại nên mã PIN cũ không còn. Đặt mã mới để chỉ bạn mở được Freeva trên máy này.",
   "authCancel": "Huỷ",
   "pinDigitsEntered": "Đã nhập {count} trên {total} số",
   "meSecPinSetTitle": "Đặt mã PIN",
-  "meSecPinNone": "Chưa đặt",
+  "meSecPinNone": "Chưa đặt PIN",
   "authUseFaceId": "Mở bằng Face ID",
   "meSecPinSetDone": "Đã đặt mã PIN",
   "welcomeTitleLine1": "Tiền rõ ràng.",
@@ -1326,11 +1337,14 @@
       }
     }
   },
-  "recDueCount": "{count} hóa đơn chưa trả · xem trên lịch",
+  "recDueCount": "{count} hóa đơn đến {date} · xem trên lịch",
   "@recDueCount": {
     "placeholders": {
       "count": {
         "type": "int"
+      },
+      "date": {
+        "type": "String"
       }
     }
   },
@@ -1611,7 +1625,11 @@
   "loanInterestPart": "Tiền lãi",
   "loanWalletLeft": "còn {amount}",
   "loanPrincipalHint": "Chỉ tiền gốc làm giảm số còn nợ.",
+  "loanBelowInterest": "Số trả chưa hơn tiền lãi mỗi kỳ ({amount}), nên nợ sẽ không giảm.",
+  "loanNoSchedule": "Số trả mỗi kỳ quá thấp nên chưa lập được lịch trả.",
   "loanTooMuch": "Tiền gốc nhiều hơn số còn nợ.",
+  "notifyInboxBillDueTitle": "Hóa đơn sắp đến hạn",
+  "notifyInboxBillOverdueTitle": "Hóa đơn quá hạn",
   "notifyInboxDebtDueTitle": "Sắp đến hạn trả nợ",
   "notifyInboxDebtDueLentTitle": "Sắp đến hạn thu nợ",
   "notifyInboxDebtOverdueTitle": "Khoản đi mượn quá hạn",
@@ -2055,8 +2073,8 @@
   "goalForecastPastMonthsBody": "Ngày đạt tính theo số góp các tháng trước, chưa tính tháng này.",
   "goalDue": "Hạn",
   "homeNetWorth": "Tài sản ròng",
-  "homeNetWorthChange": "{percent} tháng này",
-  "@homeNetWorthChange": {"placeholders": {"percent": {"type": "String"}}},
+  "homeNetWorthChange": "{change} tháng này",
+  "@homeNetWorthChange": {"placeholders": {"change": {"type": "String"}}},
   "homeAssets": "Có",
   "homeDebts": "Nợ",
   "homeAssetsInvestShare": "Đầu tư chiếm {percent}%",
@@ -2065,6 +2083,7 @@
   "@homeAssetsWallets": {"placeholders": {"count": {"type": "int"}}},
   "homeDebtsShare": "Bằng {percent}% tài sản",
   "@homeDebtsShare": {"placeholders": {"percent": {"type": "int"}}},
+  "homeDebtsShareOver": "Hơn 10 lần tài sản",
   "homeDebtsNone": "Chưa có khoản nợ",
   "homeAssetsBreakdownHint": "Xem chi tiết",
   "homeAssetsPartsTitle": "Có gồm",

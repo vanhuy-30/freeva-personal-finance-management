@@ -27,6 +27,7 @@ class AppPreferences {
     this.importOffered = false,
     this.diagnosticsEnabled = false,
     this.consentCache,
+    this.hadPin = false,
   });
 
   final AppThemePreference theme;
@@ -69,6 +70,10 @@ class AppPreferences {
   /// What this phone last learned about core consent: `active:<version>` or
   /// `paused`. Lets the app open without network once the person has agreed.
   final String? consentCache;
+
+  /// A PIN was set on this phone and the person has not given it up. Signing
+  /// out erases the PIN; this is how the app knows to offer a new one.
+  final bool hadPin;
   static const _keep = Object();
 
   AppPreferences copyWith({
@@ -88,6 +93,7 @@ class AppPreferences {
     bool? importOffered,
     bool? diagnosticsEnabled,
     Object? consentCache = _keep,
+    bool? hadPin,
   }) => AppPreferences(
     theme: theme ?? this.theme,
     onboardingCompleted: onboardingCompleted ?? this.onboardingCompleted,
@@ -110,5 +116,6 @@ class AppPreferences {
     consentCache: identical(consentCache, _keep)
         ? this.consentCache
         : consentCache as String?,
+    hadPin: hadPin ?? this.hadPin,
   );
 }

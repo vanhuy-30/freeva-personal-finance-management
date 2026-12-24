@@ -2,6 +2,12 @@
 
 Nhật ký repo/process — không phải App Store release notes.
 
+## 2026-12-24
+
+- `MOB-P6-022` / `BE-P6-011`: cải thiện tám điểm UI/UX từ lần rà soát. Lịch bấm được từng khoản, ghi đã trả tại chỗ và có phần sắp tới. Trả thẻ có bảng riêng với số kỳ này, tối thiểu, tất cả. Hay dùng xếp theo số lần dùng, không chọn sẵn danh mục. Màu ngân sách thống nhất; dự báo không bị một khoản lớn kéo lệch. Thanh chọn, màn trống và nút chính cùng một kiểu. Người mới tạo ví thẳng từ màn ghi. Trình đọc màn hình đọc đúng nút và dấu âm.
+- `MOB-P6-021` / `BE-P6-010`: sửa bảy lỗi nhỏ từ lần rà soát. Khoản vay trả không đủ lãi có cảnh báo. Trả thẻ không còn đổi ví mặc định. Bấm thông báo mở đúng màn, chuông có dấu chưa đọc. Tắt gợi ý thì Tổng quan và Chi tiêu tháng không còn dự báo. Sửa ô nhập là câu lỗi mất, gõ sai email không mất mật khẩu. Có mạng lại thì ví và giao dịch chờ tự cập nhật. Các bảng ở Đầu tư và Vay nợ thẳng lề.
+- `MOB-P6-020` / `BE-P6-009`: sửa bảy lỗi từ lần rà soát cả app. Thiết lập lần đầu xin đồng ý trước khi lưu ngân sách. Đăng nhập lại mà mất PIN thì app mời đặt lại; Cá nhân ghi đúng trạng thái PIN và thông báo. Số cần trả ở Định kỳ khớp Tổng quan, nút + dùng được ngay. Chuyển ví, trả thẻ, trả nợ vay chọn được ngày. Hóa đơn "Ghi đã trả" giữ tên trong danh sách giao dịch. Tài sản ròng tách riêng tiền cho mượn, tỉ lệ nợ không còn dừng ở 100%.
+
 ## 2026-12-23
 
 - `MOB-P6-019`: ba chỗ dễ hiểu nhầm. Nút ở Định kỳ đổi thành "Ghi đã trả". Ngân sách có thanh đã dùng cho từng danh mục, thấy ngay danh mục sắp vượt hoặc đã vượt. Thẻ tín dụng có trả góp chỉ hiện một số phải trả kỳ này, phần chưa chốt sao kê tách riêng là trả ở kỳ sau.

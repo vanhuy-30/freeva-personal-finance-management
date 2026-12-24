@@ -9,7 +9,7 @@ import '../../../../core/money/money_text.dart';
 import '../../../../core/router/nav_back.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/theme/tokens.g.dart';
-import '../../../../core/widgets/empty_state.dart';
+import '../../../../core/widgets/first_use.dart';
 import '../../../../core/widgets/error_retry.dart';
 import '../../../../core/widgets/freeva_card.dart';
 import '../../../../core/widgets/freeva_icon_button.dart';
@@ -69,12 +69,17 @@ class _RecurringPageState extends State<RecurringPage> {
       appBar: FreevaTopBar(
         title: s.recurringTitle,
         onLeading: () => context.popOrGo('/me'),
-        action: FreevaIconButton(
-          icon: LucideIcons.plus,
-          label: s.recurringAdd,
-          onPressed: model.loaded
-              ? () => context.push('/me/recurring/new')
-              : null,
+        action: ListenableBuilder(
+          listenable: model,
+          builder: (context, _) => model.loaded && model.rules.isEmpty
+              ? const SizedBox(width: FreevaSize.touch)
+              : FreevaIconButton(
+                  icon: LucideIcons.plus,
+                  label: s.recurringAdd,
+                  onPressed: model.loaded
+                      ? () => context.push('/me/recurring/new')
+                      : null,
+                ),
         ),
       ),
       body: ListenableBuilder(
@@ -95,10 +100,13 @@ class _RecurringPageState extends State<RecurringPage> {
             );
           }
           if (model.due.isEmpty && model.automatic.isEmpty) {
-            return EmptyState(
+            return FirstUse(
+              icon: LucideIcons.calendarClock,
+              iconBackground: context.colors.rolePlanBg,
+              iconColor: context.colors.rolePlan,
               title: s.recurringEmptyTitle,
-              message: s.recurringEmptyBody,
-              actionLabel: s.recurringAdd,
+              body: s.recurringEmptyBody,
+              action: s.recurringAdd,
               onAction: () => context.push('/me/recurring/new'),
             );
           }
@@ -143,6 +151,7 @@ class _Body extends StatelessWidget {
           DueSummaryCard(
             total: total,
             count: model.dueCount,
+            until: dayMonth(model.dueUntil),
             onTap: () => context.push('/me/calendar'),
           ),
           const SizedBox(height: 14),
@@ -182,7 +191,8 @@ class _Body extends StatelessWidget {
         ? (s.recTagDays(days), c.statusWarningBg, c.statusWarning)
         : (null, null, null);
     return RecurringRow(
-      rule: rule,
+      type: rule.type,
+      active: rule.active,
       category: cat,
       title: ruleTitle(s, rule, cat),
       subtitle: dueLine(
@@ -228,7 +238,8 @@ class _Body extends StatelessWidget {
       ),
     );
     return RecurringRow(
-      rule: rule,
+      type: rule.type,
+      active: rule.active,
       category: cat,
       title: ruleTitle(s, rule, cat),
       subtitle: scheduleLabel(s, rule),

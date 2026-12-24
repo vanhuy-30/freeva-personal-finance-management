@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { AppConfigReader } from '../app-config/app-config.reader';
+import { AutoSuggestPolicy } from '../category-suggestions/auto-suggest.policy';
 import { BUDGET_REPOSITORY, type BudgetRepository } from '../budgets/domain/budget.repository';
 import { previousPeriod, resolvePeriod, todayInTimeZone } from '../reports/domain/report';
 import { buildDues } from './domain/dues';
@@ -15,17 +16,21 @@ export class PaceService {
     @Inject(PACE_REPOSITORY) private readonly repository: PaceRepository,
     @Inject(BUDGET_REPOSITORY) private readonly budgets: BudgetRepository,
     private readonly config: AppConfigReader,
+    private readonly policy: AutoSuggestPolicy,
   ) {}
 
-  /** The pace of the fiscal month holding today, in the profile currency. */
+  /** The pace of the fiscal month holding today, in the profile currency; known amounts only when forecasts are off for the user. */
   async current(userId: string, now = new Date()) {
     const profile = await this.repository.profile(userId);
     if (!profile) return null;
+    const forecast = await this.policy.agreed(userId);
     const today = todayInTimeZone(profile.timezone, now);
     const month = resolvePeriod({ period: 'month', on: today }, profile, now);
     const previous: { from: string; to: string }[] = [];
     let cursor: { from: string; to: string } = month;
-    for (let i = 0; i < (await this.config.value('insights.outlierMonths')); i += 1) {
+    // Past months only serve the forecast.
+    const pastMonths = forecast ? await this.config.value('insights.outlierMonths') : 0;
+    for (let i = 0; i < pastMonths; i += 1) {
       const before = previousPeriod({ ...month, ...cursor });
       previous.push(before);
       cursor = before;
@@ -57,6 +62,7 @@ export class PaceService {
       fastPercent: await this.config.value('pace.fastPercent'),
       overPercent: await this.config.value('pace.overPercent'),
       roundTo: profile.minorDigits === 0 ? 100_000n : 1n,
+      forecast,
     });
 
     const excluded = [

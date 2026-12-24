@@ -97,18 +97,20 @@ export function investmentValueOn(history: InvestmentHistory, day: string): bigi
 /**
  * Net worth at the end of every bucket, oldest first. Same parts as the live `/net-worth`: active wallets, open lend/borrow
  * (receivable is an asset, payable a negative liability), loans that are not archived (negative liability) and held investments. Money moved into an investment already left
- * the wallet, so adding the position's value counts it once.
+ * the wallet, so adding the position's value counts it once. `lentMinor` is the part of the assets that is money lent (MOB-P6-020).
  */
 export function buildNetWorthHistory(window: SeriesWindow, source: NetWorthHistorySource) {
   return {
     window,
     points: source.buckets.map((bucket, index) => {
       const asOf = asOfDay(bucket, source.today);
+      const lent = new Map<string, bigint>();
       const rows: NetWorthAggregate[] = source.wallets.filter(row => row.index === index)
         .map(row => ({ currency: row.currency, bucket: row.bucket, total: row.total }));
       for (const debt of source.debts) {
         const open = debtOutstandingOn(debt, asOf);
         if (open <= 0n) continue;
+        if (debt.direction === 'lent') lent.set(debt.currency, (lent.get(debt.currency) ?? 0n) + open);
         rows.push(debt.direction === 'lent'
           ? { currency: debt.currency, bucket: 'asset', total: open }
           : { currency: debt.currency, bucket: 'liability', total: -open });
@@ -121,7 +123,8 @@ export function buildNetWorthHistory(window: SeriesWindow, source: NetWorthHisto
         const value = investmentValueOn(investment, asOf);
         if (value > 0n) rows.push({ currency: investment.currency, bucket: 'asset', total: value });
       }
-      return { from: bucket.from, to: bucket.to, asOf, items: buildNetWorth(rows).items };
+      const items = buildNetWorth(rows).items.map(item => ({ ...item, lentMinor: (lent.get(item.currency) ?? 0n).toString() }));
+      return { from: bucket.from, to: bucket.to, asOf, items };
     }),
   };
 }

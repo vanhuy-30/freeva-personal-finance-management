@@ -7,8 +7,8 @@ import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/router/nav_back.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/theme/tokens.g.dart';
-import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/error_retry.dart';
+import '../../../../core/widgets/first_use.dart';
 import '../../../../core/widgets/freeva_card.dart';
 import '../../../../core/widgets/freeva_dialog.dart';
 import '../../../../core/widgets/freeva_dialog_input.dart';
@@ -148,70 +148,84 @@ class _TagPageState extends State<TagPage> {
       final s = S.of(context);
       final margin = context.screenMargin;
       final shown = model.shown;
+      final empty = model.loaded && model.tags.isEmpty;
       return Scaffold(
         appBar: FreevaTopBar(
           title: s.meTags,
           onLeading: () => context.popOrGo('/me'),
-          action: FreevaIconButton(
-            icon: LucideIcons.plus,
-            label: s.tagsAdd,
-            onPressed: model.loaded ? _create : null,
-          ),
+          action: empty
+              ? null
+              : FreevaIconButton(
+                  icon: LucideIcons.plus,
+                  label: s.tagsAdd,
+                  onPressed: model.loaded ? _create : null,
+                ),
         ),
-        body: ListView(
-          padding: EdgeInsets.fromLTRB(
-            margin,
-            FreevaSpace.s2,
-            margin,
-            FreevaSpace.s8,
-          ),
-          children: [
-            if (model.tags.isNotEmpty) ...[
-              PillSearchField(hint: s.tagsSearch, onChanged: model.search),
-              const SizedBox(height: FreevaSpace.s4),
-            ],
-            if (!model.loaded && model.failure != null)
-              ErrorRetry(
-                title: s.tagsLoadError,
-                message: s.homeErrorBody,
-                onRetry: model.load,
-              )
-            else if (!model.loaded)
-              const SkeletonRows(count: 4)
-            else if (model.tags.isEmpty)
-              EmptyState(
+        body: empty
+            ? FirstUse(
+                icon: LucideIcons.tag,
+                iconBackground: context.colors.roleNeutralBg,
+                iconColor: context.colors.roleNeutral,
                 title: s.tagsEmptyTitle,
-                message: s.tagsEmptyBody,
-                actionLabel: s.tagsAdd,
+                body: s.tagsEmptyBody,
+                action: s.tagsAdd,
                 onAction: _create,
               )
-            else if (shown.isEmpty)
-              Padding(
-                padding: const EdgeInsets.all(FreevaSpace.s6),
-                child: Text(
-                  s.tagsNoMatch,
-                  textAlign: TextAlign.center,
-                  style: FreevaTypography.bodyS.copyWith(
-                    color: context.colors.textSecondary,
-                  ),
+            : ListView(
+                padding: EdgeInsets.fromLTRB(
+                  margin,
+                  FreevaSpace.s2,
+                  margin,
+                  FreevaSpace.s8,
                 ),
-              )
-            else
-              FreevaCard(
-                list: true,
-                padding: const EdgeInsets.symmetric(horizontal: FreevaSpace.s4),
-                child: Column(
-                  children: [
-                    for (final (i, tag) in shown.indexed) ...[
-                      if (i > 0)
-                        Divider(height: 1, color: context.colors.listDivider),
-                      TagRow(tag: tag, onTap: () => _more(tag)),
-                    ],
+                children: [
+                  if (model.tags.isNotEmpty) ...[
+                    PillSearchField(
+                      hint: s.tagsSearch,
+                      onChanged: model.search,
+                    ),
+                    const SizedBox(height: FreevaSpace.s4),
                   ],
-                ),
+                  if (!model.loaded && model.failure != null)
+                    ErrorRetry(
+                      title: s.tagsLoadError,
+                      message: s.homeErrorBody,
+                      onRetry: model.load,
+                    )
+                  else if (!model.loaded)
+                    const SkeletonRows(count: 4)
+                  else if (shown.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.all(FreevaSpace.s6),
+                      child: Text(
+                        s.tagsNoMatch,
+                        textAlign: TextAlign.center,
+                        style: FreevaTypography.bodyS.copyWith(
+                          color: context.colors.textSecondary,
+                        ),
+                      ),
+                    )
+                  else
+                    FreevaCard(
+                      list: true,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: FreevaSpace.s4,
+                      ),
+                      child: Column(
+                        children: [
+                          for (final (i, tag) in shown.indexed) ...[
+                            if (i > 0)
+                              Divider(
+                                height: 1,
+                                color: context.colors.listDivider,
+                              ),
+                            TagRow(tag: tag, onTap: () => _more(tag)),
+                          ],
+                        ],
+                      ),
+                    ),
+                ],
               ),
-          ],
-        ),
       );
     },
   );

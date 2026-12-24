@@ -40,7 +40,7 @@ void main() {
     final h = await open(t, const RecurringPage());
     // 250.000 + 850.000 + 6.230.000, three bills; nothing typed by hand.
     expect(find.text('Cần trả 7.330.000'), findsOneWidget);
-    expect(find.text('3 hóa đơn chưa trả · xem trên lịch'), findsOneWidget);
+    expect(find.text('3 hóa đơn đến 30/11 · xem trên lịch'), findsOneWidget);
     expect(find.text('Quá hạn'), findsOneWidget);
     expect(find.text('Còn 2 ngày'), findsOneWidget);
     expect(find.text('Hạn 05/11 · khoảng 850.000'), findsOneWidget);
@@ -52,6 +52,43 @@ void main() {
     expect(h.model.dueCount, 3);
   });
 
+  testWidgets('MOB-P6-020 the total stops at the end of this month, like '
+      'Tổng quan', (t) async {
+    await open(
+      t,
+      const RecurringPage(),
+      rules: [
+        rule('a', 'Nước', mode: 'remind', amount: -123000, next: '2026-11-30'),
+        rule('b', 'Mạng', mode: 'remind', amount: -600000, next: '2026-12-01'),
+      ],
+    );
+    expect(find.text('Cần trả 123.000'), findsOneWidget);
+    expect(find.text('1 hóa đơn đến 30/11 · xem trên lịch'), findsOneWidget);
+    // Next month's bill stays in the list.
+    expect(find.text('Hạn 01/12 · 600.000'), findsOneWidget);
+  });
+
+  testWidgets('MOB-P6-020 no total when nothing is left to pay this month', (
+    t,
+  ) async {
+    await open(
+      t,
+      const RecurringPage(),
+      rules: [
+        rule('b', 'Mạng', mode: 'remind', amount: -600000, next: '2026-12-01'),
+      ],
+    );
+    expect(find.textContaining('Cần trả'), findsNothing);
+    expect(find.text('Hạn 01/12 · 600.000'), findsOneWidget);
+  });
+
+  testWidgets('MOB-P6-020 + works as soon as the list is loaded', (t) async {
+    final h = await open(t, const RecurringPage());
+    await t.tap(find.byTooltip('Thêm định kỳ'));
+    await settle(t);
+    expect(h.router.state.uri.path, '/me/recurring/new');
+  });
+
   testWidgets('total follows the data, not the artboard', (t) async {
     await open(
       t,
@@ -61,7 +98,7 @@ void main() {
       ],
     );
     expect(find.text('Cần trả 123.000'), findsOneWidget);
-    expect(find.text('1 hóa đơn chưa trả · xem trên lịch'), findsOneWidget);
+    expect(find.text('1 hóa đơn đến 30/11 · xem trên lịch'), findsOneWidget);
     expect(find.text('Hạn 20/11 · 123.000'), findsOneWidget);
   });
 
@@ -185,5 +222,20 @@ void main() {
     await t.tap(find.text('Thu'));
     await t.pump();
     expect(find.text('Tính vào ngân sách'), findsNothing);
+  });
+
+  testWidgets('MOB-P6-022 the title stays centred while "+" is hidden', (
+    t,
+  ) async {
+    t.view.physicalSize = const Size(390, 844);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    final h = (await t.runAsync(
+      () => recurringApp(const RecurringPage(), rules: []),
+    ))!;
+    await t.pumpWidget(h.app);
+    h.router.push('/page');
+    await t.pumpAndSettle();
+    expect(t.getCenter(find.text('Định kỳ và hóa đơn')).dx, 195);
   });
 }

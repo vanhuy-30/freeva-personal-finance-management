@@ -70,15 +70,15 @@ describe('buildNetWorthHistory', () => {
   });
   it('Sep: wallets + a position at its latest price', () => {
     // assets 100m + gold 75m, liabilities -5m
-    expect(net(0)).toEqual({ currency: 'VND', assetsMinor: '175000000', liabilitiesMinor: '-5000000', netWorthMinor: '170000000' });
+    expect(net(0)).toEqual({ currency: 'VND', assetsMinor: '175000000', liabilitiesMinor: '-5000000', netWorthMinor: '170000000', lentMinor: '0' });
   });
   it('Oct: receivable asset, payable liability, repriced gold', () => {
     // assets 60m + 3m lent + gold 80m = 143m; liabilities -5m -2m
-    expect(net(1)).toEqual({ currency: 'VND', assetsMinor: '143000000', liabilitiesMinor: '-7000000', netWorthMinor: '136000000' });
+    expect(net(1)).toEqual({ currency: 'VND', assetsMinor: '143000000', liabilitiesMinor: '-7000000', netWorthMinor: '136000000', lentMinor: '3000000' });
   });
   it('Nov: payable repaid, part of the gold sold', () => {
     // assets 90m + 3m + 6 chi x 8m = 141m; liabilities -5m
-    expect(net(2)).toEqual({ currency: 'VND', assetsMinor: '141000000', liabilitiesMinor: '-5000000', netWorthMinor: '136000000' });
+    expect(net(2)).toEqual({ currency: 'VND', assetsMinor: '141000000', liabilitiesMinor: '-5000000', netWorthMinor: '136000000', lentMinor: '3000000' });
   });
   it('keeps currencies apart and survives an empty source', () => {
     const empty = buildNetWorthHistory('7d', { buckets: [{ from: '2026-11-06', to: '2026-11-06' }], today: '2026-11-06', wallets: [], debts: [], loans: [], investments: [] });

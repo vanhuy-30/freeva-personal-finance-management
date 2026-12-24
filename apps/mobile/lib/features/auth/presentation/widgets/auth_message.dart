@@ -44,6 +44,11 @@ class AuthMessage extends StatelessWidget {
   }
 }
 
+/// Drops a failure once the person edits what they typed; a notice stays.
+void clearAuthFailure(AuthViewModel model) {
+  if (model.failure != null) model.clearMessage();
+}
+
 String authFailureText(S s, AuthFailure failure) => switch (failure.code) {
   AuthError.conflict => s.profileConflict,
   AuthError.invalidInput => s.authInvalidInput,

@@ -10,6 +10,7 @@ import '../../../../core/widgets/progress_bar.dart';
 import '../../../../core/widgets/skeleton.dart';
 import '../../../../core/widgets/total_card.dart';
 import '../../../budgets/domain/budget.dart';
+import '../../../budgets/presentation/widgets/budget_limit_row.dart';
 import '../../../budgets/presentation/widgets/pace_labels.dart';
 import '../../../spend_forecast/domain/spending_forecast.dart';
 import '../../../spend_forecast/presentation/widgets/spend_forecast_chart.dart';
@@ -143,9 +144,7 @@ class SpendingSummaryCard extends StatelessWidget {
             const SizedBox(height: FreevaSpace.s3),
             FreevaProgressBar(
               value: b.ratio,
-              color: label == null
-                  ? c.roleProgress
-                  : paceColors(context, label).$2,
+              color: budgetUseColor(c, p?.usedBps ?? b.percentBps),
             ),
           ],
           if (excluded.isNotEmpty) ...[

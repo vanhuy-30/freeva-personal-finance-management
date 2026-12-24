@@ -10,8 +10,10 @@ Nhãn/merchant thuộc [MOB-P1-011](mobile-tags.md).
 
 - Composer một màn. Loại mặc định là chi; thu và chuyển nằm cùng màn.
 - Ví mặc định là ví còn dùng của giao dịch gần nhất, không thì ví active có
-  `sortOrder` nhỏ nhất. Chưa có ví active thì khóa lưu và dẫn tới tạo ví.
-- Danh mục gần nhất được chọn sẵn cho chi. Chip gần đây và sheet cây cha-con.
+  `sortOrder` nhỏ nhất. Chưa có ví active thì hiện "Tạo ví đầu tiên", mở thẳng
+  form ví và quay lại form ghi khi lưu xong.
+- Không chọn sẵn danh mục. Chip hay dùng và sheet cây cha-con; bấm Lưu khi chưa
+  chọn thì mở sheet.
   Chi bắt buộc danh mục, thu tùy chọn, chuyển không gửi danh mục. Tên danh mục
   là dữ liệu, không tự dịch. Không tô chữ bằng `colorToken`.
 - `occurredOn` mặc định là hôm nay theo IANA timezone hồ sơ. Có thể chọn quá
@@ -32,7 +34,7 @@ Nhãn/merchant thuộc [MOB-P1-011](mobile-tags.md).
 ## Đường ghi chi nhanh — QA-P1-001
 
 Mục tiêu spec §9: từ lúc chạm **Ghi giao dịch** (Home → `/transactions?record=1`)
-đến lưu chi thành công với số tiền, ví gần nhất và danh mục gần nhất, dưới 10 giây
+đến lưu chi thành công với số tiền, ví gần nhất và một chạm chọn danh mục hay dùng, dưới 10 giây
 trên thiết bị thật.
 
 UX siết cho đường đó:
@@ -43,7 +45,7 @@ UX siết cho đường đó:
 - Form mới autofocus ô số tiền. Sửa giao dịch không autofocus.
 - Nút Lưu (và Xóa / Khôi phục / Sao chép khi sửa) nằm thanh dưới, ngoài vùng
   cuộn, vẫn bấm được khi bàn phím mở.
-- Form đồng bộ lại ví và danh mục gần nhất khi danh sách về, nếu user chưa đổi.
+- Form đồng bộ lại ví gần nhất khi danh sách về, nếu user chưa đổi.
 
 ### Đo thời gian
 

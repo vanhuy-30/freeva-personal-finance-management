@@ -278,6 +278,7 @@ class FakeLoanUseCases implements LoanUseCases {
   FakeLoanUseCases({List<Loan>? loans}) : loans = loans ?? canvasLoans();
 
   List<Loan> loans;
+  List<LoanScheduleRow> rows = canvasSchedule();
   AuthFailure? failure;
   final created = <LoanDraft>[];
   final paid = <LoanPayment>[];
@@ -307,7 +308,7 @@ class FakeLoanUseCases implements LoanUseCases {
   @override
   Future<Either<AuthFailure, List<LoanScheduleRow>>> schedule(
     String id,
-  ) async => _ok(canvasSchedule());
+  ) async => _ok(rows);
 
   @override
   Future<Either<AuthFailure, Loan>> create(LoanDraft draft) async {

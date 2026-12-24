@@ -150,153 +150,144 @@ class _SellSheetState extends State<_SellSheet> {
         : total - soldCostMinor(inv.costBasisMinor, held, q);
     final unit = inv.unit;
     return BalancesHiddenBuilder(
-      builder: (context, hidden) => Padding(
-        padding: EdgeInsets.fromLTRB(
-          20,
-          0,
-          20,
-          MediaQuery.viewInsetsOf(context).bottom + 20,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              s.investmentHeld(investmentQuantityText(s, held, unit, locale)),
-              textAlign: TextAlign.center,
-              style: FreevaTypography.bodyS.copyWith(color: c.textSecondary),
+      builder: (context, hidden) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            s.investmentHeld(investmentQuantityText(s, held, unit, locale)),
+            textAlign: TextAlign.center,
+            style: FreevaTypography.bodyS.copyWith(color: c.textSecondary),
+          ),
+          const SizedBox(height: 14),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+            decoration: BoxDecoration(
+              color: c.tintBlue,
+              borderRadius: BorderRadius.circular(16),
             ),
-            const SizedBox(height: 14),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-              decoration: BoxDecoration(
-                color: c.tintBlue,
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      s.investmentReceive,
-                      style: FreevaTypography.bodyM.copyWith(
-                        fontWeight: FontWeight.w500,
-                        color: c.textPrimary,
-                      ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    s.investmentReceive,
+                    style: FreevaTypography.bodyM.copyWith(
+                      fontWeight: FontWeight.w500,
+                      color: c.textPrimary,
                     ),
                   ),
-                  MoneyDisplay(
-                    minor: total ?? BigInt.zero,
-                    currency: inv.currencyCode,
-                    minorDigits: digits,
-                    style: FreevaTypography.titleM,
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 14),
-            FormPair(
-              first: FreevaTextField(
-                label: s.investmentSellQty,
-                controller: quantity,
-                textInputAction: TextInputAction.next,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
                 ),
-                inputFormatters: [
-                  MoneyInputFormatter(
-                    minorDigits: quantityDigits,
-                    locale: locale,
-                  ),
-                ],
-                tabular: true,
-                suffix: s.investmentUnit(unit),
-                onChanged: (_) => setState(() {}),
-              ),
-              second: FreevaTextField(
-                label: s.investmentSellPrice(unit),
-                controller: price,
-                textInputAction: TextInputAction.done,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
+                MoneyDisplay(
+                  minor: total ?? BigInt.zero,
+                  currency: inv.currencyCode,
+                  minorDigits: digits,
+                  style: FreevaTypography.titleM,
                 ),
-                inputFormatters: [
-                  MoneyInputFormatter(minorDigits: digits, locale: locale),
-                ],
-                tabular: true,
-                suffix: MoneyDisplay.symbolFor(inv.currencyCode),
-                onChanged: (_) => setState(() {}),
-              ),
+              ],
             ),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TextButton(
-                onPressed: () => setState(
-                  () => quantity.text = formatQuantity(held, locale),
+          ),
+          const SizedBox(height: 14),
+          FormPair(
+            first: FreevaTextField(
+              label: s.investmentSellQty,
+              controller: quantity,
+              textInputAction: TextInputAction.next,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              inputFormatters: [
+                MoneyInputFormatter(
+                  minorDigits: quantityDigits,
+                  locale: locale,
                 ),
-                child: Text(
-                  s.investmentSellAll(
-                    investmentQuantityText(s, held, unit, locale),
-                  ),
-                  style: FreevaTypography.bodyS.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: c.textLink,
-                  ),
+              ],
+              tabular: true,
+              suffix: s.investmentUnit(unit),
+              onChanged: (_) => setState(() {}),
+            ),
+            second: FreevaTextField(
+              label: s.investmentSellPrice(unit),
+              controller: price,
+              textInputAction: TextInputAction.done,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              inputFormatters: [
+                MoneyInputFormatter(minorDigits: digits, locale: locale),
+              ],
+              tabular: true,
+              suffix: MoneyDisplay.symbolFor(inv.currencyCode),
+              onChanged: (_) => setState(() {}),
+            ),
+          ),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton(
+              onPressed: () =>
+                  setState(() => quantity.text = formatQuantity(held, locale)),
+              child: Text(
+                s.investmentSellAll(
+                  investmentQuantityText(s, held, unit, locale),
                 ),
-              ),
-            ),
-            PickerField(
-              chevron: false,
-              label: s.investmentSellDate,
-              value: netWorthDate(soldOn, locale, year: true),
-              leading: FieldIconTile(
-                icon: Icons.calendar_today_outlined,
-                background: c.bgSubtle,
-                foreground: c.textOnWash,
-              ),
-              onTap: _pickDate,
-            ),
-            SectionHeader(s.investmentToWallet),
-            InvestmentWalletList(
-              wallets: [for (final w in _wallets) w],
-              selected: walletId,
-              digitsOf: model.digitsOf,
-              hidden: hidden,
-              allowExisting: false,
-              onChanged: (id) => setState(() => walletId = id),
-            ),
-            const SizedBox(height: 14),
-            if (realized != null && !hidden)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: Text(
-                  s.investmentRealized(
-                    maskMoney(
-                      context,
-                      investmentSigned(realized, digits, locale),
-                    ),
-                  ),
-                  textAlign: TextAlign.center,
-                  style: FreevaTypography.bodyS.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: realized.isNegative ? c.moneyExpense : c.moneyIncome,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
+                style: FreevaTypography.bodyS.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: c.textLink,
                 ),
               ),
-            FreevaButton(
-              label: q == null || total == null || q <= BigInt.zero || q > held
-                  ? s.investmentSell
-                  : s.investmentSellButton(
-                      investmentQuantityText(s, q, unit, locale),
-                      '${maskMoney(context, formatMoneyText(total, digits, locale))} ${MoneyDisplay.symbolFor(inv.currencyCode)}',
-                    ),
-              size: FreevaButtonSize.l,
-              expand: true,
-              loading: saving,
-              onPressed: _valid(locale) ? () => _save(locale) : null,
             ),
-          ],
-        ),
+          ),
+          PickerField(
+            chevron: false,
+            label: s.investmentSellDate,
+            value: netWorthDate(soldOn, locale, year: true),
+            leading: FieldIconTile(
+              icon: Icons.calendar_today_outlined,
+              background: c.bgSubtle,
+              foreground: c.textOnWash,
+            ),
+            onTap: _pickDate,
+          ),
+          SectionHeader(s.investmentToWallet),
+          InvestmentWalletList(
+            wallets: [for (final w in _wallets) w],
+            selected: walletId,
+            digitsOf: model.digitsOf,
+            hidden: hidden,
+            allowExisting: false,
+            onChanged: (id) => setState(() => walletId = id),
+          ),
+          const SizedBox(height: 14),
+          if (realized != null && !hidden)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Text(
+                s.investmentRealized(
+                  maskMoney(
+                    context,
+                    investmentSigned(realized, digits, locale),
+                  ),
+                ),
+                textAlign: TextAlign.center,
+                style: FreevaTypography.bodyS.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: realized.isNegative ? c.moneyExpense : c.moneyIncome,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ),
+          FreevaButton(
+            label: q == null || total == null || q <= BigInt.zero || q > held
+                ? s.investmentSell
+                : s.investmentSellButton(
+                    investmentQuantityText(s, q, unit, locale),
+                    '${maskMoney(context, formatMoneyText(total, digits, locale))} ${MoneyDisplay.symbolFor(inv.currencyCode)}',
+                  ),
+            size: FreevaButtonSize.l,
+            expand: true,
+            loading: saving,
+            onPressed: _valid(locale) ? () => _save(locale) : null,
+          ),
+        ],
       ),
     );
   }

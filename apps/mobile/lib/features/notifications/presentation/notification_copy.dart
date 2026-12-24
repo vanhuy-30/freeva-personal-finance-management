@@ -1,3 +1,5 @@
+import 'package:intl/intl.dart';
+
 import '../../../core/l10n/generated/app_localizations.dart';
 import '../domain/notification_models.dart';
 
@@ -51,7 +53,7 @@ String inboxTitle(S s, InboxNotification item) {
   switch (item.titleKey) {
     case 'budget_threshold':
       final threshold = item.params['threshold'];
-      return s.notifyInboxBudgetTitle('$threshold');
+      return s.notifyInboxBudgetTitle(_budgetMonth(s, item), '$threshold');
     case 'recurring_soon':
       return s.notifyInboxRecurringTitle;
     case 'card_due':
@@ -62,6 +64,10 @@ String inboxTitle(S s, InboxNotification item) {
       return s.notifyInboxCardNearLimitTitle;
     case 'daily_log':
       return s.notifyInboxDailyLogTitle;
+    case 'bill_due':
+      return s.notifyInboxBillDueTitle;
+    case 'bill_overdue':
+      return s.notifyInboxBillOverdueTitle;
     case 'debt_due':
       return item.params['direction'] == 'lent'
           ? s.notifyInboxDebtDueLentTitle
@@ -95,11 +101,11 @@ String inboxBody(S s, InboxNotification item) {
       return s.notifyInboxCardNearLimitBody('$threshold');
     case 'daily_log_body':
       return s.notifyInboxDailyLogBody;
-    case 'debt_due_body':
+    case 'debt_due_body' || 'bill_due_body':
       final days = item.params['days'];
       final count = days is int ? days : int.tryParse('$days') ?? 0;
       return s.notifyInboxDebtDueBody(count);
-    case 'debt_overdue_body':
+    case 'debt_overdue_body' || 'bill_overdue_body':
       final days = item.params['days'];
       final count = days is int ? days : int.tryParse('$days') ?? 0;
       return s.notifyInboxDebtOverdueBody(count);
@@ -107,3 +113,10 @@ String inboxBody(S s, InboxNotification item) {
       return s.notificationsEmptyBody;
   }
 }
+
+/// "12" or "December": the month the budget is for, which may be over by the
+/// time this is read.
+String _budgetMonth(S s, InboxNotification item) => DateFormat(
+  s.homeMonthPattern,
+  s.localeName,
+).format(DateTime.tryParse('${item.params['periodFrom']}') ?? item.createdAt);

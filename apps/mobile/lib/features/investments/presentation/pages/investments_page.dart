@@ -8,7 +8,7 @@ import '../../../../core/router/nav_back.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/theme/tokens.g.dart';
 import '../../../../core/widgets/error_retry.dart';
-import '../../../../core/widgets/freeva_button.dart';
+import '../../../../core/widgets/first_use.dart';
 import '../../../../core/widgets/freeva_chip.dart';
 import '../../../../core/widgets/freeva_icon_button.dart';
 import '../../../../core/widgets/freeva_top_bar.dart';
@@ -93,18 +93,20 @@ class _InvestmentsPageState extends State<InvestmentsPage> {
                   )
                 : null,
           ),
-          body: RefreshIndicator(
-            onRefresh: model.load,
-            child: ListView(
-              padding: EdgeInsets.fromLTRB(
-                margin,
-                FreevaSpace.s2,
-                margin,
-                FreevaSpace.s8,
-              ),
-              children: _body(context, hidden),
-            ),
-          ),
+          body: model.loaded && model.isEmpty
+              ? const _Empty()
+              : RefreshIndicator(
+                  onRefresh: model.load,
+                  child: ListView(
+                    padding: EdgeInsets.fromLTRB(
+                      margin,
+                      FreevaSpace.s2,
+                      margin,
+                      FreevaSpace.s8,
+                    ),
+                    children: _body(context, hidden),
+                  ),
+                ),
         ),
       ),
     );
@@ -112,7 +114,6 @@ class _InvestmentsPageState extends State<InvestmentsPage> {
 
   List<Widget> _body(BuildContext context, bool hidden) {
     final s = S.of(context);
-    final c = context.colors;
     const gap = SizedBox(height: FreevaSpace.s4);
     if (!model.loaded) {
       if (model.failure != null && !model.loading) {
@@ -131,66 +132,7 @@ class _InvestmentsPageState extends State<InvestmentsPage> {
       ];
     }
     final total = model.total;
-    if (model.isEmpty || total == null) {
-      return [
-        const SizedBox(height: 80),
-        Center(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: c.tintBlue,
-              borderRadius: BorderRadius.circular(FreevaRadius.xl),
-            ),
-            child: SizedBox.square(
-              dimension: 72,
-              child: Icon(
-                LucideIcons.trendingUp,
-                size: 32,
-                color: c.tintBlueFg,
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 22),
-        Text(
-          s.investmentsEmptyTitle,
-          textAlign: TextAlign.center,
-          style: FreevaTypography.titleL.copyWith(color: c.textPrimary),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          s.investmentsEmptyBody,
-          textAlign: TextAlign.center,
-          style: FreevaTypography.bodyM.copyWith(color: c.textSecondary),
-        ),
-        const SizedBox(height: 22),
-        Wrap(
-          alignment: WrapAlignment.center,
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final k in const [
-              InvestmentKind.gold,
-              InvestmentKind.savingsDeposit,
-              InvestmentKind.stock,
-            ])
-              FreevaChip(
-                label: investmentKindName(s, k),
-                selected: false,
-                icon: investmentKindIcon(k),
-                onTap: () =>
-                    context.push('/me/investments/new?kind=${k.apiValue}'),
-              ),
-          ],
-        ),
-        const SizedBox(height: 28),
-        FreevaButton(
-          label: s.investmentAdd,
-          size: FreevaButtonSize.l,
-          expand: true,
-          onPressed: () => context.push('/me/investments/new'),
-        ),
-      ];
-    }
+    if (total == null) return const [];
     return [
       InvestmentSummaryCard(
         total: total,
@@ -216,5 +158,43 @@ class _InvestmentsPageState extends State<InvestmentsPage> {
         const SizedBox(height: 12),
       ],
     ];
+  }
+}
+
+class _Empty extends StatelessWidget {
+  const _Empty();
+
+  @override
+  Widget build(BuildContext context) {
+    final s = S.of(context);
+    final c = context.colors;
+    return FirstUse(
+      icon: LucideIcons.trendingUp,
+      iconBackground: c.tintBlue,
+      iconColor: c.tintBlueFg,
+      title: s.investmentsEmptyTitle,
+      body: s.investmentsEmptyBody,
+      action: s.investmentAdd,
+      onAction: () => context.push('/me/investments/new'),
+      extra: Wrap(
+        alignment: WrapAlignment.center,
+        spacing: FreevaSpace.s2,
+        runSpacing: FreevaSpace.s2,
+        children: [
+          for (final k in const [
+            InvestmentKind.gold,
+            InvestmentKind.savingsDeposit,
+            InvestmentKind.stock,
+          ])
+            FreevaChip(
+              label: investmentKindName(s, k),
+              selected: false,
+              icon: investmentKindIcon(k),
+              onTap: () =>
+                  context.push('/me/investments/new?kind=${k.apiValue}'),
+            ),
+        ],
+      ),
+    );
   }
 }

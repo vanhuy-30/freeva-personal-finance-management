@@ -347,8 +347,6 @@ class StubTransactionViewModel extends ChangeNotifier
   DateTime? lastSavedAt;
   @override
   String? preferredAccountId() => wallets.first.id;
-  @override
-  String? preferredCategoryId() => categories.first.id;
   int _ids = 0;
   @override
   String newClientId() => 'client-${_ids++}';

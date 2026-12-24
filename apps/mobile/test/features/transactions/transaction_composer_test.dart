@@ -30,8 +30,6 @@ class _Model extends StubTransactionViewModel {
   }
   @override
   String? preferredAccountId() => 'vnd';
-  @override
-  String? preferredCategoryId() => 'food';
   int ids = 0;
   @override
   String newClientId() => 'id-${ids++}';
@@ -81,7 +79,8 @@ void main() {
     expect(c.amount, BigInt.from(125));
   });
 
-  test('expense default skips a recent income category', () {
+  test('MOB-P6-022 no category is picked for the user, and the quick ones '
+      'fit the type', () {
     final m = _Model();
     m.recentCategories = [
       m.categories.firstWhere((c) => c.id == 'salary'),
@@ -89,13 +88,14 @@ void main() {
     ];
     final c = TransactionComposer(m);
     expect(c.type, TransactionType.expense);
-    expect(c.categoryId, 'food');
+    expect(c.categoryId, isNull);
+    m.notifyListeners();
+    expect(c.categoryId, isNull);
     expect(c.quick.map((q) => q.id), isNot(contains('salary')));
   });
 
   test('switching to income drops an expense-only category', () {
-    final c = TransactionComposer(_Model());
-    expect(c.categoryId, 'food');
+    final c = TransactionComposer(_Model())..pickCategory('food');
     c.setType(TransactionType.income);
     expect(c.categoryId, isNull);
     expect(c.fitting.map((x) => x.id), ['salary', 'misc']);
@@ -178,7 +178,6 @@ void main() {
       'and picking one clears the error', () async {
     final model = _Model();
     final c = TransactionComposer(model)..typeKeys('25000');
-    c.categoryId = null;
     expect(await c.save(), isFalse);
     expect(c.invalid, isTrue);
     expect(c.missing, ComposerMissing.category);

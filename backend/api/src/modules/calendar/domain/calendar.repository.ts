@@ -17,6 +17,8 @@ export type CalendarSource = {
     type: CalendarRecurringItem['type'];
     amountMinor: bigint;
     currencyCode: string;
+    name: string | null;
+    categoryId: string | null;
     categoryName: string | null;
     unit: 'day' | 'week' | 'month' | 'year';
     interval: number;

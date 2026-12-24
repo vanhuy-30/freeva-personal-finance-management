@@ -26,6 +26,7 @@ class FreevaIconButton extends StatelessWidget {
     required this.onPressed,
     this.kind = FreevaIconButtonKind.bar,
     this.iconSize,
+    this.dot = false,
     super.key,
   });
 
@@ -38,6 +39,9 @@ class FreevaIconButton extends StatelessWidget {
 
   /// Glyph size. Defaults to 20 (bar, onCard), 18 (stepper), 16 (subtle).
   final double? iconSize;
+
+  /// Small dot on the corner: something new inside. Say it in [label] too.
+  final bool dot;
 
   @override
   Widget build(BuildContext context) {
@@ -76,7 +80,9 @@ class FreevaIconButton extends StatelessWidget {
         : c.textDisabled;
     return Tooltip(
       message: label,
+      excludeFromSemantics: true,
       child: Semantics(
+        container: true,
         button: true,
         enabled: enabled,
         label: label,
@@ -98,7 +104,26 @@ class FreevaIconButton extends StatelessWidget {
                     color: bg,
                     border: border == null ? null : Border.all(color: border),
                   ),
-                  child: Icon(icon, size: iconSize ?? glyph, color: fg),
+                  child: dot
+                      ? Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            Icon(icon, size: iconSize ?? glyph, color: fg),
+                            PositionedDirectional(
+                              top: size / 4,
+                              end: size / 4,
+                              child: Container(
+                                width: 8,
+                                height: 8,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: c.actionPrimary,
+                                ),
+                              ),
+                            ),
+                          ],
+                        )
+                      : Icon(icon, size: iconSize ?? glyph, color: fg),
                 ),
               ),
             ),

@@ -43,6 +43,8 @@ export interface PaceInput {
   overPercent: number;
   /** The balance range is rounded to this; 1 keeps it exact. */
   roundTo: bigint;
+  /** False when the user switched suggestions off: day-to-day spending is not projected, only known amounts count. */
+  forecast: boolean;
 }
 
 /** The worst day of the month for the wallet, day-to-day spending included; the parts are up to that day. */
@@ -105,7 +107,7 @@ function figures(input: PaceInput, date: string) {
   const seen = input.spends.filter(row => row.counts && row.date >= input.from && row.date <= date);
   const spent = sum(seen);
   const elapsed = between(input.from, date) + 1;
-  const regular = positive(sum(seen.filter(row => !row.recurring && !row.unusual))) / BigInt(elapsed);
+  const regular = input.forecast ? positive(sum(seen.filter(row => !row.recurring && !row.unusual))) / BigInt(elapsed) : 0n;
   // Bills paid after `date` were still ahead on that day.
   const paidLater = input.spends.filter(row => row.counts && row.recurring && row.date > date && row.date <= input.today);
   const counted = sum(input.dues.filter(due => due.counts)) + sum(paidLater);
@@ -186,6 +188,7 @@ export function pace(input: PaceInput): Pace {
   if (short) label = 'short';
   else if (limit !== null) {
     if (spent > limit) label = 'over';
+    else if (!input.forecast) label = null;
     else if (early) label = spent * 100n >= limit * EARLY_USED_PERCENT ? 'fast' : null;
     else label = heldBand(input, limit);
   }
@@ -213,9 +216,9 @@ export function pace(input: PaceInput): Pace {
     remainingMinor: remaining,
     forecastMinor: forecast,
     usedBps: limit === null ? null : bps(positive(spent), limit),
-    forecastBps: limit === null ? null : bps(forecast, limit),
-    overPercent: limit !== null && forecast > limit ? Number(((forecast - limit) * 100n + limit / 2n) / limit) : null,
-    topCategoryId: top?.[0] ?? null,
+    forecastBps: limit === null || !input.forecast ? null : bps(forecast, limit),
+    overPercent: input.forecast && limit !== null && forecast > limit ? Number(((forecast - limit) * 100n + limit / 2n) / limit) : null,
+    topCategoryId: input.forecast ? top?.[0] ?? null : null,
     dailyRegularMinor: regular,
     upcomingMinor: upcoming,
     upcomingCountedMinor: upcomingCounted,
@@ -223,8 +226,8 @@ export function pace(input: PaceInput): Pace {
     shortfallMinor: duesShort ? -cash.lowest : null,
     expectedShortfall: short && balance ? expectedShortfall(input, balance, regular) : null,
     endMinor: balance?.end ?? null,
-    endLowMinor: balance ? roundTo(balance.end - spread, input.roundTo) : null,
-    endHighMinor: balance ? roundTo(balance.end + spread, input.roundTo) : null,
+    endLowMinor: balance && input.forecast ? roundTo(balance.end - spread, input.roundTo) : null,
+    endHighMinor: balance && input.forecast ? roundTo(balance.end + spread, input.roundTo) : null,
     runsOutOn: balance?.runsOutOn ?? null,
   };
 }

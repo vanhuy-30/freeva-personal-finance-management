@@ -37,7 +37,8 @@ Khoản chi có `countsTowardBudget = false` (và hoàn tiền của nó) không
 Một nơi tính: `backend/api/src/modules/pace/domain/pace.ts`. `GET /budgets/current` (tháng hiện tại) và `GET /spending-forecast` trả `pace`; app chỉ hiển thị.
 
 - Nhãn theo thứ tự: `short` (tiền trong ví + sắp nhận không đủ cho khoản phải trả và chi thường ngày đến hết tháng; 7 ngày đầu chỉ xét khoản phải trả vì trung bình ngày chưa đủ tin) → `over` (đã chi > ngân sách) → 7 ngày đầu chỉ `fast` khi đã dùng ≥ 80% → theo dự báo: `likely_over` > `pace.overPercent` (115), `fast` > `pace.fastPercent` (100), còn lại `on_track`. Nhãn dự báo đổi sau khi kết quả mới giữ 2 ngày (tính lại từ dữ liệu, không lưu).
-- Dự báo chi = đã chi + chi thường ngày × ngày còn lại + khoản sắp trả có tính ngân sách. Chi thường ngày bỏ khoản định kỳ và khoản bất thường.
+- Dự báo chi = đã chi + chi thường ngày × ngày còn lại + khoản sắp trả có tính ngân sách. Chi thường ngày bỏ khoản định kỳ và khoản bất thường (`unusual.ts`; danh mục chưa có lịch sử: khoản lớn hơn tổng mọi khoản thường ngày còn lại, khi có ít nhất 3 khoản khác).
+- User tắt Gợi ý tự động: không tính chi thường ngày, không đọc các tháng trước, `forecastBps`, `overPercent`, `topCategory` null; nhãn chỉ còn `short` (khoản phải trả vượt tiền trong ví) và `over`. Đã chi, còn lại, nên chi mỗi ngày và khoản sắp trả vẫn có.
 - Số dư cuối tháng trừ mọi khoản ra khỏi ví (hóa đơn, thẻ, trả góp, vay), cộng khoản thu sắp về. Không có ví thì không nói gì về tiền.
 
 ## Mức và ngưỡng

@@ -72,7 +72,6 @@ class CategoryListBody extends StatelessWidget {
             label: s.categoryTabs,
             child: FreevaSegmented<bool>(
               expand: true,
-              style: FreevaSegmentedStyle.raised,
               selected: income,
               onChanged: onTab,
               segments: [

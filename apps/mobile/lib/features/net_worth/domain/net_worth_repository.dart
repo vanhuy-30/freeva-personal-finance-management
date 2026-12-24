@@ -9,6 +9,9 @@ typedef NetWorthRow = ({
   BigInt assetsMinor,
   BigInt liabilitiesMinor,
   BigInt netWorthMinor,
+
+  /// Null from a server older than BE-P6-009.
+  BigInt? lentMinor,
 });
 
 typedef NetWorthBucket = ({String asOf, List<NetWorthRow> items});

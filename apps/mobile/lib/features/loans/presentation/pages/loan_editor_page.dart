@@ -10,6 +10,7 @@ import '../../../../core/money/money_text.dart';
 import '../../../../core/router/nav_back.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/theme/tokens.g.dart';
+import '../../../../core/widgets/freeva_banner.dart';
 import '../../../../core/widgets/freeva_button.dart';
 import '../../../../core/widgets/freeva_picker_field.dart';
 import '../../../../core/widgets/freeva_text_field.dart';
@@ -199,6 +200,17 @@ class _LoanEditorPageState extends State<LoanEditorPage> {
     return annuityPayment(owed, bps, frequency, periods);
   }
 
+  /// Interest of a period when the typed payment does not exceed it. Only a
+  /// warning: some loans do start with interest-only periods.
+  BigInt? _uncoveredInterest(String locale) {
+    final typed = _money(installment, locale);
+    final owed = _money(outstanding, locale) ?? _money(principal, locale);
+    final bps = parseRateBps(rate.text);
+    if (typed == null || owed == null || bps == null) return null;
+    final interest = periodInterest(owed, bps, frequency);
+    return interest > BigInt.zero && typed <= interest ? interest : null;
+  }
+
   Future<void> _save() async {
     final s = S.of(context);
     final locale = Localizations.localeOf(context).toString();
@@ -359,6 +371,7 @@ class _LoanEditorPageState extends State<LoanEditorPage> {
           keyboardType: moneyKeyboard,
           inputFormatters: money,
           tabular: true,
+          onChanged: (_) => setState(() {}),
         ),
       ),
       FormPair(
@@ -374,6 +387,7 @@ class _LoanEditorPageState extends State<LoanEditorPage> {
             LengthLimitingTextInputFormatter(7),
           ],
           tabular: true,
+          onChanged: (_) => setState(() {}),
         ),
         second: FreevaTextField(
           label: s.loanInstallment,
@@ -382,8 +396,17 @@ class _LoanEditorPageState extends State<LoanEditorPage> {
           keyboardType: moneyKeyboard,
           inputFormatters: money,
           tabular: true,
+          onChanged: (_) => setState(() {}),
         ),
       ),
+      if (_uncoveredInterest(locale) case final interest?)
+        FreevaBanner(
+          message: s.loanBelowInterest(
+            formatMoneyText(interest, _digits, locale),
+          ),
+          icon: LucideIcons.triangleAlert,
+          tone: FreevaBannerTone.warning,
+        ),
       label(s.loanSchedule),
       FormPair(
         first: PickerField(

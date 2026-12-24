@@ -13,6 +13,8 @@ final RegExp _uuid = RegExp(
   r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
 );
 
+/// Wallet of the last income or expense. Transfers, card payments and debts
+/// say nothing about where the next one comes from.
 String? defaultAccountId({
   required List<Wallet> wallets,
   required List<TxLeg> recentLegs,
@@ -27,13 +29,13 @@ String? defaultAccountId({
   if (active.isEmpty) return null;
   final ids = active.map((wallet) => wallet.id).toSet();
   for (final leg in recentLegs) {
-    if (ids.contains(leg.accountId)) return leg.accountId;
+    final spending =
+        leg.type == TransactionType.expense ||
+        leg.type == TransactionType.income;
+    if (spending && ids.contains(leg.accountId)) return leg.accountId;
   }
   return active.first.id;
 }
-
-String? defaultCategoryId(List<FinanceCategory> recent) =>
-    recent.isEmpty ? null : recent.first.id;
 
 Either<AuthFailure, TransactionCommand> prepareTransaction(
   TransactionDraft draft,

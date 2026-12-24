@@ -114,6 +114,7 @@ void main() {
                 'assetsMinor': '100',
                 'liabilitiesMinor': '-10',
                 'netWorthMinor': '90',
+                'lentMinor': '25',
               },
               {
                 'currency': 'USD',
@@ -136,7 +137,9 @@ void main() {
       ).load(NetWorthWindow.half, currency: 'VND')).toOption().toNullable()!;
       expect(s.points.first.netWorthMinor, BigInt.zero);
       expect(s.latest!.netWorthMinor, b(90));
-      expect(s.latest!.walletMinor, b(60));
+      // 100 of assets: 40 invested, 25 lent, the rest in wallets.
+      expect(s.latest!.lentMinor, b(25));
+      expect(s.latest!.walletMinor, b(35));
       expect(s.changeMinor, b(90));
       expect(s.hasChart, isTrue);
     });
@@ -212,6 +215,42 @@ void main() {
   });
 
   group('page', () {
+    testWidgets(
+      'MOB-P6-020 money lent has its own row, only when there is some',
+      (tester) async {
+        final h = await netWorthApp(const NetWorthPage());
+        final base = sixMonths(NetWorthWindow.half);
+        h.cases.build = (w) => NetWorthSeries(
+          window: w,
+          currency: 'VND',
+          points: [
+            for (final p in base.points)
+              NetWorthPoint(
+                asOf: p.asOf,
+                assetsMinor: p.assetsMinor,
+                liabilitiesMinor: p.liabilitiesMinor,
+                netWorthMinor: p.netWorthMinor,
+                investmentMinor: p.investmentMinor,
+                lentMinor: b(3210000),
+              ),
+          ],
+        );
+        await tester.pumpWidget(h.app);
+        h.router.push('/page');
+        await tester.pumpAndSettle();
+        expect(find.text('Tiền cho mượn'), findsOneWidget);
+        expect(
+          find.textContaining('3.210.000', findRichText: true),
+          findsOneWidget,
+        );
+        // 52.000.000 outside investments, 3.210.000 of it lent.
+        expect(
+          find.textContaining('48.790.000', findRichText: true),
+          findsOneWidget,
+        );
+      },
+    );
+
     testWidgets(
       'shows today, chips and the split; hides chart under 2 points',
       (tester) async {

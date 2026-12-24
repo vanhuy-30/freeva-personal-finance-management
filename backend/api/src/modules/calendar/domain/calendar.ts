@@ -25,6 +25,9 @@ export type CalendarTransactionItem = {
   type: TransactionType;
   amountMinor: bigint;
   currencyCode: string;
+  /** Store of a transaction, or the name given to a rule. */
+  name: string | null;
+  categoryId: string | null;
   categoryName: string | null;
   transferGroupId: string | null;
   occurredOn: string;
@@ -35,6 +38,9 @@ export type CalendarRecurringItem = {
   type: TransactionType;
   amountMinor: bigint;
   currencyCode: string;
+  /** Store of a transaction, or the name given to a rule. */
+  name: string | null;
+  categoryId: string | null;
   categoryName: string | null;
   occurredOn: string;
 };
@@ -46,6 +52,7 @@ export type CalendarBillItem = {
   amountMinor: bigint;
   amountKind: BillAmountKind;
   currencyCode: string;
+  categoryId: string | null;
   paidTransactionId: string | null;
 };
 

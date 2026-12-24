@@ -134,6 +134,7 @@ describe('BE-P2-E04 calendar HTTP + PostgreSQL', () => {
           occurredOn: new Date('2026-10-05T00:00:00.000Z'),
           accountId: account.id,
           categoryId: cat.id,
+          merchant: 'Phở Thìn',
         },
         {
           userId: owner,
@@ -209,18 +210,21 @@ describe('BE-P2-E04 calendar HTTP + PostgreSQL', () => {
     expect(dates).toEqual(expect.arrayContaining(['2026-10-05', '2026-10-06', '2026-10-12', '2026-10-31']));
     expect(dates).not.toContain('2026-09-30');
 
+    const day5 = res.body.days.find((d: { date: string }) => d.date === '2026-10-05');
+    expect(day5.transactions[0]).toMatchObject({ name: 'Phở Thìn', categoryId: cat.id, categoryName: cat.name });
+
     const day6 = res.body.days.find((d: { date: string }) => d.date === '2026-10-06');
     expect(day6.transactions).toHaveLength(1);
     expect(day6.transactions[0].type).toBe('transfer');
 
     const day31 = res.body.days.find((d: { date: string }) => d.date === '2026-10-31');
     expect(day31.recurring).toHaveLength(1);
-    expect(day31.recurring[0].amountMinor).toBe('-2000000');
+    expect(day31.recurring[0]).toMatchObject({ amountMinor: '-2000000', name: null, categoryId: cat.id });
 
     const day12 = res.body.days.find((d: { date: string }) => d.date === '2026-10-12');
     expect(day12.bills).toHaveLength(1);
-    expect(day12.bills[0].name).toBe('Internet');
-    expect(logs).not.toMatch(/199000|-2000000|Internet|120000/);
+    expect(day12.bills[0]).toMatchObject({ name: 'Internet', categoryId: null });
+    expect(logs).not.toMatch(/199000|-2000000|Internet|120000|Phở/);
   });
 
   it('rejects bad month and hides other owners', async () => {

@@ -1,4 +1,5 @@
 import 'package:dartz/dartz.dart';
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/features/auth/data/auth_repository_impl.dart';
 import 'package:mobile/features/auth/domain/auth_repository.dart';
@@ -181,6 +182,62 @@ void main() {
     },
   );
 
+  test(
+    'a change queued offline goes out by itself once the network is back',
+    () {
+      fakeAsync((async) {
+        final repository = _Repository(const [])
+          ..failure = const AuthFailure(AuthError.network);
+        final model = _model(repository, auth, analytics);
+        async.flushMicrotasks();
+        model.enqueue(_mutation());
+        async.elapse(const Duration(seconds: 12));
+        expect(repository.batches, isNotEmpty);
+        expect(model.items, hasLength(1));
+        expect(model.link, SyncLink.offline);
+
+        repository.failure = null;
+        async.elapse(const Duration(seconds: 61));
+        expect(model.items, isEmpty);
+        expect(model.link, SyncLink.ok);
+
+        final sent = repository.batches.length;
+        async.elapse(const Duration(minutes: 10));
+        expect(repository.batches, hasLength(sent));
+        model.dispose();
+      });
+    },
+  );
+
+  test('waits longer between tries and counts one failure while offline', () {
+    fakeAsync((async) {
+      final repository = _Repository([_item('one')])
+        ..failure = const AuthFailure(AuthError.network);
+      final model = _model(repository, auth, analytics);
+      async.elapse(const Duration(minutes: 10));
+      expect(repository.batches.length, inInclusiveRange(8, 14));
+      expect(analytics.events, hasLength(1));
+      model.dispose();
+      final sent = repository.batches.length;
+      async.elapse(const Duration(minutes: 10));
+      expect(repository.batches, hasLength(sent));
+    });
+  });
+
+  test('locking the app stops the tries', () {
+    fakeAsync((async) {
+      final repository = _Repository([_item('one')])
+        ..failure = const AuthFailure(AuthError.network);
+      final model = _model(repository, auth, analytics);
+      async.flushMicrotasks();
+      auth.lock();
+      final sent = repository.batches.length;
+      async.elapse(const Duration(minutes: 10));
+      expect(repository.batches, hasLength(sent));
+      model.dispose();
+    });
+  });
+
   test('retry sends a failed change again and leaves the others', () async {
     final failed = _item(
       'one',
@@ -285,6 +342,21 @@ void main() {
     model.dispose();
   });
 }
+
+SyncMutation _mutation() => const SyncMutation(
+  action: SyncAction.create,
+  clientId: '11111111-1111-4111-8111-111111111111',
+  type: TransactionType.expense,
+  occurredOn: '2026-01-15',
+  legs: [
+    SyncLeg(
+      clientId: '11111111-1111-4111-8111-111111111111',
+      accountId: 'card',
+      currencyCode: 'VND',
+      amountMinor: '-150000',
+    ),
+  ],
+);
 
 DefaultSyncViewModel _model(
   _Repository repository,

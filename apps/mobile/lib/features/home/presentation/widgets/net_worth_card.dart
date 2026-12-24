@@ -3,12 +3,15 @@ import 'package:intl/intl.dart' show NumberFormat;
 import 'package:mobile/core/theme/lucide_icons.g.dart';
 
 import '../../../../core/l10n/generated/app_localizations.dart';
+import '../../../../core/money/money_text.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/theme/tokens.g.dart';
 import '../../../../core/widgets/balance_card.dart';
+import '../../../../core/widgets/balances_hidden_scope.dart';
 import '../../../../core/widgets/freeva_icon_button.dart';
 import '../../../../core/widgets/money_display.dart';
 import '../../domain/overview.dart';
+import '../../domain/overview_glance.dart';
 import 'convert_notes.dart';
 import 'currency_pill.dart';
 import 'glance_tile.dart';
@@ -25,7 +28,7 @@ class NetWorthCard extends StatelessWidget {
     required this.onOpenAssets,
     required this.onShowAssets,
     required this.onShowDebts,
-    this.changeBps,
+    this.change,
     this.investedMinor,
     this.onPickCurrency,
     this.onFixRate,
@@ -45,7 +48,7 @@ class NetWorthCard extends StatelessWidget {
   final VoidCallback onShowDebts;
 
   /// Change since the month started; null hides the tag.
-  final int? changeBps;
+  final NetWorthChange? change;
 
   /// Investments in the main currency; null when unknown.
   final BigInt? investedMinor;
@@ -58,7 +61,7 @@ class NetWorthCard extends StatelessWidget {
     final c = context.colors;
     final main = summary.main;
     final digits = digitsOf(main.currency);
-    final change = changeBps;
+    final change = this.change;
     return WashSurface(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -107,10 +110,20 @@ class NetWorthCard extends StatelessWidget {
           if (change != null) ...[
             const SizedBox(height: FreevaSpace.s1),
             GlanceTag(
-              text: s.homeNetWorthChange(_percent(context, change.abs())),
-              icon: change < 0 ? LucideIcons.arrowDown : LucideIcons.arrowUp,
+              text: s.homeNetWorthChange(switch (change.bps) {
+                final bps? => _percent(context, bps.abs()),
+                null when hidden => maskedMoney,
+                null => formatMoneyText(
+                  change.minor.abs(),
+                  digits,
+                  Localizations.localeOf(context).toString(),
+                ),
+              }),
+              icon: change.minor.isNegative
+                  ? LucideIcons.arrowDown
+                  : LucideIcons.arrowUp,
               bg: c.bgSurface.withValues(alpha: .8),
-              fg: change < 0 ? c.statusDanger : c.statusSuccess,
+              fg: change.minor.isNegative ? c.statusDanger : c.statusSuccess,
             ),
           ],
           for (final other in summary.others)

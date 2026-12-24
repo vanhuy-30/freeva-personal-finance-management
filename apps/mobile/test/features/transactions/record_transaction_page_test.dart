@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/core/di/injection.dart';
 import 'package:mobile/core/widgets/error_retry.dart';
@@ -7,9 +8,12 @@ import 'package:mobile/features/auth/domain/auth_use_cases.dart';
 import 'package:mobile/features/auth/presentation/viewmodels/auth_view_model.dart';
 import 'package:mobile/features/transactions/presentation/pages/record_transaction_page.dart';
 import 'package:mobile/features/transactions/presentation/widgets/transaction_editor.dart';
+import 'package:mobile/features/wallets/presentation/pages/wallet_editor_page.dart';
+import 'package:mobile/features/wallets/presentation/viewmodels/wallet_view_model.dart';
 
 import '../../support/server_config_fixture.dart';
 import '../auth/fakes.dart';
+import '../wallets/d1_stub.dart' show StubWalletViewModel;
 import 'c1_stub.dart';
 
 /// Nothing loaded yet: the first load fails with [error], the next one works.
@@ -35,8 +39,13 @@ class _FailsOnce extends StubTransactionViewModel {
 }
 
 class _NoWallet extends StubTransactionViewModel {
+  var created = false;
+
   @override
-  String? preferredAccountId() => null;
+  String? preferredAccountId() => created ? 'cash' : null;
+
+  @override
+  Future<void> load() async => notifyListeners();
 }
 
 void main() {
@@ -100,5 +109,25 @@ void main() {
     expect(find.text('Tạo ví'), findsOneWidget);
     expect(find.text('Thử lại'), findsNothing);
     expect(find.byType(TransactionEditor), findsNothing);
+  });
+
+  testWidgets('MOB-P6-022 "Tạo ví" opens the wallet form right away and comes '
+      'back to the record form', (tester) async {
+    final model = _NoWallet();
+    final page = await c1App(const RecordTransactionPage(), model: model);
+    signIn();
+    getIt.registerSingleton<WalletViewModel>(StubWalletViewModel(wallets: []));
+    await tester.pumpWidget(page);
+    await settle(tester);
+    await tester.tap(find.text('Tạo ví'));
+    await settle(tester);
+    await settle(tester);
+    expect(find.byType(WalletEditorPage), findsOneWidget);
+    model.created = true;
+    tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+    await settle(tester);
+    await settle(tester);
+    expect(find.byType(WalletEditorPage), findsNothing);
+    expect(find.byType(TransactionEditor), findsOneWidget);
   });
 }

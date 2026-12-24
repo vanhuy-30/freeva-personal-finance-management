@@ -101,6 +101,13 @@ abstract class AuthViewModel extends ChangeNotifier {
   /// Whether this device has a PIN; without one the app never locks.
   bool get hasPin;
 
+  /// Signed in again on a phone that had a PIN, which signing out erased: the
+  /// app offers to set a new one instead of staying open to anyone.
+  bool get pinLost;
+
+  /// That offer was answered. [declined]: do not ask at the next sign-in.
+  Future<void> answerPinOffer({required bool declined});
+
   /// Name kept on this device for the lock screen greeting; null if unknown.
   String? get name;
   Future<void> rememberName(String? name);
@@ -175,6 +182,8 @@ class DefaultAuthViewModel extends AuthViewModel {
   @override
   bool hasPin = false;
   @override
+  bool pinLost = false;
+  @override
   String? name;
   String _resetToken = '';
 
@@ -215,7 +224,10 @@ class DefaultAuthViewModel extends AuthViewModel {
         step = AuthStep.signUp;
         notifyListeners();
       default:
-        if (succeeded && stage == AuthStage.unlocked) await _noticeSessions();
+        if (succeeded && stage == AuthStage.unlocked) {
+          await _checkPinLost();
+          await _noticeSessions();
+        }
     }
   }
 
@@ -223,6 +235,7 @@ class DefaultAuthViewModel extends AuthViewModel {
   Future<void> login(String value, String password) async {
     email = value.trim().toLowerCase();
     await _signIn(password);
+    if (succeeded) await _checkPinLost();
     await _noticeSessions();
   }
 
@@ -396,7 +409,31 @@ class DefaultAuthViewModel extends AuthViewModel {
     if (stage != AuthStage.setup) return;
     stage = AuthStage.unlocked;
     notifyListeners();
-    _noticeSessions();
+    // A new account is asked by the first-run checklist instead.
+    _rememberPin(false).then((_) => _noticeSessions());
+  }
+
+  Future<void> _rememberPin(bool value) async {
+    final cases = settings;
+    if (cases == null) return;
+    final prefs = (await cases.load()).fold((_) => null, (value) => value);
+    if (prefs == null || prefs.hadPin == value) return;
+    await cases.save(prefs.copyWith(hadPin: value));
+  }
+
+  Future<void> _checkPinLost() async {
+    final prefs = (await settings?.load())?.fold((_) => null, (p) => p);
+    if (prefs == null || !prefs.hadPin) return;
+    if (hasPin || stage != AuthStage.unlocked) return;
+    pinLost = true;
+    notifyListeners();
+  }
+
+  @override
+  Future<void> answerPinOffer({required bool declined}) async {
+    pinLost = false;
+    notifyListeners();
+    if (declined) await _rememberPin(false);
   }
 
   void _resetFlow() {
@@ -408,6 +445,7 @@ class DefaultAuthViewModel extends AuthViewModel {
     newSessionAlert = false;
     _delivered = false;
     hasPin = false;
+    pinLost = false;
     name = null;
     _resetToken = '';
     emailVerifiedAtSignUp = false;
@@ -484,6 +522,7 @@ class DefaultAuthViewModel extends AuthViewModel {
     if (stage != AuthStage.signedOut) {
       hasPin = (await _useCases.pinSet()).getOrElse(() => false);
       name = (await _useCases.savedName()).getOrElse(() => null);
+      await (hasPin ? _rememberPin(true) : _checkPinLost());
     } else if (settings != null) {
       final prefs = await settings!.load();
       final seen = prefs.fold((_) => true, (value) => value.welcomeSeen);
@@ -508,9 +547,11 @@ class DefaultAuthViewModel extends AuthViewModel {
     ) {
       stage = AuthStage.unlocked;
       hasPin = true;
+      pinLost = false;
       biometricAvailable = biometric;
     });
     biometricPrompt = false;
+    if (hasPin) await _rememberPin(true);
     await _noticeSessions();
   }
 
@@ -629,13 +670,16 @@ class DefaultAuthViewModel extends AuthViewModel {
     sessions = [];
   });
   @override
-  Future<void> deleteAccount({String? password}) =>
-      _run(() => _useCases.deleteAccount(password: password), (_) {
-        stage = AuthStage.signedOut;
-        _resetFlow();
-        sessions = [];
-        notice = AuthNotice.accountDeleted;
-      });
+  Future<void> deleteAccount({String? password}) async {
+    await _run(() => _useCases.deleteAccount(password: password), (_) {
+      stage = AuthStage.signedOut;
+      _resetFlow();
+      sessions = [];
+      notice = AuthNotice.accountDeleted;
+    });
+    if (notice == AuthNotice.accountDeleted) await _rememberPin(false);
+  }
+
   @override
   void sessionExpired() {
     _epoch++;

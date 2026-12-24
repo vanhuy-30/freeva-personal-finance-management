@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
+import 'package:mobile/core/theme/lucide_icons.g.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/theme/theme_context.dart';
-import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/error_retry.dart';
+import '../../../../core/widgets/first_use.dart';
+import '../../../../core/widgets/freeva_toast.dart';
 import '../../../../core/widgets/freeva_top_bar.dart';
 import '../../../auth/domain/auth_repository.dart';
+import '../../../wallets/presentation/pages/wallet_editor_page.dart';
+import '../../../wallets/presentation/viewmodels/wallet_view_model.dart';
 import '../../domain/transaction.dart';
 import '../viewmodels/transaction_view_model.dart';
 import '../widgets/transaction_editor.dart';
@@ -36,11 +39,27 @@ class RecordTransactionPage extends StatefulWidget {
 
 class _RecordTransactionPageState extends State<RecordTransactionPage> {
   late final TransactionViewModel model = getIt<TransactionViewModel>();
+  bool _creating = false;
 
   @override
   void initState() {
     super.initState();
     if (!model.composerReady) Future.microtask(model.load);
+  }
+
+  /// Straight to the wallet form; once saved the record form takes over here.
+  Future<void> _createWallet() async {
+    final wallets = getIt<WalletViewModel>();
+    setState(() => _creating = true);
+    if (wallets.currencies.isEmpty || wallets.needsReload) await wallets.load();
+    if (!mounted) return;
+    setState(() => _creating = false);
+    if (wallets.currencies.isEmpty) {
+      showFreevaToast(context, message: S.of(context).walletLoadError);
+      return;
+    }
+    await openWalletEditor(context, wallets);
+    if (mounted) await model.load();
   }
 
   @override
@@ -68,12 +87,12 @@ class _RecordTransactionPageState extends State<RecordTransactionPage> {
 
   Widget _placeholder(BuildContext context, S s) {
     if (model.composerReady) {
-      return Center(
-        child: EmptyState(
-          title: s.transactionNoWallet,
-          actionLabel: s.transactionCreateWallet,
-          onAction: () => context.pushReplacement('/wallets'),
-        ),
+      return FirstUse(
+        icon: LucideIcons.walletMinimal,
+        title: s.transactionNoWallet,
+        body: s.transactionNoWalletBody,
+        action: s.transactionCreateWallet,
+        onAction: _creating ? null : _createWallet,
       );
     }
     final failure = model.failure;

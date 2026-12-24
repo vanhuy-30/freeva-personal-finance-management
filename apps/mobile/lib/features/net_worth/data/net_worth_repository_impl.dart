@@ -29,6 +29,9 @@ class NetWorthRepositoryImpl implements NetWorthRepository {
                   assetsMinor: _money(e['assetsMinor']),
                   liabilitiesMinor: _money(e['liabilitiesMinor']),
                   netWorthMinor: _money(e['netWorthMinor']),
+                  lentMinor: e['lentMinor'] == null
+                      ? null
+                      : _money(e['lentMinor']),
                 );
               }),
             ),

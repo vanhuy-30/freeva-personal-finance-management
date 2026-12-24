@@ -10,6 +10,7 @@ import '../../../../core/router/nav_back.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/theme/tokens.g.dart';
 import '../../../../core/widgets/error_retry.dart';
+import '../../../../core/widgets/freeva_banner.dart';
 import '../../../../core/widgets/freeva_button.dart';
 import '../../../../core/widgets/freeva_card.dart';
 import '../../../../core/widgets/freeva_icon_button.dart';
@@ -192,6 +193,15 @@ class _LoanDetailPageState extends State<LoanDetailPage> {
         ),
         onEdit: () => context.push('/me/debts/loans/${loan.id}/edit'),
       ),
+      if (schedule != null &&
+          schedule.isEmpty &&
+          !loan.paidOff &&
+          loan.installmentMinor != null)
+        FreevaBanner(
+          message: s.loanNoSchedule,
+          icon: LucideIcons.triangleAlert,
+          tone: FreevaBannerTone.warning,
+        ),
       if (schedule != null && schedule.isNotEmpty) ...[
         DebtGroup(
           label: s.loanSchedule,

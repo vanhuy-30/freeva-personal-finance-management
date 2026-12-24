@@ -138,18 +138,15 @@ class _TradeEditPageState extends State<TradeEditPage> {
     final picked = await showFreevaSheet<String>(
       context: context,
       title: S.of(context).investmentFromWallet,
-      builder: (sheet) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-        child: InvestmentWalletList(
-          wallets: [
-            for (final w in model.wallets)
-              if (w.draft.currency == inv?.currencyCode) w,
-          ],
-          selected: walletId,
-          digitsOf: model.digitsOf,
-          hidden: hidden,
-          onChanged: (id) => Navigator.of(sheet).pop(id ?? none),
-        ),
+      builder: (sheet) => InvestmentWalletList(
+        wallets: [
+          for (final w in model.wallets)
+            if (w.draft.currency == inv?.currencyCode) w,
+        ],
+        selected: walletId,
+        digitsOf: model.digitsOf,
+        hidden: hidden,
+        onChanged: (id) => Navigator.of(sheet).pop(id ?? none),
       ),
     );
     if (picked == null) return;

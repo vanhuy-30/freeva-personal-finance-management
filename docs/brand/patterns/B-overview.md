@@ -18,7 +18,7 @@ Màu theo nhóm ([palette](../palette.md#màu-theo-nhóm-chức-năng)): nút nh
 
 | Khối | Nội dung | Ghi chú |
 |---|---|---|
-| Thẻ Tài sản ròng | "Tài sản ròng", nút mắt, số `moneyDisplay`, tag "▲ 1,8% tháng này", hai ô **Có** / **Nợ** (số 17/600, thanh 6, dòng phụ "Đầu tư chiếm 92%" hoặc "Trong N ví" / "Bằng 27% tài sản" hoặc "Chưa có khoản nợ") | Có = tài sản, Nợ = thẻ tín dụng + đi mượn + khoản vay chưa lưu trữ. Tag so với ngày cuối trước kỳ (lịch sử 30 ngày, tiền tệ hồ sơ); ẩn khi số đó ≤ 0, khi đang quy đổi sang tiền tệ khác, hoặc khi thiếu dữ liệu. Ẩn số dư che số lớn và hai ô, tag % vẫn hiện. Viên tiền tệ khác, dòng chưa quy đổi, "Xem tổng theo …" giữ như B3. Có mở Ví, Nợ mở Vay và nợ |
+| Thẻ Tài sản ròng | "Tài sản ròng", nút mắt, số `moneyDisplay`, tag "▲ 1,8% tháng này", hai ô **Có** / **Nợ** (số 17/600, thanh 6, dòng phụ "Đầu tư chiếm 92%" hoặc "Trong N ví" / "Bằng 27% tài sản" (nợ vượt tài sản vẫn ghi số thật, từ 10 lần ghi "Hơn 10 lần tài sản") hoặc "Chưa có khoản nợ") | Có = tài sản, Nợ = thẻ tín dụng + đi mượn + khoản vay chưa lưu trữ. Tag so với ngày cuối trước kỳ (lịch sử 30 ngày, tiền tệ hồ sơ); ghi bằng số tiền khi số đó ≤ 0 hoặc phần trăm quá lớn; ẩn khi làm tròn còn 0,0%, khi đang quy đổi sang tiền tệ khác, hoặc khi thiếu dữ liệu. Ẩn số dư che số lớn và hai ô, tag % vẫn hiện. Viên tiền tệ khác, dòng chưa quy đổi, "Xem tổng theo …" giữ như B3. Có mở Ví, Nợ mở Vay và nợ |
 | Ô Tháng (rộng) | Vòng 88 (72 ở màn ≤ 340) % ngân sách đã dùng, chấm đen là hôm nay; "Tháng 11 còn" + tag trạng thái ngân sách ("Đúng nhịp"…), số còn lại 24/600, "Khoảng 480.000 mỗi ngày", "Đã chi … / …" | Mỗi ngày = còn lại / số ngày sau hôm nay (giống Dự báo chi), ẩn ở ngày cuối kỳ và khi đã vượt ("Tháng 11 vượt", số đỏ). Chưa có ngân sách: "Chi tháng 11", số đã chi, "Đặt ngân sách". Mở Ngân sách |
 | Ô Sắp phải trả | Tổng đến cuối kỳ, "3 khoản đến 30/11", tag khoản gần nhất "Học phí còn 5 ngày" (vàng; đỏ "… quá hạn") | Gồm hóa đơn chưa trả (cả quá hạn), định kỳ chi từ hôm nay, kỳ trả khoản vay (`installmentMinor`), dư nợ thẻ có hạn trong kỳ. Chỉ tiền tệ chính. Ẩn khi không có khoản nào hoặc lịch/khoản vay tải lỗi. Mở Lịch |
 | Ô Thẻ tín dụng | "78% đã dùng", thanh màu theo mức (như B4), "Thẻ chính · hạn 25/11" | Thẻ dùng nhiều nhất, rồi hạn gần nhất. Mở chi tiết thẻ |
@@ -74,7 +74,7 @@ Màu theo nhóm ([palette](../palette.md#màu-theo-nhóm-chức-năng)): nút nh
 | Tổng số dư và "· N ví" | API net-worth bỏ ví đã ẩn; "N ví" đếm ví đang dùng theo tiền tệ. |
 | Khối thẻ tín dụng | Hiện khi có ví thẻ tín dụng, dưới khối Chi. Khi nhóm A lưu mục tiêu "Quản lý khoản nợ" thì đưa lên trên. |
 | Ngoại tuyến | Số liệu chỉ giữ trong bộ nhớ (không ghi số dư xuống máy), xoá khi khoá/đăng xuất. Mở app khi mất mạng thì ra thẻ lỗi (màn 8). |
-| Chuông thông báo | Mở hộp thư `/notifications` (`BE-P2-E05`). |
+| Chuông thông báo | Mở hộp thư `/notifications` (`BE-P2-E05`). Còn tin chưa đọc thì có chấm 8 màu primary. |
 | Nút tìm, chạm dòng giao dịch | Tạm mở tab Giao dịch / màn sửa giao dịch hiện có; màn tìm và sheet chi tiết thuộc nhóm C. |
 
 ## Phụ thuộc khi làm code

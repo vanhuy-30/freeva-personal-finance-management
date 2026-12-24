@@ -25,6 +25,11 @@ void main() {
       theme: AppThemePreference.dark,
       onboardingCompleted: true,
     );
+    expect(
+      decodePreferences(encodePreferences(const AppPreferences(hadPin: true)))
+          .hadPin,
+      isTrue,
+    );
     expect(decodePreferences(encodePreferences(saved)).theme, saved.theme);
     expect(
       decodePreferences(encodePreferences(saved)).onboardingCompleted,

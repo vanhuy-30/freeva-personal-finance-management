@@ -13,7 +13,7 @@ const month = (m: number, today: number, regular: bigint, fixed: bigint): PaceSp
 ];
 const input = (patch: Partial<PaceInput> = {}): PaceInput => ({
   today: day(11, 10), from: day(11, 1), to: day(11, 30), limitMinor: 21n * M, walletMinor: 48_250_000n,
-  spends: month(11, 10, 330_000n, 8_100_000n), dues: [], incomes: [], fastPercent: 100, overPercent: 115, roundTo: 100_000n,
+  spends: month(11, 10, 330_000n, 8_100_000n), dues: [], incomes: [], fastPercent: 100, overPercent: 115, roundTo: 100_000n, forecast: true,
   ...patch,
 });
 const tuition = (counts: boolean) => due(day(11, 15), 6_230_000n, { counts });
@@ -146,5 +146,28 @@ describe('pace edges', () => {
   it('last day divides by one; refunds above spending never go negative', () => {
     expect(pace(input({ today: day(11, 30), spends: [] }))).toMatchObject({ daysLeft: 0, perDayMinor: 21n * M });
     expect(pace(input({ spends: [spend(day(11, 2), -100n)] }))).toMatchObject({ usedBps: 0, forecastMinor: 0n, dailyRegularMinor: 0n });
+  });
+});
+
+describe('pace with forecasts switched off', () => {
+  const off = (patch: Partial<PaceInput> = {}) => pace(input({ forecast: false, ...patch }));
+
+  it('keeps what is known and says nothing about the rest of the month', () => {
+    expect(off({ dues: [tuition(true), ...debts] })).toMatchObject({
+      label: null, spentMinor: 11_400_000n, remainingMinor: 9_600_000n, usedBps: 5428, upcomingMinor: 23_130_000n, perDayMinor: 168_500n,
+      forecastMinor: 17_630_000n, forecastBps: null, overPercent: null, topCategoryId: null, dailyRegularMinor: 0n, expectedShortfall: null,
+      endMinor: 25_120_000n, endLowMinor: null, endHighMinor: null,
+    });
+  });
+
+  it('still says a budget already passed is over', () => {
+    expect(off({ limitMinor: 11n * M })).toMatchObject({ label: 'over', overPercent: null });
+  });
+
+  it('is short only when what is due does not fit, never because of day-to-day spending', () => {
+    expect(off({ walletMinor: 2n * M })).toMatchObject({ label: null, expectedShortfall: null });
+    expect(off({ walletMinor: 2n * M, dues: [due(day(11, 25), 3_200_000n, { kind: 'card' })] })).toMatchObject({
+      label: 'short', runsOutOn: day(11, 25), expectedShortfall: { amountMinor: 1_200_000n, dailyMinor: 0n },
+    });
   });
 });

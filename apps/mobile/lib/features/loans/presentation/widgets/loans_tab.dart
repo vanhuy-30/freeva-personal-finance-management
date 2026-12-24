@@ -13,7 +13,7 @@ import '../../../../core/widgets/money_display.dart';
 import '../../../../core/widgets/progress_bar.dart';
 import '../../../../core/widgets/skeleton.dart';
 import '../../../debts/presentation/widgets/debt_parts.dart';
-import '../../../debts/presentation/widgets/debts_empty.dart';
+import '../../../../core/widgets/first_use.dart';
 import '../../../goals/presentation/widgets/goal_mini_tile.dart';
 import '../../domain/loan.dart';
 import '../viewmodels/loan_view_model.dart';
@@ -38,7 +38,8 @@ class LoansTab extends StatelessWidget {
     }
     if (!model.loaded) return const SkeletonRows(count: 3);
     if (model.isEmpty) {
-      return DebtsEmpty(
+      return FirstUse(
+        margin: 0,
         icon: LucideIcons.landmark,
         title: s.loansEmptyTitle,
         body: s.loansEmptyBody,

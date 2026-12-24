@@ -24,8 +24,10 @@ class NavTab extends StatelessWidget {
     final c = context.colors;
     return Tooltip(
       message: item.label,
+      excludeFromSemantics: true,
       child: Semantics(
         label: item.label,
+        onTap: onTap,
         selected: selected,
         button: true,
         excludeSemantics: true,
@@ -63,8 +65,10 @@ class NavAddButton extends StatelessWidget {
     final c = context.colors;
     return Tooltip(
       message: label,
+      excludeFromSemantics: true,
       child: Semantics(
         label: label,
+        onTap: onTap,
         button: true,
         excludeSemantics: true,
         child: PressScale(

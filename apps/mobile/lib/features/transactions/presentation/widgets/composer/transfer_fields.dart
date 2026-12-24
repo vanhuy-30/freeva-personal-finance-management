@@ -58,6 +58,7 @@ class TransferFields extends StatelessWidget {
               top: 40,
               child: Tooltip(
                 message: s.txSwap,
+                excludeFromSemantics: true,
                 child: DecoratedBox(
                   decoration: const BoxDecoration(
                     shape: BoxShape.circle,

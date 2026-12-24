@@ -39,7 +39,7 @@ class _LoginPageState extends State<LoginPage> {
   Future<void> _submit() async {
     FocusScope.of(context).unfocus();
     await widget.model.login(_email.text, _password.text);
-    if (mounted) _password.clear();
+    if (mounted && widget.model.failure == null) _password.clear();
   }
 
   /// Carries the typed email over; the next screen lets them edit it.
@@ -79,6 +79,7 @@ class _LoginPageState extends State<LoginPage> {
                 keyboardType: TextInputType.emailAddress,
                 autofillHints: const [AutofillHints.email],
                 textInputAction: TextInputAction.next,
+                onChanged: (_) => clearAuthFailure(model),
               ),
               const SizedBox(height: FreevaSpace.s3),
               FreevaPillField(
@@ -88,6 +89,7 @@ class _LoginPageState extends State<LoginPage> {
                 obscure: true,
                 autofillHints: const [AutofillHints.password],
                 textInputAction: TextInputAction.go,
+                onChanged: (_) => clearAuthFailure(model),
                 onSubmitted: idle ? (_) => _submit() : null,
               ),
             ],

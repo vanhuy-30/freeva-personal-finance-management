@@ -18,3 +18,19 @@ describe('BE-P3-007 debt push copy', () => {
     expect(pushCopy('vi', late).title).toBe('Khoản đi mượn quá hạn');
   });
 });
+
+describe('budget and bill push copy', () => {
+  it('names the budget month, also when it is read later', () => {
+    const input = { titleKey: 'budget_threshold', bodyKey: 'budget_threshold_body', params: { threshold: 80, periodFrom: '2026-12-01' } };
+    expect(pushCopy('vi', input)).toEqual({ title: 'Ngân sách tháng 12 đã chạm 80%', body: 'Bạn đã dùng đến 80% hạn mức của tháng.' });
+    expect(pushCopy('en', input)).toEqual({ title: 'December budget reached 80%', body: "You have used 80% of that month's budget." });
+  });
+
+  it('says a bill is due instead of a generic line', () => {
+    const due = { titleKey: 'bill_due', bodyKey: 'bill_due_body', params: { ruleId: 'x', dueDate: '2026-12-25', days: 1 } };
+    expect(pushCopy('vi', due)).toEqual({ title: 'Hóa đơn sắp đến hạn', body: 'Đến hạn trong 1 ngày.' });
+    expect(pushCopy('en', { ...due, params: { ...due.params, days: 0 } }).body).toBe('Due today.');
+    const late = { titleKey: 'bill_overdue', bodyKey: 'bill_overdue_body', params: { ruleId: 'x', days: 2 } };
+    expect(pushCopy('vi', late)).toEqual({ title: 'Hóa đơn quá hạn', body: 'Đã quá hạn 2 ngày.' });
+  });
+});

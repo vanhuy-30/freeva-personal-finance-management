@@ -20,6 +20,11 @@ export class AutoSuggestPolicy {
 
   async allows(feature: AutoSuggestFeature, userId: string): Promise<boolean> {
     if (!(await this.appConfig.isEnabled(feature, userId))) return false;
+    return this.agreed(userId);
+  }
+
+  /** The user's own switch alone, for a projection that no server flag covers (the spending pace). */
+  async agreed(userId: string): Promise<boolean> {
     return (await this.repository.autoSuggestEnabled(userId)) === true;
   }
 }

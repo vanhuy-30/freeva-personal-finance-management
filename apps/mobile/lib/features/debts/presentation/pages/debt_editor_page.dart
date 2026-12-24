@@ -122,15 +122,12 @@ class _DebtEditorPageState extends State<DebtEditorPage> {
       title: direction == DebtDirection.lent
           ? s.debtFromWallet
           : s.debtToWallet,
-      builder: (sheet) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-        child: InvestmentWalletList(
-          wallets: model.wallets,
-          selected: existingDebt ? null : walletId,
-          digitsOf: model.digitsOf,
-          hidden: hidden,
-          onChanged: (id) => Navigator.of(sheet).pop(id ?? existing),
-        ),
+      builder: (sheet) => InvestmentWalletList(
+        wallets: model.wallets,
+        selected: existingDebt ? null : walletId,
+        digitsOf: model.digitsOf,
+        hidden: hidden,
+        onChanged: (id) => Navigator.of(sheet).pop(id ?? existing),
       ),
     );
     if (picked == null || !mounted) return;

@@ -59,6 +59,11 @@ class _RegisterPageState extends State<RegisterPage> {
     super.dispose();
   }
 
+  void _edited() {
+    clearAuthFailure(widget.model);
+    setState(() {});
+  }
+
   Future<void> _submit() async {
     FocusScope.of(context).unfocus();
     await widget.model.register(
@@ -101,6 +106,7 @@ class _RegisterPageState extends State<RegisterPage> {
                 keyboardType: TextInputType.emailAddress,
                 autofillHints: const [AutofillHints.email],
                 textInputAction: TextInputAction.next,
+                onChanged: (_) => clearAuthFailure(model),
               ),
               const SizedBox(height: 10),
               FreevaPillField(
@@ -110,7 +116,7 @@ class _RegisterPageState extends State<RegisterPage> {
                 obscure: true,
                 autofillHints: const [AutofillHints.newPassword],
                 textInputAction: TextInputAction.next,
-                onChanged: (_) => setState(() {}),
+                onChanged: (_) => _edited(),
               ),
               const SizedBox(height: 10),
               FreevaPillField(
@@ -120,7 +126,7 @@ class _RegisterPageState extends State<RegisterPage> {
                 obscure: true,
                 autofillHints: const [AutofillHints.newPassword],
                 textInputAction: TextInputAction.done,
-                onChanged: (_) => setState(() {}),
+                onChanged: (_) => _edited(),
               ),
             ],
           ),

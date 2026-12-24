@@ -44,10 +44,18 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
     super.dispose();
   }
 
+  void _edited() {
+    // Typing does not fix a used or expired link; keep the way to a new one.
+    if (widget.model.failure?.code != AuthError.invalidToken) {
+      clearAuthFailure(widget.model);
+    }
+    setState(() {});
+  }
+
   Future<void> _submit() async {
     FocusScope.of(context).unfocus();
     await widget.model.resetPassword('', _password.text, _repeat.text);
-    if (!mounted) return;
+    if (!mounted || widget.model.failure != null) return;
     _password.clear();
     _repeat.clear();
   }
@@ -115,7 +123,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                 obscure: true,
                 autofillHints: const [AutofillHints.newPassword],
                 textInputAction: TextInputAction.next,
-                onChanged: (_) => setState(() {}),
+                onChanged: (_) => _edited(),
               ),
               const SizedBox(height: 10),
               FreevaPillField(
@@ -125,7 +133,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                 obscure: true,
                 autofillHints: const [AutofillHints.newPassword],
                 textInputAction: TextInputAction.done,
-                onChanged: (_) => setState(() {}),
+                onChanged: (_) => _edited(),
               ),
             ],
           ),

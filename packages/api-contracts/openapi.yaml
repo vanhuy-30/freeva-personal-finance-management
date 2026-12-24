@@ -69,14 +69,14 @@ paths:
   /api/v1/categories/recent:
     get:
       operationId: recentCategories
-      summary: Get up to ten recently used active categories
+      summary: Get up to ten active categories, most used in the last 90 days first, then the latest used
       tags:
       - Categories
       security:
       - UserBearer: []
       responses:
         '200':
-          description: Recent distinct categories
+          description: Distinct categories in that order
           headers:
             Cache-Control:
               schema:
@@ -819,6 +819,7 @@ paths:
       description: Only mode=remind. Posts one expense (or links transactionId) once per due day, then moves
         nextExecutionDate; a one-off bill becomes inactive. Retries and a second confirm of the same
         occurredOn return the first result and never post twice. Nothing is ever posted without this call.
+        The posted expense carries the bill's name in `merchant`.
   /api/v1/recurring-transactions/run:
     post:
       operationId: runRecurringTransactions
@@ -845,7 +846,8 @@ paths:
           $ref: '#/components/responses/RecurringUnavailable'
       description: Uses the profile timezone calendar day. Each due day creates at most one transaction bundle
         via deterministic clientIds; retries and sync replays stay idempotent. Inactive rules are skipped.
-        At most 36 catch-up posts per rule per call.
+        At most 36 catch-up posts per rule per call. Each post carries the rule's
+        name, in `merchant` for an expense and in `notes` for income and transfers.
   /api/v1/recurring-transactions/{id}:
     get:
       operationId: getRecurringTransaction
@@ -10369,17 +10371,17 @@ components:
       properties:
         currencyCode: { type: string }
         period: { type: object, properties: { from: { type: string, format: date }, to: { type: string, format: date }, today: { type: string, format: date } } }
-        label: { type: [string, 'null'], enum: [short, over, likely_over, fast, on_track, null], description: The one spending pace label; screens never derive their own. }
+        label: { type: [string, 'null'], enum: [short, over, likely_over, fast, on_track, null], description: The one spending pace label; screens never derive their own. Only short (from what is due) and over are given when forecasts are off for the user. }
         daysLeft: { type: integer, description: Days after today. }
         limitMinor: { type: [string, 'null'] }
         spentMinor: { type: string }
         remainingMinor: { type: [string, 'null'] }
         usedBps: { type: [integer, 'null'] }
-        forecastMinor: { type: string }
-        forecastBps: { type: [integer, 'null'] }
-        overPercent: { type: [integer, 'null'] }
+        forecastMinor: { type: string, description: Spent plus what is still due when forecasts are off for the user. }
+        forecastBps: { type: [integer, 'null'], description: Null without a budget or when forecasts are off. }
+        overPercent: { type: [integer, 'null'], description: Null when forecasts are off. }
         topCategory: { type: [object, 'null'], properties: { id: { type: string }, name: { type: string } } }
-        dailyRegularMinor: { type: string }
+        dailyRegularMinor: { type: string, description: Zero when forecasts are off. }
         upcomingMinor: { type: string }
         upcomingCountedMinor: { type: string }
         perDayMinor: { type: [string, 'null'] }
@@ -10441,7 +10443,7 @@ components:
     CalendarTransactionItem:
       type: object
       additionalProperties: false
-      required: [id, type, amountMinor, currencyCode, categoryName]
+      required: [id, type, amountMinor, currencyCode, name, categoryId, categoryName]
       properties:
         id:
           type: string
@@ -10457,12 +10459,18 @@ components:
         currencyCode:
           type: string
           pattern: ^[A-Z]{3}$
+        name:
+          type: [string, 'null']
+          description: Store of the transaction, or the name given to the rule.
+        categoryId:
+          type: [string, 'null']
+          format: uuid
         categoryName:
           type: [string, 'null']
     CalendarRecurringItem:
       type: object
       additionalProperties: false
-      required: [id, type, amountMinor, currencyCode, categoryName, occurredOn]
+      required: [id, type, amountMinor, currencyCode, name, categoryId, categoryName, occurredOn]
       properties:
         id:
           type: string
@@ -10478,6 +10486,12 @@ components:
         currencyCode:
           type: string
           pattern: ^[A-Z]{3}$
+        name:
+          type: [string, 'null']
+          description: Store of the transaction, or the name given to the rule.
+        categoryId:
+          type: [string, 'null']
+          format: uuid
         categoryName:
           type: [string, 'null']
         occurredOn:
@@ -10486,7 +10500,7 @@ components:
     CalendarBillItem:
       type: object
       additionalProperties: false
-      required: [id, name, dueOn, amountMinor, amountKind, currencyCode, paid, overdue]
+      required: [id, name, dueOn, amountMinor, amountKind, currencyCode, categoryId, paid, overdue]
       properties:
         id:
           type: string
@@ -10508,6 +10522,9 @@ components:
         currencyCode:
           type: string
           pattern: ^[A-Z]{3}$
+        categoryId:
+          type: [string, 'null']
+          format: uuid
         paid:
           type: boolean
         overdue:
@@ -14032,7 +14049,25 @@ components:
               items:
                 type: array
                 description: One row per currency that has anything on `asOf`; empty when nothing was held.
-                items: {$ref: '#/components/schemas/NetWorthTotal'}
+                items: {$ref: '#/components/schemas/NetWorthHistoryTotal'}
+    NetWorthHistoryTotal:
+      type: object
+      additionalProperties: false
+      required: [currency, assetsMinor, liabilitiesMinor, netWorthMinor, lentMinor]
+      properties:
+        currency: {type: string, pattern: '^[A-Z]{3}$'}
+        assetsMinor:
+          $ref: '#/components/schemas/ReportMoney'
+          description: Signed sum of cash, bank, and ewallet balances, plus money owed to you and the value of held investments.
+        liabilitiesMinor:
+          $ref: '#/components/schemas/ReportMoney'
+          description: Signed sum of credit balances, loans and money you owe people. Negative means debt.
+        netWorthMinor:
+          $ref: '#/components/schemas/ReportMoney'
+          description: assetsMinor + liabilitiesMinor.
+        lentMinor:
+          $ref: '#/components/schemas/ReportMoney'
+          description: Money still owed to you on `asOf`, already part of assetsMinor (BE-P6-009).
     NetWorthReport:
       type: object
       additionalProperties: false

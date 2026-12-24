@@ -18,11 +18,17 @@ class AppSettingsGroup extends StatelessWidget {
   const AppSettingsGroup({
     required this.settings,
     required this.profile,
+    required this.hasPin,
+    required this.notificationsOn,
     super.key,
   });
 
   final SettingsViewModel settings;
   final ProfileViewModel profile;
+  final bool hasPin;
+
+  /// How many notifications are on; null while unknown.
+  final int? notificationsOn;
 
   @override
   Widget build(BuildContext context) {
@@ -79,14 +85,19 @@ class AppSettingsGroup extends StatelessWidget {
           icon: LucideIcons.bell,
           title: s.meNotifications,
           minHeight: rowHeight,
-          value: settings.sessionAlertsEnabled ? s.meNotifyOnCount(1) : null,
+          value: switch (notificationsOn) {
+            null || 0 => null,
+            final count => s.meNotifyOnCount(count),
+          },
           onTap: () => context.push('/me/notifications'),
         ),
         SettingsRow(
           minHeight: rowHeight,
           icon: LucideIcons.lock,
           title: s.meSecurity,
-          value: settings.biometricEnabled
+          value: !hasPin
+              ? s.meSecPinNone
+              : settings.biometricEnabled
               ? (face ? s.meSecurityValueFaceId : s.meSecurityValueBiometric)
               : s.meSecurityValuePin,
           onTap: () => context.push('/me/security'),

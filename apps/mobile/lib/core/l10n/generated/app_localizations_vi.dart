@@ -351,8 +351,11 @@ class SVi extends S {
   String get transactionDeletedEmpty => 'Không có giao dịch đã xóa.';
 
   @override
-  String get transactionNoWallet =>
-      'Cần ít nhất một ví đang dùng trước khi ghi giao dịch.';
+  String get transactionNoWallet => 'Tạo ví đầu tiên';
+
+  @override
+  String get transactionNoWalletBody =>
+      'Tiền mặt hay tài khoản ngân hàng đều được, xong là ghi được ngay.';
 
   @override
   String get transactionCreateWallet => 'Tạo ví';
@@ -652,6 +655,9 @@ class SVi extends S {
 
   @override
   String get homeNotifications => 'Thông báo';
+
+  @override
+  String get homeNotificationsUnread => 'Thông báo, có tin chưa đọc';
 
   @override
   String homeOtherCurrency(String amount, String currency, int count) {
@@ -1290,6 +1296,21 @@ class SVi extends S {
   String get creditRecordFrom => 'Ghi từ thẻ này';
 
   @override
+  String cardPayPeriod(String amount) {
+    return 'Kỳ này $amount';
+  }
+
+  @override
+  String get cardPayHint =>
+      'Tiền chuyển từ ví vào thẻ, không tính là khoản chi mới.';
+
+  @override
+  String get cardPayOver => 'Nhiều hơn số đang nợ, phần dư sẽ nằm trong thẻ.';
+
+  @override
+  String get cardPaySaved => 'Đã ghi khoản trả thẻ';
+
+  @override
   String get creditPay => 'Trả thẻ';
 
   @override
@@ -1851,6 +1872,9 @@ class SVi extends S {
   }
 
   @override
+  String get reportNoChange => 'Không đổi';
+
+  @override
   String get reportCompareNoData => 'Chưa có dữ liệu kỳ trước';
 
   @override
@@ -2221,11 +2245,23 @@ class SVi extends S {
   String get calendarLoadError => 'Không tải được lịch';
 
   @override
-  String get calendarEmptyTitle => 'Tháng này trống';
+  String get calendarUpcoming => 'Sắp tới trong tháng';
 
   @override
-  String get calendarEmptyBody =>
-      'Chưa có giao dịch, định kỳ hay hóa đơn trong tháng này.';
+  String get calendarUpcomingEmpty => 'Không còn khoản nào sắp tới.';
+
+  @override
+  String get calendarDayEmpty => 'Không có khoản nào';
+
+  @override
+  String calendarAutoOn(String date) {
+    return 'Tự ghi ngày $date';
+  }
+
+  @override
+  String calendarDayA11y(String date, int count) {
+    return '$date, $count khoản';
+  }
 
   @override
   String get calendarPrevMonth => 'Tháng trước';
@@ -2241,21 +2277,6 @@ class SVi extends S {
 
   @override
   String get calendarSectionBills => 'Hóa đơn';
-
-  @override
-  String get calendarLegend => 'Chấm màu theo loại mục trên ngày';
-
-  @override
-  String get calendarTransfer => 'Chuyển khoản';
-
-  @override
-  String get calendarEstimated => 'Ước tính';
-
-  @override
-  String get billsStatusOpen => 'Mở';
-
-  @override
-  String get billsStatusOverdue => 'Quá hạn';
 
   @override
   String get billsStatusPaid => 'Đã trả';
@@ -2907,13 +2928,13 @@ class SVi extends S {
   String get notifyMarkAllRead => 'Đọc hết';
 
   @override
-  String notifyInboxBudgetTitle(String threshold) {
-    return 'Ngân sách đã chạm $threshold%';
+  String notifyInboxBudgetTitle(String month, String threshold) {
+    return 'Ngân sách tháng $month đã chạm $threshold%';
   }
 
   @override
   String notifyInboxBudgetBody(String threshold) {
-    return 'Bạn đã dùng đến $threshold% hạn mức tháng này.';
+    return 'Bạn đã dùng đến $threshold% hạn mức của tháng.';
   }
 
   @override
@@ -3135,6 +3156,13 @@ class SVi extends S {
   String get authForgotPinConfirm => 'Đăng nhập lại';
 
   @override
+  String get pinOfferTitle => 'Đặt lại mã PIN?';
+
+  @override
+  String get pinOfferBody =>
+      'Bạn vừa đăng nhập lại nên mã PIN cũ không còn. Đặt mã mới để chỉ bạn mở được Freeva trên máy này.';
+
+  @override
   String get authCancel => 'Huỷ';
 
   @override
@@ -3146,7 +3174,7 @@ class SVi extends S {
   String get meSecPinSetTitle => 'Đặt mã PIN';
 
   @override
-  String get meSecPinNone => 'Chưa đặt';
+  String get meSecPinNone => 'Chưa đặt PIN';
 
   @override
   String get authUseFaceId => 'Mở bằng Face ID';
@@ -4214,8 +4242,8 @@ class SVi extends S {
   }
 
   @override
-  String recDueCount(int count) {
-    return '$count hóa đơn chưa trả · xem trên lịch';
+  String recDueCount(int count, String date) {
+    return '$count hóa đơn đến $date · xem trên lịch';
   }
 
   @override
@@ -4889,7 +4917,22 @@ class SVi extends S {
   String get loanPrincipalHint => 'Chỉ tiền gốc làm giảm số còn nợ.';
 
   @override
+  String loanBelowInterest(String amount) {
+    return 'Số trả chưa hơn tiền lãi mỗi kỳ ($amount), nên nợ sẽ không giảm.';
+  }
+
+  @override
+  String get loanNoSchedule =>
+      'Số trả mỗi kỳ quá thấp nên chưa lập được lịch trả.';
+
+  @override
   String get loanTooMuch => 'Tiền gốc nhiều hơn số còn nợ.';
+
+  @override
+  String get notifyInboxBillDueTitle => 'Hóa đơn sắp đến hạn';
+
+  @override
+  String get notifyInboxBillOverdueTitle => 'Hóa đơn quá hạn';
 
   @override
   String get notifyInboxDebtDueTitle => 'Sắp đến hạn trả nợ';
@@ -6449,8 +6492,8 @@ class SVi extends S {
   String get homeNetWorth => 'Tài sản ròng';
 
   @override
-  String homeNetWorthChange(String percent) {
-    return '$percent tháng này';
+  String homeNetWorthChange(String change) {
+    return '$change tháng này';
   }
 
   @override
@@ -6473,6 +6516,9 @@ class SVi extends S {
   String homeDebtsShare(int percent) {
     return 'Bằng $percent% tài sản';
   }
+
+  @override
+  String get homeDebtsShareOver => 'Hơn 10 lần tài sản';
 
   @override
   String get homeDebtsNone => 'Chưa có khoản nợ';
