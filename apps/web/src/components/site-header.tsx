@@ -3,11 +3,11 @@ import { downloadLink, mainNav, type NavKey } from "@/lib/nav";
 import { Logo } from "./logo";
 import { NavMenu } from "./nav-menu";
 
-export function SiteHeader({ active, minimal = false }: { active?: NavKey; minimal?: boolean }) {
+export function SiteHeader({ active, minimal = false, homeLabel }: { active?: NavKey; minimal?: boolean; homeLabel?: string }) {
   return (
     <header className="site-head">
       <div className="wrap site-header">
-        <Logo preload />
+        <Logo preload label={homeLabel} />
         {minimal ? null : (
           <>
             <nav className="nav hide-md" aria-label="Điều hướng chính">

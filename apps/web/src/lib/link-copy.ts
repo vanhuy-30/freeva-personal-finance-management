@@ -1,0 +1,121 @@
+import type { Lang } from "./link-token";
+
+/**
+ * Words on the pages the auth emails open (WA-P2-103/104, BE-P2-102), in the language of the email.
+ * Kept free of runtime imports so the Node test runner can load it.
+ */
+const vi = {
+  skip: "Đi tới nội dung chính",
+  home: "Freeva, về trang chủ",
+  help: { before: "Cần giúp? Ghé ", link: "trang Hỏi đáp", after: " nhé." },
+  footer: {
+    label: "Liên kết cuối trang",
+    support: "Hỏi đáp",
+    terms: "Điều khoản sử dụng",
+    privacy: "Chính sách bảo mật",
+    deleteAccount: "Xoá tài khoản",
+    tagline: "Sổ chi tiêu gọn cho người muốn rõ tiền mỗi tháng.",
+    copyright: "© 2026 Freeva. Làm tại Việt Nam.",
+  },
+  invalidTitle: "Link không hợp lệ",
+  retry: "Thử lại",
+  limitedTitle: "Thử quá nhiều lần",
+  limitedText: "Hãy chờ vài phút rồi thử lại.",
+  errorText: "Có lỗi kết nối hoặc máy chủ. Hãy thử lại sau ít phút.",
+  expiredTitle: "Link đã hết hạn hoặc đã dùng",
+  verify: {
+    title: "Xác thực email",
+    invalid: "Link bị thiếu hoặc không đúng. Hãy mở lại link trong email, hoặc chọn gửi lại email xác nhận trong ứng dụng Freeva.",
+    intro: "Bấm nút bên dưới để xác thực email cho tài khoản Freeva của bạn.",
+    button: "Xác thực email",
+    busy: "Đang xác thực…",
+    once: "Link chỉ dùng được một lần.",
+    doneTitle: "Email đã được xác nhận",
+    doneText: "Bạn có thể quay lại ứng dụng Freeva và tiếp tục.",
+    expiredText: "Mở ứng dụng Freeva và chọn gửi lại email xác nhận để nhận link mới.",
+    errorTitle: "Chưa xác thực được",
+  },
+  reset: {
+    title: "Đặt lại mật khẩu",
+    invalid: "Link bị thiếu hoặc không đúng. Hãy mở lại link trong email, hoặc yêu cầu gửi email mới trong ứng dụng Freeva.",
+    intro: "Mở ứng dụng Freeva trên điện thoại này để đặt mật khẩu mới.",
+    button: "Mở Freeva",
+    noApp: "Chưa mở được? Hãy cài ứng dụng Freeva, hoặc mở lại link trong email trên điện thoại đã cài.",
+  },
+  deletion: {
+    title: "Xác nhận xoá tài khoản",
+    invalid: "Link bị thiếu hoặc không đúng. Hãy mở lại link trong email, hoặc gửi lại link từ trang Xoá tài khoản.",
+    checking: "Đang kiểm tra link…",
+    question: "Xoá tài khoản này?",
+    warningBefore: "Toàn bộ dữ liệu của ",
+    warningAfter: " sẽ bị xoá và không khôi phục được.",
+    button: "Xoá vĩnh viễn",
+    busy: "Đang xoá…",
+    keep: "Giữ tài khoản",
+    doneTitle: "Đã xoá tài khoản",
+    doneText: "Cảm ơn bạn đã dùng Freeva. Bạn có thể gỡ ứng dụng khỏi điện thoại.",
+    expiredText: "Link xác nhận chỉ dùng được một lần trong 30 phút. Gửi lại link mới nhé.",
+    resend: "Gửi lại link",
+    errorTitle: "Chưa xử lý được",
+  },
+};
+
+export type LinkCopy = typeof vi;
+
+const en: LinkCopy = {
+  skip: "Skip to main content",
+  home: "Freeva, back to the home page",
+  help: { before: "Need help? See the ", link: "FAQ", after: "." },
+  footer: {
+    label: "Footer links",
+    support: "FAQ",
+    terms: "Terms of use",
+    privacy: "Privacy policy",
+    deleteAccount: "Delete account",
+    tagline: "A tidy spending book for people who want to know where their money goes each month.",
+    copyright: "© 2026 Freeva. Made in Vietnam.",
+  },
+  invalidTitle: "This link is not valid",
+  retry: "Try again",
+  limitedTitle: "Too many attempts",
+  limitedText: "Wait a few minutes, then try again.",
+  errorText: "Something went wrong with the connection or the server. Try again in a few minutes.",
+  expiredTitle: "This link has expired or was already used",
+  verify: {
+    title: "Verify your email",
+    invalid: "The link is incomplete or wrong. Open the link in the email again, or choose to resend the verification email in the Freeva app.",
+    intro: "Tap the button below to verify the email address of your Freeva account.",
+    button: "Verify email",
+    busy: "Verifying…",
+    once: "The link can be used only once.",
+    doneTitle: "Email verified",
+    doneText: "You can go back to the Freeva app and carry on.",
+    expiredText: "Open the Freeva app and choose to resend the verification email to get a new link.",
+    errorTitle: "Not verified yet",
+  },
+  reset: {
+    title: "Reset your password",
+    invalid: "The link is incomplete or wrong. Open the link in the email again, or ask for a new email in the Freeva app.",
+    intro: "Open the Freeva app on this phone to set a new password.",
+    button: "Open Freeva",
+    noApp: "Didn't open? Install the Freeva app, or open the link in the email on a phone that has it.",
+  },
+  deletion: {
+    title: "Confirm account deletion",
+    invalid: "The link is incomplete or wrong. Open the link in the email again, or send a new one from the Delete account page.",
+    checking: "Checking the link…",
+    question: "Delete this account?",
+    warningBefore: "All data of ",
+    warningAfter: " will be deleted and cannot be recovered.",
+    button: "Delete permanently",
+    busy: "Deleting…",
+    keep: "Keep account",
+    doneTitle: "Account deleted",
+    doneText: "Thank you for using Freeva. You can remove the app from your phone.",
+    expiredText: "A confirmation link can be used once, within 30 minutes. Send yourself a new one.",
+    resend: "Send a new link",
+    errorTitle: "Not done yet",
+  },
+};
+
+export const linkCopy: Record<Lang, LinkCopy> = { vi, en };

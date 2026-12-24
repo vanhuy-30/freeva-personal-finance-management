@@ -1,13 +1,14 @@
 import Link from "next/link";
+import { linkCopy, type LinkCopy } from "@/lib/link-copy";
 import { routes, site } from "@/lib/site";
 import { Logo } from "./logo";
 
-export function SiteFooter() {
+export function SiteFooter({ copy = linkCopy.vi.footer }: { copy?: LinkCopy["footer"] }) {
   const links = [
-    { href: routes.support, label: "Hỏi đáp" },
-    { href: routes.terms, label: "Điều khoản sử dụng" },
-    { href: routes.privacyPolicy, label: "Chính sách bảo mật" },
-    { href: routes.deleteAccount, label: "Xoá tài khoản" },
+    { href: routes.support, label: copy.support },
+    { href: routes.terms, label: copy.terms },
+    { href: routes.privacyPolicy, label: copy.privacy },
+    { href: routes.deleteAccount, label: copy.deleteAccount },
   ];
   return (
     <footer className="site-foot">
@@ -15,9 +16,9 @@ export function SiteFooter() {
         <div className="site-foot-top">
           <div className="site-foot-brand">
             <Logo height={26} />
-            <p>Sổ chi tiêu gọn cho người muốn rõ tiền mỗi tháng.</p>
+            <p>{copy.tagline}</p>
           </div>
-          <nav className="foot" aria-label="Liên kết cuối trang">
+          <nav className="foot" aria-label={copy.label}>
             {links.map((l) => (
               <Link key={l.href} href={l.href}>
                 {l.label}
@@ -26,7 +27,7 @@ export function SiteFooter() {
             {site.supportEmail ? <a href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a> : null}
           </nav>
         </div>
-        <span className="site-foot-copy">© 2026 Freeva. Làm tại Việt Nam.</span>
+        <span className="site-foot-copy">{copy.copyright}</span>
       </div>
     </footer>
   );
