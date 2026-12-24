@@ -14,6 +14,10 @@ const select = { id: true, clientId: true, name: true, kind: true, parentId: tru
   isSystem: true, archivedAt: true, version: true, createdAt: true, updatedAt: true } satisfies Prisma.CategorySelect;
 const supplementSelect = { id: true, name: true, kind: true, iconToken: true, colorToken: true, parentId: true,
   isSystem: true, archivedAt: true, version: true } satisfies Prisma.CategorySelect;
+const RECENT_LIMIT = 10;
+/** Uses in this window rank the "Hay dùng" list; older ones only fill it up. */
+const FREQUENT_DAYS = 90;
+
 @Injectable()
 export class PrismaCategoryRepository implements CategoryRepository {
   constructor(private readonly prisma: PrismaService) {}
@@ -136,10 +140,18 @@ export class PrismaCategoryRepository implements CategoryRepository {
   }
   recent(userId: string) {
     return this.prisma.$transaction(async tx => {
-      const groups = await tx.transaction.groupBy({ by: ['categoryId'],
-        where: { userId, deletedAt: null, categoryId: { not: null }, category: { userId, archivedAt: null } },
-        _max: { createdAt: true }, orderBy: [{ _max: { createdAt: 'desc' } }, { categoryId: 'asc' }], take: 10 });
-      const ids = groups.map(row => row.categoryId!);
+      const used = { userId, deletedAt: null, category: { userId, archivedAt: null } };
+      const latest = { _max: { createdAt: 'desc' as const } };
+      const often = await tx.transaction.groupBy({ by: ['categoryId'],
+        where: { ...used, categoryId: { not: null }, createdAt: { gte: new Date(Date.now() - FREQUENT_DAYS * 86_400_000) } },
+        orderBy: [{ _count: { categoryId: 'desc' } }, latest, { categoryId: 'asc' }], take: RECENT_LIMIT });
+      const ids = often.map(row => row.categoryId!);
+      if (ids.length < RECENT_LIMIT) {
+        const older = await tx.transaction.groupBy({ by: ['categoryId'],
+          where: { ...used, AND: [{ categoryId: { not: null } }, { categoryId: { notIn: ids } }] },
+          orderBy: [latest, { categoryId: 'asc' }], take: RECENT_LIMIT - ids.length });
+        ids.push(...older.map(row => row.categoryId!));
+      }
       const rows = await tx.category.findMany({ where: { userId, id: { in: ids }, archivedAt: null }, select });
       const byId = new Map(rows.map(row => [row.id, row]));
       return ids.map(id => byId.get(id)!);

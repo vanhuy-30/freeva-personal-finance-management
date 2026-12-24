@@ -17,6 +17,12 @@ function param(params: Record<string, string | number>, key: string): string {
   return String(params[key] ?? '');
 }
 
+/** Month of `periodFrom` (YYYY-MM-DD): "12" or "December". */
+function monthName(params: Record<string, string | number>, lang: PushLocale): string {
+  const month = Number(param(params, 'periodFrom').slice(5, 7));
+  return lang === 'vi' ? String(month) : new Intl.DateTimeFormat('en-US', { month: 'long', timeZone: 'UTC' }).format(Date.UTC(2026, month - 1, 1));
+}
+
 /** Same wording as the in-app inbox (apps/mobile app_*.arb notifyInbox*). Only non-sensitive params are used. */
 export function pushCopy(locale: string, input: PushCopyInput): Copy {
   const lang: PushLocale = locale.toLowerCase().startsWith('en') ? 'en' : 'vi';
@@ -25,8 +31,17 @@ export function pushCopy(locale: string, input: PushCopyInput): Copy {
   switch (titleKey) {
     case 'budget_threshold':
       return lang === 'vi'
-        ? { title: `Ngân sách đã chạm ${param(params, 'threshold')}%`, body: `Bạn đã dùng đến ${param(params, 'threshold')}% hạn mức tháng này.` }
-        : { title: `Budget reached ${param(params, 'threshold')}%`, body: `You have used ${param(params, 'threshold')}% of this month's budget.` };
+        ? { title: `Ngân sách tháng ${monthName(params, lang)} đã chạm ${param(params, 'threshold')}%`, body: `Bạn đã dùng đến ${param(params, 'threshold')}% hạn mức của tháng.` }
+        : { title: `${monthName(params, lang)} budget reached ${param(params, 'threshold')}%`, body: `You have used ${param(params, 'threshold')}% of that month's budget.` };
+    case 'bill_due': {
+      const when = days <= 0 ? 'hôm nay' : `trong ${days} ngày`;
+      const whenEn = days <= 0 ? 'today' : `in ${days} day${days === 1 ? '' : 's'}`;
+      return lang === 'vi' ? { title: 'Hóa đơn sắp đến hạn', body: `Đến hạn ${when}.` } : { title: 'Bill due soon', body: `Due ${whenEn}.` };
+    }
+    case 'bill_overdue':
+      return lang === 'vi'
+        ? { title: 'Hóa đơn quá hạn', body: `Đã quá hạn ${days} ngày.` }
+        : { title: 'Bill overdue', body: `${days} day${days === 1 ? '' : 's'} overdue.` };
     case 'recurring_soon':
       return lang === 'vi'
         ? { title: 'Định kỳ sắp chạy', body: `Một giao dịch định kỳ chạy vào ${param(params, 'executionDate')}.` }

@@ -145,6 +145,26 @@ describe('MOB-P6-015 pace HTTP + PostgreSQL', () => {
     expect((await request('GET', '/budgets/current?on=2020-01-15')).body.pace).toBeNull();
   });
 
+  it('leaves the forecast out of both endpoints when suggestions are off', async () => {
+    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date());
+    const account = await prisma.financialAccount.create({
+      data: { userId: owner, clientId: randomUUID(), name: 'Ví', type: 'cash', currencyCode: 'VND', initialBalanceMinor: 50_000_000n },
+    });
+    await request('PUT', '/budgets/current', { limitMinor: '21000000' });
+    await prisma.transaction.create({
+      data: {
+        userId: owner, clientId: randomUUID(), type: 'expense', amountMinor: -400000n, currencyCode: 'VND',
+        occurredOn: new Date(`${today}T00:00:00.000Z`), accountId: account.id,
+      },
+    });
+    expect((await request('GET', '/budgets/current')).body.pace.forecastBps).toEqual(expect.any(Number));
+    await prisma.user.update({ where: { id: owner }, data: { autoSuggestEnabled: false } });
+
+    const { pace } = (await request('GET', '/budgets/current')).body;
+    expect(pace).toMatchObject({ spentMinor: '400000', remainingMinor: '20600000', forecastBps: null, overPercent: null, topCategory: null, dailyRegularMinor: '0' });
+    expect((await request('GET', '/spending-forecast')).body).toMatchObject({ forecast: null, pace });
+  });
+
   it('does not count a hand-entered expense linked to a bill as day-to-day spending', async () => {
     const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date());
     const account = await prisma.financialAccount.create({

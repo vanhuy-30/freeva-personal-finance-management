@@ -250,6 +250,25 @@ describe('BE-P2-E01 recurring HTTP + PostgreSQL', () => {
     expect(days).toEqual(['2026-01-31', '2026-02-28']);
   });
 
+  it.each([
+    ['expense', '-5000000', 'Thuê nhà', { merchant: 'Thuê nhà', notes: null }],
+    ['income', '20000000', 'Lương', { merchant: null, notes: 'Lương' }],
+    ['expense', '-5000000', ' ', { merchant: null, notes: null }],
+  ])('BE-P6-009 an automatic %s of %s named "%s" keeps its name', async (type, amountMinor, name, expected) => {
+    const account = await wallet();
+    const categoryId = type === 'expense' ? (await category()).id : undefined;
+    const clientId = randomUUID();
+    const created = await request('POST', '/recurring-transactions', {
+      clientId, type, name, categoryId, unit: 'month', interval: 1, amountMinor, currencyCode: 'VND',
+      accountId: account.id, startDate: '2026-01-31', nextExecutionDate: '2026-01-31',
+    }, token, { 'Idempotency-Key': clientId });
+    expect(created.status).toBe(201);
+    const repository = app.get<RecurringRepository>(RECURRING_REPOSITORY);
+    await expect(repository.runDue(owner, new Date('2026-01-31T12:00:00.000Z'))).resolves.toMatchObject({ created: 1 });
+    const posted = await prisma.transaction.findFirstOrThrow({ where: { userId: owner, recurringRuleId: created.body.id } });
+    expect(posted).toMatchObject(expected);
+  });
+
   it('posts a balanced transfer from a recurring rule', async () => {
     const source = await wallet();
     const destination = await prisma.financialAccount.create({
@@ -267,6 +286,7 @@ describe('BE-P2-E01 recurring HTTP + PostgreSQL', () => {
       counterAccountId: destination.id,
       counterAmountMinor: '200000',
       counterCurrencyCode: 'VND',
+      name: 'Quỹ dự phòng',
       startDate: '2026-01-05',
       nextExecutionDate: '2026-01-05',
     }, token, { 'Idempotency-Key': clientId });
@@ -282,6 +302,7 @@ describe('BE-P2-E01 recurring HTTP + PostgreSQL', () => {
     expect(legs).toHaveLength(2);
     expect(legs[0].amountMinor + legs[1].amountMinor).toBe(0n);
     expect(legs[0].transferGroupId).toBe(legs[1].transferGroupId);
+    expect(legs.map(leg => leg.notes)).toEqual(['Quỹ dự phòng', 'Quỹ dự phòng']);
   });
 
   describe('BE-P3-001 remind mode (bills)', () => {
@@ -337,7 +358,7 @@ describe('BE-P2-E01 recurring HTTP + PostgreSQL', () => {
       expect(again.body).toMatchObject({ replayed: true, transactionId: first.body.transactionId });
       const posted = await prisma.transaction.findMany({ where: { userId: owner } });
       expect(posted).toHaveLength(1);
-      expect(posted[0]).toMatchObject({ amountMinor: -900000n, type: 'expense', recurringRuleId: created.id });
+      expect(posted[0]).toMatchObject({ amountMinor: -900000n, type: 'expense', recurringRuleId: created.id, merchant: 'Tiền điện', notes: null });
       expect(posted[0].occurredOn.toISOString().slice(0, 10)).toBe('2026-01-12');
       expect(await prisma.recurringOccurrence.count({ where: { ruleId: created.id } })).toBe(1);
       expect(logs).not.toMatch(/900000|850000|Tiền điện/);

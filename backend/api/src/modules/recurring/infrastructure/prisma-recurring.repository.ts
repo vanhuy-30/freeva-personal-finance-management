@@ -340,7 +340,7 @@ export class PrismaRecurringRepository implements RecurringRepository {
           occurredTime: null,
           categoryId: input.categoryId ?? rule.categoryId,
           notes: null,
-          merchant: null,
+          merchant: rule.name,
           tagIds: [],
           legs: [{ clientId, accountId, currencyCode: rule.currencyCode, amountMinor }],
           fx: null,
@@ -457,13 +457,15 @@ export class PrismaRecurringRepository implements RecurringRepository {
         amountMinor: rule.counterAmountMinor!,
       });
     }
+    const name = rule.name || null;
     return {
       type: rule.type,
       occurredOn: toDate(occurredOn),
       occurredTime: null,
       categoryId: rule.categoryId,
-      notes: null,
-      merchant: null,
+      // Lists title an expense by its merchant and a transfer by its note.
+      notes: rule.type === 'expense' ? null : name,
+      merchant: rule.type === 'expense' ? name : null,
       tagIds: [],
       legs,
       fx: rule.fxRate ? { rate: rule.fxRate, quotedAt } : null,
