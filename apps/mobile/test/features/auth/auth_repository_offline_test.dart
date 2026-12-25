@@ -1,3 +1,8 @@
+// Every PIN or password check runs the real 600k-round KDF, which can pass the
+// default 30s timeout on a busy CI runner.
+@Timeout(Duration(minutes: 2))
+library;
+
 import 'dart:async';
 import 'dart:convert';
 
