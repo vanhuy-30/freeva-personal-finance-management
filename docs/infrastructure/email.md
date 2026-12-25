@@ -21,6 +21,12 @@ Domain web `*.onrender.com` độc lập với domain gửi email. Domain `freev
 
 [Render Free](https://render.com/docs/free) chặn outbound port 25/465/587. Dùng port TLS 2465 được [Resend hỗ trợ](https://resend.com/docs/send-with-smtp); lựa chọn khác là 2587 với `SMTP_SECURE=false` và STARTTLS bắt buộc. Cần kiểm chứng kết nối trên instance thật. Free instance ngủ có thể làm outbox chậm đến khi API thức lại.
 
+## Nội dung email
+
+Mỗi email có bản HTML (logo đính kèm, không tải gì từ mạng) và bản chữ thường; bố cục chung ở `backend/api/src/modules/mail/domain/email-layout.ts`, tiếng Việt hoặc Anh theo ngôn ngữ tài khoản.
+
+**Giữ tắt click/open tracking trên domain Resend:** nếu bật, Resend viết lại link trong bản HTML để đi qua máy chủ của họ, kèm cả token dùng một lần.
+
 ## Kiểm chứng
 
 Sau build, chạy trong môi trường có cùng env (không in key):
