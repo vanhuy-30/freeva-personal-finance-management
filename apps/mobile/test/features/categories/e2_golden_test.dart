@@ -48,21 +48,15 @@ void main() {
     },
   );
 
-  Future<void> fillChild(WidgetTester tester) async {
+  Future<void> fillNew(WidgetTester tester) async {
     await tester.enterText(find.byType(TextField).first, 'Trà sữa');
-    await tester.tap(find.text('Danh mục con'));
-    await tester.pump();
-    await tester.tap(find.bySemanticsLabel('Thuộc, Chọn danh mục chính'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.bySemanticsLabel('Ăn uống').last);
-    await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel('Tím'));
     await tester.tap(find.bySemanticsLabel('Cà phê'));
     await tester.pump(const Duration(milliseconds: 300));
   }
 
   testWidgets('add', skip: !Platform.isMacOS, (tester) async {
-    await shot(tester, editor(), 'add', then: () => fillChild(tester));
+    await shot(tester, editor(), 'add', then: () => fillNew(tester));
   });
   testWidgets('add dark', skip: !Platform.isMacOS, (tester) async {
     await shot(
@@ -70,7 +64,7 @@ void main() {
       editor(),
       'add_dark',
       dark: true,
-      then: () => fillChild(tester),
+      then: () => fillNew(tester),
     );
   });
   testWidgets('add compact', skip: !Platform.isMacOS, (tester) async {
@@ -82,15 +76,13 @@ void main() {
       size: const Size(320, 700),
     );
   });
-  testWidgets('parent sheet', skip: !Platform.isMacOS, (tester) async {
+  testWidgets('subcategory sheet', skip: !Platform.isMacOS, (tester) async {
     await shot(
       tester,
-      editor(),
-      'parent_sheet',
+      editor(id: 'food'),
+      'sub_sheet',
       then: () async {
-        await tester.tap(find.text('Danh mục con'));
-        await tester.pump();
-        await tester.tap(find.bySemanticsLabel('Thuộc, Chọn danh mục chính'));
+        await tester.tap(find.text('Ăn vặt'));
         await tester.pumpAndSettle();
       },
     );

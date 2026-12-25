@@ -80,6 +80,7 @@ class TransactionListRow extends StatelessWidget {
     };
     return TransactionRow(
       icon: label.icon,
+      emoji: label.emoji,
       title: label.title,
       subtitle: detail,
       tone: label.tone,

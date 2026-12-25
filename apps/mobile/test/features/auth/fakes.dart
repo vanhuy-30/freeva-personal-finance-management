@@ -49,8 +49,18 @@ class FakeBiometrics implements DeviceBiometrics {
   bool supported = true;
   bool accepted = true;
   int calls = 0;
+
+  /// Face ID or the phone passcode, asked for without a network.
+  bool ownerAccepted = true;
+  String? ownerReason;
   @override
   Future<bool> available() async => supported;
+  @override
+  Future<bool> authenticateOwner(String reason) async {
+    ownerReason = reason;
+    return ownerAccepted;
+  }
+
   @override
   Future<bool> authenticate(String reason) async {
     calls++;

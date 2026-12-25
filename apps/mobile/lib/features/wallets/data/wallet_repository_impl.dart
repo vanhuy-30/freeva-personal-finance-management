@@ -41,7 +41,16 @@ class WalletRepositoryImpl implements WalletRepository {
     statementRemaining: j['statementRemainingMinor'] == null
         ? null
         : BigInt.parse(j['statementRemainingMinor'] as String),
+    statement: _statement(j['cardStatement'] as Map<String, dynamic>?),
   );
+  static CardStatement? _statement(Map<String, dynamic>? j) => j == null
+      ? null
+      : CardStatement(
+          dueOn: DateTime.parse(j['dueOn'] as String),
+          nextDueOn: DateTime.parse(j['nextDueOn'] as String),
+          remaining: BigInt.parse(j['remainingMinor'] as String),
+        );
+
   Future<Either<AuthFailure, T>> _request<T>(
     String method,
     String path,

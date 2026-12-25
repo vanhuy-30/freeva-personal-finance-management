@@ -7,6 +7,7 @@ import '../../../../core/widgets/money_display.dart';
 import '../../../../core/money/signed_money.dart';
 import '../../domain/net_worth_history.dart';
 import 'net_worth_labels.dart';
+import '../../../settings/presentation/widgets/balances_eye_button.dart';
 
 /// Caption, big number and the change over the window. While a point is
 /// touched the caption is its date and the number is its value.
@@ -48,8 +49,7 @@ class NetWorthSummary extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 4),
-        Align(
-          alignment: AlignmentDirectional.centerStart,
+        AmountWithEye(
           child: MoneyDisplay(
             minor: shown.netWorthMinor,
             currency: currency,

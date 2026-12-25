@@ -10,6 +10,7 @@ import '../../domain/sync_item.dart';
 class SyncItemView {
   const SyncItemView({
     required this.icon,
+    this.emoji,
     required this.title,
     required this.tone,
     required this.currency,
@@ -18,6 +19,7 @@ class SyncItemView {
   });
 
   final IconData icon;
+  final String? emoji;
   final String title;
   final MoneyTone tone;
   final String currency;
@@ -41,6 +43,7 @@ SyncItemView syncItemView(S s, SyncQueueItem item, TransactionViewModel tx) {
     final row = names.fromQueued(item, '');
     return SyncItemView(
       icon: row.icon,
+      emoji: row.emoji,
       title: row.title,
       tone: row.tone,
       currency: row.currency,
@@ -56,6 +59,7 @@ SyncItemView syncItemView(S s, SyncQueueItem item, TransactionViewModel tx) {
     final row = names.fromBundle(bundle);
     return SyncItemView(
       icon: row.icon,
+      emoji: row.emoji,
       title: row.title,
       tone: row.tone,
       currency: row.currency,
@@ -66,6 +70,7 @@ SyncItemView syncItemView(S s, SyncQueueItem item, TransactionViewModel tx) {
   final row = names.fromQueued(item, '');
   return SyncItemView(
     icon: row.icon,
+    emoji: row.emoji,
     title: row.title,
     tone: row.tone,
     currency: '',

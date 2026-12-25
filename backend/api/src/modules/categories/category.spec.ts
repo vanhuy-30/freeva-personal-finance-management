@@ -6,7 +6,7 @@ import { validate } from 'class-validator';
 import {
   assertPaletteColor, assertParent, assertTwoLevels, assertVersion, CATEGORY_ICONS, CATEGORY_PALETTE,
   CATEGORY_PICKER_ICONS, DEFAULT_CATEGORIES, iconRefreshPlan, LEGACY_DEFAULT_CATEGORIES, SUPPLEMENT_CATEGORIES,
-  supplementPlan, type SupplementRow,
+  supplementPlan, localizePlan, type SupplementRow,
 } from './domain/category';
 import { CreateCategoryDto, UpdateCategoryDto, CategoryQueryDto, DeleteCategoryDto } from './category.dto';
 import { CATEGORY_COLORS } from './category-tokens.generated';
@@ -63,6 +63,18 @@ describe('BE-P1-006 domain and DTO', () => {
     const service = new CategoryService({ create } as unknown as CategoryRepository);
     await expect(service.create(uuid, { clientId: uuid, name: 'Valid', colorToken: '#5680E9' })).rejects.toThrow('VALIDATION_ERROR');
     expect(create).not.toHaveBeenCalled();
+  });
+});
+describe('MOB-P6-023 custom emoji icons', () => {
+  const errors = async (iconToken: string) => [
+    ...await check(plainToInstance(CreateCategoryDto, { clientId: uuid, name: 'Valid', iconToken })),
+    ...await check(plainToInstance(UpdateCategoryDto, { version: 1, iconToken })),
+  ];
+  it.each(['emoji:🍜', 'emoji:❤️', 'emoji:👨‍👩‍👧', 'emoji:🇻🇳', 'emoji:1️⃣', 'food'])('accepts %s', async token => {
+    expect(await errors(token)).toHaveLength(0);
+  });
+  it.each(['emoji:', 'emoji:a', 'emoji:12', 'emoji:🍜🍜', 'emoji:🍜 ', '🍜', `emoji:🍜${'\u200D🍜'.repeat(30)}`])('rejects %s', async token => {
+    expect(await errors(token)).toHaveLength(2);
   });
 });
 describe('BE-P1-011 supplementPlan', () => {
@@ -152,5 +164,28 @@ describe('DS-P2-003 group E rules', () => {
     const options = new CategoryService({} as CategoryRepository).options();
     expect(options.colorTokens).toEqual(CATEGORY_PALETTE);
     expect(options.iconTokens).toEqual(CATEGORY_PICKER_ICONS);
+  });
+});
+
+describe('MOB-P6-023 default category names', () => {
+  it('translates defaults both ways and leaves renamed and custom ones', () => {
+    const rows = [
+      row({ id: 'food', name: 'Ăn uống', isSystem: true }),
+      row({ id: 'interest', name: 'Lãi vay', isSystem: true }),
+      row({ id: 'renamed', name: 'Ăn ngoài', isSystem: true }),
+      row({ id: 'custom', name: 'Lương', isSystem: false }),
+    ];
+    expect(localizePlan(rows, 'en')).toEqual([{ id: 'food', name: 'Food & drinks' }, { id: 'interest', name: 'Loan interest' }]);
+    expect(localizePlan(rows, 'vi')).toEqual([]);
+    expect(localizePlan([row({ id: 'food', name: 'Food & drinks', isSystem: true })], 'vi')).toEqual([{ id: 'food', name: 'Ăn uống' }]);
+  });
+  it('never gives two categories the same name', () => {
+    const rows = [row({ id: 'system', name: 'Ăn uống', isSystem: true }), row({ id: 'own', name: 'Food & drinks' })];
+    expect(localizePlan(rows, 'en')).toEqual([]);
+  });
+  it('has its own English name for every default', () => {
+    const names = DEFAULT_CATEGORIES.map(seed => seed.en);
+    expect(names.every(Boolean)).toBe(true);
+    expect(new Set(names).size).toBe(names.length);
   });
 });

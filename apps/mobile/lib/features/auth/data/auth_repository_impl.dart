@@ -5,6 +5,7 @@ import 'dart:isolate';
 
 import 'package:cryptography/cryptography.dart';
 import 'package:dartz/dartz.dart';
+import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../../core/l10n/system_language.dart';
@@ -17,6 +18,7 @@ import 'auth_platform.dart';
 import 'device_identity.dart';
 import 'google_identity.dart';
 import '../../server_config/domain/app_limits.dart';
+import '../../settings/domain/settings_repository.dart';
 
 @LazySingleton(as: AuthRepository)
 class AuthRepositoryImpl implements AuthRepository, AuthorizedApi {
@@ -25,6 +27,7 @@ class AuthRepositoryImpl implements AuthRepository, AuthorizedApi {
     this._vault,
     this._biometrics,
     this._limits, {
+    this.settings,
     @ignoreParam DeviceIdentity? device,
     @ignoreParam AppleIdentity? apple,
     @ignoreParam GoogleIdentity? google,
@@ -72,6 +75,7 @@ class AuthRepositoryImpl implements AuthRepository, AuthorizedApi {
 
   /// The phone's language, sent when an account is created.
   final String Function() _language;
+  final SettingsRepository? settings;
 
   /// Sent with a sign-in so the server keeps one session per phone.
   final DeviceIdentity _device;
@@ -241,29 +245,37 @@ class AuthRepositoryImpl implements AuthRepository, AuthorizedApi {
     _adopt(_record!);
     _touchClock();
     await _token();
-    return _record!['pinHash'] == null ? AuthStage.unlocked : AuthStage.locked;
+    return AuthStage.locked;
   });
   @override
   Future<Either<AuthFailure, bool>> signInWithApple({
     required bool termsAccepted,
-  }) => _signInWithProvider('apple', termsAccepted, (nonce) async {
+  }) => _signInWithProvider('apple', termsAccepted, _identifyApple);
+
+  Future<(String, Map<String, dynamic>)> _identifyApple(String nonce) async {
     final apple = await _apple.credential(nonce);
     return (
       apple.idToken,
-      {if (apple.authorizationCode case final code?) 'authorizationCode': code},
+      <String, dynamic>{
+        if (apple.authorizationCode case final code?) 'authorizationCode': code,
+      },
     );
-  });
+  }
 
   @override
   Future<Either<AuthFailure, bool>> signInWithGoogle({
     required bool termsAccepted,
-  }) => _signInWithProvider('google', termsAccepted, (nonce) async {
+  }) => _signInWithProvider('google', termsAccepted, _identifyGoogle);
+
+  Future<(String, Map<String, dynamic>)> _identifyGoogle(String nonce) async {
     final google = await _google.credential(nonce);
     return (
       google.idToken,
-      {if (google.serverAuthCode case final code?) 'authorizationCode': code},
+      <String, dynamic>{
+        if (google.serverAuthCode case final code?) 'authorizationCode': code,
+      },
     );
-  });
+  }
 
   /// The shared OAuth flow (BE-P1-003): ask the server for a challenge, let
   /// [identify] get the provider's ID token for its nonce (plus any extra
@@ -271,8 +283,9 @@ class AuthRepositoryImpl implements AuthRepository, AuthorizedApi {
   Future<Either<AuthFailure, bool>> _signInWithProvider(
     String provider,
     bool termsAccepted,
-    Future<(String, Map<String, dynamic>)> Function(String nonce) identify,
-  ) => _guard(() async {
+    Future<(String, Map<String, dynamic>)> Function(String nonce) identify, {
+    String? expectedEmail,
+  }) => _guard(() async {
     final challenge = await _api.request(
       'POST',
       'auth/oauth/challenges',
@@ -284,6 +297,10 @@ class AuthRepositoryImpl implements AuthRepository, AuthorizedApi {
       throw const AuthFailure(AuthError.unavailable);
     }
     final (idToken, extra) = await identify(nonce);
+    final email = idTokenEmail(idToken);
+    if (expectedEmail != null && email != null && email != expectedEmail) {
+      throw const AuthFailure(AuthError.otherAccount);
+    }
     final device = await _device.describe();
     final result = await _api.request(
       'POST',
@@ -293,7 +310,7 @@ class AuthRepositoryImpl implements AuthRepository, AuthorizedApi {
         'challengeToken': challengeToken,
         'idToken': idToken,
         if (termsAccepted) 'termsAccepted': true,
-        'locale': _language(),
+        'locale': await _shownLanguage(),
         if (device != null) 'device': device,
         ...extra,
       },
@@ -308,10 +325,17 @@ class AuthRepositoryImpl implements AuthRepository, AuthorizedApi {
       'attempts': 0,
       'biometrics': false,
       // Shown (masked) on Cá nhân; may be an Apple relay address.
-      'email': idTokenEmail(idToken),
+      'email': email,
+      'provider': provider,
     });
     return result['created'] == true;
   });
+
+  /// What a new account gets: the language on screen.
+  Future<String> _shownLanguage() async {
+    final stored = await settings?.load();
+    return stored?.fold((_) => null, (p) => p.language) ?? _language();
+  }
 
   /// A session answer the app can use, else [AuthError.unavailable].
   static void _checkSession(Map<String, dynamic> result) {
@@ -341,7 +365,7 @@ class AuthRepositoryImpl implements AuthRepository, AuthorizedApi {
     final body = <String, dynamic>{...fields};
     if (action == AuthAction.register) {
       body['termsAccepted'] = true;
-      body['locale'] = _language();
+      body['locale'] = await _shownLanguage();
     }
     if (action == AuthAction.login) {
       final device = await _device.describe();
@@ -358,12 +382,50 @@ class AuthRepositoryImpl implements AuthRepository, AuthorizedApi {
         // Shown (masked) on Cá nhân; the profile API never returns it.
         'email': fields['email'],
       });
+      _keepPasswordCheck(fields['password']);
     }
     if (action == AuthAction.resetPassword) await _clear();
     return unit;
   });
-  Future<String> _hash(String pin, String salt) =>
-      Isolate.run(() => derivePinHash(pin, salt));
+  Future<void>? _storingCheck;
+
+  /// Done once the password check of the last sign-in is on the phone.
+  @visibleForTesting
+  Future<void> get passwordCheckStored => _storingCheck ?? Future.value();
+
+  /// Keeps a hash of [password] for the offline lock screen. In the
+  /// background: the slow hash must not hold up signing in.
+  void _keepPasswordCheck(String? password) {
+    final token = _record?['accessToken'];
+    if (password == null || token == null) return;
+    _storingCheck = () async {
+      try {
+        final (salt, hash) = await _secretCheck(password);
+        // Signed out, signed in again or a PIN was set meanwhile.
+        if (_record?['accessToken'] != token || _record!['pinHash'] != null) {
+          return;
+        }
+        // Not through [_save]: its late assignment could bring back a record
+        // cleared during the write.
+        final next = {..._record!, 'passwordSalt': salt, 'passwordHash': hash};
+        _record = next;
+        await _vault.write(jsonEncode(next));
+      } on Object {
+        // Offline sign-in then needs the network once more.
+      }
+    }();
+  }
+
+  Future<String> _hash(String secret, String salt) =>
+      Isolate.run(() => derivePinHash(secret, salt));
+
+  /// A fresh salt and the slow hash of a PIN or password.
+  Future<(String, String)> _secretCheck(String secret) async {
+    final random = Random.secure();
+    final salt = base64Encode(List.generate(32, (_) => random.nextInt(256)));
+    return (salt, await _hash(secret, salt));
+  }
+
   @override
   Future<Either<AuthFailure, Unit>> setupPin(
     String pin,
@@ -379,12 +441,13 @@ class AuthRepositoryImpl implements AuthRepository, AuthorizedApi {
             !await _biometrics.authenticate(reason))) {
       throw const AuthFailure(AuthError.unavailable);
     }
-    final random = Random.secure();
-    final salt = base64Encode(List.generate(32, (_) => random.nextInt(256)));
-    final hash = await _hash(pin, salt);
+    final (salt, hash) = await _secretCheck(pin);
     await _authorized('GET', 'sessions');
+    // The PIN takes the password's place on the lock screen.
     await _save({
-      ..._record!,
+      ..._record!
+        ..remove('passwordSalt')
+        ..remove('passwordHash'),
       'salt': salt,
       'pinHash': hash,
       'biometrics': biometrics,
@@ -402,17 +465,25 @@ class AuthRepositoryImpl implements AuthRepository, AuthorizedApi {
     return unit;
   });
 
+  Future<void> _checkPin(String pin) =>
+      _checkSecret(pin, 'salt', 'pinHash', AuthError.wrongPin);
+
   /// Counts the attempt before the slow hash, so killing the app cannot reset
   /// it; the last allowed miss signs the device out.
-  Future<void> _checkPin(String pin) async {
+  Future<void> _checkSecret(
+    String secret,
+    String saltKey,
+    String hashKey,
+    AuthError wrong,
+  ) async {
     final attempts = (_record!['attempts'] as int) + 1;
     await _save({..._record!, 'attempts': attempts});
     if (attempts > _maxPinAttempts) {
       await _clear();
       throw const AuthFailure(AuthError.expired);
     }
-    final actual = await _hash(pin, _record!['salt'] as String);
-    final expected = _record!['pinHash'] as String;
+    final actual = await _hash(secret, _record![saltKey] as String);
+    final expected = _record![hashKey] as String;
     var difference = actual.length ^ expected.length;
     for (var i = 0; i < actual.length && i < expected.length; i++) {
       difference |= actual.codeUnitAt(i) ^ expected.codeUnitAt(i);
@@ -422,30 +493,90 @@ class AuthRepositoryImpl implements AuthRepository, AuthorizedApi {
         await _clear();
         throw const AuthFailure(AuthError.expired);
       }
-      throw const AuthFailure(AuthError.wrongPin);
+      throw AuthFailure(wrong);
     }
     await _save({..._record!, 'attempts': 0});
   }
 
   @override
-  Future<Either<AuthFailure, Unit>> changePin(
-    String oldPin,
-    String newPin,
+  Future<Either<AuthFailure, bool>> reauthenticate({
+    String? password,
+    String reason = '',
+  }) async {
+    final record = _record;
+    if (record == null) return left(const AuthFailure(AuthError.expired));
+    final email = record['email'] as String?;
+    final provider = record['provider'] as String?;
+    final Either<AuthFailure, Object> result;
+    if (provider != null) {
+      result = await _signInWithProvider(
+        provider,
+        false,
+        provider == 'apple' ? _identifyApple : _identifyGoogle,
+        expectedEmail: email,
+      );
+    } else if (email == null || password == null || password.isEmpty) {
+      return left(const AuthFailure(AuthError.invalidInput));
+    } else {
+      result = await submit(AuthAction.login, {
+        'email': email,
+        'password': password,
+      });
+    }
+    return result.fold(
+      (failure) async => failure.code == AuthError.network
+          ? await _unlockOffline(password, reason)
+          : left(failure),
+      (_) async => right(true),
+    );
+  }
+
+  /// Same window as offline PIN unlock. Records from before the password
+  /// check was kept need the network once.
+  Future<Either<AuthFailure, bool>> _unlockOffline(
+    String? password,
+    String reason,
   ) => _guard(() async {
     await _token();
-    if (!RegExp(r'^\d{6}$').hasMatch(newPin) || _record!['pinHash'] == null) {
-      throw const AuthFailure(AuthError.invalidInput);
+    _touchClock();
+    if (!_offlineUnlockAllowed()) {
+      throw const AuthFailure(AuthError.offlineRequired);
     }
-    await _checkPin(oldPin);
-    final random = Random.secure();
-    final salt = base64Encode(List.generate(32, (_) => random.nextInt(256)));
-    await _save({
-      ..._record!,
-      'salt': salt,
-      'pinHash': await _hash(newPin, salt),
-    });
-    return unit;
+    if (_record!['provider'] != null) {
+      if (!await _biometrics.authenticateOwner(reason)) {
+        throw const AuthFailure(AuthError.cancelled);
+      }
+    } else {
+      if (_record!['passwordHash'] == null) {
+        throw const AuthFailure(AuthError.offlineRequired);
+      }
+      await _checkSecret(
+        password!,
+        'passwordSalt',
+        'passwordHash',
+        AuthError.credentials,
+      );
+    }
+    return false;
   });
+
+  @override
+  Future<Either<AuthFailure, String?>> signInProvider() =>
+      _guard(() async => _record?['provider'] as String?);
+
+  @override
+  Future<Either<AuthFailure, Unit>> changePin(String oldPin, String newPin) =>
+      _guard(() async {
+        await _token();
+        if (!RegExp(r'^\d{6}$').hasMatch(newPin) ||
+            _record!['pinHash'] == null) {
+          throw const AuthFailure(AuthError.invalidInput);
+        }
+        await _checkPin(oldPin);
+        final (salt, hash) = await _secretCheck(newPin);
+        await _save({..._record!, 'salt': salt, 'pinHash': hash});
+        return unit;
+      });
 
   @override
   Future<Either<AuthFailure, Unit>> changePassword(
@@ -457,6 +588,11 @@ class AuthRepositoryImpl implements AuthRepository, AuthorizedApi {
       'auth/change-password',
       body: {'currentPassword': current, 'newPassword': next},
     );
+    if (_record != null && _record!['pinHash'] == null) {
+      // The old password must stop working at once.
+      await _save({..._record!..remove('passwordHash')});
+      _keepPasswordCheck(next);
+    }
     return unit;
   });
 

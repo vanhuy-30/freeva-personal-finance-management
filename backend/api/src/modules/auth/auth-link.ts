@@ -60,28 +60,68 @@ export function readAppLinkSettings(config: ConfigService): AppLinkSettings {
 
 /**
  * Link for an emailed token. The token sits in the URL fragment, which browsers never send to a
- * server, so it stays out of access logs, proxies and Referer headers.
+ * server, so it stays out of access logs, proxies and Referer headers. `lang` tells the page which
+ * language the email was written in; it sits there too, so the web pages stay static.
  */
 export function buildAuthLink(
   settings: AppLinkSettings,
   purpose: TokenPurpose,
   token: string,
+  locale = 'vi',
 ): string {
-  return `${settings.baseUrl}/${AUTH_LINK_PATHS[purpose]}#token=${encodeURIComponent(token)}`;
+  const lang = locale === 'en' ? '&lang=en' : '';
+  return `${settings.baseUrl}/${AUTH_LINK_PATHS[purpose]}#token=${encodeURIComponent(token)}${lang}`;
 }
 
-function lifetimeLabel(minutes: number): string {
-  return minutes % 60 === 0 ? `${minutes / 60} giờ` : `${minutes} phút`;
+function lifetimeLabel(minutes: number, english: boolean): string {
+  const hours = minutes % 60 === 0;
+  const count = hours ? minutes / 60 : minutes;
+  if (english) return `${count} ${hours ? 'hours' : 'minutes'}`;
+  return `${count} ${hours ? 'giờ' : 'phút'}`;
 }
 
-/** Subject and plain-text body for an auth email. Never includes the bare token. */
+function englishEmail(purpose: TokenPurpose, link: string, lifetime: string): { subject: string; text: string } {
+  const limit = `The link works for up to ${lifetime} and can be used only once. `;
+  if (purpose === 'verify_email') {
+    return {
+      subject: 'Freeva — Verify your email',
+      text:
+        `Verify the email address of your Freeva account:\n\n${link}\n\n` +
+        limit +
+        'If you did not sign up for Freeva, ignore this email.',
+    };
+  }
+  if (purpose === 'delete_account') {
+    return {
+      subject: 'Freeva — Confirm account deletion',
+      text:
+        `You asked to delete your Freeva account. Open this link to confirm:\n\n${link}\n\n` +
+        limit +
+        'Once the account is deleted, its data cannot be recovered. ' +
+        'If you did not ask for this, ignore this email — your account stays as it is.',
+    };
+  }
+  return {
+    subject: 'Freeva — Reset your password',
+    text:
+      `Reset your Freeva password:\n\n${link}\n\n` +
+      'Open the link on a phone that has Freeva installed. ' +
+      limit +
+      'Resetting the password signs out every device. ' +
+      'If you did not ask for this, ignore this email — your password does not change.',
+  };
+}
+
+/** Subject and plain-text body for an auth email, in the account language. Never includes the bare token. */
 export function buildAuthEmail(
   settings: AppLinkSettings,
   purpose: TokenPurpose,
   token: string,
+  locale = 'vi',
 ): { subject: string; text: string } {
-  const link = buildAuthLink(settings, purpose, token);
-  const lifetime = lifetimeLabel(TOKEN_TTL_MINUTES[purpose]);
+  const link = buildAuthLink(settings, purpose, token, locale);
+  const lifetime = lifetimeLabel(TOKEN_TTL_MINUTES[purpose], locale === 'en');
+  if (locale === 'en') return englishEmail(purpose, link, lifetime);
   if (purpose === 'verify_email') {
     return {
       subject: 'Freeva — Xác thực email',

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:mobile/core/theme/lucide_icons.g.dart';
 
 import '../../support/server_config_fixture.dart';
 
@@ -14,24 +15,14 @@ import 'package:mobile/features/categories/data/category_repository_impl.dart';
 import 'package:mobile/features/categories/domain/category_use_cases.dart';
 import 'package:mobile/features/categories/presentation/viewmodels/category_view_model.dart';
 import 'package:mobile/features/categories/presentation/pages/category_editor_page.dart';
-import 'package:mobile/features/categories/domain/category_expansion_repository.dart';
 import 'package:mobile/features/categories/presentation/pages/category_page.dart';
 import 'package:mobile/features/categories/presentation/pages/hidden_categories_page.dart';
 
 import '../auth/fakes.dart';
 import 'category_test.dart' show CategoryTransport, categoryJson;
 
-class _Expansion implements CategoryExpansionRepository {
-  Set<String> stored = {};
-  @override
-  Future<Set<String>> read() async => stored;
-  @override
-  Future<void> write(Set<String> ids) async => stored = ids;
-}
-
 void main() {
   late CategoryTransport api;
-  late _Expansion expansion;
   late DefaultAuthViewModel auth;
   late DefaultCategoryViewModel model;
   setUp(() async {
@@ -54,14 +45,12 @@ void main() {
           ..hasPin = true
           ..ready = true;
     getIt.registerSingleton<AuthViewModel>(auth);
-    expansion = _Expansion();
     model = DefaultCategoryViewModel(
       DefaultCategoryUseCases(
         CategoryRepositoryImpl(api),
         testServerConfigModel(),
       ),
       auth,
-      expansion,
     );
     getIt.registerSingleton<CategoryViewModel>(model);
     await model.load();
@@ -85,22 +74,17 @@ void main() {
         ),
       );
 
-  testWidgets('list starts collapsed; the round button opens and is kept', (
+  testWidgets('the whole row, chevron included, opens the category', (
     tester,
   ) async {
     await tester.pumpWidget(app(const CategoryPage()));
     await tester.pump();
-    expect(find.text('Ăn uống'), findsOneWidget);
-    expect(find.text('1 danh mục con'), findsOneWidget);
-    expect(find.text('Cà phê'), findsNothing);
-    expect(find.text('Quà'), findsNothing);
-    await tester.tap(
-      find.bySemanticsLabel('Ăn uống: mở hoặc thu danh mục con'),
-    );
-    await tester.pump();
     expect(find.text('Cà phê'), findsOneWidget);
-    expect(expansion.stored, {'food'});
+    expect(find.text('Quà'), findsNothing);
     expect(find.bySemanticsLabel('Danh mục đã ẩn, 1'), findsOneWidget);
+    await tester.tap(find.byIcon(LucideIcons.chevronRight).first);
+    await tester.pumpAndSettle();
+    expect(find.byType(CategoryEditorPage), findsOneWidget);
   });
 
   testWidgets('Chi and Thu tabs follow kind; both shows in each', (
@@ -170,32 +154,113 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('adds a subcategory with colour and icon; its parent opens', (
+  Future<void> tapText(WidgetTester tester, String text) async {
+    await tester.ensureVisible(find.text(text));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(text));
+    await tester.pumpAndSettle();
+  }
+
+  List<Map<String, dynamic>?> written(String method) => [
+    for (final call in api.calls)
+      if (call.method == method) call.body,
+  ];
+
+  testWidgets('a new category is a main one; its subcategories save after it', (
     tester,
   ) async {
     phone(tester);
     await tester.pumpWidget(app(CategoryEditorPage(model: model)));
-    await tester.enterText(find.byType(TextField).first, 'Trà sữa');
-    await tester.tap(find.text('Danh mục con'));
-    await tester.pump();
-    await tester.tap(find.text('Lưu danh mục'));
-    await tester.pump();
-    expect(find.text('Chọn danh mục chính nhé.'), findsOneWidget);
-    await tester.tap(find.bySemanticsLabel('Thuộc, Chọn danh mục chính'));
+    expect(find.text('Danh mục chính'), findsNothing);
+    await tester.enterText(find.byType(TextField).first, 'Đồ uống');
+    await tapText(tester, 'Thêm danh mục con');
+    await tester.enterText(find.byType(TextField).last, 'Trà sữa');
+    await tapText(tester, 'Lưu');
+    expect(find.text('Trà sữa'), findsOneWidget);
+    expect(api.writes, 0);
+    await tapText(tester, 'Lưu danh mục');
+    final bodies = written('POST').whereType<Map<String, dynamic>>().toList();
+    expect(bodies, hasLength(2));
+    expect(bodies.first, isNot(contains('parentId')));
+    expect(bodies.last, containsPair('parentId', 'tea'));
+    expect(bodies.last, containsPair('name', 'Trà sữa'));
+    expect(bodies.last, isNot(contains('colorToken')));
+  });
+
+  testWidgets('editing: subcategories are added, renamed and deleted there', (
+    tester,
+  ) async {
+    phone(tester);
+    final food = model.categories.firstWhere((c) => c.id == 'food');
+    await tester.pumpWidget(
+      app(CategoryEditorPage(model: model, category: food)),
+    );
+    await tapText(tester, 'Thêm danh mục con');
+    await tester.enterText(find.byType(TextField).last, 'Bánh');
+    await tapText(tester, 'Lưu');
+    expect(written('POST').last, containsPair('parentId', 'food'));
+    expect(find.text('Bánh'), findsOneWidget);
+
+    await tapText(tester, 'Cà phê');
+    await tester.enterText(find.byType(TextField).last, 'Cà phê sữa');
+    await tapText(tester, 'Lưu');
+    expect(written('PATCH').last, containsPair('name', 'Cà phê sữa'));
+    expect(written('PATCH').last, isNot(contains('colorToken')));
+
+    await tapText(tester, 'Cà phê sữa');
+    await tester.tap(find.text('Xoá').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.bySemanticsLabel('Ăn uống').last);
+    await tester.tap(
+      find.descendant(of: find.byType(Dialog), matching: find.text('Xoá')),
+    );
     await tester.pumpAndSettle();
-    await tester.tap(find.bySemanticsLabel('Xanh lá'));
-    await tester.tap(find.bySemanticsLabel('Cà phê'));
+    expect(model.categories.any((c) => c.id == 'coffee'), isFalse);
+  });
+
+  testWidgets('a subcategory without an icon still opens', (tester) async {
+    phone(tester);
+    final food = model.categories.firstWhere((c) => c.id == 'food');
+    await tester.pumpWidget(
+      app(CategoryEditorPage(model: model, category: food)),
+    );
+    await tapText(tester, 'Thêm danh mục con');
+    await tester.enterText(find.byType(TextField).last, 'Bánh');
+    await tapText(tester, 'Lưu');
+    await tapText(tester, 'Bánh');
+    expect(tester.takeException(), isNull);
+    expect(find.text('Sửa danh mục con'), findsOneWidget);
+  });
+
+  testWidgets('an emoji typed in the icon sheet is the category icon', (
+    tester,
+  ) async {
+    phone(tester);
+    await tester.pumpWidget(app(CategoryEditorPage(model: model)));
+    await tester.enterText(find.byType(TextField).first, 'Mì');
+    await tester.tap(find.bySemanticsLabel('Thêm biểu tượng'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.bySemanticsLabel('Emoji của bạn'), 'ab🍜');
     await tester.pump();
-    await tester.tap(find.text('Lưu danh mục'));
-    await tester.pumpAndSettle();
-    final body = api.calls.last.body!;
-    expect(body, containsPair('parentId', 'food'));
-    expect(body, containsPair('colorToken', 'color.semantic.success'));
-    expect(body, containsPair('iconToken', 'coffee'));
-    expect(body, containsPair('kind', 'expense'));
-    expect(model.expanded, contains('food'));
+    await tapText(tester, 'Xong');
+    expect(find.text('🍜'), findsWidgets);
+    await tapText(tester, 'Lưu danh mục');
+    expect(written('POST').last, containsPair('iconToken', 'emoji:🍜'));
+  });
+
+  testWidgets('editing names an emoji icon instead of showing it twice', (
+    tester,
+  ) async {
+    phone(tester);
+    final food = model.categories.firstWhere((c) => c.id == 'food');
+    await tester.pumpWidget(
+      app(CategoryEditorPage(model: model, category: food)),
+    );
+    await tapText(tester, 'Biểu tượng');
+    await tester.enterText(find.bySemanticsLabel('Emoji của bạn'), '🍜');
+    await tester.pump();
+    await tapText(tester, 'Xong');
+    expect(find.text('Emoji'), findsOneWidget);
+    expect(find.text('🍜'), findsNWidgets(2)); // preview and picker tile
   });
 
   testWidgets('a main category with subcategories cannot hide or delete', (
@@ -207,7 +272,6 @@ void main() {
       app(CategoryEditorPage(model: model, category: food)),
     );
     expect(find.text('Còn 1 danh mục con'), findsOneWidget);
-    expect(find.text('Danh mục con'), findsNothing);
     final hide = tester.widget<TextButton>(
       find.ancestor(
         of: find.text('Ẩn'),

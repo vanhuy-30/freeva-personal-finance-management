@@ -10,7 +10,7 @@ paths:
   /api/v1/categories/defaults:
     post:
       operationId: initializeDefaultCategories
-      summary: Initialize Vietnamese default categories once
+      summary: Initialize the default categories once and keep them in the account language
       tags:
       - Categories
       security:
@@ -35,7 +35,8 @@ paths:
           $ref: '#/components/responses/CategoryUnavailable'
       description: Creates 15 editable root categories atomically for the session owner. Concurrent/repeated calls
         are safe; deleted defaults are never recreated. Call before the first category list. Does not modify custom
-        categories. GET endpoints never initialize data.
+        categories. GET endpoints never initialize data. Default names follow the profile
+        locale (`vi`/`en`), here and on `PUT /profile`; a default the user renamed is left alone.
   /api/v1/categories/options:
     get:
       operationId: categoryOptions
@@ -9031,45 +9032,49 @@ components:
           type:
           - string
           - 'null'
-          enum:
-          - category
-          - food
-          - coffee
-          - groceries
-          - shopping
-          - clothes
-          - gifts
-          - transport
-          - bus
-          - fuel
-          - travel
-          - housing
-          - repair
-          - electricity
-          - water
-          - internet
-          - phone
-          - health
-          - medicine
-          - sports
-          - family
-          - pets
-          - beauty
-          - education
-          - books
-          - music
-          - entertainment
-          - games
-          - salary
-          - bonus
-          - investment
-          - work
-          - other_income
-          - bills
-          - insurance
-          - subscription
-          - other_expense
-          - null
+          anyOf:
+          - enum:
+            - category
+            - food
+            - coffee
+            - groceries
+            - shopping
+            - clothes
+            - gifts
+            - transport
+            - bus
+            - fuel
+            - travel
+            - housing
+            - repair
+            - electricity
+            - water
+            - internet
+            - phone
+            - health
+            - medicine
+            - sports
+            - family
+            - pets
+            - beauty
+            - education
+            - books
+            - music
+            - entertainment
+            - games
+            - salary
+            - bonus
+            - investment
+            - work
+            - other_income
+            - bills
+            - insurance
+            - subscription
+            - other_expense
+            - null
+          - pattern: '^emoji:'
+            maxLength: 40
+            description: One emoji of the person's choice. A subcategory's colorToken is always its parent's.
         groupId:
           type:
           - string
@@ -9130,45 +9135,49 @@ components:
           type:
           - string
           - 'null'
-          enum:
-          - category
-          - food
-          - coffee
-          - groceries
-          - shopping
-          - clothes
-          - gifts
-          - transport
-          - bus
-          - fuel
-          - travel
-          - housing
-          - repair
-          - electricity
-          - water
-          - internet
-          - phone
-          - health
-          - medicine
-          - sports
-          - family
-          - pets
-          - beauty
-          - education
-          - books
-          - music
-          - entertainment
-          - games
-          - salary
-          - bonus
-          - investment
-          - work
-          - other_income
-          - bills
-          - insurance
-          - subscription
-          - other_expense
-          - null
+          anyOf:
+          - enum:
+            - category
+            - food
+            - coffee
+            - groceries
+            - shopping
+            - clothes
+            - gifts
+            - transport
+            - bus
+            - fuel
+            - travel
+            - housing
+            - repair
+            - electricity
+            - water
+            - internet
+            - phone
+            - health
+            - medicine
+            - sports
+            - family
+            - pets
+            - beauty
+            - education
+            - books
+            - music
+            - entertainment
+            - games
+            - salary
+            - bonus
+            - investment
+            - work
+            - other_income
+            - bills
+            - insurance
+            - subscription
+            - other_expense
+            - null
+          - pattern: '^emoji:'
+            maxLength: 40
+            description: One emoji of the person's choice. A subcategory's colorToken is always its parent's.
     UpdateCategoryRequest:
       type: object
       additionalProperties: false
@@ -9202,45 +9211,49 @@ components:
           type:
           - string
           - 'null'
-          enum:
-          - category
-          - food
-          - coffee
-          - groceries
-          - shopping
-          - clothes
-          - gifts
-          - transport
-          - bus
-          - fuel
-          - travel
-          - housing
-          - repair
-          - electricity
-          - water
-          - internet
-          - phone
-          - health
-          - medicine
-          - sports
-          - family
-          - pets
-          - beauty
-          - education
-          - books
-          - music
-          - entertainment
-          - games
-          - salary
-          - bonus
-          - investment
-          - work
-          - other_income
-          - bills
-          - insurance
-          - subscription
-          - other_expense
-          - null
+          anyOf:
+          - enum:
+            - category
+            - food
+            - coffee
+            - groceries
+            - shopping
+            - clothes
+            - gifts
+            - transport
+            - bus
+            - fuel
+            - travel
+            - housing
+            - repair
+            - electricity
+            - water
+            - internet
+            - phone
+            - health
+            - medicine
+            - sports
+            - family
+            - pets
+            - beauty
+            - education
+            - books
+            - music
+            - entertainment
+            - games
+            - salary
+            - bonus
+            - investment
+            - work
+            - other_income
+            - bills
+            - insurance
+            - subscription
+            - other_expense
+            - null
+          - pattern: '^emoji:'
+            maxLength: 40
+            description: One emoji of the person's choice. A subcategory's colorToken is always its parent's.
         archived:
           type: boolean
     CategoryList:
@@ -11793,6 +11806,17 @@ components:
           pattern: ^-?[0-9]+(?![\s\S])
           description: Initial balance plus undeleted signed transactions, from one snapshot;
             may exceed int64.
+        cardStatement:
+          type: [object, 'null']
+          description: Last closed statement of a credit card that has both a close and a due day, as of today
+            in the profile timezone; null otherwise.
+          additionalProperties: false
+          required: [closedOn, dueOn, nextDueOn, remainingMinor]
+          properties:
+            closedOn: { type: string, format: date }
+            dueOn: { type: string, format: date, description: Due day of the closed statement. }
+            nextDueOn: { type: string, format: date, description: Due day of the statement still open. }
+            remainingMinor: { type: string, description: Still to pay of the closed statement, after payments. }
         version:
           type: integer
           minimum: 1

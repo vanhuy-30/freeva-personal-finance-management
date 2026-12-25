@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:mobile/core/theme/lucide_icons.g.dart';
 
+import '../../../../categories/domain/category_rules.dart';
+import '../../../../../core/widgets/glyph_icon.dart';
 import '../../../../../core/theme/theme_context.dart';
 import '../../../../../core/theme/tokens.g.dart';
 import '../../../../../core/widgets/freeva_chip.dart';
@@ -53,8 +55,9 @@ class CategoryParentGroup extends StatelessWidget {
                         color: bg,
                         borderRadius: BorderRadius.circular(FreevaRadius.sm),
                       ),
-                      child: Icon(
+                      child: GlyphIcon(
                         categoryIcon(parent.iconToken),
+                        emoji: categoryEmoji(parent.iconToken),
                         size: FreevaSize.iconSm,
                         color: fg,
                       ),

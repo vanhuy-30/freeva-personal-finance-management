@@ -838,7 +838,7 @@ abstract class S {
   /// No description provided for @categoryInvalid.
   ///
   /// In en, this message translates to:
-  /// **'Check the name and main category.'**
+  /// **'Check the category name.'**
   String get categoryInvalid;
 
   /// No description provided for @categoryConflict.
@@ -2653,12 +2653,6 @@ abstract class S {
   /// **'{count, plural, =1{1 subcategory} other{{count} subcategories}}'**
   String categoryChildCount(int count);
 
-  /// No description provided for @categoryToggleSemantics.
-  ///
-  /// In en, this message translates to:
-  /// **'{name}: show or hide subcategories'**
-  String categoryToggleSemantics(String name);
-
   /// No description provided for @categoryHiddenTitle.
   ///
   /// In en, this message translates to:
@@ -3073,41 +3067,11 @@ abstract class S {
   /// **'Income · money'**
   String get categoryIconGroupMoney;
 
-  /// No description provided for @categoryLevelMain.
-  ///
-  /// In en, this message translates to:
-  /// **'Main category'**
-  String get categoryLevelMain;
-
-  /// No description provided for @categoryLevelChild.
-  ///
-  /// In en, this message translates to:
-  /// **'Subcategory'**
-  String get categoryLevelChild;
-
-  /// No description provided for @categoryParentField.
-  ///
-  /// In en, this message translates to:
-  /// **'Under'**
-  String get categoryParentField;
-
   /// No description provided for @categoryPickParent.
   ///
   /// In en, this message translates to:
   /// **'Pick a main category'**
   String get categoryPickParent;
-
-  /// No description provided for @categoryParentSheet.
-  ///
-  /// In en, this message translates to:
-  /// **'Main category'**
-  String get categoryParentSheet;
-
-  /// No description provided for @categoryParentMissing.
-  ///
-  /// In en, this message translates to:
-  /// **'Pick a main category.'**
-  String get categoryParentMissing;
 
   /// No description provided for @categoryNameMissing.
   ///
@@ -5656,13 +5620,13 @@ abstract class S {
   /// No description provided for @pinOfferTitle.
   ///
   /// In en, this message translates to:
-  /// **'Set your PIN again?'**
+  /// **'Sign in faster?'**
   String get pinOfferTitle;
 
   /// No description provided for @pinOfferBody.
   ///
   /// In en, this message translates to:
-  /// **'You signed in again, so your old PIN is gone. Set a new one so only you can open Freeva on this phone.'**
+  /// **'Use a PIN, your face or fingerprint instead of typing your password next time.'**
   String get pinOfferBody;
 
   /// No description provided for @authCancel.
@@ -11896,6 +11860,150 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Loading your data'**
   String get loadingData;
+
+  /// No description provided for @passwordLockSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password to continue'**
+  String get passwordLockSubtitle;
+
+  /// No description provided for @socialLockSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again to continue'**
+  String get socialLockSubtitle;
+
+  /// No description provided for @lockOtherAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a new account'**
+  String get lockOtherAccount;
+
+  /// No description provided for @lockSignOutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out to create a new account?'**
+  String get lockSignOutTitle;
+
+  /// No description provided for @lockSignOutBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You can sign back in to this account later.'**
+  String get lockSignOutBody;
+
+  /// No description provided for @lockSignOutConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get lockSignOutConfirm;
+
+  /// No description provided for @authOtherAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with the account already used on this phone.'**
+  String get authOtherAccount;
+
+  /// No description provided for @categorySubTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Subcategories'**
+  String get categorySubTitle;
+
+  /// No description provided for @categorySubAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add subcategory'**
+  String get categorySubAdd;
+
+  /// No description provided for @categorySubEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit subcategory'**
+  String get categorySubEdit;
+
+  /// No description provided for @categorySubSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get categorySubSave;
+
+  /// No description provided for @categoryEmojiLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your emoji'**
+  String get categoryEmojiLabel;
+
+  /// No description provided for @categoryEmojiHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Or type your own emoji'**
+  String get categoryEmojiHint;
+
+  /// No description provided for @creditPaidPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get creditPaidPeriod;
+
+  /// No description provided for @creditNextDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Next due'**
+  String get creditNextDue;
+
+  /// No description provided for @creditNextDueOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Next due {date}'**
+  String creditNextDueOn(String date);
+
+  /// No description provided for @creditOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get creditOverdue;
+
+  /// No description provided for @walletPaidPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'paid'**
+  String get walletPaidPeriod;
+
+  /// No description provided for @walletOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'overdue {date}'**
+  String walletOverdue(String date);
+
+  /// No description provided for @homeCardPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · paid'**
+  String homeCardPaid(String name);
+
+  /// No description provided for @homeCardOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · overdue {date}'**
+  String homeCardOverdue(String name, String date);
+
+  /// No description provided for @offlineUnlockReason.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. Use your phone lock to open Freeva'**
+  String get offlineUnlockReason;
+
+  /// No description provided for @passwordLockWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong password.'**
+  String get passwordLockWrong;
+
+  /// No description provided for @categoryEmojiValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Emoji'**
+  String get categoryEmojiValue;
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

@@ -419,7 +419,7 @@ class SEn extends S {
   String get categoryHiddenEmpty => 'No hidden categories.';
 
   @override
-  String get categoryInvalid => 'Check the name and main category.';
+  String get categoryInvalid => 'Check the category name.';
 
   @override
   String get categoryConflict =>
@@ -1473,11 +1473,6 @@ class SEn extends S {
   }
 
   @override
-  String categoryToggleSemantics(String name) {
-    return '$name: show or hide subcategories';
-  }
-
-  @override
   String get categoryHiddenTitle => 'Hidden categories';
 
   @override
@@ -1689,22 +1684,7 @@ class SEn extends S {
   String get categoryIconGroupMoney => 'Income · money';
 
   @override
-  String get categoryLevelMain => 'Main category';
-
-  @override
-  String get categoryLevelChild => 'Subcategory';
-
-  @override
-  String get categoryParentField => 'Under';
-
-  @override
   String get categoryPickParent => 'Pick a main category';
-
-  @override
-  String get categoryParentSheet => 'Main category';
-
-  @override
-  String get categoryParentMissing => 'Pick a main category.';
 
   @override
   String get categoryNameMissing => 'Give it a name.';
@@ -3217,11 +3197,11 @@ class SEn extends S {
   String get authForgotPinConfirm => 'Sign in again';
 
   @override
-  String get pinOfferTitle => 'Set your PIN again?';
+  String get pinOfferTitle => 'Sign in faster?';
 
   @override
   String get pinOfferBody =>
-      'You signed in again, so your old PIN is gone. Set a new one so only you can open Freeva on this phone.';
+      'Use a PIN, your face or fingerprint instead of typing your password next time.';
 
   @override
   String get authCancel => 'Cancel';
@@ -7189,4 +7169,86 @@ class SEn extends S {
 
   @override
   String get loadingData => 'Loading your data';
+
+  @override
+  String get passwordLockSubtitle => 'Enter your password to continue';
+
+  @override
+  String get socialLockSubtitle => 'Sign in again to continue';
+
+  @override
+  String get lockOtherAccount => 'Create a new account';
+
+  @override
+  String get lockSignOutTitle => 'Sign out to create a new account?';
+
+  @override
+  String get lockSignOutBody => 'You can sign back in to this account later.';
+
+  @override
+  String get lockSignOutConfirm => 'Sign out';
+
+  @override
+  String get authOtherAccount =>
+      'Sign in with the account already used on this phone.';
+
+  @override
+  String get categorySubTitle => 'Subcategories';
+
+  @override
+  String get categorySubAdd => 'Add subcategory';
+
+  @override
+  String get categorySubEdit => 'Edit subcategory';
+
+  @override
+  String get categorySubSave => 'Save';
+
+  @override
+  String get categoryEmojiLabel => 'Your emoji';
+
+  @override
+  String get categoryEmojiHint => 'Or type your own emoji';
+
+  @override
+  String get creditPaidPeriod => 'Paid';
+
+  @override
+  String get creditNextDue => 'Next due';
+
+  @override
+  String creditNextDueOn(String date) {
+    return 'Next due $date';
+  }
+
+  @override
+  String get creditOverdue => 'Overdue';
+
+  @override
+  String get walletPaidPeriod => 'paid';
+
+  @override
+  String walletOverdue(String date) {
+    return 'overdue $date';
+  }
+
+  @override
+  String homeCardPaid(String name) {
+    return '$name · paid';
+  }
+
+  @override
+  String homeCardOverdue(String name, String date) {
+    return '$name · overdue $date';
+  }
+
+  @override
+  String get offlineUnlockReason =>
+      'No connection. Use your phone lock to open Freeva';
+
+  @override
+  String get passwordLockWrong => 'Wrong password.';
+
+  @override
+  String get categoryEmojiValue => 'Emoji';
 }

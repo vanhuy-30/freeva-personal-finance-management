@@ -1,0 +1,3 @@
+NSFaceIDUsageDescription = "Confirm it is you to unlock Freeva.";
+NSPhotoLibraryUsageDescription = "Freeva reads the photo you pick to use as your profile picture.";
+NSCameraUsageDescription = "Freeva uses the camera so you can take a profile picture.";

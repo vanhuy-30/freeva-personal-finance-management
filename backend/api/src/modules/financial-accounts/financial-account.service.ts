@@ -15,6 +15,9 @@ function response(account: FinancialAccount) {
     minimumPaymentMinor: account.minimumPaymentMinor?.toString() ?? null,
     statementDueMinor: account.statementDueMinor?.toString() ?? null,
     statementRemainingMinor: account.statementRemainingMinor?.toString() ?? null,
+    cardStatement: account.cardStatement
+      ? { ...account.cardStatement, remainingMinor: account.cardStatement.remainingMinor.toString() }
+      : null,
     archivedAt: account.archivedAt?.toISOString() ?? null, version: account.version,
     createdAt: account.createdAt.toISOString(), updatedAt: account.updatedAt.toISOString(),
     hasTransactions: account.hasTransactions,

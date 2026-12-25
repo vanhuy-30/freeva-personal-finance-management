@@ -198,6 +198,20 @@
 - Làm: backend ghi tên quy tắc vào giao dịch và thêm `lentMinor` vào `/reports/net-worth/history` (OpenAPI); còn lại ở app. Khoản đã ghi trước đây không có tên thì giữ nguyên.
 - Verification 2026-12-24: `flutter analyze` sạch, 1555 test mobile pass; backend 736 unit và 315 integration pass, tsc và eslint sạch. Đã chạy cả bảy chỗ trên simulator iPhone 17 với backend cục bộ (riêng trả thẻ chỉ qua test, dùng chung form chuyển ví). Chưa chạy trên máy thật.
 
+### MOB-P6-023 / BE-P6-012 — Khoá app, danh mục, hạn thẻ tín dụng, nút ẩn số tiền
+- Status: in review — 2026-12-24 (nhánh `fix/MOB-P6-023-home-hide-amounts-card-cycle`).
+- Module: 01, 02, 03, 04, 08
+- Gate: v1
+- Depends: MOB-P6-022
+- DoD: hết phiên là phải nhập lại mật khẩu (hoặc Apple/Google) khi chưa đặt PIN, sau đó gợi ý PIN/Face ID; tạo mới luôn là danh mục chính, danh mục con thêm/sửa/xoá ngay trong đó, theo màu cha, có emoji tuỳ chọn; thẻ có ngày chốt và ngày đến hạn chỉ nhắc phần còn lại của kỳ đã chốt, trả đủ thì hiện đã trả, quá ngày thì hiện quá hạn (app, thông báo, "Cần trả"); nút ẩn số tiền chỉ ở màn chính, nằm cạnh số tổng; nút mở thêm ở Tổng quan nằm giữa; màn chờ, màn khoá và gợi ý PIN theo ngôn ngữ đã chọn trong app (lưu trên máy, giữ cả sau khi đăng xuất, tài khoản mới nhận đúng ngôn ngữ đó); hộp hỏi quyền của iOS có bản Anh và Việt; bản sao file sao kê và ảnh đại diện được xoá ngay sau khi đọc; các lần ghi cài đặt cùng lúc không đè nhau.
+- Deploy: backend trước app; migration `20261224000000_subcategory_parent_color` (chỉ điền màu còn trống).
+- Mất mạng (chưa đặt PIN): cùng cửa sổ 3 ngày như PIN. Tài khoản mật khẩu được kiểm tra trên máy bằng bản băm (PBKDF2, trong Keychain/Keystore, bỏ khi đặt PIN); Apple/Google dùng khoá màn hình của điện thoại. Máy đăng nhập từ trước bản này cần có mạng một lần, và ngôn ngữ chỉ được nhớ từ lần mở khoá đầu tiên.
+- Verification 2026-12-24: `flutter analyze` sạch, 1637 test mobile pass; backend 768 unit và 319 integration pass, tsc và eslint sạch. Đã chạy trên simulator iPhone 17 với backend cục bộ: đăng ký, khoá lại khi mở app, sai/đúng mật khẩu lúc tắt server, gợi ý PIN, tạo danh mục có emoji và danh mục con, mở danh mục con, thẻ chốt ngày 5 hạn 25 (còn 1 ngày → trả → đã trả kỳ này), ẩn số dư, máy tiếng Anh + app tiếng Việt thì màn chờ, màn khoá, gợi ý PIN và màn đăng ký sau khi đăng xuất hiện tiếng Việt; chọn ảnh và file CSV xong thư mục tạm trống. Chỉ qua test: mở khoá offline của Apple/Google, thẻ quá hạn, lưu/ẩn/xoá danh mục con. Chưa chạy trên máy thật.
+- Danh mục mặc định theo ngôn ngữ tài khoản: server đổi tên khi tải danh mục và ngay khi lưu ngôn ngữ (kể cả "Lãi vay"); danh mục người dùng đã đổi tên hoặc tự tạo giữ nguyên; tên trùng thì không đổi. Nhập CSV vẫn ghép được theo tên tiếng kia. Tài khoản đang để tiếng Anh sẽ được đổi ở lần mở app đầu tiên sau khi deploy server. Kiểm tra: 772 unit + 322 integration server, 1638 test mobile; simulator đổi Việt → Anh → Việt thấy danh sách giao dịch và danh mục đổi theo.
+- Email xác thực, đặt lại mật khẩu, xoá tài khoản viết theo ngôn ngữ tài khoản (777 unit + 323 integration server; gửi thử ba email tiếng Anh qua Mailhog).
+- Trang mở từ link trong email (web và trang dự phòng của API) theo ngôn ngữ của email: email tiếng Anh thêm `lang=en` sau dấu `#`, trang vẫn tĩnh, app đã cài vẫn mở link như cũ. Kiểm tra: 780 unit + 323 integration server, 15 test web, 1639 test mobile; mở thử trên trình duyệt với link lấy từ email (xác thực chạy trọn, xoá tài khoản chỉ mở tới màn xác nhận).
+- Còn lại: phần còn lại của trang web (trang chủ, Hỏi đáp, form Xoá tài khoản, Điều khoản, Riêng tư) chỉ có tiếng Việt.
+
 ### MOB-P6-022 / BE-P6-011 — Tám điểm UI/UX từ lần rà soát 24/12
 - Status: in review — 2026-12-24 (cùng nhánh `fix/MOB-P6-020-review-top-bugs`).
 - Module: 01, 03, 04, 05, 07, 08, 14, 15

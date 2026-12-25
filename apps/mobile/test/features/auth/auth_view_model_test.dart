@@ -28,26 +28,31 @@ void main() {
   });
   tearDown(() => model.dispose());
   Future<void> login() => model.login('test@example.com', 'long password here');
-  test('login opens the app without a PIN; a PIN set later locks it and clears sessions', () async {
-    await model.initialize();
-    expect(model.stage, AuthStage.signedOut);
-    await login();
-    expect(model.stage, AuthStage.unlocked);
-    expect(model.hasPin, false);
-    model.lock();
-    expect(model.stage, AuthStage.unlocked);
-    await model.setupPin('123456', '123456', true, 'unlock');
-    expect(model.stage, AuthStage.unlocked);
-    await model.loadSessions();
-    expect(model.sessions, hasLength(1));
-    model.lock();
-    expect(model.stage, AuthStage.locked);
-    expect(model.sessions, isEmpty);
-    await model.unlockBiometric('unlock');
-    expect(model.stage, AuthStage.unlocked);
-    await model.logout();
-    expect(model.stage, AuthStage.signedOut);
-  });
+  test(
+    'login opens the app without a PIN; locking asks again and clears sessions',
+    () async {
+      await model.initialize();
+      expect(model.stage, AuthStage.signedOut);
+      await login();
+      expect(model.stage, AuthStage.unlocked);
+      expect(model.hasPin, false);
+      model.lock();
+      expect(model.stage, AuthStage.locked);
+      await model.reauthenticate(password: 'long password here');
+      expect(model.stage, AuthStage.unlocked);
+      await model.setupPin('123456', '123456', true, 'unlock');
+      expect(model.stage, AuthStage.unlocked);
+      await model.loadSessions();
+      expect(model.sessions, hasLength(1));
+      model.lock();
+      expect(model.stage, AuthStage.locked);
+      expect(model.sessions, isEmpty);
+      await model.unlockBiometric('unlock');
+      expect(model.stage, AuthStage.unlocked);
+      await model.logout();
+      expect(model.stage, AuthStage.signedOut);
+    },
+  );
   test(
     'late unlock response after backgrounding never opens protected content',
     () async {
@@ -101,5 +106,46 @@ void main() {
     await model.revoke(model.sessions.single);
     expect(model.stage, AuthStage.signedOut);
     expect(model.sessions, isEmpty);
+  });
+  group('without a PIN', () {
+    test('opening the app again asks for the password', () async {
+      final vault = MemoryVault();
+      DefaultAuthViewModel start() {
+        final next = DefaultAuthViewModel(
+          DefaultAuthUseCases(
+            AuthRepositoryImpl(
+              api,
+              vault,
+              FakeBiometrics(),
+              testServerConfigModel(),
+            ),
+            testServerConfigModel(),
+          ),
+        );
+        addTearDown(next.dispose);
+        return next;
+      }
+
+      await start().login('test@example.com', 'long password here');
+      final reopened = start();
+      await reopened.initialize();
+      expect(reopened.stage, AuthStage.locked);
+      expect(reopened.hasPin, isFalse);
+      await reopened.reauthenticate(password: 'long password here');
+      expect(reopened.stage, AuthStage.unlocked);
+      expect(api.lastBody?['email'], 'test@example.com');
+    });
+
+    test('a wrong password keeps it locked and signed in', () async {
+      await login();
+      model.lock();
+      api.failure = const AuthFailure(AuthError.credentials);
+      await model.reauthenticate(password: 'nope');
+      expect(model.stage, AuthStage.locked);
+      expect(model.failure?.code, AuthError.credentials);
+      api.failure = null;
+      await model.reauthenticate(password: 'long password here');
+      expect(model.stage, AuthStage.unlocked);
+    });
   });
 }

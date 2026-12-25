@@ -117,9 +117,8 @@ List<FinanceCategory> canvasCategories() => [
 
 class StubCategoryViewModel extends ChangeNotifier
     implements CategoryViewModel {
-  StubCategoryViewModel({List<FinanceCategory>? categories, Set<String>? open})
-    : categories = categories ?? canvasCategories(),
-      expanded = open ?? const {};
+  StubCategoryViewModel({List<FinanceCategory>? categories})
+    : categories = categories ?? canvasCategories();
 
   @override
   List<FinanceCategory> categories;
@@ -156,8 +155,6 @@ class StubCategoryViewModel extends ChangeNotifier
   bool needsReload = false;
   @override
   AuthFailure? failure;
-  @override
-  Set<String> expanded;
   final restored = <String>[];
 
   @override
@@ -186,16 +183,6 @@ class StubCategoryViewModel extends ChangeNotifier
     FinanceCategory category, {
     String? replacementCategoryId,
   }) async => true;
-  @override
-  void toggleExpanded(String id) {
-    expanded = expanded.contains(id)
-        ? expanded.difference({id})
-        : {...expanded, id};
-    notifyListeners();
-  }
-
-  @override
-  void expand(String id) => toggleExpanded(id);
 }
 
 Future<Widget> e1App(

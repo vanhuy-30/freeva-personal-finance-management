@@ -242,6 +242,20 @@ describe('BE-P1-004 HTTP + PostgreSQL', () => {
     expect((await request('POST', '', input({ type: 'cash', statementDueMinor: '1' }))).status).toBe(400);
   });
 
+  it('MOB-P6-023: the closed statement is the debt at the close day, less what was paid since', async () => {
+    const card = await create({ type: 'credit', initialBalanceMinor: '0', statementCloseDay: 10, paymentDueDay: 25 });
+    expect(card.cardStatement).toMatchObject({ remainingMinor: '0' });
+    const { closedOn, dueOn } = card.cardStatement;
+    await prisma.financialAccount.update({ where: { id: card.id }, data: { openedOn: new Date('2020-01-01') } });
+    await transaction(card.id, -700000n, { occurredOn: new Date(closedOn) });
+    await transaction(card.id, -200000n); // after the close: next statement
+    const read = async () => (await request('GET', `/${card.id}`)).body.cardStatement;
+    expect(await read()).toMatchObject({ closedOn, dueOn, remainingMinor: '700000' });
+    await transaction(card.id, 700000n, { type: 'transfer', transferGroupId: randomUUID() });
+    expect(await read()).toMatchObject({ remainingMinor: '0' });
+    expect((await create()).cardStatement).toBeNull();
+  });
+
   it('reads account fields and ledger from one snapshot across a concurrent commit', async () => {
     const account = await create({ initialBalanceMinor: '100' });
     const entry = await transaction(account.id, 10n);

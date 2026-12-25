@@ -4,13 +4,15 @@ import { useCallback, useState } from "react";
 import { postApi } from "@/lib/api";
 import { LinkButton, LinkCard, LinkHint, LinkText } from "../link/link-card";
 import { InvalidLink } from "./invalid-link";
-import { useLinkToken } from "./use-link-token";
+import { useLinkCopy, useLinkToken } from "./use-link-token";
 
 type State = "idle" | "busy" | "done" | "expired" | "limited" | "error";
 
 /** W1 · 6. A visit never spends the token (mail scanners open links); only the tap does. */
 export function VerifyEmailFlow() {
   const token = useLinkToken();
+  const { copy } = useLinkCopy();
+  const t = copy.verify;
   const [state, setState] = useState<State>("idle");
 
   const verify = useCallback(async () => {
@@ -20,39 +22,39 @@ export function VerifyEmailFlow() {
     setState(status === 204 ? "done" : status === 400 ? "expired" : status === 429 ? "limited" : "error");
   }, [token]);
 
-  if (token === undefined) return <LinkCard tone="blue" icon="mail" title="Xác thực email" busy />;
-  if (token === null) return <InvalidLink hint="hoặc chọn gửi lại email xác nhận trong ứng dụng Freeva." />;
+  if (token === undefined) return <LinkCard tone="blue" icon="mail" title="Freeva" busy />;
+  if (token === null) return <InvalidLink title={copy.invalidTitle} text={t.invalid} />;
   switch (state) {
     case "done":
       return (
-        <LinkCard tone="green" icon="checkCircle" title="Email đã được xác nhận">
-          <LinkText>Bạn có thể quay lại ứng dụng Freeva và tiếp tục.</LinkText>
+        <LinkCard tone="green" icon="checkCircle" title={t.doneTitle}>
+          <LinkText>{t.doneText}</LinkText>
         </LinkCard>
       );
     case "expired":
       return (
-        <LinkCard tone="amber" icon="clock" title="Link đã hết hạn hoặc đã dùng">
-          <LinkText>Mở ứng dụng Freeva và chọn gửi lại email xác nhận để nhận link mới.</LinkText>
+        <LinkCard tone="amber" icon="clock" title={copy.expiredTitle}>
+          <LinkText>{t.expiredText}</LinkText>
         </LinkCard>
       );
     case "limited":
     case "error":
       return (
-        <LinkCard tone="amber" icon="clock" title={state === "limited" ? "Thử quá nhiều lần" : "Chưa xác thực được"}>
-          <LinkText>{state === "limited" ? "Hãy chờ vài phút rồi thử lại." : "Có lỗi kết nối hoặc máy chủ. Hãy thử lại sau ít phút."}</LinkText>
+        <LinkCard tone="amber" icon="clock" title={state === "limited" ? copy.limitedTitle : t.errorTitle}>
+          <LinkText>{state === "limited" ? copy.limitedText : copy.errorText}</LinkText>
           <LinkButton kind="primary" onClick={verify}>
-            Thử lại
+            {copy.retry}
           </LinkButton>
         </LinkCard>
       );
     default:
       return (
-        <LinkCard tone="blue" icon="mail" title="Xác thực email" busy={state === "busy"}>
-          <LinkText>Bấm nút bên dưới để xác thực email cho tài khoản Freeva của bạn.</LinkText>
+        <LinkCard tone="blue" icon="mail" title={t.title} busy={state === "busy"}>
+          <LinkText>{t.intro}</LinkText>
           <LinkButton kind="primary" onClick={verify} disabled={state === "busy"}>
-            {state === "busy" ? "Đang xác thực…" : "Xác thực email"}
+            {state === "busy" ? t.busy : t.button}
           </LinkButton>
-          <LinkHint>Link chỉ dùng được một lần.</LinkHint>
+          <LinkHint>{t.once}</LinkHint>
         </LinkCard>
       );
   }

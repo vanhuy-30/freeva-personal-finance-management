@@ -1,4 +1,6 @@
 import { Injectable } from '@nestjs/common';
+import type { CardStatement } from '../../financial-accounts/domain/card-statement';
+import { loadCardStatements, userToday } from '../../financial-accounts/infrastructure/card-statements';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../../infrastructure/prisma/prisma.service';
 import type { LedgerRow, PaceProfile, PaceRepository, PaceSources } from '../domain/pace.repository';
@@ -34,7 +36,10 @@ export class PrismaPaceRepository implements PaceRepository {
       this.prisma.category.findMany({ where: { userId }, select: { id: true, name: true, parentId: true } }),
       this.prisma.financialAccount.findMany({
         where: { userId, archivedAt: null, currencyCode },
-        select: { id: true, type: true, name: true, initialBalanceMinor: true, paymentDueDay: true, statementDueMinor: true },
+        select: {
+          id: true, type: true, name: true, initialBalanceMinor: true, openedOn: true, paymentDueDay: true,
+          statementDueMinor: true, statementCloseDay: true,
+        },
       }),
       // Only what happened from the day each account started counts toward its balance.
       this.prisma.$queryRaw<{ accountId: string; total: string; paid: string }[]>(Prisma.sql`
@@ -65,6 +70,10 @@ export class PrismaPaceRepository implements PaceRepository {
     const byAccount = new Map(sums.map(row => [row.accountId, row]));
     const balance = (a: (typeof accounts)[number]) => a.initialBalanceMinor + BigInt(byAccount.get(a.id)?.total ?? 0);
     const wallets = accounts.filter(a => a.type !== 'credit');
+    const credit = accounts.filter(a => a.type === 'credit');
+    const statements = credit.length
+      ? await loadCardStatements(this.prisma, userId, credit, await userToday(this.prisma, userId))
+      : new Map<string, CardStatement>();
     // A hand-entered expense linked to a bill keeps no rule id of its own.
     const linked = new Set(paidRules.map(row => row.transactionClientId));
     const ledger: LedgerRow[] = [
@@ -86,12 +95,13 @@ export class PrismaPaceRepository implements PaceRepository {
         nextExecutionDate: text(rule.nextExecutionDate), onCreditAccount: account?.type === 'credit',
       })),
       loans: loans.map(loan => ({ ...loan, nextDueDate: loan.nextDueDate ? text(loan.nextDueDate) : null })),
-      cards: accounts.filter(a => a.type === 'credit').map(a => {
+      cards: credit.map(a => {
         const paid = BigInt(byAccount.get(a.id)?.paid ?? 0);
         const statement = a.statementDueMinor === null ? null : a.statementDueMinor > paid ? a.statementDueMinor - paid : 0n;
         const debt = -balance(a);
         return {
           name: a.name, paymentDueDay: a.paymentDueDay, debtMinor: debt > 0n ? debt : 0n, statementRemainingMinor: statement,
+          statement: statements.get(a.id) ?? null,
           plans: plans.filter(p => p.accountId === a.id).map(p => ({
             totalMinor: p.totalMinor, installmentMinor: p.installmentMinor, installmentCount: p.installmentCount, firstDueOn: text(p.firstDueOn),
           })),

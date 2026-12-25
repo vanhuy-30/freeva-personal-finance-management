@@ -1,4 +1,5 @@
 import { AppConfigReader } from '../../app-config/app-config.reader';
+import { loadCardStatements } from '../../financial-accounts/infrastructure/card-statements';
 import { periodSpendRows } from '../../budgets/infrastructure/period-spend-rows';
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
@@ -310,6 +311,9 @@ export class PrismaNotificationRepository implements NotificationRepository {
         paymentDueDay: true,
         creditLimitMinor: true,
         initialBalanceMinor: true,
+        openedOn: true,
+        statementCloseDay: true,
+        statementDueMinor: true,
       },
       orderBy: { id: 'asc' },
     });
@@ -324,8 +328,10 @@ export class PrismaNotificationRepository implements NotificationRepository {
         GROUP BY t."accountId"
       `);
       const byId = new Map(totals.map(total => [total.accountId, BigInt(total.total)]));
+      const statements = await loadCardStatements(this.prisma, userId, creditRows, today);
       creditCards = creditRows.map(row => ({
         id: row.id,
+        statement: statements.get(row.id) ?? null,
         paymentDueDay: row.paymentDueDay,
         creditLimitMinor: row.creditLimitMinor,
         balanceMinor: row.initialBalanceMinor + (byId.get(row.id) ?? 0n),

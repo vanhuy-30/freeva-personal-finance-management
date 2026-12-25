@@ -49,8 +49,8 @@ class NetWorthChart extends StatelessWidget {
     final last = points.last;
     final label = s.netWorthChartSemantics(
       netWorthRangeLabel(s, series.window),
-      hidden ? '' : compact(first.netWorthMinor),
-      hidden ? '' : compact(last.netWorthMinor),
+      hidden ? s.balanceHiddenSemantics : compact(first.netWorthMinor),
+      hidden ? s.balanceHiddenSemantics : compact(last.netWorthMinor),
     );
     final labelStyle = FreevaTypography.label.copyWith(
       fontWeight: FontWeight.w400,

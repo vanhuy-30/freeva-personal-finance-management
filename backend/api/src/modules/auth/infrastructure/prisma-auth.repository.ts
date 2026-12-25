@@ -369,7 +369,7 @@ export class PrismaAuthRepository implements AuthRepository {
       ), claimed AS (
         UPDATE "AuthMailJob" SET "availableAt" = now() + interval '1 minute'
         WHERE "id" IN (SELECT "id" FROM next) RETURNING *
-      ) SELECT claimed."id", "User"."email", claimed."purpose", claimed."encryptedToken"
+      ) SELECT claimed."id", "User"."email", "User"."locale", claimed."purpose", claimed."encryptedToken"
         FROM claimed JOIN "User" ON "User"."id" = claimed."userId"`;
     return rows[0] ?? null;
   }

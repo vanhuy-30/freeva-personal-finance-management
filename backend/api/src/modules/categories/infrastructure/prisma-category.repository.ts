@@ -6,9 +6,10 @@ import { touchFinancialOwner } from '../../../infrastructure/prisma/financial-ow
 import type { CategoryRepository } from '../domain/category.repository';
 import {
   assertPaletteColor, assertParent, assertTwoLevels, assertVersion, CategoryError, DEFAULT_CATEGORIES, iconRefreshPlan,
-  supplementPlan,
+  supplementPlan, systemCategoryName,
   type Category, type CategoryInput, type CategoryPatch, type CategoryQuery, type SupplementRow,
 } from '../domain/category';
+import { localizeDefaultCategories } from './localize-default-categories';
 // Explicit public projection: never return userId or internal account data.
 const select = { id: true, clientId: true, name: true, kind: true, parentId: true, groupId: true, colorToken: true, iconToken: true,
   isSystem: true, archivedAt: true, version: true, createdAt: true, updatedAt: true } satisfies Prisma.CategorySelect;
@@ -40,25 +41,26 @@ export class PrismaCategoryRepository implements CategoryRepository {
     if (!row) throw new CategoryError('CATEGORY_NOT_FOUND');
     return row;
   }
-  private async seedDefaults(tx: Prisma.TransactionClient, userId: string) {
+  private async seedDefaults(tx: Prisma.TransactionClient, userId: string, locale: string) {
     const byName = new Map<string, string>();
     const roots = DEFAULT_CATEGORIES.filter(seed => !seed.parentName);
     const children = DEFAULT_CATEGORIES.filter(seed => seed.parentName);
     for (const seed of roots) {
       const row = await tx.category.create({
         data: {
-          userId, clientId: randomUUID(), name: seed.name, kind: seed.kind, iconToken: seed.iconToken, isSystem: true,
+          userId, clientId: randomUUID(), name: systemCategoryName(seed, locale), kind: seed.kind,
+          iconToken: seed.iconToken, isSystem: true,
         },
-        select: { id: true, name: true },
+        select: { id: true },
       });
-      byName.set(row.name, row.id);
+      byName.set(seed.name, row.id);
     }
     for (const seed of children) {
       const parentId = seed.parentName ? byName.get(seed.parentName) ?? null : null;
       await tx.category.create({
         data: {
-          userId, clientId: randomUUID(), name: seed.name, kind: seed.kind, iconToken: seed.iconToken,
-          parentId, isSystem: true,
+          userId, clientId: randomUUID(), name: systemCategoryName(seed, locale), kind: seed.kind,
+          iconToken: seed.iconToken, parentId, isSystem: true,
         },
       });
     }
@@ -88,11 +90,11 @@ export class PrismaCategoryRepository implements CategoryRepository {
     return this.write(userId, async tx => {
       const owner = await tx.user.findUniqueOrThrow({
         where: { id: userId },
-        select: { categoriesInitializedAt: true, categoriesSupplementedAt: true, categoryIconsRefreshedAt: true },
+        select: { locale: true, categoriesInitializedAt: true, categoriesSupplementedAt: true, categoryIconsRefreshedAt: true },
       });
       const now = new Date();
       if (!owner.categoriesInitializedAt) {
-        await this.seedDefaults(tx, userId);
+        await this.seedDefaults(tx, userId, owner.locale);
         await tx.user.update({
           where: { id: userId },
           data: { categoriesInitializedAt: now, categoriesSupplementedAt: now, categoryIconsRefreshedAt: now },
@@ -104,17 +106,20 @@ export class PrismaCategoryRepository implements CategoryRepository {
         await this.applySupplement(tx, userId, rows);
         await tx.user.update({ where: { id: userId }, data: { categoriesSupplementedAt: now } });
       }
-      if (owner.categoryIconsRefreshedAt) return;
-      await this.refreshIcons(tx, userId);
-      await tx.user.update({ where: { id: userId }, data: { categoryIconsRefreshedAt: now } });
+      if (!owner.categoryIconsRefreshedAt) {
+        await this.refreshIcons(tx, userId);
+        await tx.user.update({ where: { id: userId }, data: { categoryIconsRefreshedAt: now } });
+      }
+      // Last: the upgrades above find defaults by their Vietnamese names.
+      await localizeDefaultCategories(tx, userId, owner.locale);
     });
   }
   create(userId: string, input: CategoryInput) {
     return this.write(userId, async tx => {
       const tree = await tx.category.findMany({ where: { userId }, select });
-      // A subcategory always has its parent's kind; normalize before comparing a replay.
+      // A subcategory always has its parent's kind and colour; normalize before comparing a replay.
       const parent = input.parentId ? tree.find(row => row.id === input.parentId) : undefined;
-      if (parent) input = { ...input, kind: parent.kind };
+      if (parent) input = { ...input, kind: parent.kind, colorToken: parent.colorToken };
       const existing = await tx.category.findUnique({ where: { userId_clientId: { userId, clientId: input.clientId } }, select });
       if (existing) {
         if (existing.isSystem || (Object.keys(input) as (keyof CategoryInput)[]).some(key => existing[key] !== input[key])) throw new CategoryError('CATEGORY_CONFLICT');
@@ -171,9 +176,17 @@ export class PrismaCategoryRepository implements CategoryRepository {
       const { version: _version, archived: _archived, ...fields } = patch;
       // Moving under a parent takes its kind, so the subcategory stays on the same Chi / Thu tab.
       const parent = moved && patch.parentId ? tree.find(row => row.id === patch.parentId) : undefined;
-      return tx.category.update({ where: { id, userId, version: patch.version }, data: { ...fields,
+      const parentId = patch.parentId === undefined ? current.parentId : patch.parentId;
+      const color = parentId ? tree.find(row => row.id === parentId) : undefined;
+      const updated = await tx.category.update({ where: { id, userId, version: patch.version }, data: { ...fields,
         ...(parent ? { kind: parent.kind } : {}),
+        ...(color ? { colorToken: color.colorToken } : {}),
         archivedAt: archived ? current.archivedAt ?? new Date() : null, version: { increment: 1 } }, select });
+      // Subcategories follow. Their version stays: the colour is derived, so an open edit of one is still valid.
+      if (updated.colorToken !== current.colorToken) {
+        await tx.category.updateMany({ where: { userId, parentId: id }, data: { colorToken: updated.colorToken } });
+      }
+      return updated;
     });
   }
   transactionCount(userId: string, id: string) {

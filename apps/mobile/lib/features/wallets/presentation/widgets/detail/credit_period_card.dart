@@ -68,28 +68,49 @@ class CreditPeriodCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        s.creditDueThisPeriod(
-                          DateFormat('dd/MM', locale).format(due.dueOn),
-                        ),
+                        due.paid
+                            ? s.creditNextDueOn(
+                                DateFormat('dd/MM', locale).format(due.dueOn),
+                              )
+                            : s.creditDueThisPeriod(
+                                DateFormat('dd/MM', locale).format(due.dueOn),
+                              ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: secondary,
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        money(due.amountMinor),
-                        maxLines: 1,
-                        style: FreevaTypography.titleL.copyWith(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w600,
-                          color: c.textPrimary,
-                          fontFeatures: const [FontFeature.tabularFigures()],
+                      // Paid: a big 0 would read as the next bill.
+                      if (!due.paid) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          money(due.amountMinor),
+                          maxLines: 1,
+                          style: FreevaTypography.titleL.copyWith(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w600,
+                            color: c.textPrimary,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
                         ),
-                      ),
+                      ],
                     ],
                   ),
                 ),
-                if (days >= 0 && !nothingDue) ...[
+                if (due.paid) ...[
+                  const SizedBox(width: 8),
+                  RecTag(
+                    s.creditPaidPeriod,
+                    background: c.statusSuccessBg,
+                    color: c.statusSuccess,
+                  ),
+                ] else if (days < 0 && !nothingDue) ...[
+                  const SizedBox(width: 8),
+                  RecTag(
+                    s.creditOverdue,
+                    background: c.statusDangerBg,
+                    color: c.statusDanger,
+                  ),
+                ] else if (days >= 0 && !nothingDue) ...[
                   const SizedBox(width: 8),
                   RecTag(
                     s.creditDaysLeftTag(days),

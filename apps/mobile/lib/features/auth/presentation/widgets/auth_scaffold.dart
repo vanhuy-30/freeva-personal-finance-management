@@ -189,14 +189,14 @@ class AuthTitle extends StatelessWidget {
 /// "Chưa có tài khoản? Đăng ký" at the foot of the sign-in screens.
 class AuthSwitchLink extends StatelessWidget {
   const AuthSwitchLink({
-    required this.prompt,
+    this.prompt,
     required this.action,
     required this.onTap,
     this.actionColor,
     super.key,
   });
 
-  final String prompt;
+  final String? prompt;
   final String action;
   final VoidCallback? onTap;
 
@@ -213,11 +213,12 @@ class AuthSwitchLink extends StatelessWidget {
       crossAxisAlignment: WrapCrossAlignment.center,
       spacing: FreevaSpace.s1,
       children: [
-        Text(
-          prompt,
-          textAlign: TextAlign.center,
-          style: FreevaTypography.body.copyWith(color: c.textSecondary),
-        ),
+        if (prompt != null)
+          Text(
+            prompt!,
+            textAlign: TextAlign.center,
+            style: FreevaTypography.body.copyWith(color: c.textSecondary),
+          ),
         InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(FreevaRadius.sm),

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import 'package:mobile/core/theme/lucide_icons.g.dart';
 
+import 'glyph_icon.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../theme/theme_context.dart';
 import '../theme/tokens.g.dart';
@@ -32,6 +33,7 @@ class FreevaTextField extends StatefulWidget {
     this.obscureText = false,
     this.revealable = false,
     this.leadingIcon,
+    this.leadingEmoji,
     this.leadingTint,
     this.trailingIcon,
     this.maxLength,
@@ -63,6 +65,9 @@ class FreevaTextField extends StatefulWidget {
 
   /// Glyph in a 32 subtle tile (radius 10) in front of the label and value.
   final IconData? leadingIcon;
+
+  /// Drawn instead of [leadingIcon] when set.
+  final String? leadingEmoji;
 
   /// Fill and glyph colours of the [leadingIcon] tile when it is not the
   /// neutral one (a category's tones).
@@ -237,8 +242,9 @@ class _FreevaTextFieldState extends State<FreevaTextField> {
                       color: widget.leadingTint?.$1 ?? c.bgSubtle,
                       borderRadius: BorderRadius.circular(FreevaRadius.xs),
                     ),
-                    child: Icon(
-                      widget.leadingIcon,
+                    child: GlyphIcon(
+                      widget.leadingIcon!,
+                      emoji: widget.leadingEmoji,
                       size: FreevaSize.iconChip,
                       color: widget.leadingTint?.$2 ?? c.textOnWash,
                     ),

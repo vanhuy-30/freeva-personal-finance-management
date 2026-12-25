@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:mobile/core/theme/lucide_icons.g.dart';
 
+import '../../../../core/widgets/glyph_icon.dart';
 import '../../../../core/widgets/balances_hidden_scope.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/theme/theme_context.dart';
@@ -113,8 +114,9 @@ class _TransactionDetailBodyState extends State<TransactionDetailBody> {
                   shape: BoxShape.circle,
                   color: c.bgSubtle,
                 ),
-                child: Icon(
+                child: GlyphIcon(
                   label.icon,
+                  emoji: label.emoji,
                   size: FreevaSize.icon,
                   color: c.textPrimary,
                 ),
@@ -323,7 +325,8 @@ class _ConvertedLineState extends State<_ConvertedLine> {
           from: widget.bundle.legs.first.currencyCode,
           minorDigits: digits,
           hidden:
-              widget.bundle.type == TransactionType.income &&
+              widget.bundle.type != TransactionType.expense &&
+              widget.bundle.type != TransactionType.transfer &&
               BalancesHiddenScope.of(context),
           textAlign: TextAlign.center,
         ),

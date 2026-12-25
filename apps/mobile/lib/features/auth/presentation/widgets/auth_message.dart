@@ -12,9 +12,12 @@ import '../../../../core/di/injection.dart';
 /// Result of the last action on an account screen: a danger banner for a
 /// failure, a success banner for a notice. Nothing when there is neither.
 class AuthMessage extends StatelessWidget {
-  const AuthMessage({required this.model, super.key});
+  const AuthMessage({required this.model, this.wrongCredentials, super.key});
 
   final AuthViewModel model;
+
+  /// For a screen that asks for less than email and password.
+  final String? wrongCredentials;
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +39,11 @@ class AuthMessage extends StatelessWidget {
               tone: FreevaBannerTone.success,
             )
           : FreevaBanner(
-              message: authFailureText(s, failure),
+              message:
+                  failure.code == AuthError.credentials &&
+                      wrongCredentials != null
+                  ? wrongCredentials!
+                  : authFailureText(s, failure),
               icon: LucideIcons.circleAlert,
               tone: FreevaBannerTone.danger,
             ),
@@ -71,6 +78,7 @@ String authFailureText(S s, AuthFailure failure) => switch (failure.code) {
   ),
   AuthError.expired => s.authExpired,
   AuthError.accountLocked => s.authAccountLocked,
+  AuthError.otherAccount => s.authOtherAccount,
   AuthError.emailInUse => s.authSocialEmailInUse,
   AuthError.termsRequired => s.authSocialNoAccount,
   // Never shown: the view model drops it (the person closed Apple's sheet).

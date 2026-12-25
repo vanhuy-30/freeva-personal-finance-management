@@ -185,6 +185,9 @@ class _GoogleCases implements AuthUseCases {
   final terms = <bool>[];
 
   @override
+  Future<Either<AuthFailure, bool>> biometricAvailable() async => right(false);
+
+  @override
   Future<Either<AuthFailure, bool>> signInWithGoogle({
     required bool termsAccepted,
   }) async {

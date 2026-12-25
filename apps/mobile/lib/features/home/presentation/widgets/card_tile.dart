@@ -48,9 +48,14 @@ class CardTile extends StatelessWidget {
     final percent = (card.ratio * 100).round();
     final due = card.nextDue;
     final name = card.wallet.draft.name;
-    final line = due == null
+    final line = card.paid
+        ? s.homeCardPaid(name)
+        : due == null
         ? name
-        : s.homeCardDue(name, DateFormat('dd/MM', locale).format(due));
+        : (card.overdue(DateTime.now()) ? s.homeCardOverdue : s.homeCardDue)(
+            name,
+            DateFormat('dd/MM', locale).format(due),
+          );
     return GlanceTile(
       semanticsLabel: '${s.homeCreditTitle} $percent% ${s.homeCardUsed}, $line',
       onTap: () => context.push('/wallets/${card.wallet.id}'),

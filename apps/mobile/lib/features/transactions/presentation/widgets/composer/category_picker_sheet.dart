@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:mobile/core/theme/lucide_icons.g.dart';
 
+import '../../../../categories/domain/category_rules.dart';
+import '../../../../../core/widgets/glyph_icon.dart';
 import '../../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../../core/text/vietnamese_fold.dart';
 import '../../../../../core/theme/tokens.g.dart';
@@ -261,8 +263,9 @@ class _FrequentTile extends StatelessWidget {
                           color: bg,
                           borderRadius: BorderRadius.circular(FreevaRadius.sm),
                         ),
-                        child: Icon(
+                        child: GlyphIcon(
                           categoryIcon(category.iconToken),
+                          emoji: categoryEmoji(category.iconToken),
                           size: FreevaSize.iconSm,
                           color: fg,
                         ),

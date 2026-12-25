@@ -1,5 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { linkCopy } from "@/lib/link-copy";
+import type { Lang } from "@/lib/link-token";
 import { routes } from "@/lib/site";
 import { Icon, type IconName } from "../icon";
 import { SiteFooter } from "../site-footer";
@@ -15,18 +17,21 @@ const TONES: Record<LinkTone, { bg: string; fg: string; ring: number }> = {
 };
 
 /** Header (logo only), soft glow, centred card, help line, footer: boards W1 · 5a–5c, 6. */
-export function LinkShell({ children }: { children: ReactNode }) {
+export function LinkShell({ children, lang = "vi" }: { children: ReactNode; lang?: Lang }) {
+  const copy = linkCopy[lang];
   return (
     <>
-      <SiteHeader minimal />
+      <SiteHeader minimal homeLabel={copy.home} />
       <main id="main" className="link-main">
         <div aria-hidden="true" className="link-glow" />
         {children}
         <span style={{ position: "relative", fontSize: 14, color: "var(--web-caption)" }}>
-          Cần giúp? Ghé <Link href={routes.support}>trang Hỏi đáp</Link> nhé.
+          {copy.help.before}
+          <Link href={routes.support}>{copy.help.link}</Link>
+          {copy.help.after}
         </span>
       </main>
-      <SiteFooter />
+      <SiteFooter copy={copy.footer} />
     </>
   );
 }

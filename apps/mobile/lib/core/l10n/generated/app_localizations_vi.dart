@@ -414,7 +414,7 @@ class SVi extends S {
   String get categoryHiddenEmpty => 'Không có danh mục đã ẩn.';
 
   @override
-  String get categoryInvalid => 'Kiểm tra lại tên và danh mục chính.';
+  String get categoryInvalid => 'Kiểm tra lại tên danh mục.';
 
   @override
   String get categoryConflict =>
@@ -1445,11 +1445,6 @@ class SVi extends S {
   }
 
   @override
-  String categoryToggleSemantics(String name) {
-    return '$name: mở hoặc thu danh mục con';
-  }
-
-  @override
   String get categoryHiddenTitle => 'Danh mục đã ẩn';
 
   @override
@@ -1661,22 +1656,7 @@ class SVi extends S {
   String get categoryIconGroupMoney => 'Thu nhập · tài chính';
 
   @override
-  String get categoryLevelMain => 'Danh mục chính';
-
-  @override
-  String get categoryLevelChild => 'Danh mục con';
-
-  @override
-  String get categoryParentField => 'Thuộc';
-
-  @override
   String get categoryPickParent => 'Chọn danh mục chính';
-
-  @override
-  String get categoryParentSheet => 'Thuộc danh mục chính';
-
-  @override
-  String get categoryParentMissing => 'Chọn danh mục chính nhé.';
 
   @override
   String get categoryNameMissing => 'Đặt tên cho danh mục nhé.';
@@ -3156,11 +3136,11 @@ class SVi extends S {
   String get authForgotPinConfirm => 'Đăng nhập lại';
 
   @override
-  String get pinOfferTitle => 'Đặt lại mã PIN?';
+  String get pinOfferTitle => 'Đăng nhập nhanh hơn?';
 
   @override
   String get pinOfferBody =>
-      'Bạn vừa đăng nhập lại nên mã PIN cũ không còn. Đặt mã mới để chỉ bạn mở được Freeva trên máy này.';
+      'Dùng mã PIN, khuôn mặt hoặc vân tay để khỏi nhập mật khẩu lần sau.';
 
   @override
   String get authCancel => 'Huỷ';
@@ -7039,4 +7019,87 @@ class SVi extends S {
 
   @override
   String get loadingData => 'Đang tải dữ liệu';
+
+  @override
+  String get passwordLockSubtitle => 'Nhập mật khẩu để tiếp tục';
+
+  @override
+  String get socialLockSubtitle => 'Đăng nhập lại để tiếp tục';
+
+  @override
+  String get lockOtherAccount => 'Tạo tài khoản mới';
+
+  @override
+  String get lockSignOutTitle => 'Đăng xuất để tạo tài khoản mới?';
+
+  @override
+  String get lockSignOutBody =>
+      'Bạn vẫn có thể đăng nhập lại tài khoản này sau.';
+
+  @override
+  String get lockSignOutConfirm => 'Đăng xuất';
+
+  @override
+  String get authOtherAccount =>
+      'Hãy đăng nhập đúng tài khoản đang dùng trên máy này.';
+
+  @override
+  String get categorySubTitle => 'Danh mục con';
+
+  @override
+  String get categorySubAdd => 'Thêm danh mục con';
+
+  @override
+  String get categorySubEdit => 'Sửa danh mục con';
+
+  @override
+  String get categorySubSave => 'Lưu';
+
+  @override
+  String get categoryEmojiLabel => 'Emoji của bạn';
+
+  @override
+  String get categoryEmojiHint => 'Hoặc nhập emoji của bạn';
+
+  @override
+  String get creditPaidPeriod => 'Đã trả kỳ này';
+
+  @override
+  String get creditNextDue => 'Kỳ sau đến hạn';
+
+  @override
+  String creditNextDueOn(String date) {
+    return 'Kỳ sau đến hạn $date';
+  }
+
+  @override
+  String get creditOverdue => 'Quá hạn';
+
+  @override
+  String get walletPaidPeriod => 'đã trả kỳ này';
+
+  @override
+  String walletOverdue(String date) {
+    return 'quá hạn $date';
+  }
+
+  @override
+  String homeCardPaid(String name) {
+    return '$name · đã trả kỳ này';
+  }
+
+  @override
+  String homeCardOverdue(String name, String date) {
+    return '$name · quá hạn $date';
+  }
+
+  @override
+  String get offlineUnlockReason =>
+      'Không có mạng. Xác nhận bằng khoá máy để mở Freeva';
+
+  @override
+  String get passwordLockWrong => 'Mật khẩu không đúng.';
+
+  @override
+  String get categoryEmojiValue => 'Emoji';
 }

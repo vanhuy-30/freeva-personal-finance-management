@@ -1,7 +1,8 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { tokenFromHash } from "@/lib/link-token";
+import { linkCopy, type LinkCopy } from "@/lib/link-copy";
+import { langFromHash, tokenFromHash, type Lang } from "@/lib/link-token";
 
 function subscribe(onChange: () => void) {
   window.addEventListener("hashchange", onChange);
@@ -13,6 +14,17 @@ function subscribe(onChange: () => void) {
  * missing or malformed. A new fragment in the same tab re-renders, so the state matches the link.
  */
 export function useLinkToken(): string | null | undefined {
-  const hash = useSyncExternalStore(subscribe, () => window.location.hash, () => null);
+  const hash = useHash();
   return hash === null ? undefined : tokenFromHash(hash);
+}
+
+/** The email's language and its words; `lang` is undefined while rendering on the server. */
+export function useLinkCopy(): { lang: Lang | undefined; copy: LinkCopy } {
+  const hash = useHash();
+  const lang = hash === null ? undefined : langFromHash(hash);
+  return { lang, copy: linkCopy[lang ?? "vi"] };
+}
+
+function useHash(): string | null {
+  return useSyncExternalStore(subscribe, () => window.location.hash, () => null);
 }

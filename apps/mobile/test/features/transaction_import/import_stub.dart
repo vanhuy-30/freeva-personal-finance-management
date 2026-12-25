@@ -50,6 +50,9 @@ class FakeImportWallets implements WalletUseCases {
 
 class FakeImportCategories implements CategoryUseCases {
   @override
+  void renamed() {}
+
+  @override
   Stream<void> get changes => const Stream.empty();
 
   FakeImportCategories([this.catalog = defaultCatalog]);

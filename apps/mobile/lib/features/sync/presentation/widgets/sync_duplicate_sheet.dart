@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/widgets/glyph_icon.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/theme/tokens.g.dart';
@@ -161,8 +162,9 @@ class _Card extends StatelessWidget {
                   color: fresh ? c.bgSurface : c.bgSubtle,
                   shape: BoxShape.circle,
                 ),
-                child: Icon(
+                child: GlyphIcon(
                   label.icon,
+                  emoji: label.emoji,
                   size: FreevaSize.iconSm,
                   color: c.textPrimary,
                 ),

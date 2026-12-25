@@ -34,6 +34,9 @@ abstract class CategoryUseCases {
   /// Fires after a category was added, changed, hidden, restored or deleted,
   /// so screens that keep their own copy (the transaction composer) reload.
   Stream<void> get changes;
+
+  /// The server renamed the default categories to the account's new language.
+  void renamed();
 }
 
 @LazySingleton(as: CategoryUseCases)
@@ -47,6 +50,11 @@ class DefaultCategoryUseCases implements CategoryUseCases {
 
   @override
   Stream<void> get changes => _changes.stream;
+
+  @override
+  void renamed() {
+    if (!_changes.isClosed) _changes.add(null);
+  }
 
   Future<Either<AuthFailure, T>> _announce<T>(
     Future<Either<AuthFailure, T>> result,
@@ -86,6 +94,7 @@ class DefaultCategoryUseCases implements CategoryUseCases {
         (draft.colorToken != category?.colorToken &&
             !_token(draft.colorToken, options.colorTokens)) ||
         (draft.iconToken != category?.iconToken &&
+            categoryEmoji(draft.iconToken) == null &&
             !_token(draft.iconToken, options.iconTokens))) {
       return Future.value(left(const AuthFailure(AuthError.invalidInput)));
     }

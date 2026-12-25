@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'glyph_icon.dart';
 import '../theme/theme_context.dart';
 import '../theme/tokens.g.dart';
 import 'press_scale.dart';
@@ -34,6 +35,7 @@ class FreevaChip extends StatelessWidget {
     this.kind = FreevaChipKind.choice,
     this.size = FreevaChipSize.regular,
     this.icon,
+    this.emoji,
     this.iconSize = FreevaSize.iconChip,
     this.trailingIcon,
     this.accent = false,
@@ -47,6 +49,9 @@ class FreevaChip extends StatelessWidget {
   final FreevaChipKind kind;
   final FreevaChipSize size;
   final IconData? icon;
+
+  /// Drawn instead of [icon] when set.
+  final String? emoji;
 
   /// Leading glyph size; 16 unless a board says otherwise.
   final double iconSize;
@@ -128,7 +133,7 @@ class FreevaChip extends StatelessWidget {
                       : MainAxisAlignment.start,
                   children: [
                     if (icon != null) ...[
-                      Icon(icon, size: iconSize, color: fg),
+                      GlyphIcon(icon!, emoji: emoji, size: iconSize, color: fg),
                       const SizedBox(width: 6),
                     ],
                     if (expand)

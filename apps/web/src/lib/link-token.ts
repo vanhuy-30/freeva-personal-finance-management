@@ -7,6 +7,13 @@ export function tokenFromHash(hash: string): string | null {
   return raw && TOKEN.test(raw) ? raw : null;
 }
 
+export type Lang = "vi" | "en";
+
+/** The language of the email, from `lang` in the fragment; Vietnamese unless it says `en`. */
+export function langFromHash(hash: string): Lang {
+  return new URLSearchParams(hash.replace(/^#/, "")).get("lang") === "en" ? "en" : "vi";
+}
+
 /** `minh@gmail.com` → `mi•••@gmail.com`, same rule as the API. */
 export function maskEmail(email: string): string {
   const at = email.lastIndexOf("@");
