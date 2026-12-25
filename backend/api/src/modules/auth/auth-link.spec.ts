@@ -143,6 +143,13 @@ describe('buildAuthEmail', () => {
     expect(message.text).not.toMatch(/[àáảãạăâđèéêìíòóôơùúưỳý]/i);
   });
 
+  it.each(['vi', 'en'])('the %s email has a button to the same link as the text', (locale) => {
+    const { html } = buildAuthEmail(settings, 'reset_password', token, locale);
+    const href = buildAuthLink(settings, 'reset_password', token, locale).replace(/&/g, '&amp;');
+    expect(html).toContain(`href="${href}"`);
+    expect(html).toContain(`<html lang="${locale}">`);
+  });
+
   it('keeps Vietnamese for any other stored locale', () => {
     expect(buildAuthEmail(settings, 'verify_email', token, 'vi')).toEqual(buildAuthEmail(settings, 'verify_email', token));
     expect(buildAuthEmail(settings, 'verify_email', token, 'fr').subject).toBe('Freeva — Xác thực email');
