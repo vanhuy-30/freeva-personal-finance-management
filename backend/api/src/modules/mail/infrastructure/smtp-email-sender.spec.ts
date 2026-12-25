@@ -33,6 +33,17 @@ describe('SMTP adapter', () => {
     await sender.send({ ...message, deliveryId: 'job-2' });
     expect(sendMail.mock.calls[2][0].headers).toEqual({ 'Resend-Idempotency-Key': 'auth/job-2' });
   });
+  it('sends the HTML part and its inline images next to the text', async () => {
+    sendMail.mockResolvedValue({ accepted: [message.to], rejected: [] });
+    const content = Buffer.from('png');
+    await new SmtpEmailSender(settings).send({
+      ...message, html: '<p>hi</p>', inlineImages: [{ cid: 'logo', filename: 'logo.png', contentType: 'image/png', content }],
+    });
+    expect(sendMail.mock.calls[0][0]).toMatchObject({
+      text: message.text, html: '<p>hi</p>',
+      attachments: [{ cid: 'logo', filename: 'logo.png', contentType: 'image/png', content, contentDisposition: 'inline' }],
+    });
+  });
   it('omits provider-specific headers with generic SMTP', async () => {
     sendMail.mockResolvedValue({ accepted: [message.to], rejected: [] });
     await new SmtpEmailSender({ ...settings, idempotencyHeader: undefined }).send(message);

@@ -198,6 +198,15 @@
 - Làm: backend ghi tên quy tắc vào giao dịch và thêm `lentMinor` vào `/reports/net-worth/history` (OpenAPI); còn lại ở app. Khoản đã ghi trước đây không có tên thì giữ nguyên.
 - Verification 2026-12-24: `flutter analyze` sạch, 1555 test mobile pass; backend 736 unit và 315 integration pass, tsc và eslint sạch. Đã chạy cả bảy chỗ trên simulator iPhone 17 với backend cục bộ (riêng trả thẻ chỉ qua test, dùng chung form chuyển ví). Chưa chạy trên máy thật.
 
+### MOB-P6-024 / BE-P6-013 — Bảng mốc ngân sách và email mới
+- Status: in review — 2026-12-25 (nhánh `fix/MOB-P6-024-budget-sheet-email-design`).
+- Module: 06, 01
+- Gate: v1
+- Depends: MOB-P6-023
+- DoD: bảng mốc ngân sách có tiêu đề "Thông báo khi chạm ngân sách", bỏ dòng "Chọn tối đa 4 mốc" (giới hạn vẫn giữ); bốn email (xác thực, đặt lại mật khẩu, xoá tài khoản, báo sắp xoá tài khoản tạm ngưng) có logo, tiêu đề, nút và chữ ký, kèm bản chữ thường, tiếng Việt và Anh.
+- Verification 2026-12-25: `flutter analyze` sạch, 1639 test mobile pass (ba test sai PIN quá 30 giây khi máy đang tải nặng, chạy lại với giới hạn dài hơn thì pass); server 788 unit + 323 integration, tsc và eslint sạch. Gửi sáu email Việt/Anh qua Mailhog và xem bản HTML trên trình duyệt; email báo sắp xoá chỉ kiểm tra qua test.
+- Còn lại: chưa xem email trong Gmail, Outlook và Apple Mail thật.
+
 ### MOB-P6-023 / BE-P6-012 — Khoá app, danh mục, hạn thẻ tín dụng, nút ẩn số tiền
 - Status: in review — 2026-12-24 (nhánh `fix/MOB-P6-023-home-hide-amounts-card-cycle`).
 - Module: 01, 02, 03, 04, 08

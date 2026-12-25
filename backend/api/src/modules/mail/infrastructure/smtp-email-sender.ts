@@ -32,6 +32,10 @@ export class SmtpEmailSender implements EmailSender, OnApplicationShutdown {
         to: message.to,
         subject: message.subject,
         text: message.text,
+        ...(message.html ? { html: message.html } : {}),
+        ...(message.inlineImages ? {
+          attachments: message.inlineImages.map((image) => ({ ...image, contentDisposition: 'inline' as const })),
+        } : {}),
         ...(this.settings.idempotencyHeader ? {
           headers: { [this.settings.idempotencyHeader]: `auth/${message.deliveryId}` },
         } : {}),

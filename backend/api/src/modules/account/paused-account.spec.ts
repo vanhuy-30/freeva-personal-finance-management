@@ -57,6 +57,8 @@ describe('BE-P6-005 paused account retention', () => {
     expect(vi.text).toContain('30/12/2026');
     expect(vi.text).toContain('30/12/2027');
     expect(vi.text).not.toMatch(/https?:/);
+    expect(vi.html).toContain('30/12/2027');
+    expect(vi.html).not.toContain('<a ');
     const en = pausedNoticeEmail({ ...account, locale: 'en' });
     expect(en.subject).toContain('deleted');
     expect(en.text).toContain('12 months');

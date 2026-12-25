@@ -2,6 +2,10 @@
 
 Nhật ký repo/process — không phải App Store release notes.
 
+## 2026-12-25
+
+- `MOB-P6-024` / `BE-P6-013`: bảng mốc ngân sách đổi tiêu đề thành "Thông báo khi chạm ngân sách", bỏ dòng giới hạn số mốc. Email xác thực, đặt lại mật khẩu, xoá tài khoản và báo sắp xoá có logo, nút bấm, bố cục mới.
+
 ## 2026-12-24
 
 - `MOB-P6-023` / `BE-P6-012`: hết phiên phải nhập lại mật khẩu khi chưa đặt PIN, mất mạng vẫn mở được trong 3 ngày. Màn danh mục mở chi tiết khi bấm, danh mục con sửa ngay trong đó, có emoji tuỳ chọn. Thẻ tín dụng trả đủ kỳ đã chốt thì hết nhắc. Nút ẩn số tiền nằm ở màn chính, cạnh số tổng.

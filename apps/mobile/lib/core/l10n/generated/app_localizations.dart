@@ -4270,14 +4270,8 @@ abstract class S {
   /// No description provided for @budgetThresholdsSheetTitle.
   ///
   /// In en, this message translates to:
-  /// **'Alert me when used'**
+  /// **'Notify me as I near my budget'**
   String get budgetThresholdsSheetTitle;
-
-  /// No description provided for @budgetThresholdsSheetSub.
-  ///
-  /// In en, this message translates to:
-  /// **'Pick up to {count} levels.'**
-  String budgetThresholdsSheetSub(int count);
 
   /// No description provided for @budgetThresholdsDefaultHint.
   ///
