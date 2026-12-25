@@ -2435,12 +2435,7 @@ class SEn extends S {
   String get budgetThresholdsTitle => 'Alert thresholds';
 
   @override
-  String get budgetThresholdsSheetTitle => 'Alert me when used';
-
-  @override
-  String budgetThresholdsSheetSub(int count) {
-    return 'Pick up to $count levels.';
-  }
+  String get budgetThresholdsSheetTitle => 'Notify me as I near my budget';
 
   @override
   String budgetThresholdsDefaultHint(String levels) {

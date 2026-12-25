@@ -2386,12 +2386,7 @@ class SVi extends S {
   String get budgetThresholdsTitle => 'Ngưỡng cảnh báo';
 
   @override
-  String get budgetThresholdsSheetTitle => 'Báo khi đã dùng';
-
-  @override
-  String budgetThresholdsSheetSub(int count) {
-    return 'Chọn tối đa $count mốc.';
-  }
+  String get budgetThresholdsSheetTitle => 'Thông báo khi chạm ngân sách';
 
   @override
   String budgetThresholdsDefaultHint(String levels) {
