@@ -20,7 +20,7 @@ Cảnh báo bảo mật (phiên đăng nhập khác) vẫn so id phiên trên m�
 | `debt` | Khoản cho mượn / đi mượn sắp hạn hoặc quá hạn (`BE-P3-007`) | tắt |
 | `goal` `month_review` `insight` | Chưa có module | khóa, `available=false` |
 
-Bật loại khóa trả 422 `NOTIFICATION_SOURCE_UNAVAILABLE`. Payload chỉ `titleKey` / `bodyKey` / `params` (ngưỡng, `periodFrom`, `executionDate`, `days`, `accountId`) — không số dư, số tiền, tên rule hay tên ví.
+Bật loại khóa trả 422 `NOTIFICATION_SOURCE_UNAVAILABLE`. Payload chỉ `titleKey` / `bodyKey` / `params` (ngưỡng, `periodFrom`, `executionDate`, `days`, `accountId`, `ruleId`) — không số dư, số tiền, tên rule hay tên ví.
 
 Cảnh báo thẻ (`card`): sắp đến hạn khi có `paymentDueDay`, dư nợ > 0 và còn 0–3 ngày (timezone hồ sơ); dư nợ cao khi đã dùng ≥ 70% hạn mức; sắp vượt hạn mức khi ≥ 90%. Dedupe theo ngày đến hạn hoặc tháng tài chính + ngưỡng. Không tạo giao dịch trả nợ.
 
@@ -42,6 +42,8 @@ Có trong `GET /account/export` và xóa theo user. Không log nội dung thông
 ## Mobile
 
 Feature `lib/features/notifications/`. Màn `/me/notifications` (công tắc), chuông `/notifications` (hộp thư). `NotificationResumeListener` cạnh recurring.
+
+**Hộp thư (MOB-P6-025).** Theo board N.7, N.8. Server chỉ gửi ID trong `params`; app tra tên và số tiền từ ví, khoản vay mượn, rule định kỳ và ngân sách lúc mở màn (`inbox_row.dart`), nên số là số hiện tại. Không tra được thì giữ câu chung theo `titleKey`. "Ẩn số dư" che mọi số tiền trong hộp thư (thẻ, vay mượn, hóa đơn, định kỳ, ngân sách); phần trăm hạn mức vẫn hiện. Push không có số tiền hay tên. "Ghi đã trả" chỉ hiện khi rule `remind` còn chờ đúng hạn đó; "Ghi chi" chỉ ở tin nhắc của hôm nay. `recurring_soon` có `ruleId` từ BE-P6-014; tin cũ không có thì giữ câu chung.
 
 ## Push FCM — BE-P2-015 / MOB-P2-015
 

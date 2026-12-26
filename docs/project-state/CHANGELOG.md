@@ -2,6 +2,10 @@
 
 Nhật ký repo/process — không phải App Store release notes.
 
+## 2026-12-26
+
+- `MOB-P6-025` / `BE-P6-014`: màn Thông báo làm lại theo thiết kế. Chia Hôm nay / Hôm qua / Trước đó, tin chưa đọc có nền xanh nhạt, mỗi dòng có tên và số tiền, ghi chi hoặc ghi đã trả ngay trên dòng, nút "Đánh dấu đã đọc". Server thêm `ruleId` vào tin "định kỳ sắp chạy".
+
 ## 2026-12-25
 
 - `MOB-P6-024` / `BE-P6-013`: bảng mốc ngân sách đổi tiêu đề thành "Thông báo khi chạm ngân sách", bỏ dòng giới hạn số mốc. Email xác thực, đặt lại mật khẩu, xoá tài khoản và báo sắp xoá có logo, nút bấm, bố cục mới.
