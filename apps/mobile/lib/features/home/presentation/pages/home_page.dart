@@ -246,15 +246,17 @@ class _HomePageState extends State<HomePage> {
       const gap = SizedBox(height: OverviewBlocks.gap);
       final offline = model.status == HomeStatus.offline && data != null;
       final look = SeasonScope.of(context);
-      final scene = look == null ? null : SeasonScene.of(look.season);
-      final dark = Theme.of(context).brightness == Brightness.dark;
+      final season = look == null ? null : SeasonScene.of(look.season);
+      final scene = Theme.of(context).brightness == Brightness.dark
+          ? season?.overviewDark
+          : season?.overview;
       final statusBar = scene == null
           ? 0.0
           : MediaQuery.viewPaddingOf(context).top;
       final header = OverviewHeader(
         name: model.displayName,
         today: model.today,
-        look: scene == null ? null : look,
+        look: look,
       );
       final balance = BalanceSection(model: model);
       return Scaffold(
@@ -298,8 +300,8 @@ class _HomePageState extends State<HomePage> {
                         balance
                       else
                         WashTint(
-                          color: dark ? scene.washDark : scene.wash,
-                          child: SeasonCardPetals(
+                          color: scene.wash,
+                          child: SeasonCardArt(
                             scene: scene,
                             margin: margin,
                             child: balance,

@@ -21,11 +21,15 @@ class SeasonLook {
   const SeasonLook({
     required this.season,
     required this.tier,
+    required this.year,
     this.mainDay = false,
   });
 
   final Season season;
   final DecorTier tier;
+
+  /// The year the holiday itself falls in: 2027 already on 30/12/2026.
+  final int year;
 
   /// Today is the holiday itself (mùng 1), not the days around it.
   final bool mainDay;
@@ -35,8 +39,9 @@ class SeasonLook {
       other is SeasonLook &&
       other.season == season &&
       other.tier == tier &&
+      other.year == year &&
       other.mainDay == mainDay;
 
   @override
-  int get hashCode => Object.hash(season, tier, mainDay);
+  int get hashCode => Object.hash(season, tier, year, mainDay);
 }

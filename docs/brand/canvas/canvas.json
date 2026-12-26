@@ -1682,6 +1682,14 @@
    "x": 920,
    "y": 1264
   },
+  "SeasonHomeNationalDark.dc.html": {
+   "h": 1486,
+   "page": "601bfafce7b5",
+   "title": "X · 3e. Tổng quan · Quốc khánh, 30/4 · tối",
+   "w": 390,
+   "x": 1840,
+   "y": 2870
+  },
   "SeasonHomeNewYear.dc.html": {
    "h": 1486,
    "page": "601bfafce7b5",
@@ -1689,6 +1697,14 @@
    "w": 390,
    "x": 0,
    "y": 1264
+  },
+  "SeasonHomeNewYearDark.dc.html": {
+   "h": 1486,
+   "page": "601bfafce7b5",
+   "title": "X · 3d. Tổng quan · Năm mới · tối",
+   "w": 390,
+   "x": 1380,
+   "y": 2870
   },
   "SeasonHomeNoel.dc.html": {
    "h": 1486,
@@ -1746,6 +1762,14 @@
    "x": 920,
    "y": 0
   },
+  "SeasonLoadNationalDark.dc.html": {
+   "h": 844,
+   "page": "601bfafce7b5",
+   "title": "X · 1g. Màn chờ · Quốc khánh, 30/4 · tối",
+   "w": 390,
+   "x": 2760,
+   "y": 0
+  },
   "SeasonLoadNewYear.dc.html": {
    "h": 844,
    "page": "601bfafce7b5",
@@ -1760,6 +1784,14 @@
    "title": "X · 1e. Màn chờ · Giáng sinh",
    "w": 390,
    "x": 1840,
+   "y": 0
+  },
+  "SeasonLoadNoelDark.dc.html": {
+   "h": 844,
+   "page": "601bfafce7b5",
+   "title": "X · 1h. Màn chờ · Giáng sinh · tối",
+   "w": 390,
+   "x": 3220,
    "y": 0
   },
   "SeasonLoadTet.dc.html": {
@@ -3190,7 +3222,11 @@
   "SeasonHomeNational.dc.html",
   "SeasonHomeTetDark.dc.html",
   "SeasonHomeNoelDark.dc.html",
-  "SeasonLoadTetDark.dc.html"
+  "SeasonLoadTetDark.dc.html",
+  "SeasonLoadNationalDark.dc.html",
+  "SeasonLoadNoelDark.dc.html",
+  "SeasonHomeNewYearDark.dc.html",
+  "SeasonHomeNationalDark.dc.html"
  ],
  "pages": [
   {

@@ -93,6 +93,7 @@ class SeasonViewModel extends ChangeNotifier {
         : SeasonLook(
             season: period.season,
             tier: _saving ? DecorTier.still : _tierIn(period),
+            year: period.mainYear,
             mainDay: period.main == seasonDay(now),
           );
     if (next == _look) return;

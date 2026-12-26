@@ -38,9 +38,9 @@ class OverviewHeader extends StatelessWidget {
     );
     final look = this.look;
     final greeting = name == null ? s.homeGreetingAnon : s.homeGreeting(name!);
-    final wish = look == null ? null : seasonTitle(s, look.season);
+    final wish = look == null ? null : seasonTitle(s, look);
     final day = look != null && look.mainDay
-        ? seasonDayName(s, look.season) ?? date
+        ? seasonDayName(s, look.season)
         : date;
     return Row(
       children: [

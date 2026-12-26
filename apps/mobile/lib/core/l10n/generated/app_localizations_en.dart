@@ -672,6 +672,49 @@ class SEn extends S {
   String get seasonTetLoading => 'New year, new journey.';
 
   @override
+  String seasonNewYearTitle(String year) {
+    return 'Hello $year';
+  }
+
+  @override
+  String get seasonNewYearDay => 'January 1';
+
+  @override
+  String seasonNewYearLoading(String year) {
+    return 'Hello $year.';
+  }
+
+  @override
+  String get seasonNationalTitle => 'Proud of Vietnam';
+
+  @override
+  String get seasonNationalDay => 'National Day';
+
+  @override
+  String get seasonReunificationDay => 'Reunification Day';
+
+  @override
+  String get seasonNationalLoading => 'Proud of Vietnam.';
+
+  @override
+  String get seasonMidAutumnTitle => 'Happy Mid-Autumn';
+
+  @override
+  String get seasonMidAutumnDay => 'Mid-Autumn Festival';
+
+  @override
+  String get seasonMidAutumnLoading => 'Full moon, big dreams.';
+
+  @override
+  String get seasonChristmasTitle => 'Merry Christmas';
+
+  @override
+  String get seasonChristmasDay => 'December 25';
+
+  @override
+  String get seasonChristmasLoading => 'A warm winter.';
+
+  @override
   String get homeSearch => 'Search transactions';
 
   @override

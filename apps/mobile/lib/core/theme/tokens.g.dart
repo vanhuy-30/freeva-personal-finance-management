@@ -884,6 +884,26 @@ abstract final class FreevaPrimitive {
   static const Color rose700 = Color(0xFFC8373F);
   static const Color rose900 = Color(0xFF5B3A4A);
   static const Color gold400 = Color(0xFFF5B62E);
+  static const Color orange300 = Color(0xFFFFC766);
+  static const Color orange500 = Color(0xFFF58A3C);
+  static const Color orange800 = Color(0xFFB9501C);
+  static const Color seasonSkyNewYear1 = Color(0xFF12173A);
+  static const Color seasonSkyNewYear2 = Color(0xFF1B2352);
+  static const Color seasonSkyNewYear3 = Color(0xFF2C3A78);
+  static const Color seasonSkyMidAutumn1 = Color(0xFF171532);
+  static const Color seasonSkyMidAutumn2 = Color(0xFF241C48);
+  static const Color seasonSkyMidAutumn3 = Color(0xFF3B2F66);
+  static const Color seasonSkyNational1 = Color(0xFFFFF8E8);
+  static const Color seasonSkyNational2 = Color(0xFFFFE9BF);
+  static const Color seasonSkyNational3 = Color(0xFFFFF4DA);
+  static const Color seasonSkyNationalDark1 = Color(0xFF0E1430);
+  static const Color seasonSkyNationalDark2 = Color(0xFF18204A);
+  static const Color seasonSkyNationalDark3 = Color(0xFF2B3768);
+  static const Color seasonSkyChristmas1 = Color(0xFFEEF4FD);
+  static const Color seasonSkyChristmas2 = Color(0xFFE3ECFB);
+  static const Color seasonSkyChristmasDark1 = Color(0xFF0F1734);
+  static const Color seasonSkyChristmasDark2 = Color(0xFF18234C);
+  static const Color seasonSkyChristmasDark3 = Color(0xFF2A3B74);
   static const Color infoDark300 = Color(0xFF8DCFF0);
   static const Color infoDark900 = Color(0xFF1E3346);
 }

@@ -57,24 +57,30 @@ class _FreevaLoadingScreenState extends State<FreevaLoadingScreen>
   Widget build(BuildContext context) {
     final s = S.of(context);
     final still = MediaQuery.disableAnimationsOf(context);
-    final dark = Theme.of(context).brightness == Brightness.dark;
+    final darkTheme = Theme.of(context).brightness == Brightness.dark;
     final look = SeasonScope.of(context);
-    final scene = look == null ? null : SeasonScene.of(look.season);
-    final (waveLine, waveHighlight) = scene == null
-        ? dark
-              ? (FreevaPrimitive.navy600, FreevaPrimitive.blue400)
-              : (FreevaPrimitive.blue200, FreevaPrimitive.blue600)
-        : dark
-        ? scene.waveDark
-        : scene.wave;
+    final season = look == null ? null : SeasonScene.of(look.season);
+    final scene = darkTheme ? season?.loadingDark : season?.loading;
+    final dark = scene?.night ?? darkTheme;
+    final (waveLine, waveHighlight) =
+        scene?.wave ??
+        (dark
+            ? (FreevaPrimitive.navy600, FreevaPrimitive.blue400)
+            : (FreevaPrimitive.blue200, FreevaPrimitive.blue600));
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
-      child: ColoredBox(
-        color: dark ? FreevaPrimitive.navy900 : FreevaPrimitive.ink25,
+      // Older Android versions put a grey band there otherwise.
+      value: (dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark)
+          .copyWith(statusBarColor: Colors.transparent),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: dark ? FreevaPrimitive.navy900 : FreevaPrimitive.ink25,
+          gradient: scene?.sky,
+        ),
         child: CustomMultiChildLayout(
           delegate: _LoadingLayout(
             MediaQuery.paddingOf(context).top,
             season: scene != null,
+            clear: scene?.clear ?? 140,
           ),
           children: [
             LayoutId(
@@ -90,22 +96,19 @@ class _FreevaLoadingScreenState extends State<FreevaLoadingScreen>
                           ),
                         ),
                       )
-                    : SeasonImage(
-                        dark ? scene.loadingDark : scene.loading,
-                        width: MediaQuery.sizeOf(context).width,
-                      ),
+                    : _SeasonGround(scene: scene),
               ),
             ),
             if (scene != null) ...[
               LayoutId(
-                id: _LoadingLayout.petals,
+                id: _LoadingLayout.pieces,
                 child: ExcludeSemantics(
-                  child: _SeasonPetalFall(petals: scene.loadingPetals),
+                  child: _SeasonFall(pieces: scene.pieces),
                 ),
               ),
               LayoutId(
-                id: _LoadingLayout.branch,
-                child: ExcludeSemantics(child: _SeasonBranch(scene: scene)),
+                id: _LoadingLayout.top,
+                child: ExcludeSemantics(child: _SeasonTop(scene: scene)),
               ),
             ],
             LayoutId(
@@ -128,10 +131,9 @@ class _FreevaLoadingScreenState extends State<FreevaLoadingScreen>
                   ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 300),
                     child: Text(
-                      (look == null || scene == null
-                              ? null
-                              : seasonLoadingLine(s, look.season)) ??
-                          s.loadingTagline,
+                      look == null
+                          ? s.loadingTagline
+                          : seasonLoadingLine(s, look),
                       style: TextStyle(
                         fontFamily: FreevaTypography.fontFamily,
                         fontSize: 25,
@@ -191,25 +193,28 @@ class _FreevaLoadingScreenState extends State<FreevaLoadingScreen>
 }
 
 /// Scene at the bottom, content from 168 down (board). On short phones the
-/// content moves up, and if it still reaches the birds or stars (scene y 140)
+/// content moves up, and if it still reaches the birds or stars ([clear])
 /// the scene slides down out of the way.
 class _LoadingLayout extends MultiChildLayoutDelegate {
-  _LoadingLayout(this.safeTop, {this.season = false});
+  _LoadingLayout(this.safeTop, {required this.season, required this.clear});
 
   static const scene = 'scene';
   static const content = 'content';
-  static const petals = 'petals';
-  static const branch = 'branch';
+  static const pieces = 'pieces';
+  static const top = 'top';
   final double safeTop;
 
-  /// A holiday scene: petals over the page and a branch in the top corner.
+  /// A holiday scene: falling pieces, and something at the top of the page.
   final bool season;
+
+  /// How far down the scene the text may reach, in board units.
+  final double clear;
 
   @override
   void performLayout(Size size) {
     final s = size.width / LoadingScenePainter.designWidth;
     final sceneHeight = LoadingScenePainter.designHeight * s;
-    final clear = 140 * s; // above the birds
+    final clear = this.clear * s;
     final text = layoutChild(
       content,
       BoxConstraints(maxWidth: math.max(0, size.width - 64)),
@@ -229,23 +234,28 @@ class _LoadingLayout extends MultiChildLayoutDelegate {
     );
     positionChild(scene, Offset(0, sceneTop));
     if (!season) return;
-    layoutChild(petals, BoxConstraints.tight(size));
-    positionChild(petals, Offset.zero);
-    layoutChild(branch, BoxConstraints.tight(Size(size.width, 140 * s)));
+    layoutChild(pieces, BoxConstraints.tight(size));
+    positionChild(pieces, Offset.zero);
+    layoutChild(_LoadingLayout.top, BoxConstraints.tight(size));
     // On short phones the logo moves up to where the branch hangs: no branch.
     final fits = top >= 140 * s;
-    positionChild(branch, fits ? Offset.zero : Offset(0, -2 * size.height));
+    positionChild(
+      _LoadingLayout.top,
+      fits ? Offset.zero : Offset(0, -2 * size.height),
+    );
   }
 
   @override
   bool shouldRelayout(_LoadingLayout oldDelegate) =>
-      oldDelegate.safeTop != safeTop || oldDelegate.season != season;
+      oldDelegate.safeTop != safeTop ||
+      oldDelegate.season != season ||
+      oldDelegate.clear != clear;
 }
 
-class _SeasonPetalFall extends StatelessWidget {
-  const _SeasonPetalFall({required this.petals});
+class _SeasonFall extends StatelessWidget {
+  const _SeasonFall({required this.pieces});
 
-  final List<SeasonPetal> petals;
+  final List<SeasonPiece> pieces;
 
   @override
   Widget build(BuildContext context) {
@@ -257,8 +267,8 @@ class _SeasonPetalFall extends StatelessWidget {
         : 168.0;
     final quiet = Rect.fromLTRB(32, textTop, 322, 346);
     return SeasonMotion(
-      builder: (context, seconds) => SeasonPetals(
-        petals: petals,
+      builder: (context, seconds) => SeasonPieces(
+        pieces: pieces,
         scale: scale,
         seconds: seconds,
         top: -14,
@@ -274,11 +284,39 @@ class _SeasonPetalFall extends StatelessWidget {
   }
 }
 
-/// The branch, with lanterns hanging in front of it.
-class _SeasonBranch extends StatelessWidget {
-  const _SeasonBranch({required this.scene});
+/// The picture at the bottom, and what moves in it.
+class _SeasonGround extends StatelessWidget {
+  const _SeasonGround({required this.scene});
 
-  final SeasonScene scene;
+  final LoadingScene scene;
+
+  @override
+  Widget build(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        RepaintBoundary(child: SeasonImage(scene.picture, width: width)),
+        if (scene.ground.isNotEmpty)
+          Positioned.fill(
+            child: SeasonMotion(
+              builder: (context, seconds) => SeasonSprites(
+                sprites: scene.ground,
+                scale: width / SeasonScene.designWidth,
+                seconds: seconds,
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// The branch or the stars, with lanterns, birds or fireworks in front.
+class _SeasonTop extends StatelessWidget {
+  const _SeasonTop({required this.scene});
+
+  final LoadingScene scene;
 
   @override
   Widget build(BuildContext context) {
@@ -287,14 +325,17 @@ class _SeasonBranch extends StatelessWidget {
       builder: (context, seconds) => Stack(
         clipBehavior: Clip.none,
         children: [
-          Positioned(
-            top: 0,
-            right: 0,
-            child: SeasonImage(scene.branch, width: 210 * scale),
-          ),
+          if (scene.top case final top?)
+            Positioned(
+              top: 0,
+              right: 0,
+              child: RepaintBoundary(
+                child: SeasonImage(top, width: scene.topWidth * scale),
+              ),
+            ),
           Positioned.fill(
             child: SeasonSprites(
-              sprites: scene.loadingSprites,
+              sprites: scene.sprites,
               scale: scale,
               seconds: seconds,
             ),

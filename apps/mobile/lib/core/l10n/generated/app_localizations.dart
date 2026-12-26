@@ -1303,6 +1303,84 @@ abstract class S {
   /// **'New year, new journey.'**
   String get seasonTetLoading;
 
+  /// No description provided for @seasonNewYearTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello {year}'**
+  String seasonNewYearTitle(String year);
+
+  /// No description provided for @seasonNewYearDay.
+  ///
+  /// In en, this message translates to:
+  /// **'January 1'**
+  String get seasonNewYearDay;
+
+  /// No description provided for @seasonNewYearLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello {year}.'**
+  String seasonNewYearLoading(String year);
+
+  /// No description provided for @seasonNationalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Proud of Vietnam'**
+  String get seasonNationalTitle;
+
+  /// No description provided for @seasonNationalDay.
+  ///
+  /// In en, this message translates to:
+  /// **'National Day'**
+  String get seasonNationalDay;
+
+  /// No description provided for @seasonReunificationDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Reunification Day'**
+  String get seasonReunificationDay;
+
+  /// No description provided for @seasonNationalLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Proud of Vietnam.'**
+  String get seasonNationalLoading;
+
+  /// No description provided for @seasonMidAutumnTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Happy Mid-Autumn'**
+  String get seasonMidAutumnTitle;
+
+  /// No description provided for @seasonMidAutumnDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Mid-Autumn Festival'**
+  String get seasonMidAutumnDay;
+
+  /// No description provided for @seasonMidAutumnLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Full moon, big dreams.'**
+  String get seasonMidAutumnLoading;
+
+  /// No description provided for @seasonChristmasTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Merry Christmas'**
+  String get seasonChristmasTitle;
+
+  /// No description provided for @seasonChristmasDay.
+  ///
+  /// In en, this message translates to:
+  /// **'December 25'**
+  String get seasonChristmasDay;
+
+  /// No description provided for @seasonChristmasLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'A warm winter.'**
+  String get seasonChristmasLoading;
+
   /// No description provided for @homeSearch.
   ///
   /// In en, this message translates to:

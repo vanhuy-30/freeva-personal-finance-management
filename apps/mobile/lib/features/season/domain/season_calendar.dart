@@ -14,6 +14,8 @@ class SeasonPeriod {
   /// Names this holiday of this year.
   String get id => '${season.key} $from';
 
+  int get mainYear => int.parse(main.substring(0, 4));
+
   static final _row = RegExp(
     r'^(\d{4}-\d{2}-\d{2}) (\d{4}-\d{2}-\d{2}) (\d{4}-\d{2}-\d{2}): (\w+)$',
   );

@@ -72,7 +72,12 @@ void main() {
     final season = await model();
     expect(
       season.look,
-      const SeasonLook(season: Season.tet, tier: DecorTier.full, mainDay: true),
+      const SeasonLook(
+        season: Season.tet,
+        tier: DecorTier.full,
+        year: 2027,
+        mainDay: true,
+      ),
     );
     now = DateTime(2027, 2, 7);
     await season.refresh();
