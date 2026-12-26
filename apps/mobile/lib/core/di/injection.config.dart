@@ -597,6 +597,7 @@ extension GetItInjectableX on _i174.GetIt {
               gh<_i990.AuthViewModel>(),
               gh<_i887.ProfileViewModel>(),
               gh<_i911.PushRegistrar>(),
+              gh<_i245.BudgetUseCases>(),
             ));
     gh.lazySingleton<_i488.SyncViewModel>(() => _i488.DefaultSyncViewModel(
           gh<_i665.SyncUseCases>(),

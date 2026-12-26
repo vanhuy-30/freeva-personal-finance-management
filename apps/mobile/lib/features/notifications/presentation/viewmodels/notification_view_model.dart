@@ -4,6 +4,8 @@ import 'package:injectable/injectable.dart';
 
 import '../../../auth/domain/auth_repository.dart';
 import '../../../auth/presentation/viewmodels/auth_view_model.dart';
+import '../../../budgets/domain/budget.dart';
+import '../../../budgets/domain/budget_use_cases.dart';
 import '../../../profile/presentation/viewmodels/profile_view_model.dart';
 import '../../domain/notification_models.dart';
 import '../../domain/notification_use_cases.dart';
@@ -31,6 +33,10 @@ abstract class NotificationViewModel extends ChangeNotifier {
   Future<void> markRead(String id);
   Future<void> markAllRead();
 
+  /// The budget of the month starting [periodFrom], for a budget line; null
+  /// without one or when it cannot be read.
+  Future<BudgetSummary?> budgetOf(String periodFrom);
+
   /// Looks for new notifications in the background, for the bell.
   Future<void> evaluateQuietly();
 }
@@ -42,6 +48,7 @@ class DefaultNotificationViewModel extends NotificationViewModel {
     this._auth,
     this._profile,
     this._push,
+    this._budgets,
   ) {
     _stage = _auth.stage;
     _auth.addListener(_authChanged);
@@ -51,6 +58,7 @@ class DefaultNotificationViewModel extends NotificationViewModel {
   final AuthViewModel _auth;
   final ProfileViewModel _profile;
   final PushRegistrar _push;
+  final BudgetUseCases _budgets;
   late AuthStage _stage;
   int _epoch = 0;
 
@@ -238,6 +246,12 @@ class DefaultNotificationViewModel extends NotificationViewModel {
           readAt: item.readAt ?? stamp,
         ),
     ];
+  }
+
+  @override
+  Future<BudgetSummary?> budgetOf(String periodFrom) async {
+    final result = await _budgets.current(on: periodFrom);
+    return result.fold((_) => null, (value) => value.budget);
   }
 
   @override

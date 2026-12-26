@@ -1,4 +1,5 @@
 import 'package:mobile/features/auth/domain/auth_repository.dart';
+import 'package:mobile/features/budgets/domain/budget.dart';
 import 'package:mobile/features/notifications/domain/notification_models.dart';
 import 'package:mobile/features/notifications/presentation/viewmodels/notification_view_model.dart';
 
@@ -125,8 +126,16 @@ class FakeNotificationViewModel extends NotificationViewModel {
   @override
   Future<void> markRead(String id) async => readIds.add(id);
 
+  int markedAll = 0;
+
   @override
-  Future<void> markAllRead() async {}
+  Future<void> markAllRead() async => markedAll++;
+
+  final Map<String, BudgetSummary> budgets = {};
+
+  @override
+  Future<BudgetSummary?> budgetOf(String periodFrom) async =>
+      budgets[periodFrom];
 
   @override
   Future<void> evaluateQuietly() async {}

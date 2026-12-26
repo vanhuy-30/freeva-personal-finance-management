@@ -2879,8 +2879,7 @@ class SEn extends S {
   String get notifyInboxDailyLogTitle => 'Log today';
 
   @override
-  String get notifyInboxDailyLogBody =>
-      'You haven\'t logged anything today. Add it before you forget.';
+  String get notifyInboxDailyLogBody => 'You haven\'t logged anything today.';
 
   @override
   String get notifyDigest => 'Spending summary';
@@ -2962,7 +2961,7 @@ class SEn extends S {
   }
 
   @override
-  String get notifyMarkAllRead => 'Mark all read';
+  String get notifyMarkAllRead => 'Mark as read';
 
   @override
   String notifyInboxBudgetTitle(String month, String threshold) {
@@ -7246,4 +7245,144 @@ class SEn extends S {
 
   @override
   String get categoryEmojiValue => 'Emoji';
+
+  @override
+  String get notifyInboxEarlier => 'Earlier';
+
+  @override
+  String get notifyInboxSettings => 'Notification settings';
+
+  @override
+  String get notifyInboxChoose => 'Choose what to be notified about';
+
+  @override
+  String get notifyInboxUnread => 'Unread';
+
+  @override
+  String notifyInboxCardDueNamed(String name) {
+    return '$name is due soon';
+  }
+
+  @override
+  String notifyInboxCardPayBy(String amount, String date) {
+    return 'Pay $amount by $date.';
+  }
+
+  @override
+  String notifyInboxCardDueOn(String date) {
+    return 'Due $date.';
+  }
+
+  @override
+  String notifyInboxCardOwed(String amount, String date) {
+    return 'You owe $amount, due $date.';
+  }
+
+  @override
+  String notifyInboxCardPaid(String date) {
+    return 'The statement due $date is paid.';
+  }
+
+  @override
+  String notifyInboxCardNearLimitNamed(String name) {
+    return '$name is near its limit';
+  }
+
+  @override
+  String notifyInboxCardHighDebtNamed(String name) {
+    return '$name has a high balance';
+  }
+
+  @override
+  String notifyInboxCardUsed(String percent) {
+    return '$percent% of the limit used.';
+  }
+
+  @override
+  String notifyInboxBillDueNamed(String name, String date) {
+    return '$name due $date';
+  }
+
+  @override
+  String notifyInboxBillOverdueNamed(String name) {
+    return '$name is overdue';
+  }
+
+  @override
+  String notifyInboxAbout(String amount) {
+    return 'About $amount';
+  }
+
+  @override
+  String notifyInboxBillDaysLeft(String amount, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days left',
+      one: '1 day left',
+      zero: 'due today',
+    );
+    return '$amount · $_temp0';
+  }
+
+  @override
+  String notifyInboxBillDaysLate(String amount, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days overdue',
+      one: '1 day overdue',
+    );
+    return '$amount · $_temp0';
+  }
+
+  @override
+  String notifyInboxAmountDue(String amount, String date) {
+    return '$amount · due $date';
+  }
+
+  @override
+  String notifyInboxRecurringNamed(String name) {
+    return '$name runs soon';
+  }
+
+  @override
+  String notifyInboxRecurringAmount(String amount, String date) {
+    return '$amount · runs on $date';
+  }
+
+  @override
+  String notifyInboxDebtLentDue(String name) {
+    return '$name is due to pay you';
+  }
+
+  @override
+  String notifyInboxDebtLentOverdue(String name) {
+    return '$name is late paying you';
+  }
+
+  @override
+  String notifyInboxDebtBorrowedDue(String name) {
+    return 'Payment to $name is due soon';
+  }
+
+  @override
+  String notifyInboxDebtBorrowedOverdue(String name) {
+    return 'Payment to $name is overdue';
+  }
+
+  @override
+  String notifyInboxDebtLentBody(String amount, String date) {
+    return 'Owes you $amount · due $date';
+  }
+
+  @override
+  String notifyInboxDebtBorrowedBody(String amount, String date) {
+    return 'You owe $amount · due $date';
+  }
+
+  @override
+  String notifyInboxBudgetSpent(String spent, String limit) {
+    return 'Spent $spent of $limit.';
+  }
 }
