@@ -108,11 +108,11 @@ void main() {
     for (final season in Season.values) {
       final scene = SeasonScene.of(season);
       for (final o in [scene.overview, scene.overviewDark]) {
-        assets.addAll([o.picture, ?o.hills, ?o.card]);
+        assets.addAll([o.picture, o.hills, o.card].nonNulls);
         assets.addAll([...o.behind, ...o.sprites].map((s) => s.asset));
       }
       for (final l in [scene.loading, scene.loadingDark]) {
-        assets.addAll([l.picture, ?l.top]);
+        assets.addAll([l.picture, l.top].nonNulls);
         assets.addAll([...l.ground, ...l.sprites].map((s) => s.asset));
       }
     }

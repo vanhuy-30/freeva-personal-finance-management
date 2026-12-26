@@ -217,7 +217,17 @@
 - Note: owner chốt 2026-12-26: Tết và Trung thu cho app tiếng Việt hoặc máy vùng VN; 30/4 và 2/9 chỉ máy vùng VN; Năm mới và Giáng sinh cho mọi người; không có lời chào "sắp đến". Năm dịp còn lại: `MOB-P6-029`.
 - Verification 2026-12-26: `flutter analyze` sạch, 1677 test mobile pass (golden Tết so cạnh board); 58 test app-config, `tsc`, `eslint` của module sạch. Simulator iPhone 17: bản xem thử ép ngày mùng 1 (sáng, tối, cuộn trang) và app thật mở tới màn đăng nhập.
 - Còn lại: đo trên máy Android yếu thật trước khi phát hành (ngưỡng RAM và khung hình là số tạm).
-- Android: cần `MOB-P6-028` (nhánh `fix/MOB-P6-028-android-build`) mới build được; `MainActivity.kt` đã biên dịch với bản đó. Kênh báo tiết kiệm pin mới có test bằng bản giả.
+- Android: build được cùng `MOB-P6-028` (đã gộp từ `develop`). Kênh báo tiết kiệm pin mới có test bằng bản giả.
+
+### MOB-P6-028 — Bản Android build lại được
+- Status: in progress — 2026-12-26 (nhánh `fix/MOB-P6-028-android-build`, cắt từ `develop`).
+- Module: 22
+- Gate: v1
+- Depends: none
+- DoD: `flutter build apk` chạy được bằng Flutter 3.47, không cần cờ bỏ qua kiểm tra phiên bản; app mở được trên Android.
+- Note: Gradle 8.7 → 9.3.1, Android Gradle Plugin 8.6.1 → 9.1.1, Kotlin 1.9.25 → 2.3.20; NDK theo Flutter. App hỗ trợ từ Android 11 trở lên, target Android 17 (API 37). Lỗi có từ trước vì CI không build Android. `local_auth_android` 1.0.47 → 1.0.56 vì bản cũ không build được với bộ này. Bản debug cần quyền mạng nội bộ để gọi API local trên Android 17 (xem README mobile).
+- Verification 2026-12-26: `flutter build apk` debug và release chạy được; `flutter analyze` sạch, 1657 test pass. Android ảo 11 với API local: mở tới màn chào mừng. Android ảo 17 với API local: đăng nhập, đặt mã PIN, mở lại và mở khoá, link `freeva://record`, màn hình lớn xoay ngang; widget có trong danh sách của máy. Bản release mở được trên Android 17, dừng ở màn chưa tải được cài đặt vì staging đang tạm ngưng. `MainActivity.kt` của `MOB-P6-027` biên dịch được với Android Gradle Plugin 8.13.2, chưa thử lại với 9.1.1. Chưa thử vân tay, thông báo đẩy và máy thật.
+- Còn lại: bản release còn ký bằng debug key (`SEC-P6-002`).
 
 ### MOB-P6-026 — "Ẩn số dư" che cả ngân sách
 - Status: in review — 2026-12-26 (nhánh `fix/MOB-P6-026-budget-hidden-balances`, cắt từ `develop`).
