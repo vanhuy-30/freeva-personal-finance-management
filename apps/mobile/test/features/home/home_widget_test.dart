@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/core/di/injection.dart';
-import 'package:mobile/features/budgets/domain/pace.dart';
+import 'package:mobile/core/l10n/generated/app_localizations.dart';
+import 'package:mobile/core/theme/app_theme.dart';
+import 'package:mobile/core/widgets/balances_hidden_scope.dart';
+import 'package:mobile/features/budgets/domain/budget.dart';
+import 'package:mobile/features/home/presentation/widgets/month_tile.dart';
 import 'package:mobile/features/home/presentation/widgets/overview_states.dart';
 
 import 'fixtures.dart';
@@ -148,8 +152,91 @@ void main() {
       );
     }
     handle.dispose();
-    expect(find.text('Còn lại 9.600.000'), findsOneWidget);
     expect(find.text('−65.000'), findsOneWidget);
+  });
+
+  testWidgets('B2 hides the month tile amounts, percentages stay', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pump(tester, 'hidden');
+    final handle = tester.ensureSemantics();
+    // Spent, left and per day.
+    for (final secret in ['5.400.000', '9.600.000', '480.000']) {
+      expect(
+        find.textContaining(secret, findRichText: true),
+        findsNothing,
+        reason: secret,
+      );
+      expect(
+        find.bySemanticsLabel(RegExp(RegExp.escape(secret))),
+        findsNothing,
+        reason: secret,
+      );
+    }
+    expect(find.bySemanticsLabel('Đã chi tháng 11 ••••••'), findsOneWidget);
+    handle.dispose();
+    expect(find.text('Còn lại ••••••'), findsOneWidget);
+    expect(find.text('Khoảng ••••••/ngày'), findsOneWidget);
+    expect(find.text('36%'), findsOneWidget);
+    expect(find.text('Dự báo cả tháng 86%'), findsOneWidget);
+  });
+
+  group('month tile with hidden balances', () {
+    Future<void> pumpTile(
+      WidgetTester tester, {
+      required int spent,
+      BudgetSummary? budget,
+    }) => tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        locale: const Locale('vi'),
+        localizationsDelegates: S.localizationsDelegates,
+        supportedLocales: S.supportedLocales,
+        home: BalancesHiddenScope(
+          hidden: true,
+          child: Scaffold(
+            body: MonthTile(
+              monthLabel: '11',
+              spentMinor: BigInt.from(spent),
+              currency: 'VND',
+              digits: 0,
+              today: DateTime(2026, 11, 10),
+              periodFrom: DateTime(2026, 11, 1),
+              periodTo: DateTime(2026, 11, 30),
+              budget: budget,
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final amount = RegExp(r'\d{1,3}(\.\d{3})+');
+
+    void expectNoAmount(WidgetTester tester) {
+      final handle = tester.ensureSemantics();
+      expect(find.textContaining(amount, findRichText: true), findsNothing);
+      expect(find.bySemanticsLabel(amount), findsNothing);
+      handle.dispose();
+    }
+
+    testWidgets('over budget', (tester) async {
+      await pumpTile(tester, spent: 0, budget: budgetOf(15000000, 15600000));
+      expectNoAmount(tester);
+      expect(find.text('Vượt ••••••'), findsOneWidget);
+      expect(find.text('104%'), findsOneWidget);
+    });
+
+    testWidgets('no budget', (tester) async {
+      await pumpTile(tester, spent: 5400000);
+      expectNoAmount(tester);
+      expect(
+        find.bySemanticsLabel(RegExp('Chi tháng 11 ••••••')),
+        findsOneWidget,
+      );
+    });
   });
 
   testWidgets('B3 keeps other currencies apart', (tester) async {

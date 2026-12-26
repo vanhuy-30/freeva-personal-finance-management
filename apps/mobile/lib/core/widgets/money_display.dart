@@ -45,8 +45,7 @@ class MoneyDisplay extends StatelessWidget {
   final bool hidden;
 
   /// Whether "ẩn số dư" covers this figure. By default everything except
-  /// spending and transfers, so a new screen does not forget to; budget figures
-  /// pass false.
+  /// spending and transfers, so a new screen does not forget to.
   final bool? sensitive;
 
   /// Keeps the sign but uses the muted colour (deleted transactions).
