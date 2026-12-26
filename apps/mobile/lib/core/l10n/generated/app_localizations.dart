@@ -5056,7 +5056,7 @@ abstract class S {
   /// No description provided for @notifyInboxDailyLogBody.
   ///
   /// In en, this message translates to:
-  /// **'You haven\'t logged anything today. Add it before you forget.'**
+  /// **'You haven\'t logged anything today.'**
   String get notifyInboxDailyLogBody;
 
   /// No description provided for @notifyDigest.
@@ -5212,7 +5212,7 @@ abstract class S {
   /// No description provided for @notifyMarkAllRead.
   ///
   /// In en, this message translates to:
-  /// **'Mark all read'**
+  /// **'Mark as read'**
   String get notifyMarkAllRead;
 
   /// No description provided for @notifyInboxBudgetTitle.
@@ -11998,6 +11998,168 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Emoji'**
   String get categoryEmojiValue;
+
+  /// No description provided for @notifyInboxEarlier.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier'**
+  String get notifyInboxEarlier;
+
+  /// No description provided for @notifyInboxSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification settings'**
+  String get notifyInboxSettings;
+
+  /// No description provided for @notifyInboxChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what to be notified about'**
+  String get notifyInboxChoose;
+
+  /// No description provided for @notifyInboxUnread.
+  ///
+  /// In en, this message translates to:
+  /// **'Unread'**
+  String get notifyInboxUnread;
+
+  /// No description provided for @notifyInboxCardDueNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is due soon'**
+  String notifyInboxCardDueNamed(String name);
+
+  /// No description provided for @notifyInboxCardPayBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay {amount} by {date}.'**
+  String notifyInboxCardPayBy(String amount, String date);
+
+  /// No description provided for @notifyInboxCardDueOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Due {date}.'**
+  String notifyInboxCardDueOn(String date);
+
+  /// No description provided for @notifyInboxCardOwed.
+  ///
+  /// In en, this message translates to:
+  /// **'You owe {amount}, due {date}.'**
+  String notifyInboxCardOwed(String amount, String date);
+
+  /// No description provided for @notifyInboxCardPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'The statement due {date} is paid.'**
+  String notifyInboxCardPaid(String date);
+
+  /// No description provided for @notifyInboxCardNearLimitNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is near its limit'**
+  String notifyInboxCardNearLimitNamed(String name);
+
+  /// No description provided for @notifyInboxCardHighDebtNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} has a high balance'**
+  String notifyInboxCardHighDebtNamed(String name);
+
+  /// No description provided for @notifyInboxCardUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% of the limit used.'**
+  String notifyInboxCardUsed(String percent);
+
+  /// No description provided for @notifyInboxBillDueNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} due {date}'**
+  String notifyInboxBillDueNamed(String name, String date);
+
+  /// No description provided for @notifyInboxBillOverdueNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is overdue'**
+  String notifyInboxBillOverdueNamed(String name);
+
+  /// No description provided for @notifyInboxAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About {amount}'**
+  String notifyInboxAbout(String amount);
+
+  /// No description provided for @notifyInboxBillDaysLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} · {days, plural, =0{due today} =1{1 day left} other{{days} days left}}'**
+  String notifyInboxBillDaysLeft(String amount, int days);
+
+  /// No description provided for @notifyInboxBillDaysLate.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} · {days, plural, =1{1 day overdue} other{{days} days overdue}}'**
+  String notifyInboxBillDaysLate(String amount, int days);
+
+  /// No description provided for @notifyInboxAmountDue.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} · due {date}'**
+  String notifyInboxAmountDue(String amount, String date);
+
+  /// No description provided for @notifyInboxRecurringNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} runs soon'**
+  String notifyInboxRecurringNamed(String name);
+
+  /// No description provided for @notifyInboxRecurringAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} · runs on {date}'**
+  String notifyInboxRecurringAmount(String amount, String date);
+
+  /// No description provided for @notifyInboxDebtLentDue.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is due to pay you'**
+  String notifyInboxDebtLentDue(String name);
+
+  /// No description provided for @notifyInboxDebtLentOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is late paying you'**
+  String notifyInboxDebtLentOverdue(String name);
+
+  /// No description provided for @notifyInboxDebtBorrowedDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment to {name} is due soon'**
+  String notifyInboxDebtBorrowedDue(String name);
+
+  /// No description provided for @notifyInboxDebtBorrowedOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment to {name} is overdue'**
+  String notifyInboxDebtBorrowedOverdue(String name);
+
+  /// No description provided for @notifyInboxDebtLentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Owes you {amount} · due {date}'**
+  String notifyInboxDebtLentBody(String amount, String date);
+
+  /// No description provided for @notifyInboxDebtBorrowedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You owe {amount} · due {date}'**
+  String notifyInboxDebtBorrowedBody(String amount, String date);
+
+  /// No description provided for @notifyInboxBudgetSpent.
+  ///
+  /// In en, this message translates to:
+  /// **'Spent {spent} of {limit}.'**
+  String notifyInboxBudgetSpent(String spent, String limit);
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

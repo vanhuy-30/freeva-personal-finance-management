@@ -198,6 +198,14 @@
 - Làm: backend ghi tên quy tắc vào giao dịch và thêm `lentMinor` vào `/reports/net-worth/history` (OpenAPI); còn lại ở app. Khoản đã ghi trước đây không có tên thì giữ nguyên.
 - Verification 2026-12-24: `flutter analyze` sạch, 1555 test mobile pass; backend 736 unit và 315 integration pass, tsc và eslint sạch. Đã chạy cả bảy chỗ trên simulator iPhone 17 với backend cục bộ (riêng trả thẻ chỉ qua test, dùng chung form chuyển ví). Chưa chạy trên máy thật.
 
+### MOB-P6-025 / BE-P6-014 — Hộp thư thông báo theo thiết kế
+- Status: in review — 2026-12-26 (nhánh `feat/MOB-P6-025-notification-inbox`).
+- Module: 17
+- Gate: v1
+- Depends: BE-P2-E05, MOB-P3-006, MOB-P6-019
+- DoD: màn Thông báo theo board N.7, N.8 (`Inbox3`, `Inbox3Empty`): chia Hôm nay / Hôm qua / Trước đó, icon và màu theo loại, tin chưa đọc nền xanh nhạt + chấm, giờ hoặc ngày, nút "Đánh dấu đã đọc" có icon, nút cài đặt; dòng có tên thật và số tiền (thẻ, nợ, hóa đơn, ngân sách), không tra được thì giữ câu chung; nút "Ghi chi" và "Ghi đã trả" ngay trên dòng; mọi số tiền che khi ẩn số dư (owner chốt 2026-12-26). Server thêm `ruleId` vào tin "định kỳ sắp chạy". Canvas và bản lưu trong repo khớp nhau.
+- Verification 2026-12-26: `flutter analyze` sạch; `flutter test` 1653 pass (có golden hộp thư sáng, tối, trống); backend `jest` 788 pass, `eslint` và `tsc` của module notifications sạch; canvas khớp 260/260 file. Chạy trên iOS Simulator (iPhone 17) với API local: tên và số tiền, che số, "Ghi đã trả", "Đánh dấu đã đọc", nút cài đặt, kéo để tải lại (che tiền hóa đơn, ngân sách và màu vàng cam của mốc ngân sách thêm sau lượt này, mới có test). Chưa chạy tay: "Ghi chi", nhóm Hôm qua / Trước đó (có test). Chưa chạy test tích hợp backend, chưa thử Android.
+
 ### MOB-P6-024 / BE-P6-013 — Bảng mốc ngân sách và email mới
 - Status: in review — 2026-12-25 (nhánh `fix/MOB-P6-024-budget-sheet-email-design`).
 - Module: 06, 01
