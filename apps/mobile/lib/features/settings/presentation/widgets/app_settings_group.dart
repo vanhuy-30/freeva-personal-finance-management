@@ -51,6 +51,13 @@ class AppSettingsGroup extends StatelessWidget {
           value: theme,
           onTap: () => showThemeSheet(context, settings),
         ),
+        SettingsRow.toggle(
+          minHeight: rowHeight,
+          icon: LucideIcons.partyPopper,
+          title: s.meFestiveDecor,
+          on: settings.festiveDecor,
+          onChanged: settings.setFestiveDecor,
+        ),
         SettingsRow(
           minHeight: rowHeight,
           icon: LucideIcons.globe,

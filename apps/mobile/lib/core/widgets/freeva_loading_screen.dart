@@ -6,13 +6,19 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
 import '../l10n/generated/app_localizations.dart';
+import '../season/season_art.dart';
+import '../season/season_motion.dart';
+import '../season/season_scenes.dart';
+import '../season/season_scope.dart';
+import '../season/season_text.dart';
 import '../theme/tokens.g.dart';
 import 'loading_scene_painter.dart';
 
 /// Full-screen wait while the app opens (checking the session, consent,
 /// server settings). Boards `LoadSplash` and `LoadSplashDark` (page 06 · row
 /// A0): logo, one line, a small wave loader and the mountain scene, by night
-/// in the dark theme. With reduced motion everything holds still.
+/// in the dark theme. With reduced motion everything holds still. On a holiday
+/// the same road wears that holiday (canvas page 16, row 1).
 class FreevaLoadingScreen extends StatefulWidget {
   const FreevaLoadingScreen({super.key});
 
@@ -52,27 +58,56 @@ class _FreevaLoadingScreenState extends State<FreevaLoadingScreen>
     final s = S.of(context);
     final still = MediaQuery.disableAnimationsOf(context);
     final dark = Theme.of(context).brightness == Brightness.dark;
+    final look = SeasonScope.of(context);
+    final scene = look == null ? null : SeasonScene.of(look.season);
+    final (waveLine, waveHighlight) = scene == null
+        ? dark
+              ? (FreevaPrimitive.navy600, FreevaPrimitive.blue400)
+              : (FreevaPrimitive.blue200, FreevaPrimitive.blue600)
+        : dark
+        ? scene.waveDark
+        : scene.wave;
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
       child: ColoredBox(
         color: dark ? FreevaPrimitive.navy900 : FreevaPrimitive.ink25,
         child: CustomMultiChildLayout(
-          delegate: _LoadingLayout(MediaQuery.paddingOf(context).top),
+          delegate: _LoadingLayout(
+            MediaQuery.paddingOf(context).top,
+            season: scene != null,
+          ),
           children: [
             LayoutId(
               id: _LoadingLayout.scene,
               child: ExcludeSemantics(
-                child: ValueListenableBuilder<double>(
-                  valueListenable: _seconds,
-                  builder: (context, t, _) => CustomPaint(
-                    painter: LoadingScenePainter(
-                      seconds: still ? null : t,
-                      dark: dark,
-                    ),
-                  ),
-                ),
+                child: scene == null
+                    ? ValueListenableBuilder<double>(
+                        valueListenable: _seconds,
+                        builder: (context, t, _) => CustomPaint(
+                          painter: LoadingScenePainter(
+                            seconds: still ? null : t,
+                            dark: dark,
+                          ),
+                        ),
+                      )
+                    : SeasonImage(
+                        dark ? scene.loadingDark : scene.loading,
+                        width: MediaQuery.sizeOf(context).width,
+                      ),
               ),
             ),
+            if (scene != null) ...[
+              LayoutId(
+                id: _LoadingLayout.petals,
+                child: ExcludeSemantics(
+                  child: _SeasonPetalFall(petals: scene.loadingPetals),
+                ),
+              ),
+              LayoutId(
+                id: _LoadingLayout.branch,
+                child: ExcludeSemantics(child: _SeasonBranch(scene: scene)),
+              ),
+            ],
             LayoutId(
               id: _LoadingLayout.content,
               child: Column(
@@ -93,7 +128,10 @@ class _FreevaLoadingScreenState extends State<FreevaLoadingScreen>
                   ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 300),
                     child: Text(
-                      s.loadingTagline,
+                      (look == null || scene == null
+                              ? null
+                              : seasonLoadingLine(s, look.season)) ??
+                          s.loadingTagline,
                       style: TextStyle(
                         fontFamily: FreevaTypography.fontFamily,
                         fontSize: 25,
@@ -118,7 +156,8 @@ class _FreevaLoadingScreenState extends State<FreevaLoadingScreen>
                               size: const Size(32, 14),
                               painter: _WavePainter(
                                 still ? null : t,
-                                dark: dark,
+                                line: waveLine,
+                                highlight: waveHighlight,
                               ),
                             ),
                           ),
@@ -155,11 +194,16 @@ class _FreevaLoadingScreenState extends State<FreevaLoadingScreen>
 /// content moves up, and if it still reaches the birds or stars (scene y 140)
 /// the scene slides down out of the way.
 class _LoadingLayout extends MultiChildLayoutDelegate {
-  _LoadingLayout(this.safeTop);
+  _LoadingLayout(this.safeTop, {this.season = false});
 
   static const scene = 'scene';
   static const content = 'content';
+  static const petals = 'petals';
+  static const branch = 'branch';
   final double safeTop;
+
+  /// A holiday scene: petals over the page and a branch in the top corner.
+  final bool season;
 
   @override
   void performLayout(Size size) {
@@ -184,19 +228,90 @@ class _LoadingLayout extends MultiChildLayoutDelegate {
       top + text.height + FreevaSpace.s4 - clear,
     );
     positionChild(scene, Offset(0, sceneTop));
+    if (!season) return;
+    layoutChild(petals, BoxConstraints.tight(size));
+    positionChild(petals, Offset.zero);
+    layoutChild(branch, BoxConstraints.tight(Size(size.width, 140 * s)));
+    // On short phones the logo moves up to where the branch hangs: no branch.
+    final fits = top >= 140 * s;
+    positionChild(branch, fits ? Offset.zero : Offset(0, -2 * size.height));
   }
 
   @override
   bool shouldRelayout(_LoadingLayout oldDelegate) =>
-      oldDelegate.safeTop != safeTop;
+      oldDelegate.safeTop != safeTop || oldDelegate.season != season;
+}
+
+class _SeasonPetalFall extends StatelessWidget {
+  const _SeasonPetalFall({required this.petals});
+
+  final List<SeasonPetal> petals;
+
+  @override
+  Widget build(BuildContext context) {
+    final size = MediaQuery.sizeOf(context);
+    final scale = size.width / SeasonScene.designWidth;
+    // The logo and the two lines; higher up on short phones.
+    final textTop = size.height < 780
+        ? MediaQuery.paddingOf(context).top + FreevaSpace.s6
+        : 168.0;
+    final quiet = Rect.fromLTRB(32, textTop, 322, 346);
+    return SeasonMotion(
+      builder: (context, seconds) => SeasonPetals(
+        petals: petals,
+        scale: scale,
+        seconds: seconds,
+        top: -14,
+        bottom: size.height / scale + 14,
+        quiet: Rect.fromLTRB(
+          quiet.left / scale,
+          quiet.top / scale,
+          quiet.right / scale,
+          quiet.bottom / scale,
+        ),
+      ),
+    );
+  }
+}
+
+/// The branch, with lanterns hanging in front of it.
+class _SeasonBranch extends StatelessWidget {
+  const _SeasonBranch({required this.scene});
+
+  final SeasonScene scene;
+
+  @override
+  Widget build(BuildContext context) {
+    final scale = MediaQuery.sizeOf(context).width / SeasonScene.designWidth;
+    return SeasonMotion(
+      builder: (context, seconds) => Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned(
+            top: 0,
+            right: 0,
+            child: SeasonImage(scene.branch, width: 210 * scale),
+          ),
+          Positioned.fill(
+            child: SeasonSprites(
+              sprites: scene.loadingSprites,
+              scale: scale,
+              seconds: seconds,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 /// A short wave with a 9 px highlight running along it every 1.2 s.
 class _WavePainter extends CustomPainter {
-  _WavePainter(this.seconds, {required this.dark});
+  _WavePainter(this.seconds, {required this.line, required this.highlight});
 
   final double? seconds;
-  final bool dark;
+  final Color line;
+  final Color highlight;
 
   static final Path _wave = Path()
     ..moveTo(2, 11)
@@ -211,13 +326,10 @@ class _WavePainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.5
       ..strokeCap = StrokeCap.round;
-    canvas.drawPath(
-      _wave,
-      stroke(dark ? FreevaPrimitive.navy600 : FreevaPrimitive.blue200),
-    );
+    canvas.drawPath(_wave, stroke(line));
     // Dash 9 on, 40 off, offset running 49 → 0 (board CSS).
     final start = ((seconds ?? 1.2) % 1.2) / 1.2 * 49;
-    final hi = stroke(dark ? FreevaPrimitive.blue400 : FreevaPrimitive.blue600);
+    final hi = stroke(highlight);
     for (final a in [start, start - 49]) {
       final from = math.max(0.0, a), to = math.min(_metric.length, a + 9);
       if (to > from) canvas.drawPath(_metric.extractPath(from, to), hi);
@@ -226,5 +338,7 @@ class _WavePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_WavePainter oldDelegate) =>
-      oldDelegate.seconds != seconds || oldDelegate.dark != dark;
+      oldDelegate.seconds != seconds ||
+      oldDelegate.line != line ||
+      oldDelegate.highlight != highlight;
 }

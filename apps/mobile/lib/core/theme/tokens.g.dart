@@ -878,6 +878,12 @@ abstract final class FreevaPrimitive {
   static const Color amber500 = Color(0xFFD4A017);
   static const Color amber800 = Color(0xFF7A5A00);
   static const Color amber900 = Color(0xFF3A3222);
+  static const Color rose100 = Color(0xFFFBDCE2);
+  static const Color rose200 = Color(0xFFF6BFCA);
+  static const Color rose300 = Color(0xFFEE9AAB);
+  static const Color rose700 = Color(0xFFC8373F);
+  static const Color rose900 = Color(0xFF5B3A4A);
+  static const Color gold400 = Color(0xFFF5B62E);
   static const Color infoDark300 = Color(0xFF8DCFF0);
   static const Color infoDark900 = Color(0xFF1E3346);
 }

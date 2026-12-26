@@ -658,6 +658,20 @@ class SEn extends S {
   String get homeGreetingAnon => 'Hi there';
 
   @override
+  String seasonGreetingLine(String greeting, String day) {
+    return '$greeting · $day';
+  }
+
+  @override
+  String get seasonTetTitle => 'Happy Lunar New Year';
+
+  @override
+  String get seasonTetDay => 'Lunar New Year\'s Day';
+
+  @override
+  String get seasonTetLoading => 'New year, new journey.';
+
+  @override
   String get homeSearch => 'Search transactions';
 
   @override
@@ -2482,6 +2496,9 @@ class SEn extends S {
 
   @override
   String get meTheme => 'Appearance';
+
+  @override
+  String get meFestiveDecor => 'Holiday decorations';
 
   @override
   String get meThemeLight => 'Light';

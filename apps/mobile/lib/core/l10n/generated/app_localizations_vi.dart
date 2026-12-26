@@ -651,6 +651,20 @@ class SVi extends S {
   String get homeGreetingAnon => 'Chào bạn';
 
   @override
+  String seasonGreetingLine(String greeting, String day) {
+    return '$greeting · $day';
+  }
+
+  @override
+  String get seasonTetTitle => 'Năm mới an khang';
+
+  @override
+  String get seasonTetDay => 'Mùng 1 Tết';
+
+  @override
+  String get seasonTetLoading => 'Năm mới, hành trình mới.';
+
+  @override
   String get homeSearch => 'Tìm giao dịch';
 
   @override
@@ -2433,6 +2447,9 @@ class SVi extends S {
 
   @override
   String get meTheme => 'Giao diện';
+
+  @override
+  String get meFestiveDecor => 'Trang trí ngày lễ';
 
   @override
   String get meThemeLight => 'Sáng';

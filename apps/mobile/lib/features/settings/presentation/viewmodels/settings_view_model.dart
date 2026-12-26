@@ -51,6 +51,14 @@ abstract class SettingsViewModel extends ChangeNotifier {
 
   /// The language last chosen in the app on this phone.
   String? get language => null;
+
+  /// "Trang trí ngày lễ" (MOB-P6-027).
+  bool get festiveDecor => true;
+
+  /// A lower scene level kept for the current holiday.
+  String? get decorCap => null;
+  Future<void> setFestiveDecor(bool value) async {}
+  Future<void> setDecorCap(String value) async {}
   Future<void> setLanguage(String value) async {}
   Future<void> setDiagnosticsEnabled(bool value) async {}
   Future<void> setConsentCache(String? value) async {}
@@ -172,6 +180,24 @@ class DefaultSettingsViewModel extends SettingsViewModel {
   Future<void> setLanguage(String value) async {
     if (language == value) return;
     await _update((p) => p.copyWith(language: value));
+  }
+
+  @override
+  bool get festiveDecor => _preferences.festiveDecor;
+
+  @override
+  String? get decorCap => _preferences.decorCap;
+
+  @override
+  Future<void> setFestiveDecor(bool value) async {
+    if (festiveDecor == value) return;
+    await _update((p) => p.copyWith(festiveDecor: value));
+  }
+
+  @override
+  Future<void> setDecorCap(String value) async {
+    if (decorCap == value) return;
+    await _update((p) => p.copyWith(decorCap: value));
   }
 
   @override

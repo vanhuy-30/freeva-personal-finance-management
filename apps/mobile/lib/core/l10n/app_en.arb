@@ -257,6 +257,20 @@
     }
   },
   "homeGreetingAnon": "Hi there",
+  "seasonGreetingLine": "{greeting} · {day}",
+  "@seasonGreetingLine": {
+    "placeholders": {
+      "greeting": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "seasonTetTitle": "Happy Lunar New Year",
+  "seasonTetDay": "Lunar New Year's Day",
+  "seasonTetLoading": "New year, new journey.",
   "homeSearch": "Search transactions",
   "homeNotifications": "Notifications",
   "homeNotificationsUnread": "Notifications, some unread",
@@ -1364,6 +1378,7 @@
   },
   "meGoals": "Goals",
   "meTheme": "Appearance",
+  "meFestiveDecor": "Holiday decorations",
   "meThemeLight": "Light",
   "meThemeDark": "Dark",
   "meThemeSystem": "Match device",

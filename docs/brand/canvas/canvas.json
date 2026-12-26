@@ -290,7 +290,7 @@
    "title": "U · 1. Gợi ý tự động",
    "w": 390,
    "x": 0,
-   "y": 4290
+   "y": 4344
   },
   "AutoSuggestClear.dc.html": {
    "h": 844,
@@ -299,7 +299,7 @@
    "title": "U · 2. Xoá dữ liệu đã học (popup)",
    "w": 390,
    "x": 920,
-   "y": 4290
+   "y": 4344
   },
   "AutoSuggestEmpty.dc.html": {
    "h": 844,
@@ -308,7 +308,7 @@
    "title": "U · 1b. Gợi ý tự động · chưa nhớ cửa hàng nào",
    "w": 390,
    "x": 460,
-   "y": 4290
+   "y": 4344
   },
   "BDebt.dc.html": {
    "h": 1250,
@@ -427,22 +427,38 @@
    "y": 0
   },
   "BSpend.dc.html": {
-   "x": 0,
-   "y": 2190,
-   "w": 390,
    "h": 1160,
-   "title": "B · 10. Chi tiêu tháng",
+   "is_interactive": true,
    "page": "ov",
-   "is_interactive": true
+   "title": "B · 10. Chi tiêu tháng",
+   "w": 390,
+   "x": 0,
+   "y": 2190
   },
   "BSpendNone.dc.html": {
-   "x": 1380,
-   "y": 2190,
-   "w": 390,
    "h": 1112,
-   "title": "B · 11. Chi tiêu tháng · chưa có ngân sách",
+   "is_interactive": true,
    "page": "ov",
-   "is_interactive": true
+   "title": "B · 11. Chi tiêu tháng · chưa có ngân sách",
+   "w": 390,
+   "x": 1380,
+   "y": 2190
+  },
+  "BSpendNotes.dc.html": {
+   "h": 930,
+   "page": "ov",
+   "title": "B · 10a. Chạm \"Xem cả 4\"",
+   "w": 390,
+   "x": 460,
+   "y": 2190
+  },
+  "BSpendOut.dc.html": {
+   "h": 1556,
+   "page": "ov",
+   "title": "B · 10b. Dự báo thiếu tiền",
+   "w": 390,
+   "x": 920,
+   "y": 2190
   },
   "BillPaid.dc.html": {
    "h": 900,
@@ -565,7 +581,7 @@
    "title": "V · 2. Chưa đồng ý (sheet)",
    "w": 390,
    "x": 460,
-   "y": 6898
+   "y": 6952
   },
   "ConsentFirst.dc.html": {
    "h": 844,
@@ -574,7 +590,7 @@
    "title": "V · 1. Dữ liệu cá nhân của bạn (đồng ý)",
    "w": 390,
    "x": 0,
-   "y": 6898
+   "y": 6952
   },
   "ConsentPaused.dc.html": {
    "h": 844,
@@ -583,7 +599,7 @@
    "title": "V · 6. Đã ngừng cho phép · tạm dừng",
    "w": 390,
    "x": 2300,
-   "y": 6898
+   "y": 6952
   },
   "ConsentWithdraw.dc.html": {
    "h": 844,
@@ -592,16 +608,16 @@
    "title": "V · 5. Ngừng cho phép xử lý dữ liệu (sheet)",
    "w": 390,
    "x": 1840,
-   "y": 6898
+   "y": 6952
   },
   "CurBudget.dc.html": {
-   "x": 1840,
-   "y": 8460,
-   "w": 390,
    "h": 872,
-   "title": "N · 9. Ngân sách tháng",
+   "is_interactive": true,
    "page": "ov",
-   "is_interactive": true
+   "title": "N · 9. Ngân sách tháng",
+   "w": 390,
+   "x": 1840,
+   "y": 8460
   },
   "CurBudgetCents.dc.html": {
    "h": 1100,
@@ -653,7 +669,7 @@
    "title": "O · 3. Xuất dữ liệu",
    "w": 390,
    "x": 920,
-   "y": 2930
+   "y": 2984
   },
   "DebtAdd.dc.html": {
    "h": 844,
@@ -812,7 +828,7 @@
    "title": "O · 5. Chọn cột (file nơi khác)",
    "w": 390,
    "x": 1840,
-   "y": 2930
+   "y": 2984
   },
   "ImportDone.dc.html": {
    "h": 844,
@@ -821,7 +837,7 @@
    "title": "O · 8. Đã nhập xong",
    "w": 390,
    "x": 3220,
-   "y": 2930
+   "y": 2984
   },
   "ImportMap.dc.html": {
    "h": 844,
@@ -830,7 +846,7 @@
    "title": "O · 6. Ghép ví và danh mục",
    "w": 390,
    "x": 2300,
-   "y": 2930
+   "y": 2984
   },
   "ImportPreview.dc.html": {
    "h": 844,
@@ -839,7 +855,7 @@
    "title": "O · 7. Xem trước khi nhập",
    "w": 390,
    "x": 2760,
-   "y": 2930
+   "y": 2984
   },
   "ImportSource.dc.html": {
    "h": 844,
@@ -848,7 +864,7 @@
    "title": "O · 4. Nhập giao dịch",
    "w": 390,
    "x": 1380,
-   "y": 2930
+   "y": 2984
   },
   "Inbox3.dc.html": {
    "h": 1000,
@@ -1002,7 +1018,7 @@
    "title": "G · 12. Xóa tài khoản (popup)",
    "w": 390,
    "x": 1840,
-   "y": 1550
+   "y": 1604
   },
   "MeDeleteAccountError.dc.html": {
    "h": 844,
@@ -1011,7 +1027,7 @@
    "title": "G · 12b. Xóa tài khoản · sai mật khẩu (popup)",
    "w": 390,
    "x": 2300,
-   "y": 1550
+   "y": 1604
   },
   "MeFaq.dc.html": {
    "h": 844,
@@ -1020,7 +1036,7 @@
    "title": "G · 10. Câu hỏi thường gặp",
    "w": 390,
    "x": 920,
-   "y": 1550
+   "y": 1604
   },
   "MeFeedback.dc.html": {
    "h": 844,
@@ -1029,7 +1045,7 @@
    "title": "G · 8. Góp ý",
    "w": 390,
    "x": 0,
-   "y": 1550
+   "y": 1604
   },
   "MeFeedbackSent.dc.html": {
    "h": 844,
@@ -1038,10 +1054,10 @@
    "title": "G · 9. Đã gửi góp ý",
    "w": 390,
    "x": 460,
-   "y": 1550
+   "y": 1604
   },
   "MeHome.dc.html": {
-   "h": 1430,
+   "h": 1484,
    "is_interactive": true,
    "page": "me",
    "title": "G · 1. Cá nhân",
@@ -1065,7 +1081,7 @@
    "title": "O · 2. Thiết lập tài chính",
    "w": 390,
    "x": 0,
-   "y": 2930
+   "y": 2984
   },
   "MeNotify.dc.html": {
    "h": 920,
@@ -1074,7 +1090,7 @@
    "title": "G · 11. Thông báo",
    "w": 390,
    "x": 1380,
-   "y": 1550
+   "y": 1604
   },
   "MePinSetup.dc.html": {
    "h": 844,
@@ -1092,7 +1108,7 @@
    "title": "V · 3. Quyền riêng tư",
    "w": 390,
    "x": 920,
-   "y": 6898
+   "y": 6952
   },
   "MePrivacyOff.dc.html": {
    "h": 844,
@@ -1101,7 +1117,7 @@
    "title": "V · 4. Quyền riêng tư · vừa tắt Gợi ý thông minh",
    "w": 390,
    "x": 1380,
-   "y": 6898
+   "y": 6952
   },
   "MeProfile.dc.html": {
    "h": 844,
@@ -1129,6 +1145,15 @@
    "w": 390,
    "x": 1380,
    "y": 0
+  },
+  "MePurpose.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "me",
+   "title": "O · 2b. Mục đích sử dụng (sheet)",
+   "w": 390,
+   "x": 460,
+   "y": 2984
   },
   "MeSecurity.dc.html": {
    "h": 844,
@@ -1207,6 +1232,24 @@
    "x": 2300,
    "y": 4842
   },
+  "ObBudget.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "ob",
+   "title": "A3 · 2. Ngân sách tháng",
+   "w": 390,
+   "x": 1380,
+   "y": 2268
+  },
+  "ObBudgetCurrency.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "ob",
+   "title": "A3 · 2b. Chọn tiền tệ (sheet)",
+   "w": 390,
+   "x": 1840,
+   "y": 2268
+  },
   "ObDone.dc.html": {
    "h": 844,
    "page": "ob",
@@ -1226,12 +1269,12 @@
   },
   "ObHome.dc.html": {
    "h": 960,
+   "is_interactive": true,
    "page": "ob",
    "title": "A1 · 7. Tổng quan lần đầu · chưa có ví",
    "w": 390,
    "x": 0,
-   "y": 3232,
-   "is_interactive": true
+   "y": 3232
   },
   "ObHomeBudget.dc.html": {
    "h": 1190,
@@ -1240,6 +1283,15 @@
    "title": "A1 · 7b. Tổng quan lần đầu · đã có ví",
    "w": 390,
    "x": 460,
+   "y": 3232
+  },
+  "ObHomeSteps.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "ob",
+   "title": "A1 · 7c. Tổng quan lần đầu · xem tất cả các bước (sheet)",
+   "w": 390,
+   "x": 920,
    "y": 3232
   },
   "ObImport.dc.html": {
@@ -1579,13 +1631,21 @@
    "y": 4350
   },
   "RepMonth.dc.html": {
-   "x": 0,
-   "y": 4350,
-   "w": 390,
    "h": 1916,
-   "title": "F · 1. Báo cáo tài chính",
+   "is_interactive": true,
    "page": "ov",
-   "is_interactive": true
+   "title": "F · 1. Báo cáo tài chính",
+   "w": 390,
+   "x": 0,
+   "y": 4350
+  },
+  "RepMonthPrev.dc.html": {
+   "h": 1858,
+   "page": "ov",
+   "title": "F · 1e. Tháng trước",
+   "w": 390,
+   "x": 460,
+   "y": 4350
   },
   "RepMonthRange.dc.html": {
    "h": 580,
@@ -1613,6 +1673,118 @@
    "w": 390,
    "x": 920,
    "y": 4350
+  },
+  "SeasonHomeNational.dc.html": {
+   "h": 1486,
+   "page": "601bfafce7b5",
+   "title": "X · 2c. Tổng quan · Quốc khánh, dùng lại cho 30/4",
+   "w": 390,
+   "x": 920,
+   "y": 1264
+  },
+  "SeasonHomeNewYear.dc.html": {
+   "h": 1486,
+   "page": "601bfafce7b5",
+   "title": "X · 2. Tổng quan · Năm mới",
+   "w": 390,
+   "x": 0,
+   "y": 1264
+  },
+  "SeasonHomeNoel.dc.html": {
+   "h": 1486,
+   "page": "601bfafce7b5",
+   "title": "X · 2e. Tổng quan · Giáng sinh",
+   "w": 390,
+   "x": 1840,
+   "y": 1264
+  },
+  "SeasonHomeNoelDark.dc.html": {
+   "h": 1486,
+   "page": "601bfafce7b5",
+   "title": "X · 3c. Tổng quan · Giáng sinh · tối",
+   "w": 390,
+   "x": 920,
+   "y": 2870
+  },
+  "SeasonHomeTet.dc.html": {
+   "h": 1486,
+   "page": "601bfafce7b5",
+   "title": "X · 2b. Tổng quan · Tết",
+   "w": 390,
+   "x": 460,
+   "y": 1264
+  },
+  "SeasonHomeTetDark.dc.html": {
+   "h": 1486,
+   "page": "601bfafce7b5",
+   "title": "X · 3. Tổng quan · Tết · tối",
+   "w": 390,
+   "x": 0,
+   "y": 2870
+  },
+  "SeasonHomeTrungThu.dc.html": {
+   "h": 1486,
+   "page": "601bfafce7b5",
+   "title": "X · 2d. Tổng quan · Trung thu",
+   "w": 390,
+   "x": 1380,
+   "y": 1264
+  },
+  "SeasonHomeTrungThuDark.dc.html": {
+   "h": 1486,
+   "page": "601bfafce7b5",
+   "title": "X · 3b. Tổng quan · Trung thu · tối",
+   "w": 390,
+   "x": 460,
+   "y": 2870
+  },
+  "SeasonLoadNational.dc.html": {
+   "h": 844,
+   "page": "601bfafce7b5",
+   "title": "X · 1c. Màn chờ · Quốc khánh, dùng lại cho 30/4",
+   "w": 390,
+   "x": 920,
+   "y": 0
+  },
+  "SeasonLoadNewYear.dc.html": {
+   "h": 844,
+   "page": "601bfafce7b5",
+   "title": "X · 1. Màn chờ · Năm mới",
+   "w": 390,
+   "x": 0,
+   "y": 0
+  },
+  "SeasonLoadNoel.dc.html": {
+   "h": 844,
+   "page": "601bfafce7b5",
+   "title": "X · 1e. Màn chờ · Giáng sinh",
+   "w": 390,
+   "x": 1840,
+   "y": 0
+  },
+  "SeasonLoadTet.dc.html": {
+   "h": 844,
+   "page": "601bfafce7b5",
+   "title": "X · 1b. Màn chờ · Tết",
+   "w": 390,
+   "x": 460,
+   "y": 0
+  },
+  "SeasonLoadTetDark.dc.html": {
+   "h": 844,
+   "page": "601bfafce7b5",
+   "title": "X · 1f. Màn chờ · Tết · tối",
+   "w": 390,
+   "x": 2300,
+   "y": 0
+  },
+  "SeasonLoadTrungThu.dc.html": {
+   "h": 844,
+   "page": "601bfafce7b5",
+   "title": "X · 1d. Màn chờ · Trung thu",
+   "w": 390,
+   "x": 1380,
+   "y": 0
   },
   "SettingsScreen.dc.html": {
    "h": 844,
@@ -1688,7 +1860,7 @@
    "title": "H · 1. Báo trên danh sách",
    "w": 390,
    "x": 0,
-   "y": 5594
+   "y": 5648
   },
   "SyncCenter.dc.html": {
    "h": 844,
@@ -1697,7 +1869,7 @@
    "title": "H · 2. Đồng bộ",
    "w": 390,
    "x": 460,
-   "y": 5594
+   "y": 5648
   },
   "SyncConflict.dc.html": {
    "h": 844,
@@ -1706,7 +1878,7 @@
    "title": "H · 5. Xung đột · chọn bản giữ lại",
    "w": 390,
    "x": 1840,
-   "y": 5594
+   "y": 5648
   },
   "SyncDiscard.dc.html": {
    "h": 844,
@@ -1715,7 +1887,7 @@
    "title": "H · 7. Bỏ thay đổi (popup)",
    "w": 390,
    "x": 2760,
-   "y": 5594
+   "y": 5648
   },
   "SyncDone.dc.html": {
    "h": 844,
@@ -1724,7 +1896,7 @@
    "title": "H · 4. Đã đồng bộ hết",
    "w": 390,
    "x": 1380,
-   "y": 5594
+   "y": 5648
   },
   "SyncDuplicate.dc.html": {
    "h": 844,
@@ -1733,7 +1905,7 @@
    "title": "H · 6. Có thể trùng (sheet)",
    "w": 390,
    "x": 2300,
-   "y": 5594
+   "y": 5648
   },
   "SyncRunning.dc.html": {
    "h": 844,
@@ -1742,7 +1914,7 @@
    "title": "H · 3. Đang gửi",
    "w": 390,
    "x": 920,
-   "y": 5594
+   "y": 5648
   },
   "SyncUpdate.dc.html": {
    "h": 844,
@@ -1751,7 +1923,7 @@
    "title": "H · 8. Cần cập nhật app",
    "w": 390,
    "x": 3220,
-   "y": 5594
+   "y": 5648
   },
   "Tokens.dc.html": {
    "h": 1100,
@@ -2074,6 +2246,15 @@
    "x": 460,
    "y": 0
   },
+  "WPayCard.dc.html": {
+   "h": 920,
+   "is_interactive": true,
+   "page": "wa",
+   "title": "D · 4b. Trả thẻ (sheet)",
+   "w": 390,
+   "x": 4600,
+   "y": 0
+  },
   "WReconcile.dc.html": {
    "h": 844,
    "is_interactive": true,
@@ -2213,75 +2394,6 @@
    "w": 1440,
    "x": 12540,
    "y": 0
-  },
-  "ObBudget.dc.html": {
-   "w": 390,
-   "x": 1380,
-   "y": 2268,
-   "h": 844,
-   "title": "A3 · 2. Ngân sách tháng",
-   "page": "ob",
-   "is_interactive": true
-  },
-  "ObBudgetCurrency.dc.html": {
-   "w": 390,
-   "x": 1840,
-   "y": 2268,
-   "h": 844,
-   "title": "A3 · 2b. Chọn tiền tệ (sheet)",
-   "page": "ob",
-   "is_interactive": true
-  },
-  "ObHomeSteps.dc.html": {
-   "w": 390,
-   "x": 920,
-   "y": 3232,
-   "h": 844,
-   "title": "A1 · 7c. Tổng quan lần đầu · xem tất cả các bước (sheet)",
-   "page": "ob",
-   "is_interactive": true
-  },
-  "MePurpose.dc.html": {
-   "w": 390,
-   "x": 460,
-   "y": 2930,
-   "h": 844,
-   "title": "O · 2b. Mục đích sử dụng (sheet)",
-   "page": "me",
-   "is_interactive": true
-  },
-  "BSpendNotes.dc.html": {
-   "x": 460,
-   "y": 2190,
-   "w": 390,
-   "h": 930,
-   "title": "B · 10a. Chạm \"Xem cả 4\"",
-   "page": "ov"
-  },
-  "BSpendOut.dc.html": {
-   "x": 920,
-   "y": 2190,
-   "w": 390,
-   "h": 1556,
-   "title": "B · 10b. Dự báo thiếu tiền",
-   "page": "ov"
-  },
-  "RepMonthPrev.dc.html": {
-   "x": 460,
-   "y": 4350,
-   "w": 390,
-   "h": 1858,
-   "title": "F · 1e. Tháng trước",
-   "page": "ov"
-  },
-  "WPayCard.dc.html": {
-   "h": 920,
-   "is_interactive": true,
-   "page": "wa",
-   "title": "D · 4b. Trả thẻ (sheet)",
-   "w": 390,
-   "x": 4600,
-   "y": 0
   }
  },
  "createdOnFiles": {
@@ -2344,9 +2456,36 @@
   "mg_t2",
   "mg_n1",
   "mg_n2",
-  "mg_n3"
+  "mg_n3",
+  "tpg_season",
+  "tx1",
+  "tx2"
  ],
  "notes": {
+  "mg_n1": {
+   "fill": "blue",
+   "page": "ov",
+   "text": "Lối vào mới\n\n• Ô chi tháng ở Tổng quan → Chi tiêu tháng\n• Thẻ \"Đáng chú ý\" ở Tổng quan → sheet 1a\n• Thẻ \"Xem lại tháng 10\" ở Tổng quan → Báo cáo tháng 10 (2a)\n• Cá nhân → Ngân sách (3)",
+   "w": 420,
+   "x": 2440,
+   "y": 2190
+  },
+  "mg_n2": {
+   "fill": "blue",
+   "page": "ov",
+   "text": "Trạng thái không vẽ riêng\n\n• 3 ngày đầu tháng: chưa có đường dự báo\n• Không có điều đáng chú ý: ẩn khối\n• Tắt Gợi ý tự động: ẩn dự báo và Đáng chú ý\n• Danh mục chưa có hạn mức: chỉ ghi % tổng chi, không có thanh\n• Thẻ dự báo thiếu tiền (1b): chỉ hiện khi tiền trong ví không đủ trả các khoản sắp đến hạn. Nhiều hơn 3 khoản thì ghi 3 khoản lớn nhất và \"Còn N khoản khác\". Có khoản thu sắp về thì thêm dòng \"Sắp nhận\"\n• Ví còn ít hơn ngân sách còn lại: dưới Nên chi/ngày ghi \"theo tiền trong ví\"\n• Số thiếu ở 1b lấy ở ngày ví thiếu nhiều nhất trong tháng",
+   "w": 420,
+   "x": 2900,
+   "y": 2190
+  },
+  "mg_n3": {
+   "fill": "blue",
+   "page": "ov",
+   "text": "Báo cáo\n\n• Dòng ngân sách: tháng này mở Chi tiêu tháng, tháng cũ chỉ để xem\n• Tuần, Năm, Tuỳ chọn: không có dòng ngân sách\n• Dòng tiền luôn mở. Nợ và vay, Đầu tư mặc định gập; không có số liệu thì ẩn\n• Dòng dưới tên kỳ: kỳ đang chạy ghi \"So với 21 ngày đầu tháng 10\", kỳ đã xong ghi \"So với tháng 9\"\n• Tuần: \"So với 3 ngày đầu tuần trước\" / \"So với tuần trước\". Năm: \"So với cùng kỳ 2025\" / \"So với 2025\"\n• Tuỳ chọn: không so sánh\n• Tháng không bắt đầu từ ngày 1: tên kỳ là khoảng ngày, bên dưới ghi \"So với 21 ngày đầu kỳ trước\"",
+   "w": 420,
+   "x": 2760,
+   "y": 4350
+  },
   "n25_rep": {
    "kind": "title1",
    "maxW": 2230,
@@ -2371,7 +2510,7 @@
    "text": "V · Quyền riêng tư và đồng ý",
    "w": 240,
    "x": 0,
-   "y": 6598
+   "y": 6652
   },
   "t3_0": {
    "kind": "title1",
@@ -2425,7 +2564,7 @@
    "text": "O · Cá nhân và dữ liệu",
    "w": 240,
    "x": 0,
-   "y": 2630
+   "y": 2684
   },
   "t4_0": {
    "kind": "title1",
@@ -2479,7 +2618,7 @@
    "text": "U · Gợi ý tự động",
    "w": 240,
    "x": 0,
-   "y": 3990
+   "y": 4044
   },
   "ta1": {
    "kind": "title1",
@@ -2507,6 +2646,15 @@
    "w": 240,
    "x": 0,
    "y": -300
+  },
+  "tbspend": {
+   "kind": "title1",
+   "maxW": 1770,
+   "page": "ov",
+   "text": "B · Chi tiêu tháng",
+   "w": 240,
+   "x": 0,
+   "y": 1890
   },
   "tc": {
    "kind": "title1",
@@ -2596,7 +2744,7 @@
    "text": "H · Đồng bộ",
    "w": 240,
    "x": 0,
-   "y": 5294
+   "y": 5348
   },
   "tload": {
    "kind": "title1",
@@ -2656,6 +2804,15 @@
    "maxW": 4070,
    "page": "pl",
    "text": "11 · Mục tiêu, vay nợ, định kỳ",
+   "w": 240,
+   "x": 0,
+   "y": -600
+  },
+  "tpg_season": {
+   "kind": "title1",
+   "maxW": 2230,
+   "page": "601bfafce7b5",
+   "text": "16 · Giao diện theo mùa",
    "w": 240,
    "x": 0,
    "y": -600
@@ -2741,38 +2898,23 @@
    "x": 0,
    "y": -300
   },
-  "mg_n1": {
-   "x": 2440,
-   "y": 2190,
-   "w": 420,
-   "fill": "blue",
-   "page": "ov",
-   "text": "Lối vào mới\n\n• Ô chi tháng ở Tổng quan → Chi tiêu tháng\n• Thẻ \"Đáng chú ý\" ở Tổng quan → sheet 1a\n• Thẻ \"Xem lại tháng 10\" ở Tổng quan → Báo cáo tháng 10 (2a)\n• Cá nhân → Ngân sách (3)"
-  },
-  "mg_n2": {
-   "x": 2900,
-   "y": 2190,
-   "w": 420,
-   "fill": "blue",
-   "page": "ov",
-   "text": "Trạng thái không vẽ riêng\n\n• 3 ngày đầu tháng: chưa có đường dự báo\n• Không có điều đáng chú ý: ẩn khối\n• Tắt Gợi ý tự động: ẩn dự báo và Đáng chú ý\n• Danh mục chưa có hạn mức: chỉ ghi % tổng chi, không có thanh\n• Thẻ dự báo thiếu tiền (1b): chỉ hiện khi tiền trong ví không đủ trả các khoản sắp đến hạn. Nhiều hơn 3 khoản thì ghi 3 khoản lớn nhất và \"Còn N khoản khác\". Có khoản thu sắp về thì thêm dòng \"Sắp nhận\"\n• Ví còn ít hơn ngân sách còn lại: dưới Nên chi/ngày ghi \"theo tiền trong ví\"\n• Số thiếu ở 1b lấy ở ngày ví thiếu nhiều nhất trong tháng"
-  },
-  "mg_n3": {
-   "x": 2760,
-   "y": 4350,
-   "w": 420,
-   "fill": "blue",
-   "page": "ov",
-   "text": "Báo cáo\n\n• Dòng ngân sách: tháng này mở Chi tiêu tháng, tháng cũ chỉ để xem\n• Tuần, Năm, Tuỳ chọn: không có dòng ngân sách\n• Dòng tiền luôn mở. Nợ và vay, Đầu tư mặc định gập; không có số liệu thì ẩn\n• Dòng dưới tên kỳ: kỳ đang chạy ghi \"So với 21 ngày đầu tháng 10\", kỳ đã xong ghi \"So với tháng 9\"\n• Tuần: \"So với 3 ngày đầu tuần trước\" / \"So với tuần trước\". Năm: \"So với cùng kỳ 2025\" / \"So với 2025\"\n• Tuỳ chọn: không so sánh\n• Tháng không bắt đầu từ ngày 1: tên kỳ là khoảng ngày, bên dưới ghi \"So với 21 ngày đầu kỳ trước\""
-  },
-  "tbspend": {
+  "tx1": {
    "kind": "title1",
-   "page": "ov",
-   "x": 0,
-   "y": 1890,
+   "maxW": 2230,
+   "page": "601bfafce7b5",
+   "text": "X · Màn chờ",
    "w": 240,
-   "maxW": 1770,
-   "text": "B · Chi tiêu tháng"
+   "x": 0,
+   "y": -300
+  },
+  "tx2": {
+   "kind": "title1",
+   "maxW": 2230,
+   "page": "601bfafce7b5",
+   "text": "X · Tổng quan",
+   "w": 240,
+   "x": 0,
+   "y": 964
   }
  },
  "order": [
@@ -3034,7 +3176,21 @@
   "BSpendNotes.dc.html",
   "BSpendOut.dc.html",
   "RepMonthPrev.dc.html",
-  "WPayCard.dc.html"
+  "WPayCard.dc.html",
+  "SeasonLoadTet.dc.html",
+  "SeasonLoadTrungThu.dc.html",
+  "SeasonLoadNoel.dc.html",
+  "SeasonHomeTet.dc.html",
+  "SeasonHomeTrungThu.dc.html",
+  "SeasonHomeTrungThuDark.dc.html",
+  "SeasonHomeNoel.dc.html",
+  "SeasonLoadNewYear.dc.html",
+  "SeasonLoadNational.dc.html",
+  "SeasonHomeNewYear.dc.html",
+  "SeasonHomeNational.dc.html",
+  "SeasonHomeTetDark.dc.html",
+  "SeasonHomeNoelDark.dc.html",
+  "SeasonLoadTetDark.dc.html"
  ],
  "pages": [
   {
@@ -3096,6 +3252,10 @@
   {
    "id": "web3",
    "name": "15 · Website v5"
+  },
+  {
+   "id": "601bfafce7b5",
+   "name": "16 · Giao diện theo mùa"
   }
  ],
  "title": "Freeva Design System",

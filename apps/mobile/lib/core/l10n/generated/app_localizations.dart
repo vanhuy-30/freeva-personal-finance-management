@@ -1279,6 +1279,30 @@ abstract class S {
   /// **'Hi there'**
   String get homeGreetingAnon;
 
+  /// No description provided for @seasonGreetingLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{greeting} · {day}'**
+  String seasonGreetingLine(String greeting, String day);
+
+  /// No description provided for @seasonTetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Happy Lunar New Year'**
+  String get seasonTetTitle;
+
+  /// No description provided for @seasonTetDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Lunar New Year\'s Day'**
+  String get seasonTetDay;
+
+  /// No description provided for @seasonTetLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'New year, new journey.'**
+  String get seasonTetLoading;
+
   /// No description provided for @homeSearch.
   ///
   /// In en, this message translates to:
@@ -4350,6 +4374,12 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Appearance'**
   String get meTheme;
+
+  /// No description provided for @meFestiveDecor.
+  ///
+  /// In en, this message translates to:
+  /// **'Holiday decorations'**
+  String get meFestiveDecor;
 
   /// No description provided for @meThemeLight.
   ///

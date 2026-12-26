@@ -6,9 +6,12 @@ import 'package:mobile/core/theme/lucide_icons.g.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/router/top_location.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
+import '../../../../core/season/season_scenes.dart';
+import '../../../../core/season/season_scope.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/theme/tokens.g.dart';
 import '../../../../core/widgets/freeva_banner.dart';
+import '../../../../core/widgets/balance_card.dart';
 import '../../../auth/presentation/widgets/session_alert_banner.dart';
 import '../../../debts/presentation/viewmodels/debt_view_model.dart';
 import '../../../goals/presentation/viewmodels/goal_view_model.dart';
@@ -29,6 +32,7 @@ import '../widgets/overview_blocks.dart';
 import '../widgets/overview_header.dart';
 import '../widgets/overview_states.dart';
 import '../widgets/quick_actions.dart';
+import '../widgets/season_header.dart';
 
 /// Tổng quan. Partial failures never block the greeting, quick actions or +.
 class HomePage extends StatefulWidget {
@@ -40,6 +44,7 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   late final HomeViewModel model = getIt<HomeViewModel>();
+  final _scroll = ScrollController();
   GoRouter? _router;
   String? _lastPath;
 
@@ -212,6 +217,7 @@ class _HomePageState extends State<HomePage> {
 
   @override
   void dispose() {
+    _scroll.dispose();
     model.removeListener(_modelChanged);
     model.removeListener(_loadInsights);
     _nudges?.removeListener(_nudgesChanged);
@@ -239,51 +245,85 @@ class _HomePageState extends State<HomePage> {
             );
       const gap = SizedBox(height: OverviewBlocks.gap);
       final offline = model.status == HomeStatus.offline && data != null;
+      final look = SeasonScope.of(context);
+      final scene = look == null ? null : SeasonScene.of(look.season);
+      final dark = Theme.of(context).brightness == Brightness.dark;
+      final statusBar = scene == null
+          ? 0.0
+          : MediaQuery.viewPaddingOf(context).top;
+      final header = OverviewHeader(
+        name: model.displayName,
+        today: model.today,
+        look: scene == null ? null : look,
+      );
+      final balance = BalanceSection(model: model);
       return Scaffold(
-        body: SafeArea(
-          bottom: false,
-          child: RefreshIndicator(
-            onRefresh: model.load,
-            child: ListView(
-              padding: EdgeInsets.fromLTRB(
-                margin,
-                FreevaSpace.s4,
-                margin,
-                FreevaLayout.navReserve,
-              ),
-              children: [
-                OverviewHeader(name: model.displayName, today: model.today),
-                // The offline banner sits 14 under the header, 22 above the card.
-                SizedBox(height: offline ? 14 : gap.height),
-                SessionAlertBanner(onReview: () => context.go('/me')),
-                if (offline) ...[
-                  FreevaBanner(
-                    icon: LucideIcons.cloudOff,
-                    message: s.homeOfflineHeading,
-                    detail: s.homeOfflineDetail(
-                      DateFormat.Hm().format(data.loadedAt),
-                    ),
+        body: Stack(
+          children: [
+            SafeArea(
+              top: scene == null,
+              bottom: false,
+              child: RefreshIndicator(
+                edgeOffset: statusBar,
+                onRefresh: model.load,
+                child: ListView(
+                  controller: _scroll,
+                  padding: EdgeInsets.fromLTRB(
+                    margin,
+                    statusBar + FreevaSpace.s4,
+                    margin,
+                    FreevaLayout.navReserve,
                   ),
-                  gap,
-                ],
-                if (checklist == null || !checklist.replacesBalance) ...[
-                  BalanceSection(model: model),
-                  gap,
-                ],
-                if (card != null) ...[card, gap],
-                QuickActions(
-                  purposes: model.purposes,
-                  expanded: model.quickActionsExpanded,
-                  onExpandedChanged: model.setQuickActionsExpanded,
+                  children: [
+                    if (scene != null)
+                      SeasonHeader(scene: scene, margin: margin, child: header)
+                    else ...[
+                      header,
+                      // The offline banner sits 14 under the header, 22 above the card.
+                      SizedBox(height: offline ? 14 : gap.height),
+                    ],
+                    SessionAlertBanner(onReview: () => context.go('/me')),
+                    if (offline) ...[
+                      FreevaBanner(
+                        icon: LucideIcons.cloudOff,
+                        message: s.homeOfflineHeading,
+                        detail: s.homeOfflineDetail(
+                          DateFormat.Hm().format(data.loadedAt),
+                        ),
+                      ),
+                      gap,
+                    ],
+                    if (checklist == null || !checklist.replacesBalance) ...[
+                      if (scene == null)
+                        balance
+                      else
+                        WashTint(
+                          color: dark ? scene.washDark : scene.wash,
+                          child: SeasonCardPetals(
+                            scene: scene,
+                            margin: margin,
+                            child: balance,
+                          ),
+                        ),
+                      gap,
+                    ],
+                    if (card != null) ...[card, gap],
+                    QuickActions(
+                      purposes: model.purposes,
+                      expanded: model.quickActionsExpanded,
+                      onExpandedChanged: model.setQuickActionsExpanded,
+                    ),
+                    const SizedBox(height: FreevaSpace.s4),
+                    if (data != null)
+                      OverviewBlocks(model: model, data: data)
+                    else if (model.status == HomeStatus.loading)
+                      const BlocksSkeleton(),
+                  ],
                 ),
-                const SizedBox(height: FreevaSpace.s4),
-                if (data != null)
-                  OverviewBlocks(model: model, data: data)
-                else if (model.status == HomeStatus.loading)
-                  const BlocksSkeleton(),
-              ],
+              ),
             ),
-          ),
+            if (scene != null) StatusBarShade(controller: _scroll),
+          ],
         ),
       );
     },
