@@ -28,6 +28,8 @@ class AppPreferences {
     this.diagnosticsEnabled = false,
     this.consentCache,
     this.language,
+    this.festiveDecor = true,
+    this.decorCap,
   });
 
   final AppThemePreference theme;
@@ -75,6 +77,13 @@ class AppPreferences {
   /// loaded (splash, lock, sign-in). Null until someone has signed in.
   final String? language;
 
+  /// MOB-P6-027 "Trang trí ngày lễ".
+  final bool festiveDecor;
+
+  /// The scene was too heavy for this phone: the lower level for the current
+  /// holiday (`decor_tier_rules.dart`).
+  final String? decorCap;
+
   static const _keep = Object();
 
   AppPreferences copyWith({
@@ -95,6 +104,8 @@ class AppPreferences {
     bool? diagnosticsEnabled,
     Object? consentCache = _keep,
     String? language,
+    bool? festiveDecor,
+    String? decorCap,
   }) => AppPreferences(
     theme: theme ?? this.theme,
     onboardingCompleted: onboardingCompleted ?? this.onboardingCompleted,
@@ -118,5 +129,7 @@ class AppPreferences {
         ? this.consentCache
         : consentCache as String?,
     language: language ?? this.language,
+    festiveDecor: festiveDecor ?? this.festiveDecor,
+    decorCap: decorCap ?? this.decorCap,
   );
 }

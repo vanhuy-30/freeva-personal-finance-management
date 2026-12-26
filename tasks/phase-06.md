@@ -198,6 +198,27 @@
 - Làm: backend ghi tên quy tắc vào giao dịch và thêm `lentMinor` vào `/reports/net-worth/history` (OpenAPI); còn lại ở app. Khoản đã ghi trước đây không có tên thì giữ nguyên.
 - Verification 2026-12-24: `flutter analyze` sạch, 1555 test mobile pass; backend 736 unit và 315 integration pass, tsc và eslint sạch. Đã chạy cả bảy chỗ trên simulator iPhone 17 với backend cục bộ (riêng trả thẻ chỉ qua test, dùng chung form chuyển ví). Chưa chạy trên máy thật.
 
+### MOB-P6-029 — Giao diện ngày lễ, đợt 2: Năm mới, 30/4 và 2/9, Trung thu, Giáng sinh
+- Status: in progress — 2026-12-26 (nhánh `feat/MOB-P6-027-tet-season-ui`, tiếp đợt 1).
+- Module: 01
+- Gate: v1
+- Depends: MOB-P6-027
+- DoD: màn chờ và đầu trang Tổng quan mặc cảnh của bốn dịp còn lại (sáng, tối) theo board trang 16; 30/4 dùng chung cảnh với 2/9, tên ngày riêng; lời chào Năm mới theo năm của ngày chính (30/12/2026 đã là 2027); đủ ba mức theo sức máy như Tết; tuyết, tia vàng, đèn trời không che chữ.
+- Note: màn chờ Năm mới và Trung thu là cảnh đêm ở cả nền sáng, chữ và thanh trạng thái đổi sang màu sáng. Vẽ thêm bốn board tối còn thiếu (màn chờ Quốc khánh, Giáng sinh; Tổng quan Năm mới, Quốc khánh).
+- Verification 2026-12-26: `flutter analyze` sạch, 1695 test mobile pass; golden từng dịp (sáng, tối) so cạnh board. Bản xem thử ép ngày chạy trên iPhone 17 ảo và Android 11 ảo (2 GB RAM, ghép tạm với `MOB-P6-028`); máy nhỏ 320 và 360 xem bằng ảnh test. Chưa xem với tài khoản thật, chưa chạy trên máy thật.
+- Còn lại: đo trên máy Android yếu thật trước khi phát hành (chung với MOB-P6-027).
+
+### MOB-P6-027 / BE-P6-015 — Giao diện ngày lễ, đợt 1: khung dùng chung và Tết
+- Status: in progress — 2026-12-26 (nhánh `feat/MOB-P6-027-tet-season-ui`, cắt từ `develop`).
+- Module: 01, 22
+- Gate: v1
+- Depends: BE-P5-E08, MOB-P6-022
+- DoD: trong dịp Tết, màn chờ và đầu trang Tổng quan mặc cảnh Tết (sáng, tối) theo board trang 16; ngày bắt đầu, kết thúc lấy từ cấu hình `season.schedule`, danh sách trống là tắt cho mọi người; công tắc "Trang trí ngày lễ" ở Cá nhân; ba mức theo sức máy (đủ, nhẹ, ảnh tĩnh), khung hình chậm thì hạ mức tới hết dịp; đứng yên khi tiết kiệm pin, máy nóng, giảm chuyển động; dừng khi cuộn qua hoặc sang màn khác.
+- Note: owner chốt 2026-12-26: Tết và Trung thu cho app tiếng Việt hoặc máy vùng VN; 30/4 và 2/9 chỉ máy vùng VN; Năm mới và Giáng sinh cho mọi người; không có lời chào "sắp đến". Năm dịp còn lại: `MOB-P6-029`.
+- Verification 2026-12-26: `flutter analyze` sạch, 1677 test mobile pass (golden Tết so cạnh board); 58 test app-config, `tsc`, `eslint` của module sạch. Simulator iPhone 17: bản xem thử ép ngày mùng 1 (sáng, tối, cuộn trang) và app thật mở tới màn đăng nhập.
+- Còn lại: đo trên máy Android yếu thật trước khi phát hành (ngưỡng RAM và khung hình là số tạm).
+- Android: build được cùng `MOB-P6-028` (đã gộp từ `develop`). Kênh báo tiết kiệm pin mới có test bằng bản giả.
+
 ### MOB-P6-028 — Bản Android build lại được
 - Status: in progress — 2026-12-26 (nhánh `fix/MOB-P6-028-android-build`, cắt từ `develop`).
 - Module: 22
@@ -206,7 +227,7 @@
 - DoD: `flutter build apk` chạy được bằng Flutter 3.47, không cần cờ bỏ qua kiểm tra phiên bản; app mở được trên Android.
 - Note: Gradle 8.7 → 9.3.1, Android Gradle Plugin 8.6.1 → 9.1.1, Kotlin 1.9.25 → 2.3.20; NDK theo Flutter. App hỗ trợ từ Android 11 trở lên, target Android 17 (API 37). Lỗi có từ trước vì CI không build Android. `local_auth_android` 1.0.47 → 1.0.56 vì bản cũ không build được với bộ này. Bản debug cần quyền mạng nội bộ để gọi API local trên Android 17 (xem README mobile).
 - Verification 2026-12-26: `flutter build apk` debug và release chạy được; `flutter analyze` sạch, 1657 test pass. Android ảo 11 với API local: mở tới màn chào mừng. Android ảo 17 với API local: đăng nhập, đặt mã PIN, mở lại và mở khoá, link `freeva://record`, màn hình lớn xoay ngang; widget có trong danh sách của máy. Bản release mở được trên Android 17, dừng ở màn chưa tải được cài đặt vì staging đang tạm ngưng. `MainActivity.kt` của `MOB-P6-027` biên dịch được với Android Gradle Plugin 8.13.2, chưa thử lại với 9.1.1. Chưa thử vân tay, thông báo đẩy và máy thật.
-- Còn lại: Flutter báo sẽ ngừng hỗ trợ Android Gradle Plugin dưới 9.0.1; bản release còn ký bằng debug key (`SEC-P6-002`).
+- Còn lại: bản release còn ký bằng debug key (`SEC-P6-002`).
 
 ### MOB-P6-026 — "Ẩn số dư" che cả ngân sách
 - Status: in review — 2026-12-26 (nhánh `fix/MOB-P6-026-budget-hidden-balances`, cắt từ `develop`).

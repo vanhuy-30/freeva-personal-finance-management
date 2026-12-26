@@ -57,6 +57,8 @@ Mốc ngân sách: server báo ở **mọi mốc user đã chọn** (bỏ sàn 8
 | `time` | `HH:mm` |
 | `pair_list` | danh sách chuỗi `"Tên: giá trị"`, giá trị sau dấu `:` cuối thuộc `values`, tên ≤ `maxTextLength`, không trùng (bỏ dấu, hoa thường); web admin nhập mỗi dòng một cặp (`BE-P5-E03`) |
 
+`season.schedule` (`MOB-P6-027`) là `pair_list` với tên là ba ngày `từ đến ngày-chính`: `2027-01-27 2027-02-15 2027-02-06: tet`. Server từ chối ngày sai và hai dịp chồng nhau; danh sách trống là tắt trang trí. Ngày âm lịch phải nhập sẵn, mặc định có tới Tết 2028.
+
 ## Cờ
 
 `enabled` là công tắc tổng; `userIds` (tối đa 500 UUID) luôn bật khi cờ bật; còn lại theo `percentage`: `sha256(key + ':' + userId)` lấy 4 byte đầu `% 100 < percentage`. Một user luôn rơi vào cùng nhóm của một cờ, và mỗi cờ chia nhóm khác nhau.

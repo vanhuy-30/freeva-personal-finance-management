@@ -24,6 +24,15 @@ import UIKit
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    // Holiday scenes hold still while the phone saves battery or is hot.
+    FlutterMethodChannel(
+      name: "freeva/power", binaryMessenger: engineBridge.applicationRegistrar.messenger()
+    ).setMethodCallHandler { call, result in
+      guard call.method == "isSaving" else { return result(FlutterMethodNotImplemented) }
+      let info = ProcessInfo.processInfo
+      let hot = info.thermalState == .serious || info.thermalState == .critical
+      result(info.isLowPowerModeEnabled || hot)
+    }
   }
 
   // The cover goes on only when a scene really leaves the foreground (app

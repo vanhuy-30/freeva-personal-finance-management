@@ -257,6 +257,43 @@
     }
   },
   "homeGreetingAnon": "Hi there",
+  "seasonGreetingLine": "{greeting} · {day}",
+  "@seasonGreetingLine": {
+    "placeholders": {
+      "greeting": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "seasonTetTitle": "Happy Lunar New Year",
+  "seasonTetDay": "Lunar New Year's Day",
+  "seasonTetLoading": "New year, new journey.",
+  "seasonNewYearTitle": "Hello {year}",
+  "@seasonNewYearTitle": {
+    "placeholders": {
+      "year": { "type": "String" }
+    }
+  },
+  "seasonNewYearDay": "January 1",
+  "seasonNewYearLoading": "Hello {year}.",
+  "@seasonNewYearLoading": {
+    "placeholders": {
+      "year": { "type": "String" }
+    }
+  },
+  "seasonNationalTitle": "Proud of Vietnam",
+  "seasonNationalDay": "National Day",
+  "seasonReunificationDay": "Reunification Day",
+  "seasonNationalLoading": "Proud of Vietnam.",
+  "seasonMidAutumnTitle": "Happy Mid-Autumn",
+  "seasonMidAutumnDay": "Mid-Autumn Festival",
+  "seasonMidAutumnLoading": "Full moon, big dreams.",
+  "seasonChristmasTitle": "Merry Christmas",
+  "seasonChristmasDay": "December 25",
+  "seasonChristmasLoading": "A warm winter.",
   "homeSearch": "Search transactions",
   "homeNotifications": "Notifications",
   "homeNotificationsUnread": "Notifications, some unread",
@@ -1364,6 +1401,7 @@
   },
   "meGoals": "Goals",
   "meTheme": "Appearance",
+  "meFestiveDecor": "Holiday decorations",
   "meThemeLight": "Light",
   "meThemeDark": "Dark",
   "meThemeSystem": "Match device",

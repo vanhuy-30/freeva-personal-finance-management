@@ -187,6 +187,10 @@ import 'package:mobile/features/reports/domain/report_repository.dart' as _i61;
 import 'package:mobile/features/reports/domain/report_use_cases.dart' as _i146;
 import 'package:mobile/features/reports/presentation/viewmodels/report_view_model.dart'
     as _i1044;
+import 'package:mobile/features/season/data/system_phone_traits.dart' as _i522;
+import 'package:mobile/features/season/domain/phone_traits.dart' as _i67;
+import 'package:mobile/features/season/presentation/viewmodels/season_view_model.dart'
+    as _i425;
 import 'package:mobile/features/server_config/data/server_config_repository_impl.dart'
     as _i758;
 import 'package:mobile/features/server_config/data/server_config_vault.dart'
@@ -258,16 +262,12 @@ import 'package:mobile/features/wallets/presentation/viewmodels/wallet_view_mode
     as _i251;
 
 extension GetItInjectableX on _i174.GetIt {
-// initializes the registration of main-scope dependencies inside of GetIt
+  // initializes the registration of main-scope dependencies inside of GetIt
   _i174.GetIt init({
     String? environment,
     _i526.EnvironmentFilter? environmentFilter,
   }) {
-    final gh = _i526.GetItHelper(
-      this,
-      environment,
-      environmentFilter,
-    );
+    final gh = _i526.GetItHelper(this, environment, environmentFilter);
     final serverConfigModule = _$ServerConfigModule();
     final authDataModule = _$AuthDataModule();
     final authPresentationModule = _$AuthPresentationModule();
@@ -275,440 +275,567 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i321.AppVersion>(() => _i321.AppVersion());
     gh.lazySingleton<_i855.AppLimitsStore>(() => _i855.AppLimitsStore());
     gh.lazySingleton<_i761.ImportFilePicker>(
-        () => _i539.PlatformImportFilePicker());
+      () => _i539.PlatformImportFilePicker(),
+    );
     gh.lazySingleton<_i835.FaqVault>(() => _i835.SecureFaqVault());
     gh.lazySingleton<_i1060.PreferenceVault>(
-        () => _i1060.SecurePreferenceVault());
+      () => _i1060.SecurePreferenceVault(),
+    );
     gh.lazySingleton<_i938.SyncQueueVault>(() => _i938.SecureSyncQueueVault());
     gh.lazySingleton<_i810.AuthVault>(
-        () => _i810.SecureAuthVault(gh<_i467.AppConfig>()));
+      () => _i810.SecureAuthVault(gh<_i467.AppConfig>()),
+    );
     gh.lazySingleton<_i899.LinkSource>(() => _i892.AppLinksSource());
     gh.lazySingleton<_i54.SessionAlertNotifier>(
-        () => _i165.LocalSessionAlertNotifier());
+      () => _i165.LocalSessionAlertNotifier(),
+    );
     gh.lazySingleton<_i497.ServerConfigVault>(
-        () => _i497.SecureServerConfigVault());
+      () => _i497.SecureServerConfigVault(),
+    );
     gh.lazySingleton<_i946.StoreLauncher>(
-        () => _i946.UrlStoreLauncher(gh<_i467.AppConfig>()));
+      () => _i946.UrlStoreLauncher(gh<_i467.AppConfig>()),
+    );
     gh.lazySingleton<_i719.AvatarPicker>(() => _i906.GalleryAvatarPicker());
     gh.lazySingleton<_i810.DeviceBiometrics>(
-        () => _i810.LocalDeviceBiometrics());
+      () => _i810.LocalDeviceBiometrics(),
+    );
+    gh.lazySingleton<_i67.PhoneTraits>(() => _i522.SystemPhoneTraits());
     gh.lazySingleton<_i766.AppLogger>(() => _i760.AppLoggerImpl());
     gh.lazySingleton<_i1007.AccountFileSharer>(
-        () => _i429.ShareAccountFileSharer());
+      () => _i429.ShareAccountFileSharer(),
+    );
     gh.lazySingleton<_i855.AppLimitsSource>(
-        () => serverConfigModule.appLimits(gh<_i855.AppLimitsStore>()));
-    gh.lazySingleton<_i899.DeepLinkService>(() => _i899.DeepLinkService(
-          gh<_i899.LinkSource>(),
-          gh<_i766.AppLogger>(),
-        ));
-    gh.lazySingleton<_i88.AuthApi>(() => _i88.HttpAuthApi(
-          gh<_i467.AppConfig>(),
-          gh<_i766.AppLogger>(),
-        ));
+      () => serverConfigModule.appLimits(gh<_i855.AppLimitsStore>()),
+    );
+    gh.lazySingleton<_i899.DeepLinkService>(
+      () =>
+          _i899.DeepLinkService(gh<_i899.LinkSource>(), gh<_i766.AppLogger>()),
+    );
+    gh.lazySingleton<_i88.AuthApi>(
+      () => _i88.HttpAuthApi(gh<_i467.AppConfig>(), gh<_i766.AppLogger>()),
+    );
     gh.lazySingleton<_i1056.SettingsRepository>(
-        () => _i1018.SettingsRepositoryImpl(gh<_i1060.PreferenceVault>()));
+      () => _i1018.SettingsRepositoryImpl(gh<_i1060.PreferenceVault>()),
+    );
     gh.lazySingleton<_i1020.AnalyticsService>(
-        () => _i862.DebugAnalyticsService(gh<_i766.AppLogger>()));
-    gh.lazySingleton<_i173.AuthRepository>(() => _i274.AuthRepositoryImpl(
-          gh<_i88.AuthApi>(),
-          gh<_i810.AuthVault>(),
-          gh<_i810.DeviceBiometrics>(),
-          gh<_i855.AppLimitsSource>(),
-          settings: gh<_i1056.SettingsRepository>(),
-        ));
+      () => _i862.DebugAnalyticsService(gh<_i766.AppLogger>()),
+    );
+    gh.lazySingleton<_i173.AuthRepository>(
+      () => _i274.AuthRepositoryImpl(
+        gh<_i88.AuthApi>(),
+        gh<_i810.AuthVault>(),
+        gh<_i810.DeviceBiometrics>(),
+        gh<_i855.AppLimitsSource>(),
+        settings: gh<_i1056.SettingsRepository>(),
+      ),
+    );
     gh.lazySingleton<_i443.AuthorizedApi>(
-        () => authDataModule.authorizedApi(gh<_i173.AuthRepository>()));
+      () => authDataModule.authorizedApi(gh<_i173.AuthRepository>()),
+    );
     gh.lazySingleton<_i519.SettingsUseCases>(
-        () => _i519.DefaultSettingsUseCases(gh<_i1056.SettingsRepository>()));
-    gh.lazySingleton<_i5.FaqRepository>(() => _i979.FaqRepositoryImpl(
-          gh<_i88.AuthApi>(),
-          gh<_i835.FaqVault>(),
-        ));
+      () => _i519.DefaultSettingsUseCases(gh<_i1056.SettingsRepository>()),
+    );
+    gh.lazySingleton<_i5.FaqRepository>(
+      () => _i979.FaqRepositoryImpl(gh<_i88.AuthApi>(), gh<_i835.FaqVault>()),
+    );
     gh.lazySingleton<_i63.LoanRepository>(
-        () => _i288.LoanRepositoryImpl(gh<_i443.AuthorizedApi>()));
+      () => _i288.LoanRepositoryImpl(gh<_i443.AuthorizedApi>()),
+    );
     gh.lazySingleton<_i561.CategoryRepository>(
-        () => _i613.CategoryRepositoryImpl(gh<_i443.AuthorizedApi>()));
-    gh.factory<_i253.AuthUseCases>(() => _i253.DefaultAuthUseCases(
-          gh<_i173.AuthRepository>(),
-          gh<_i855.AppLimitsSource>(),
-        ));
+      () => _i613.CategoryRepositoryImpl(gh<_i443.AuthorizedApi>()),
+    );
+    gh.factory<_i253.AuthUseCases>(
+      () => _i253.DefaultAuthUseCases(
+        gh<_i173.AuthRepository>(),
+        gh<_i855.AppLimitsSource>(),
+      ),
+    );
     gh.lazySingleton<_i80.InvestmentRepository>(
-        () => _i728.InvestmentRepositoryImpl(gh<_i443.AuthorizedApi>()));
+      () => _i728.InvestmentRepositoryImpl(gh<_i443.AuthorizedApi>()),
+    );
     gh.lazySingleton<_i377.ImportRepository>(
-        () => _i538.ImportRepositoryImpl(gh<_i443.AuthorizedApi>()));
-    gh.lazySingleton<_i882.SyncRepository>(() => _i430.SyncRepositoryImpl(
-          gh<_i443.AuthorizedApi>(),
-          gh<_i938.SyncQueueVault>(),
-          gh<_i766.AppLogger>(),
-        ));
+      () => _i538.ImportRepositoryImpl(gh<_i443.AuthorizedApi>()),
+    );
+    gh.lazySingleton<_i882.SyncRepository>(
+      () => _i430.SyncRepositoryImpl(
+        gh<_i443.AuthorizedApi>(),
+        gh<_i938.SyncQueueVault>(),
+        gh<_i766.AppLogger>(),
+      ),
+    );
     gh.lazySingleton<_i428.SpendingForecastRepository>(
-        () => _i4.SpendingForecastRepositoryImpl(gh<_i443.AuthorizedApi>()));
+      () => _i4.SpendingForecastRepositoryImpl(gh<_i443.AuthorizedApi>()),
+    );
     gh.lazySingleton<_i199.NotificationRepository>(
-        () => _i419.NotificationRepositoryImpl(gh<_i443.AuthorizedApi>()));
+      () => _i419.NotificationRepositoryImpl(gh<_i443.AuthorizedApi>()),
+    );
     gh.lazySingleton<_i334.AutoSuggestRepository>(
-        () => _i826.AutoSuggestRepositoryImpl(gh<_i443.AuthorizedApi>()));
+      () => _i826.AutoSuggestRepositoryImpl(gh<_i443.AuthorizedApi>()),
+    );
     gh.lazySingleton<_i791.CalendarRepository>(
-        () => _i918.CalendarRepositoryImpl(gh<_i443.AuthorizedApi>()));
+      () => _i918.CalendarRepositoryImpl(gh<_i443.AuthorizedApi>()),
+    );
     gh.lazySingleton<_i888.AvatarRepository>(
-        () => _i349.AvatarRepositoryImpl(gh<_i443.AuthorizedApi>()));
+      () => _i349.AvatarRepositoryImpl(gh<_i443.AuthorizedApi>()),
+    );
     gh.lazySingleton<_i931.TransactionRepository>(
-        () => _i1020.TransactionRepositoryImpl(gh<_i443.AuthorizedApi>()));
+      () => _i1020.TransactionRepositoryImpl(gh<_i443.AuthorizedApi>()),
+    );
     gh.lazySingleton<_i821.RecurringRepository>(
-        () => _i279.RecurringRepositoryImpl(gh<_i443.AuthorizedApi>()));
+      () => _i279.RecurringRepositoryImpl(gh<_i443.AuthorizedApi>()),
+    );
     gh.lazySingleton<_i1073.BudgetRepository>(
-        () => _i1036.BudgetRepositoryImpl(gh<_i443.AuthorizedApi>()));
+      () => _i1036.BudgetRepositoryImpl(gh<_i443.AuthorizedApi>()),
+    );
     gh.lazySingleton<_i911.PushTokenRepository>(
-        () => _i460.PushTokenRepositoryImpl(gh<_i443.AuthorizedApi>()));
+      () => _i460.PushTokenRepositoryImpl(gh<_i443.AuthorizedApi>()),
+    );
     gh.lazySingleton<_i182.CardInstallmentRepository>(
-        () => _i922.CardInstallmentRepositoryImpl(gh<_i443.AuthorizedApi>()));
+      () => _i922.CardInstallmentRepositoryImpl(gh<_i443.AuthorizedApi>()),
+    );
     gh.factory<_i421.TransactionsCsvExportUseCase>(
-        () => _i421.TransactionsCsvExportUseCase(
-              gh<_i173.AuthRepository>(),
-              gh<_i1007.AccountFileSharer>(),
-            ));
-    gh.factory<_i410.AccountExportUseCase>(() => _i410.AccountExportUseCase(
-          gh<_i173.AuthRepository>(),
-          gh<_i1007.AccountFileSharer>(),
-        ));
-    gh.lazySingleton<_i572.LoanUseCases>(() => _i572.DefaultLoanUseCases(
-          gh<_i63.LoanRepository>(),
-          gh<_i855.AppLimitsSource>(),
-        ));
+      () => _i421.TransactionsCsvExportUseCase(
+        gh<_i173.AuthRepository>(),
+        gh<_i1007.AccountFileSharer>(),
+      ),
+    );
+    gh.factory<_i410.AccountExportUseCase>(
+      () => _i410.AccountExportUseCase(
+        gh<_i173.AuthRepository>(),
+        gh<_i1007.AccountFileSharer>(),
+      ),
+    );
+    gh.lazySingleton<_i572.LoanUseCases>(
+      () => _i572.DefaultLoanUseCases(
+        gh<_i63.LoanRepository>(),
+        gh<_i855.AppLimitsSource>(),
+      ),
+    );
     gh.lazySingleton<_i980.NetWorthRepository>(
-        () => _i920.NetWorthRepositoryImpl(gh<_i443.AuthorizedApi>()));
+      () => _i920.NetWorthRepositoryImpl(gh<_i443.AuthorizedApi>()),
+    );
     gh.lazySingleton<_i906.InsightsRepository>(
-        () => _i39.InsightsRepositoryImpl(gh<_i443.AuthorizedApi>()));
+      () => _i39.InsightsRepositoryImpl(gh<_i443.AuthorizedApi>()),
+    );
     gh.lazySingleton<_i107.WalletRepository>(
-        () => _i128.WalletRepositoryImpl(gh<_i443.AuthorizedApi>()));
+      () => _i128.WalletRepositoryImpl(gh<_i443.AuthorizedApi>()),
+    );
     gh.lazySingleton<_i4.ProfileRepository>(
-        () => _i72.ProfileRepositoryImpl(gh<_i443.AuthorizedApi>()));
+      () => _i72.ProfileRepositoryImpl(gh<_i443.AuthorizedApi>()),
+    );
     gh.lazySingleton<_i353.CategorySuggestRepository>(
-        () => _i395.CategorySuggestRepositoryImpl(gh<_i443.AuthorizedApi>()));
+      () => _i395.CategorySuggestRepositoryImpl(gh<_i443.AuthorizedApi>()),
+    );
     gh.lazySingleton<_i61.ReportRepository>(
-        () => _i931.ReportRepositoryImpl(gh<_i443.AuthorizedApi>()));
+      () => _i931.ReportRepositoryImpl(gh<_i443.AuthorizedApi>()),
+    );
     gh.lazySingleton<_i173.FeedbackRepository>(
-        () => _i216.FeedbackRepositoryImpl(gh<_i443.AuthorizedApi>()));
+      () => _i216.FeedbackRepositoryImpl(gh<_i443.AuthorizedApi>()),
+    );
     gh.lazySingleton<_i625.GoalRepository>(
-        () => _i258.GoalRepositoryImpl(gh<_i443.AuthorizedApi>()));
+      () => _i258.GoalRepositoryImpl(gh<_i443.AuthorizedApi>()),
+    );
     gh.lazySingleton<_i57.TagRepository>(
-        () => _i729.TagRepositoryImpl(gh<_i443.AuthorizedApi>()));
+      () => _i729.TagRepositoryImpl(gh<_i443.AuthorizedApi>()),
+    );
     gh.lazySingleton<_i249.DebtRepository>(
-        () => _i464.DebtRepositoryImpl(gh<_i443.AuthorizedApi>()));
-    gh.lazySingleton<_i245.BudgetUseCases>(() => _i245.DefaultBudgetUseCases(
-          gh<_i1073.BudgetRepository>(),
-          gh<_i855.AppLimitsSource>(),
-        ));
+      () => _i464.DebtRepositoryImpl(gh<_i443.AuthorizedApi>()),
+    );
+    gh.lazySingleton<_i245.BudgetUseCases>(
+      () => _i245.DefaultBudgetUseCases(
+        gh<_i1073.BudgetRepository>(),
+        gh<_i855.AppLimitsSource>(),
+      ),
+    );
     gh.lazySingleton<_i292.TransactionUseCases>(
-        () => _i292.DefaultTransactionUseCases(
-              gh<_i931.TransactionRepository>(),
-              gh<_i855.AppLimitsSource>(),
-            ));
-    gh.lazySingleton<_i338.NotificationUseCases>(() =>
-        _i338.DefaultNotificationUseCases(gh<_i199.NotificationRepository>()));
+      () => _i292.DefaultTransactionUseCases(
+        gh<_i931.TransactionRepository>(),
+        gh<_i855.AppLimitsSource>(),
+      ),
+    );
+    gh.lazySingleton<_i338.NotificationUseCases>(
+      () =>
+          _i338.DefaultNotificationUseCases(gh<_i199.NotificationRepository>()),
+    );
     gh.lazySingleton<_i406.FxRateRepository>(
-        () => _i435.FxRateRepositoryImpl(gh<_i443.AuthorizedApi>()));
+      () => _i435.FxRateRepositoryImpl(gh<_i443.AuthorizedApi>()),
+    );
     gh.lazySingleton<_i123.ConsentRepository>(
-        () => _i925.ConsentRepositoryImpl(gh<_i443.AuthorizedApi>()));
+      () => _i925.ConsentRepositoryImpl(gh<_i443.AuthorizedApi>()),
+    );
     gh.lazySingleton<_i665.SyncUseCases>(
-        () => _i665.DefaultSyncUseCases(gh<_i882.SyncRepository>()));
+      () => _i665.DefaultSyncUseCases(gh<_i882.SyncRepository>()),
+    );
     gh.lazySingleton<_i629.RecurringUseCases>(
-        () => _i629.DefaultRecurringUseCases(
-              gh<_i821.RecurringRepository>(),
-              gh<_i855.AppLimitsSource>(),
-            ));
+      () => _i629.DefaultRecurringUseCases(
+        gh<_i821.RecurringRepository>(),
+        gh<_i855.AppLimitsSource>(),
+      ),
+    );
     gh.lazySingleton<_i766.ServerConfigRepository>(
-        () => _i758.ServerConfigRepositoryImpl(
-              gh<_i443.AuthorizedApi>(),
-              gh<_i497.ServerConfigVault>(),
-              gh<_i88.AuthApi>(),
-            ));
-    gh.lazySingleton<_i468.DebtUseCases>(() => _i468.DefaultDebtUseCases(
-          gh<_i249.DebtRepository>(),
-          gh<_i855.AppLimitsSource>(),
-        ));
+      () => _i758.ServerConfigRepositoryImpl(
+        gh<_i443.AuthorizedApi>(),
+        gh<_i497.ServerConfigVault>(),
+        gh<_i88.AuthApi>(),
+      ),
+    );
+    gh.lazySingleton<_i468.DebtUseCases>(
+      () => _i468.DefaultDebtUseCases(
+        gh<_i249.DebtRepository>(),
+        gh<_i855.AppLimitsSource>(),
+      ),
+    );
     gh.lazySingleton<_i421.SettingsViewModel>(
-        () => _i421.DefaultSettingsViewModel(
-              gh<_i519.SettingsUseCases>(),
-              gh<_i253.AuthUseCases>(),
-              gh<_i1020.AnalyticsService>(),
-            ));
+      () => _i421.DefaultSettingsViewModel(
+        gh<_i519.SettingsUseCases>(),
+        gh<_i253.AuthUseCases>(),
+        gh<_i1020.AnalyticsService>(),
+      ),
+    );
     gh.lazySingleton<_i471.CalendarUseCases>(
-        () => _i471.DefaultCalendarUseCases(gh<_i791.CalendarRepository>()));
+      () => _i471.DefaultCalendarUseCases(gh<_i791.CalendarRepository>()),
+    );
     gh.lazySingleton<_i779.FirstRunNudgesViewModel>(
-        () => _i779.FirstRunNudgesViewModel(
-              gh<_i519.SettingsUseCases>(),
-              gh<_i338.NotificationUseCases>(),
-            ));
+      () => _i779.FirstRunNudgesViewModel(
+        gh<_i519.SettingsUseCases>(),
+        gh<_i338.NotificationUseCases>(),
+      ),
+    );
     gh.lazySingleton<_i238.CardInstallmentUseCases>(
-        () => _i238.DefaultCardInstallmentUseCases(
-              gh<_i182.CardInstallmentRepository>(),
-              gh<_i855.AppLimitsSource>(),
-            ));
+      () => _i238.DefaultCardInstallmentUseCases(
+        gh<_i182.CardInstallmentRepository>(),
+        gh<_i855.AppLimitsSource>(),
+      ),
+    );
     gh.lazySingleton<_i315.ServerConfigViewModel>(
-        () => _i315.ServerConfigViewModel(
-              gh<_i766.ServerConfigRepository>(),
-              gh<_i467.AppConfig>(),
-              gh<_i855.AppLimitsStore>(),
-            ));
-    gh.lazySingleton<_i911.PushRegistrar>(() => _i360.FcmPushRegistrar(
-          gh<_i911.PushTokenRepository>(),
-          gh<_i54.SessionAlertNotifier>(),
-        ));
+      () => _i315.ServerConfigViewModel(
+        gh<_i766.ServerConfigRepository>(),
+        gh<_i467.AppConfig>(),
+        gh<_i855.AppLimitsStore>(),
+      ),
+    );
+    gh.lazySingleton<_i911.PushRegistrar>(
+      () => _i360.FcmPushRegistrar(
+        gh<_i911.PushTokenRepository>(),
+        gh<_i54.SessionAlertNotifier>(),
+      ),
+    );
     gh.lazySingleton<_i999.InvestmentUseCases>(
-        () => _i999.DefaultInvestmentUseCases(
-              gh<_i80.InvestmentRepository>(),
-              gh<_i855.AppLimitsSource>(),
-            ));
+      () => _i999.DefaultInvestmentUseCases(
+        gh<_i80.InvestmentRepository>(),
+        gh<_i855.AppLimitsSource>(),
+      ),
+    );
     gh.lazySingleton<_i272.ImportUseCases>(
-        () => _i272.DefaultImportUseCases(gh<_i377.ImportRepository>()));
-    gh.factory<_i1002.FxRateUseCases>(() => _i1002.FxRateUseCases(
-          gh<_i406.FxRateRepository>(),
-          gh<_i107.WalletRepository>(),
-        ));
+      () => _i272.DefaultImportUseCases(gh<_i377.ImportRepository>()),
+    );
+    gh.factory<_i1002.FxRateUseCases>(
+      () => _i1002.FxRateUseCases(
+        gh<_i406.FxRateRepository>(),
+        gh<_i107.WalletRepository>(),
+      ),
+    );
     gh.lazySingleton<_i379.NetWorthUseCases>(
-        () => _i379.DefaultNetWorthUseCases(gh<_i980.NetWorthRepository>()));
-    gh.lazySingleton<_i112.TagUseCases>(() => _i112.DefaultTagUseCases(
-          gh<_i57.TagRepository>(),
-          gh<_i855.AppLimitsSource>(),
-        ));
+      () => _i379.DefaultNetWorthUseCases(gh<_i980.NetWorthRepository>()),
+    );
+    gh.lazySingleton<_i112.TagUseCases>(
+      () => _i112.DefaultTagUseCases(
+        gh<_i57.TagRepository>(),
+        gh<_i855.AppLimitsSource>(),
+      ),
+    );
     gh.lazySingleton<_i221.CategoryUseCases>(
-        () => _i221.DefaultCategoryUseCases(
-              gh<_i561.CategoryRepository>(),
-              gh<_i855.AppLimitsSource>(),
-            ));
+      () => _i221.DefaultCategoryUseCases(
+        gh<_i561.CategoryRepository>(),
+        gh<_i855.AppLimitsSource>(),
+      ),
+    );
     gh.lazySingleton<_i990.AuthViewModel>(
-        () => authPresentationModule.authViewModel(
-              gh<_i253.AuthUseCases>(),
-              gh<_i519.SettingsUseCases>(),
-              gh<_i54.SessionAlertNotifier>(),
-              gh<_i1020.AnalyticsService>(),
-              gh<_i338.NotificationUseCases>(),
-            ));
+      () => authPresentationModule.authViewModel(
+        gh<_i253.AuthUseCases>(),
+        gh<_i519.SettingsUseCases>(),
+        gh<_i54.SessionAlertNotifier>(),
+        gh<_i1020.AnalyticsService>(),
+        gh<_i338.NotificationUseCases>(),
+      ),
+    );
     gh.lazySingleton<_i961.CategoryViewModel>(
-        () => _i961.DefaultCategoryViewModel(
-              gh<_i221.CategoryUseCases>(),
-              gh<_i990.AuthViewModel>(),
-            ));
-    gh.lazySingleton<_i1017.FeatureFlagService>(() =>
-        serverConfigModule.featureFlags(gh<_i315.ServerConfigViewModel>()));
+      () => _i961.DefaultCategoryViewModel(
+        gh<_i221.CategoryUseCases>(),
+        gh<_i990.AuthViewModel>(),
+      ),
+    );
+    gh.lazySingleton<_i1017.FeatureFlagService>(
+      () => serverConfigModule.featureFlags(gh<_i315.ServerConfigViewModel>()),
+    );
     gh.lazySingleton<_i82.InsightsViewModel>(
-        () => _i82.DefaultInsightsViewModel(
-              gh<_i906.InsightsRepository>(),
-              gh<_i1017.FeatureFlagService>(),
-              gh<_i990.AuthViewModel>(),
-            ));
-    gh.lazySingleton<_i336.WalletUseCases>(() => _i336.DefaultWalletUseCases(
-          gh<_i107.WalletRepository>(),
-          gh<_i855.AppLimitsSource>(),
-        ));
-    gh.lazySingleton<_i622.CalendarViewModel>(() => _i622.CalendarViewModel(
-          gh<_i471.CalendarUseCases>(),
-          gh<_i990.AuthViewModel>(),
-        ));
-    gh.lazySingleton<_i840.GoalUseCases>(() => _i840.DefaultGoalUseCases(
-          gh<_i625.GoalRepository>(),
-          gh<_i855.AppLimitsSource>(),
-        ));
+      () => _i82.DefaultInsightsViewModel(
+        gh<_i906.InsightsRepository>(),
+        gh<_i1017.FeatureFlagService>(),
+        gh<_i990.AuthViewModel>(),
+      ),
+    );
+    gh.lazySingleton<_i336.WalletUseCases>(
+      () => _i336.DefaultWalletUseCases(
+        gh<_i107.WalletRepository>(),
+        gh<_i855.AppLimitsSource>(),
+      ),
+    );
+    gh.lazySingleton<_i622.CalendarViewModel>(
+      () => _i622.CalendarViewModel(
+        gh<_i471.CalendarUseCases>(),
+        gh<_i990.AuthViewModel>(),
+      ),
+    );
+    gh.lazySingleton<_i840.GoalUseCases>(
+      () => _i840.DefaultGoalUseCases(
+        gh<_i625.GoalRepository>(),
+        gh<_i855.AppLimitsSource>(),
+      ),
+    );
     gh.lazySingleton<_i173.FeedbackUseCases>(
-        () => _i173.DefaultFeedbackUseCases(
-              gh<_i173.FeedbackRepository>(),
-              gh<_i855.AppLimitsSource>(),
-            ));
-    gh.lazySingleton<_i146.ReportUseCases>(() => _i146.DefaultReportUseCases(
-          gh<_i61.ReportRepository>(),
-          gh<_i107.WalletRepository>(),
-          gh<_i561.CategoryRepository>(),
-        ));
-    gh.factory<_i464.GoalForecastViewModel>(() => _i464.GoalForecastViewModel(
-          gh<_i840.GoalUseCases>(),
-          gh<_i1017.FeatureFlagService>(),
-          gh<_i990.AuthViewModel>(),
-        ));
-    gh.lazySingleton<_i712.AvatarViewModel>(() => _i712.AvatarViewModel(
-          gh<_i888.AvatarRepository>(),
-          gh<_i719.AvatarPicker>(),
-          gh<_i990.AuthViewModel>(),
-        ));
-    gh.factory<_i281.ProfileUseCases>(() => _i281.ProfileUseCases(
-          gh<_i4.ProfileRepository>(),
-          gh<_i855.AppLimitsSource>(),
-        ));
+      () => _i173.DefaultFeedbackUseCases(
+        gh<_i173.FeedbackRepository>(),
+        gh<_i855.AppLimitsSource>(),
+      ),
+    );
+    gh.lazySingleton<_i146.ReportUseCases>(
+      () => _i146.DefaultReportUseCases(
+        gh<_i61.ReportRepository>(),
+        gh<_i107.WalletRepository>(),
+        gh<_i561.CategoryRepository>(),
+      ),
+    );
+    gh.factory<_i464.GoalForecastViewModel>(
+      () => _i464.GoalForecastViewModel(
+        gh<_i840.GoalUseCases>(),
+        gh<_i1017.FeatureFlagService>(),
+        gh<_i990.AuthViewModel>(),
+      ),
+    );
+    gh.lazySingleton<_i712.AvatarViewModel>(
+      () => _i712.AvatarViewModel(
+        gh<_i888.AvatarRepository>(),
+        gh<_i719.AvatarPicker>(),
+        gh<_i990.AuthViewModel>(),
+      ),
+    );
+    gh.factory<_i281.ProfileUseCases>(
+      () => _i281.ProfileUseCases(
+        gh<_i4.ProfileRepository>(),
+        gh<_i855.AppLimitsSource>(),
+      ),
+    );
     gh.lazySingleton<_i970.OverviewUseCases>(
-        () => _i970.DefaultOverviewUseCases(
-              gh<_i61.ReportRepository>(),
-              gh<_i107.WalletRepository>(),
-              gh<_i931.TransactionRepository>(),
-              gh<_i561.CategoryRepository>(),
-              gh<_i245.BudgetUseCases>(),
-              gh<_i406.FxRateRepository>(),
-              gh<_i855.AppLimitsSource>(),
-              gh<_i379.NetWorthUseCases>(),
-              gh<_i999.InvestmentUseCases>(),
-              gh<_i572.LoanUseCases>(),
-            ));
-    gh.factory<_i587.ImportViewModel>(() => _i587.DefaultImportViewModel(
-          gh<_i272.ImportUseCases>(),
-          gh<_i336.WalletUseCases>(),
-          gh<_i221.CategoryUseCases>(),
-          gh<_i761.ImportFilePicker>(),
-          gh<_i990.AuthViewModel>(),
-          gh<_i855.AppLimitsSource>(),
-        ));
+      () => _i970.DefaultOverviewUseCases(
+        gh<_i61.ReportRepository>(),
+        gh<_i107.WalletRepository>(),
+        gh<_i931.TransactionRepository>(),
+        gh<_i561.CategoryRepository>(),
+        gh<_i245.BudgetUseCases>(),
+        gh<_i406.FxRateRepository>(),
+        gh<_i855.AppLimitsSource>(),
+        gh<_i379.NetWorthUseCases>(),
+        gh<_i999.InvestmentUseCases>(),
+        gh<_i572.LoanUseCases>(),
+      ),
+    );
+    gh.factory<_i587.ImportViewModel>(
+      () => _i587.DefaultImportViewModel(
+        gh<_i272.ImportUseCases>(),
+        gh<_i336.WalletUseCases>(),
+        gh<_i221.CategoryUseCases>(),
+        gh<_i761.ImportFilePicker>(),
+        gh<_i990.AuthViewModel>(),
+        gh<_i855.AppLimitsSource>(),
+      ),
+    );
     gh.lazySingleton<_i887.ProfileViewModel>(
-        () => _i887.DefaultProfileViewModel(
-              gh<_i281.ProfileUseCases>(),
-              gh<_i990.AuthViewModel>(),
-              gh<_i410.AccountExportUseCase>(),
-              settings: gh<_i421.SettingsViewModel>(),
-              categories: gh<_i221.CategoryUseCases>(),
-            ));
+      () => _i887.DefaultProfileViewModel(
+        gh<_i281.ProfileUseCases>(),
+        gh<_i990.AuthViewModel>(),
+        gh<_i410.AccountExportUseCase>(),
+        settings: gh<_i421.SettingsViewModel>(),
+        categories: gh<_i221.CategoryUseCases>(),
+      ),
+    );
     gh.lazySingleton<_i571.ConsentViewModel>(
-        () => _i571.DefaultConsentViewModel(
-              gh<_i123.ConsentRepository>(),
-              gh<_i421.SettingsViewModel>(),
-              gh<_i887.ProfileViewModel>(),
-            ));
+      () => _i571.DefaultConsentViewModel(
+        gh<_i123.ConsentRepository>(),
+        gh<_i421.SettingsViewModel>(),
+        gh<_i887.ProfileViewModel>(),
+      ),
+    );
     gh.factory<_i1008.DataExportViewModel>(
-        () => _i1008.DefaultDataExportViewModel(
-              gh<_i281.ProfileUseCases>(),
-              gh<_i336.WalletUseCases>(),
-              gh<_i292.TransactionUseCases>(),
-              gh<_i421.TransactionsCsvExportUseCase>(),
-              gh<_i887.ProfileViewModel>(),
-              gh<_i990.AuthViewModel>(),
-              gh<_i855.AppLimitsSource>(),
-            ));
-    gh.lazySingleton<_i137.BudgetViewModel>(() => _i137.DefaultBudgetViewModel(
-          gh<_i245.BudgetUseCases>(),
-          gh<_i561.CategoryRepository>(),
-          gh<_i887.ProfileViewModel>(),
-          gh<_i1056.SettingsRepository>(),
-          gh<_i990.AuthViewModel>(),
-          gh<_i855.AppLimitsSource>(),
-        ));
+      () => _i1008.DefaultDataExportViewModel(
+        gh<_i281.ProfileUseCases>(),
+        gh<_i336.WalletUseCases>(),
+        gh<_i292.TransactionUseCases>(),
+        gh<_i421.TransactionsCsvExportUseCase>(),
+        gh<_i887.ProfileViewModel>(),
+        gh<_i990.AuthViewModel>(),
+        gh<_i855.AppLimitsSource>(),
+      ),
+    );
+    gh.lazySingleton<_i137.BudgetViewModel>(
+      () => _i137.DefaultBudgetViewModel(
+        gh<_i245.BudgetUseCases>(),
+        gh<_i561.CategoryRepository>(),
+        gh<_i887.ProfileViewModel>(),
+        gh<_i1056.SettingsRepository>(),
+        gh<_i990.AuthViewModel>(),
+        gh<_i855.AppLimitsSource>(),
+      ),
+    );
+    gh.lazySingleton<_i425.SeasonViewModel>(
+      () => _i425.SeasonViewModel(
+        gh<_i421.SettingsViewModel>(),
+        gh<_i315.ServerConfigViewModel>(),
+        gh<_i67.PhoneTraits>(),
+      ),
+    );
     gh.factory<_i276.CategorySuggestViewModel>(
-        () => _i276.CategorySuggestViewModel(
-              gh<_i353.CategorySuggestRepository>(),
-              gh<_i1017.FeatureFlagService>(),
-            ));
+      () => _i276.CategorySuggestViewModel(
+        gh<_i353.CategorySuggestRepository>(),
+        gh<_i1017.FeatureFlagService>(),
+      ),
+    );
     gh.lazySingleton<_i921.NotificationViewModel>(
-        () => _i921.DefaultNotificationViewModel(
-              gh<_i338.NotificationUseCases>(),
-              gh<_i990.AuthViewModel>(),
-              gh<_i887.ProfileViewModel>(),
-              gh<_i911.PushRegistrar>(),
-              gh<_i245.BudgetUseCases>(),
-            ));
-    gh.lazySingleton<_i488.SyncViewModel>(() => _i488.DefaultSyncViewModel(
-          gh<_i665.SyncUseCases>(),
-          gh<_i990.AuthViewModel>(),
-          gh<_i1020.AnalyticsService>(),
-        ));
-    gh.lazySingleton<_i251.WalletViewModel>(() => _i251.DefaultWalletViewModel(
-          gh<_i336.WalletUseCases>(),
-          gh<_i990.AuthViewModel>(),
-          gh<_i887.ProfileViewModel>(),
-        ));
+      () => _i921.DefaultNotificationViewModel(
+        gh<_i338.NotificationUseCases>(),
+        gh<_i990.AuthViewModel>(),
+        gh<_i887.ProfileViewModel>(),
+        gh<_i911.PushRegistrar>(),
+        gh<_i245.BudgetUseCases>(),
+      ),
+    );
+    gh.lazySingleton<_i488.SyncViewModel>(
+      () => _i488.DefaultSyncViewModel(
+        gh<_i665.SyncUseCases>(),
+        gh<_i990.AuthViewModel>(),
+        gh<_i1020.AnalyticsService>(),
+      ),
+    );
+    gh.lazySingleton<_i251.WalletViewModel>(
+      () => _i251.DefaultWalletViewModel(
+        gh<_i336.WalletUseCases>(),
+        gh<_i990.AuthViewModel>(),
+        gh<_i887.ProfileViewModel>(),
+      ),
+    );
     gh.lazySingleton<_i514.SpendForecastViewModel>(
-        () => _i514.DefaultSpendForecastViewModel(
-              gh<_i428.SpendingForecastRepository>(),
-              gh<_i1017.FeatureFlagService>(),
-              gh<_i990.AuthViewModel>(),
-            ));
-    gh.lazySingleton<_i814.GoalViewModel>(() => _i814.GoalViewModel(
-          gh<_i840.GoalUseCases>(),
-          gh<_i251.WalletViewModel>(),
-          gh<_i887.ProfileViewModel>(),
-          gh<_i990.AuthViewModel>(),
-        ));
+      () => _i514.DefaultSpendForecastViewModel(
+        gh<_i428.SpendingForecastRepository>(),
+        gh<_i1017.FeatureFlagService>(),
+        gh<_i990.AuthViewModel>(),
+      ),
+    );
+    gh.lazySingleton<_i814.GoalViewModel>(
+      () => _i814.GoalViewModel(
+        gh<_i840.GoalUseCases>(),
+        gh<_i251.WalletViewModel>(),
+        gh<_i887.ProfileViewModel>(),
+        gh<_i990.AuthViewModel>(),
+      ),
+    );
     gh.lazySingleton<_i788.AutoSuggestViewModel>(
-        () => _i788.DefaultAutoSuggestViewModel(
-              gh<_i334.AutoSuggestRepository>(),
-              gh<_i1017.FeatureFlagService>(),
-              gh<_i887.ProfileViewModel>(),
-              gh<_i990.AuthViewModel>(),
-            ));
-    gh.lazySingleton<_i722.HomeViewModel>(() => _i722.DefaultHomeViewModel(
-          gh<_i970.OverviewUseCases>(),
-          gh<_i990.AuthViewModel>(),
-          gh<_i887.ProfileViewModel>(),
-          gh<_i421.SettingsViewModel>(),
-          gh<_i488.SyncViewModel>(),
-        ));
-    gh.lazySingleton<_i79.DebtViewModel>(() => _i79.DebtViewModel(
-          gh<_i468.DebtUseCases>(),
-          gh<_i251.WalletViewModel>(),
-          gh<_i887.ProfileViewModel>(),
-          gh<_i990.AuthViewModel>(),
-        ));
+      () => _i788.DefaultAutoSuggestViewModel(
+        gh<_i334.AutoSuggestRepository>(),
+        gh<_i1017.FeatureFlagService>(),
+        gh<_i887.ProfileViewModel>(),
+        gh<_i990.AuthViewModel>(),
+      ),
+    );
+    gh.lazySingleton<_i722.HomeViewModel>(
+      () => _i722.DefaultHomeViewModel(
+        gh<_i970.OverviewUseCases>(),
+        gh<_i990.AuthViewModel>(),
+        gh<_i887.ProfileViewModel>(),
+        gh<_i421.SettingsViewModel>(),
+        gh<_i488.SyncViewModel>(),
+      ),
+    );
+    gh.lazySingleton<_i79.DebtViewModel>(
+      () => _i79.DebtViewModel(
+        gh<_i468.DebtUseCases>(),
+        gh<_i251.WalletViewModel>(),
+        gh<_i887.ProfileViewModel>(),
+        gh<_i990.AuthViewModel>(),
+      ),
+    );
     gh.lazySingleton<_i987.InstallmentViewModel>(
-        () => _i987.InstallmentViewModel(
-              gh<_i238.CardInstallmentUseCases>(),
-              gh<_i251.WalletViewModel>(),
-              gh<_i990.AuthViewModel>(),
-            ));
-    gh.lazySingleton<_i72.RecurringViewModel>(() => _i72.RecurringViewModel(
-          gh<_i629.RecurringUseCases>(),
-          gh<_i990.AuthViewModel>(),
-          gh<_i251.WalletViewModel>(),
-          gh<_i887.ProfileViewModel>(),
-          gh<_i292.TransactionUseCases>(),
-        ));
-    gh.lazySingleton<_i25.InvestmentViewModel>(() => _i25.InvestmentViewModel(
-          gh<_i999.InvestmentUseCases>(),
-          gh<_i887.ProfileViewModel>(),
-          gh<_i251.WalletViewModel>(),
-          gh<_i990.AuthViewModel>(),
-          gh<_i855.AppLimitsSource>(),
-        ));
+      () => _i987.InstallmentViewModel(
+        gh<_i238.CardInstallmentUseCases>(),
+        gh<_i251.WalletViewModel>(),
+        gh<_i990.AuthViewModel>(),
+      ),
+    );
+    gh.lazySingleton<_i72.RecurringViewModel>(
+      () => _i72.RecurringViewModel(
+        gh<_i629.RecurringUseCases>(),
+        gh<_i990.AuthViewModel>(),
+        gh<_i251.WalletViewModel>(),
+        gh<_i887.ProfileViewModel>(),
+        gh<_i292.TransactionUseCases>(),
+      ),
+    );
+    gh.lazySingleton<_i25.InvestmentViewModel>(
+      () => _i25.InvestmentViewModel(
+        gh<_i999.InvestmentUseCases>(),
+        gh<_i887.ProfileViewModel>(),
+        gh<_i251.WalletViewModel>(),
+        gh<_i990.AuthViewModel>(),
+        gh<_i855.AppLimitsSource>(),
+      ),
+    );
     gh.lazySingleton<_i1044.ReportViewModel>(
-        () => _i1044.DefaultReportViewModel(
-              gh<_i146.ReportUseCases>(),
-              gh<_i990.AuthViewModel>(),
-              gh<_i1020.AnalyticsService>(),
-              gh<_i887.ProfileViewModel>(),
-              gh<_i488.SyncViewModel>(),
-            ));
+      () => _i1044.DefaultReportViewModel(
+        gh<_i146.ReportUseCases>(),
+        gh<_i990.AuthViewModel>(),
+        gh<_i1020.AnalyticsService>(),
+        gh<_i887.ProfileViewModel>(),
+        gh<_i488.SyncViewModel>(),
+      ),
+    );
     gh.lazySingleton<_i332.TransactionViewModel>(
-        () => _i332.DefaultTransactionViewModel(
-              gh<_i292.TransactionUseCases>(),
-              gh<_i221.CategoryUseCases>(),
-              gh<_i112.TagUseCases>(),
-              gh<_i336.WalletUseCases>(),
-              gh<_i251.WalletViewModel>(),
-              gh<_i281.ProfileUseCases>(),
-              gh<_i990.AuthViewModel>(),
-              gh<_i1020.AnalyticsService>(),
-              gh<_i488.SyncViewModel>(),
-              gh<_i1002.FxRateUseCases>(),
-              gh<_i855.AppLimitsSource>(),
-            ));
-    gh.lazySingleton<_i857.LoanViewModel>(() => _i857.LoanViewModel(
-          gh<_i572.LoanUseCases>(),
-          gh<_i251.WalletViewModel>(),
-          gh<_i887.ProfileViewModel>(),
-          gh<_i990.AuthViewModel>(),
-        ));
-    gh.factoryParam<_i599.WalletDetailViewModel, String, dynamic>((
-      walletId,
-      _,
-    ) =>
-        _i599.DefaultWalletDetailViewModel(
-          gh<_i292.TransactionUseCases>(),
-          gh<_i332.TransactionViewModel>(),
-          gh<_i1002.FxRateUseCases>(),
-          walletId: walletId,
-        ));
-    gh.factoryParam<_i1024.TransactionResultsViewModel, bool?, String?>((
-      deleted,
-      accountId,
-    ) =>
-        _i1024.DefaultTransactionResultsViewModel(
-          gh<_i292.TransactionUseCases>(),
-          gh<_i332.TransactionViewModel>(),
-          deleted: deleted,
-          accountId: accountId,
-        ));
+      () => _i332.DefaultTransactionViewModel(
+        gh<_i292.TransactionUseCases>(),
+        gh<_i221.CategoryUseCases>(),
+        gh<_i112.TagUseCases>(),
+        gh<_i336.WalletUseCases>(),
+        gh<_i251.WalletViewModel>(),
+        gh<_i281.ProfileUseCases>(),
+        gh<_i990.AuthViewModel>(),
+        gh<_i1020.AnalyticsService>(),
+        gh<_i488.SyncViewModel>(),
+        gh<_i1002.FxRateUseCases>(),
+        gh<_i855.AppLimitsSource>(),
+      ),
+    );
+    gh.lazySingleton<_i857.LoanViewModel>(
+      () => _i857.LoanViewModel(
+        gh<_i572.LoanUseCases>(),
+        gh<_i251.WalletViewModel>(),
+        gh<_i887.ProfileViewModel>(),
+        gh<_i990.AuthViewModel>(),
+      ),
+    );
+    gh.factoryParam<_i599.WalletDetailViewModel, String, dynamic>(
+      (walletId, _) => _i599.DefaultWalletDetailViewModel(
+        gh<_i292.TransactionUseCases>(),
+        gh<_i332.TransactionViewModel>(),
+        gh<_i1002.FxRateUseCases>(),
+        walletId: walletId,
+      ),
+    );
+    gh.factoryParam<_i1024.TransactionResultsViewModel, bool?, String?>(
+      (deleted, accountId) => _i1024.DefaultTransactionResultsViewModel(
+        gh<_i292.TransactionUseCases>(),
+        gh<_i332.TransactionViewModel>(),
+        deleted: deleted,
+        accountId: accountId,
+      ),
+    );
     return this;
   }
 }

@@ -27,6 +27,8 @@ const _preferenceKeys = {
   'diagnosticsEnabled',
   'consentCache',
   'language',
+  'festiveDecor',
+  'decorCap',
   // No longer used (MOB-P6-017, MOB-P6-023), but older versions stored them and an
   // unknown key rejects every setting.
   'pendingGoal',
@@ -71,6 +73,8 @@ AppPreferences decodePreferences(String raw) {
     diagnosticsEnabled: _preferenceFlag(json, 'diagnosticsEnabled', false),
     consentCache: _preferenceText(json, 'consentCache'),
     language: _preferenceText(json, 'language'),
+    festiveDecor: _preferenceFlag(json, 'festiveDecor', true),
+    decorCap: _preferenceText(json, 'decorCap'),
   );
 }
 

@@ -15,6 +15,7 @@ import { CSV_EXPORT_MAX_ROWS } from '../../transactions/domain/csv-export';
 import { CATEGORY_ICONS } from '../../categories/domain/category';
 import { DEFAULT_COMMON_MERCHANTS } from '../../category-suggestions/domain/suggest';
 import type { ConfigDefinition, ConfigValue, FlagDefinition } from './app-config';
+import { checkSeasonSchedule, DEFAULT_SEASON_SCHEDULE, SEASON_KEYS } from './season-schedule';
 
 /**
  * BE-P5-E08: every server flag and config key. Defaults equal what the app and API use today
@@ -178,6 +179,10 @@ export const CONFIG_DEFINITIONS = {
     type: 'integer', default: 3, min: 1, max: 10,
     description: 'Số giao dịch gần đây trên Tổng quan.',
   },
+  'season.schedule': {
+    type: 'pair_list', default: DEFAULT_SEASON_SCHEDULE, values: SEASON_KEYS, minItems: 0, maxItems: 40, maxTextLength: 32,
+    description: 'Lịch trang trí ngày lễ trên app, mỗi mục "từ ngày đến ngày ngày chính: dịp" (vd. "2027-01-27 2027-02-15 2027-02-06: tet"). Để trống danh sách là tắt trang trí cho mọi người.',
+  },
   'goal.defaultDateOffsetDays': {
     type: 'integer', default: 30, min: 1, max: 3650,
     description: 'Ngày đạt mục tiêu chọn sẵn: hôm nay cộng số ngày này.',
@@ -339,7 +344,7 @@ export function crossCheckConfig(values: Record<ConfigKey, ConfigValue>): string
   if (v('password.veryStrongLength') < v('password.minLength')) {
     return 'password.veryStrongLength must be at least password.minLength';
   }
-  return null;
+  return checkSeasonSchedule(v('season.schedule'));
 }
 
 export function isFlagKey(key: string): key is FlagKey {

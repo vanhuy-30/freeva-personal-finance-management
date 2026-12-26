@@ -1279,6 +1279,108 @@ abstract class S {
   /// **'Hi there'**
   String get homeGreetingAnon;
 
+  /// No description provided for @seasonGreetingLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{greeting} · {day}'**
+  String seasonGreetingLine(String greeting, String day);
+
+  /// No description provided for @seasonTetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Happy Lunar New Year'**
+  String get seasonTetTitle;
+
+  /// No description provided for @seasonTetDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Lunar New Year\'s Day'**
+  String get seasonTetDay;
+
+  /// No description provided for @seasonTetLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'New year, new journey.'**
+  String get seasonTetLoading;
+
+  /// No description provided for @seasonNewYearTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello {year}'**
+  String seasonNewYearTitle(String year);
+
+  /// No description provided for @seasonNewYearDay.
+  ///
+  /// In en, this message translates to:
+  /// **'January 1'**
+  String get seasonNewYearDay;
+
+  /// No description provided for @seasonNewYearLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello {year}.'**
+  String seasonNewYearLoading(String year);
+
+  /// No description provided for @seasonNationalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Proud of Vietnam'**
+  String get seasonNationalTitle;
+
+  /// No description provided for @seasonNationalDay.
+  ///
+  /// In en, this message translates to:
+  /// **'National Day'**
+  String get seasonNationalDay;
+
+  /// No description provided for @seasonReunificationDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Reunification Day'**
+  String get seasonReunificationDay;
+
+  /// No description provided for @seasonNationalLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Proud of Vietnam.'**
+  String get seasonNationalLoading;
+
+  /// No description provided for @seasonMidAutumnTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Happy Mid-Autumn'**
+  String get seasonMidAutumnTitle;
+
+  /// No description provided for @seasonMidAutumnDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Mid-Autumn Festival'**
+  String get seasonMidAutumnDay;
+
+  /// No description provided for @seasonMidAutumnLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Full moon, big dreams.'**
+  String get seasonMidAutumnLoading;
+
+  /// No description provided for @seasonChristmasTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Merry Christmas'**
+  String get seasonChristmasTitle;
+
+  /// No description provided for @seasonChristmasDay.
+  ///
+  /// In en, this message translates to:
+  /// **'December 25'**
+  String get seasonChristmasDay;
+
+  /// No description provided for @seasonChristmasLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'A warm winter.'**
+  String get seasonChristmasLoading;
+
   /// No description provided for @homeSearch.
   ///
   /// In en, this message translates to:
@@ -4350,6 +4452,12 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Appearance'**
   String get meTheme;
+
+  /// No description provided for @meFestiveDecor.
+  ///
+  /// In en, this message translates to:
+  /// **'Holiday decorations'**
+  String get meFestiveDecor;
 
   /// No description provided for @meThemeLight.
   ///
