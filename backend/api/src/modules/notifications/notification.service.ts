@@ -172,7 +172,7 @@ export class NotificationService {
           dedupeKey: recurringDedupeKey(rule.id, rule.nextExecutionDate),
           titleKey: 'recurring_soon',
           bodyKey: 'recurring_soon_body',
-          params: { executionDate: rule.nextExecutionDate },
+          params: { ruleId: rule.id, executionDate: rule.nextExecutionDate },
         });
         if (ok) created += 1;
       }
