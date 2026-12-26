@@ -7,8 +7,8 @@ plugins {
 
 android {
     namespace = "com.vanhuy.freeva"
-    compileSdk = 35
-    ndkVersion = "26.3.11579264"
+    compileSdk = 37
+    ndkVersion = flutter.ndkVersion
 
     compileOptions {
         coreLibraryDesugaringEnabled true
@@ -16,14 +16,10 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 
-    kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_17.toString()
-    }
-
     defaultConfig {
         applicationId = "com.vanhuy.freeva"
-        minSdk = 24
-        targetSdk = flutter.targetSdkVersion
+        minSdk = 30
+        targetSdk = 37
         versionCode = flutter.versionCode
         versionName = flutter.versionName
         multiDexEnabled true
@@ -35,6 +31,12 @@ android {
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.debug
         }
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
     }
 }
 
