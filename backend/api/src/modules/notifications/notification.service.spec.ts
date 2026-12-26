@@ -58,6 +58,8 @@ describe('BE-P2-E05 notification service', () => {
       'budget|2026-10-01|100',
       'recurring|r1|2026-10-29',
     ]);
+    // MOB-P6-025: the inbox names the rule from this id.
+    expect(createIfAbsent.mock.calls[3][0].params).toEqual({ ruleId: 'r1', executionDate: '2026-10-29' });
   });
 
   it('creates card due and usage alerts without money params', async () => {

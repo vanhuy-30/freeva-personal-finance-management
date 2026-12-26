@@ -208,6 +208,14 @@
 - Verification 2026-12-26: `flutter analyze` sạch, 1643 test mobile pass; golden `overview_hidden` tạo lại. Chưa chạy trên simulator hoặc máy thật.
 - Còn lại: màn Chi tiêu tháng, Báo cáo, thẻ ngân sách trên Tổng quan và một số màn khác vẫn hiện số khi ẩn; owner chốt 2026-12-26 dừng ở hai chỗ này.
 
+### MOB-P6-025 / BE-P6-014 — Hộp thư thông báo theo thiết kế
+- Status: in review — 2026-12-26 (nhánh `feat/MOB-P6-025-notification-inbox`).
+- Module: 17
+- Gate: v1
+- Depends: BE-P2-E05, MOB-P3-006, MOB-P6-019
+- DoD: màn Thông báo theo board N.7, N.8 (`Inbox3`, `Inbox3Empty`): chia Hôm nay / Hôm qua / Trước đó, icon và màu theo loại, tin chưa đọc nền xanh nhạt + chấm, giờ hoặc ngày, nút "Đánh dấu đã đọc" có icon, nút cài đặt; dòng có tên thật và số tiền (thẻ, nợ, hóa đơn, ngân sách), không tra được thì giữ câu chung; nút "Ghi chi" và "Ghi đã trả" ngay trên dòng; mọi số tiền che khi ẩn số dư (owner chốt 2026-12-26). Server thêm `ruleId` vào tin "định kỳ sắp chạy". Canvas và bản lưu trong repo khớp nhau.
+- Verification 2026-12-26: `flutter analyze` sạch; `flutter test` 1653 pass (có golden hộp thư sáng, tối, trống); backend `jest` 788 pass, `eslint` và `tsc` của module notifications sạch; canvas khớp 260/260 file. Chạy trên iOS Simulator (iPhone 17) với API local: tên và số tiền, che số, "Ghi đã trả", "Đánh dấu đã đọc", nút cài đặt, kéo để tải lại (che tiền hóa đơn, ngân sách và màu vàng cam của mốc ngân sách thêm sau lượt này, mới có test). Chưa chạy tay: "Ghi chi", nhóm Hôm qua / Trước đó (có test). Chưa chạy test tích hợp backend, chưa thử Android.
+
 ### MOB-P6-024 / BE-P6-013 — Bảng mốc ngân sách và email mới
 - Status: in review — 2026-12-25 (nhánh `fix/MOB-P6-024-budget-sheet-email-design`).
 - Module: 06, 01

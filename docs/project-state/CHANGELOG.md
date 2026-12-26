@@ -5,6 +5,7 @@ Nhật ký repo/process — không phải App Store release notes.
 ## 2026-12-26
 
 - `MOB-P6-026`: bật "Ẩn số dư" thì màn Ngân sách và ô "Đã chi tháng" ở Tổng quan cũng che số tiền; phần trăm vẫn hiện.
+- `MOB-P6-025` / `BE-P6-014`: màn Thông báo làm lại theo thiết kế. Chia Hôm nay / Hôm qua / Trước đó, tin chưa đọc có nền xanh nhạt, mỗi dòng có tên và số tiền, ghi chi hoặc ghi đã trả ngay trên dòng, nút "Đánh dấu đã đọc". Server thêm `ruleId` vào tin "định kỳ sắp chạy".
 
 ## 2026-12-25
 

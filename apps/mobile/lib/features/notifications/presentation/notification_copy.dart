@@ -87,8 +87,11 @@ String inboxBody(S s, InboxNotification item) {
       final threshold = item.params['threshold'];
       return s.notifyInboxBudgetBody('$threshold');
     case 'recurring_soon_body':
-      final date = item.params['executionDate'];
-      return s.notifyInboxRecurringBody('$date');
+      final raw = '${item.params['executionDate']}';
+      final date = DateTime.tryParse(raw);
+      return s.notifyInboxRecurringBody(
+        date == null ? raw : DateFormat('dd/MM', s.localeName).format(date),
+      );
     case 'card_due_body':
       final days = item.params['days'];
       final count = days is int ? days : int.tryParse('$days') ?? 0;

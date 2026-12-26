@@ -11,6 +11,7 @@ import 'package:mobile/features/auth/data/auth_repository_impl.dart';
 import 'package:mobile/features/auth/domain/auth_repository.dart';
 import 'package:mobile/features/auth/domain/auth_use_cases.dart';
 import 'package:mobile/features/auth/presentation/viewmodels/auth_view_model.dart';
+import 'package:mobile/features/budgets/domain/budget_use_cases.dart';
 import 'package:mobile/features/home/presentation/widgets/overview_header.dart';
 import 'package:mobile/features/notifications/domain/notification_models.dart';
 import 'package:mobile/features/notifications/domain/notification_route.dart';
@@ -55,6 +56,8 @@ class _Cases extends Fake implements NotificationUseCases {
 }
 
 class _Push extends Fake implements PushRegistrar {}
+
+class _Budgets extends Fake implements BudgetUseCases {}
 
 void main() {
   setUpAll(initializeDateFormatting);
@@ -149,6 +152,7 @@ void main() {
       auth,
       FakeProfileViewModel(),
       _Push(),
+      _Budgets(),
     );
     expect(model.hasUnread, isFalse);
     auth.stage = AuthStage.unlocked;

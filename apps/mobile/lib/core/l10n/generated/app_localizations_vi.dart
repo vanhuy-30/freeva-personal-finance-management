@@ -2817,8 +2817,7 @@ class SVi extends S {
   String get notifyInboxDailyLogTitle => 'Ghi chi hôm nay';
 
   @override
-  String get notifyInboxDailyLogBody =>
-      'Hôm nay bạn chưa ghi giao dịch nào. Ghi nhanh trước khi quên nhé.';
+  String get notifyInboxDailyLogBody => 'Hôm nay bạn chưa ghi khoản nào.';
 
   @override
   String get notifyDigest => 'Tổng kết chi tiêu';
@@ -2900,7 +2899,7 @@ class SVi extends S {
   }
 
   @override
-  String get notifyMarkAllRead => 'Đọc hết';
+  String get notifyMarkAllRead => 'Đánh dấu đã đọc';
 
   @override
   String notifyInboxBudgetTitle(String month, String threshold) {
@@ -7097,4 +7096,137 @@ class SVi extends S {
 
   @override
   String get categoryEmojiValue => 'Emoji';
+
+  @override
+  String get notifyInboxEarlier => 'Trước đó';
+
+  @override
+  String get notifyInboxSettings => 'Cài đặt thông báo';
+
+  @override
+  String get notifyInboxChoose => 'Chọn thông báo muốn nhận';
+
+  @override
+  String get notifyInboxUnread => 'Chưa đọc';
+
+  @override
+  String notifyInboxCardDueNamed(String name) {
+    return '$name sắp đến hạn';
+  }
+
+  @override
+  String notifyInboxCardPayBy(String amount, String date) {
+    return 'Phải trả $amount trước $date.';
+  }
+
+  @override
+  String notifyInboxCardDueOn(String date) {
+    return 'Đến hạn $date.';
+  }
+
+  @override
+  String notifyInboxCardOwed(String amount, String date) {
+    return 'Dư nợ $amount, đến hạn $date.';
+  }
+
+  @override
+  String notifyInboxCardPaid(String date) {
+    return 'Đã trả kỳ đến hạn $date.';
+  }
+
+  @override
+  String notifyInboxCardNearLimitNamed(String name) {
+    return '$name sắp chạm hạn mức';
+  }
+
+  @override
+  String notifyInboxCardHighDebtNamed(String name) {
+    return '$name dư nợ cao';
+  }
+
+  @override
+  String notifyInboxCardUsed(String percent) {
+    return 'Đã dùng $percent% hạn mức.';
+  }
+
+  @override
+  String notifyInboxBillDueNamed(String name, String date) {
+    return '$name đến hạn $date';
+  }
+
+  @override
+  String notifyInboxBillOverdueNamed(String name) {
+    return '$name quá hạn';
+  }
+
+  @override
+  String notifyInboxAbout(String amount) {
+    return 'Khoảng $amount';
+  }
+
+  @override
+  String notifyInboxBillDaysLeft(String amount, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'còn $days ngày',
+      zero: 'đến hạn hôm nay',
+    );
+    return '$amount · $_temp0';
+  }
+
+  @override
+  String notifyInboxBillDaysLate(String amount, int days) {
+    return '$amount · quá hạn $days ngày';
+  }
+
+  @override
+  String notifyInboxAmountDue(String amount, String date) {
+    return '$amount · hạn $date';
+  }
+
+  @override
+  String notifyInboxRecurringNamed(String name) {
+    return '$name sắp chạy';
+  }
+
+  @override
+  String notifyInboxRecurringAmount(String amount, String date) {
+    return '$amount · chạy ngày $date';
+  }
+
+  @override
+  String notifyInboxDebtLentDue(String name) {
+    return '$name sắp đến hạn trả';
+  }
+
+  @override
+  String notifyInboxDebtLentOverdue(String name) {
+    return '$name quá hạn trả';
+  }
+
+  @override
+  String notifyInboxDebtBorrowedDue(String name) {
+    return 'Sắp đến hạn trả $name';
+  }
+
+  @override
+  String notifyInboxDebtBorrowedOverdue(String name) {
+    return 'Quá hạn trả $name';
+  }
+
+  @override
+  String notifyInboxDebtLentBody(String amount, String date) {
+    return 'Còn nợ bạn $amount · hạn $date';
+  }
+
+  @override
+  String notifyInboxDebtBorrowedBody(String amount, String date) {
+    return 'Bạn còn nợ $amount · hạn $date';
+  }
+
+  @override
+  String notifyInboxBudgetSpent(String spent, String limit) {
+    return 'Đã chi $spent trên $limit.';
+  }
 }
