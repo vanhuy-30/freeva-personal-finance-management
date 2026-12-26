@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../domain/category_rules.dart';
+import '../../../../core/widgets/glyph_icon.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/theme/tokens.g.dart';
 import 'category_badge.dart';
@@ -76,8 +78,9 @@ class CategoryIconTile extends StatelessWidget {
                 : FreevaRadius.xs,
           ),
         ),
-        child: Icon(
+        child: GlyphIcon(
           categoryIcon(iconToken),
+          emoji: categoryEmoji(iconToken),
           size: size >= 64
               ? 30
               : size >= 60
@@ -88,21 +91,4 @@ class CategoryIconTile extends StatelessWidget {
       ),
     );
   }
-}
-
-/// 8 dot in the category's colour for subcategory rows; neutral when none.
-class CategoryDot extends StatelessWidget {
-  const CategoryDot({required this.colorToken, super.key});
-
-  final String? colorToken;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    width: 8,
-    height: 8,
-    decoration: BoxDecoration(
-      shape: BoxShape.circle,
-      color: categoryBadgeColor(colorToken) ?? context.colors.dataMuted,
-    ),
-  );
 }

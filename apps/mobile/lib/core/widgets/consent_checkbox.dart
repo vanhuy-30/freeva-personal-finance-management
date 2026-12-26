@@ -67,6 +67,7 @@ class _ConsentCheckboxState extends State<ConsentCheckbox> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Semantics(
+                enabled: true,
                 checked: widget.checked,
                 label: s.consentLabel,
                 onTap: toggle,

@@ -234,6 +234,9 @@ class _AppleCases implements AuthUseCases {
   final terms = <bool>[];
 
   @override
+  Future<Either<AuthFailure, bool>> biometricAvailable() async => right(false);
+
+  @override
   Future<Either<AuthFailure, bool>> signInWithApple({
     required bool termsAccepted,
   }) async {

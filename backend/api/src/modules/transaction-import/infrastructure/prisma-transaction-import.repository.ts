@@ -8,6 +8,7 @@ import { TransactionImportError, type RowError } from '../domain/transaction-imp
 import type {
   CommitInput, CommitOutcome, ImportBatchRecord, ImportContext, TransactionImportRepository, UndoSkip,
 } from '../domain/transaction-import.repository';
+import { defaultCategoryAliases } from '../../categories/domain/category';
 
 const toDate = (value: string) => new Date(`${value}T00:00:00.000Z`);
 const audit = (userId: string, batchId: string, action: 'transaction_import.create' | 'transaction_import.undo') => ({
@@ -59,7 +60,9 @@ export class PrismaTransactionImportRepository implements TransactionImportRepos
     ]);
     return {
       accounts: accounts.map(row => ({ id: row.id, name: row.name, currencyCode: row.currencyCode.trim(), minorDigits: row.currency.minorDigits })),
-      categories: categories.map(row => ({ id: row.id, name: row.name, kind: row.kind })),
+      categories: categories.map(row => ({
+        id: row.id, name: row.name, kind: row.kind, aliases: row.isSystem ? defaultCategoryAliases(row.name) : [],
+      })),
       existing: existing.map(row => ({ ...row, occurredOn: row.occurredOn.toISOString().slice(0, 10) })),
     };
   }

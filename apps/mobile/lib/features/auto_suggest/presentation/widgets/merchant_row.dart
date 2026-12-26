@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:mobile/core/theme/lucide_icons.g.dart';
 
+import '../../../categories/domain/category_rules.dart';
+import '../../../../core/widgets/glyph_icon.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/theme/tokens.g.dart';
@@ -44,8 +46,9 @@ class MerchantRow extends StatelessWidget {
                   color: c.bgSubtle,
                   borderRadius: BorderRadius.circular(FreevaRadius.xs),
                 ),
-                child: Icon(
+                child: GlyphIcon(
                   categoryIcon(mapping.iconToken),
+                  emoji: categoryEmoji(mapping.iconToken),
                   size: 18,
                   color: c.textOnWash,
                 ),

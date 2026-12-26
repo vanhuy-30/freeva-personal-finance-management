@@ -9,6 +9,7 @@ import '../../../../core/widgets/money_display.dart';
 import '../../../../core/widgets/total_card.dart';
 import '../../domain/investment.dart';
 import 'investment_labels.dart';
+import '../../../settings/presentation/widgets/balances_eye_button.dart';
 
 /// Flat total card (PA1): icon and label with the change pill, the value, the
 /// value history as a line under it (hidden under two points), then cost and
@@ -68,8 +69,7 @@ class InvestmentSummaryCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 12),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
+            AmountWithEye(
               child: MoneyDisplay(
                 minor: total.currentValueMinor,
                 currency: currency,

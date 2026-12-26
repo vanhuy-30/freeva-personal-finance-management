@@ -419,7 +419,7 @@ class SEn extends S {
   String get categoryHiddenEmpty => 'No hidden categories.';
 
   @override
-  String get categoryInvalid => 'Check the name and main category.';
+  String get categoryInvalid => 'Check the category name.';
 
   @override
   String get categoryConflict =>
@@ -656,6 +656,63 @@ class SEn extends S {
 
   @override
   String get homeGreetingAnon => 'Hi there';
+
+  @override
+  String seasonGreetingLine(String greeting, String day) {
+    return '$greeting · $day';
+  }
+
+  @override
+  String get seasonTetTitle => 'Happy Lunar New Year';
+
+  @override
+  String get seasonTetDay => 'Lunar New Year\'s Day';
+
+  @override
+  String get seasonTetLoading => 'New year, new journey.';
+
+  @override
+  String seasonNewYearTitle(String year) {
+    return 'Hello $year';
+  }
+
+  @override
+  String get seasonNewYearDay => 'January 1';
+
+  @override
+  String seasonNewYearLoading(String year) {
+    return 'Hello $year.';
+  }
+
+  @override
+  String get seasonNationalTitle => 'Proud of Vietnam';
+
+  @override
+  String get seasonNationalDay => 'National Day';
+
+  @override
+  String get seasonReunificationDay => 'Reunification Day';
+
+  @override
+  String get seasonNationalLoading => 'Proud of Vietnam.';
+
+  @override
+  String get seasonMidAutumnTitle => 'Happy Mid-Autumn';
+
+  @override
+  String get seasonMidAutumnDay => 'Mid-Autumn Festival';
+
+  @override
+  String get seasonMidAutumnLoading => 'Full moon, big dreams.';
+
+  @override
+  String get seasonChristmasTitle => 'Merry Christmas';
+
+  @override
+  String get seasonChristmasDay => 'December 25';
+
+  @override
+  String get seasonChristmasLoading => 'A warm winter.';
 
   @override
   String get homeSearch => 'Search transactions';
@@ -1473,11 +1530,6 @@ class SEn extends S {
   }
 
   @override
-  String categoryToggleSemantics(String name) {
-    return '$name: show or hide subcategories';
-  }
-
-  @override
   String get categoryHiddenTitle => 'Hidden categories';
 
   @override
@@ -1689,22 +1741,7 @@ class SEn extends S {
   String get categoryIconGroupMoney => 'Income · money';
 
   @override
-  String get categoryLevelMain => 'Main category';
-
-  @override
-  String get categoryLevelChild => 'Subcategory';
-
-  @override
-  String get categoryParentField => 'Under';
-
-  @override
   String get categoryPickParent => 'Pick a main category';
-
-  @override
-  String get categoryParentSheet => 'Main category';
-
-  @override
-  String get categoryParentMissing => 'Pick a main category.';
 
   @override
   String get categoryNameMissing => 'Give it a name.';
@@ -2455,12 +2492,7 @@ class SEn extends S {
   String get budgetThresholdsTitle => 'Alert thresholds';
 
   @override
-  String get budgetThresholdsSheetTitle => 'Alert me when used';
-
-  @override
-  String budgetThresholdsSheetSub(int count) {
-    return 'Pick up to $count levels.';
-  }
+  String get budgetThresholdsSheetTitle => 'Notify me as I near my budget';
 
   @override
   String budgetThresholdsDefaultHint(String levels) {
@@ -2507,6 +2539,9 @@ class SEn extends S {
 
   @override
   String get meTheme => 'Appearance';
+
+  @override
+  String get meFestiveDecor => 'Holiday decorations';
 
   @override
   String get meThemeLight => 'Light';
@@ -2904,8 +2939,7 @@ class SEn extends S {
   String get notifyInboxDailyLogTitle => 'Log today';
 
   @override
-  String get notifyInboxDailyLogBody =>
-      'You haven\'t logged anything today. Add it before you forget.';
+  String get notifyInboxDailyLogBody => 'You haven\'t logged anything today.';
 
   @override
   String get notifyDigest => 'Spending summary';
@@ -2987,7 +3021,7 @@ class SEn extends S {
   }
 
   @override
-  String get notifyMarkAllRead => 'Mark all read';
+  String get notifyMarkAllRead => 'Mark as read';
 
   @override
   String notifyInboxBudgetTitle(String month, String threshold) {
@@ -3217,11 +3251,11 @@ class SEn extends S {
   String get authForgotPinConfirm => 'Sign in again';
 
   @override
-  String get pinOfferTitle => 'Set your PIN again?';
+  String get pinOfferTitle => 'Sign in faster?';
 
   @override
   String get pinOfferBody =>
-      'You signed in again, so your old PIN is gone. Set a new one so only you can open Freeva on this phone.';
+      'Use a PIN, your face or fingerprint instead of typing your password next time.';
 
   @override
   String get authCancel => 'Cancel';
@@ -7189,4 +7223,226 @@ class SEn extends S {
 
   @override
   String get loadingData => 'Loading your data';
+
+  @override
+  String get passwordLockSubtitle => 'Enter your password to continue';
+
+  @override
+  String get socialLockSubtitle => 'Sign in again to continue';
+
+  @override
+  String get lockOtherAccount => 'Create a new account';
+
+  @override
+  String get lockSignOutTitle => 'Sign out to create a new account?';
+
+  @override
+  String get lockSignOutBody => 'You can sign back in to this account later.';
+
+  @override
+  String get lockSignOutConfirm => 'Sign out';
+
+  @override
+  String get authOtherAccount =>
+      'Sign in with the account already used on this phone.';
+
+  @override
+  String get categorySubTitle => 'Subcategories';
+
+  @override
+  String get categorySubAdd => 'Add subcategory';
+
+  @override
+  String get categorySubEdit => 'Edit subcategory';
+
+  @override
+  String get categorySubSave => 'Save';
+
+  @override
+  String get categoryEmojiLabel => 'Your emoji';
+
+  @override
+  String get categoryEmojiHint => 'Or type your own emoji';
+
+  @override
+  String get creditPaidPeriod => 'Paid';
+
+  @override
+  String get creditNextDue => 'Next due';
+
+  @override
+  String creditNextDueOn(String date) {
+    return 'Next due $date';
+  }
+
+  @override
+  String get creditOverdue => 'Overdue';
+
+  @override
+  String get walletPaidPeriod => 'paid';
+
+  @override
+  String walletOverdue(String date) {
+    return 'overdue $date';
+  }
+
+  @override
+  String homeCardPaid(String name) {
+    return '$name · paid';
+  }
+
+  @override
+  String homeCardOverdue(String name, String date) {
+    return '$name · overdue $date';
+  }
+
+  @override
+  String get offlineUnlockReason =>
+      'No connection. Use your phone lock to open Freeva';
+
+  @override
+  String get passwordLockWrong => 'Wrong password.';
+
+  @override
+  String get categoryEmojiValue => 'Emoji';
+
+  @override
+  String get notifyInboxEarlier => 'Earlier';
+
+  @override
+  String get notifyInboxSettings => 'Notification settings';
+
+  @override
+  String get notifyInboxChoose => 'Choose what to be notified about';
+
+  @override
+  String get notifyInboxUnread => 'Unread';
+
+  @override
+  String notifyInboxCardDueNamed(String name) {
+    return '$name is due soon';
+  }
+
+  @override
+  String notifyInboxCardPayBy(String amount, String date) {
+    return 'Pay $amount by $date.';
+  }
+
+  @override
+  String notifyInboxCardDueOn(String date) {
+    return 'Due $date.';
+  }
+
+  @override
+  String notifyInboxCardOwed(String amount, String date) {
+    return 'You owe $amount, due $date.';
+  }
+
+  @override
+  String notifyInboxCardPaid(String date) {
+    return 'The statement due $date is paid.';
+  }
+
+  @override
+  String notifyInboxCardNearLimitNamed(String name) {
+    return '$name is near its limit';
+  }
+
+  @override
+  String notifyInboxCardHighDebtNamed(String name) {
+    return '$name has a high balance';
+  }
+
+  @override
+  String notifyInboxCardUsed(String percent) {
+    return '$percent% of the limit used.';
+  }
+
+  @override
+  String notifyInboxBillDueNamed(String name, String date) {
+    return '$name due $date';
+  }
+
+  @override
+  String notifyInboxBillOverdueNamed(String name) {
+    return '$name is overdue';
+  }
+
+  @override
+  String notifyInboxAbout(String amount) {
+    return 'About $amount';
+  }
+
+  @override
+  String notifyInboxBillDaysLeft(String amount, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days left',
+      one: '1 day left',
+      zero: 'due today',
+    );
+    return '$amount · $_temp0';
+  }
+
+  @override
+  String notifyInboxBillDaysLate(String amount, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days overdue',
+      one: '1 day overdue',
+    );
+    return '$amount · $_temp0';
+  }
+
+  @override
+  String notifyInboxAmountDue(String amount, String date) {
+    return '$amount · due $date';
+  }
+
+  @override
+  String notifyInboxRecurringNamed(String name) {
+    return '$name runs soon';
+  }
+
+  @override
+  String notifyInboxRecurringAmount(String amount, String date) {
+    return '$amount · runs on $date';
+  }
+
+  @override
+  String notifyInboxDebtLentDue(String name) {
+    return '$name is due to pay you';
+  }
+
+  @override
+  String notifyInboxDebtLentOverdue(String name) {
+    return '$name is late paying you';
+  }
+
+  @override
+  String notifyInboxDebtBorrowedDue(String name) {
+    return 'Payment to $name is due soon';
+  }
+
+  @override
+  String notifyInboxDebtBorrowedOverdue(String name) {
+    return 'Payment to $name is overdue';
+  }
+
+  @override
+  String notifyInboxDebtLentBody(String amount, String date) {
+    return 'Owes you $amount · due $date';
+  }
+
+  @override
+  String notifyInboxDebtBorrowedBody(String amount, String date) {
+    return 'You owe $amount · due $date';
+  }
+
+  @override
+  String notifyInboxBudgetSpent(String spent, String limit) {
+    return 'Spent $spent of $limit.';
+  }
 }

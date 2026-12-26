@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:injectable/injectable.dart';
@@ -6,7 +8,10 @@ import '../domain/avatar_picker.dart';
 
 @LazySingleton(as: AvatarPicker)
 class GalleryAvatarPicker implements AvatarPicker {
-  final ImagePicker _picker = ImagePicker();
+  GalleryAvatarPicker({@ignoreParam ImagePicker? picker})
+    : _picker = picker ?? ImagePicker();
+
+  final ImagePicker _picker;
 
   @override
   Future<Uint8List?> pick(AvatarSource source) async {
@@ -25,10 +30,22 @@ class GalleryAvatarPicker implements AvatarPicker {
         // which needs no permission.
         requestFullMetadata: false,
       );
-      return await file?.readAsBytes();
+      if (file == null) return null;
+      final bytes = await file.readAsBytes();
+      await _drop(file.path);
+      return bytes;
     } on PlatformException {
       // Camera refused or missing: same as backing out.
       return null;
+    }
+  }
+
+  /// The picker leaves its copy of the photo in the app's temporary folder.
+  Future<void> _drop(String path) async {
+    try {
+      await File(path).delete();
+    } on FileSystemException {
+      // Already gone, or the OS will empty that folder later.
     }
   }
 }

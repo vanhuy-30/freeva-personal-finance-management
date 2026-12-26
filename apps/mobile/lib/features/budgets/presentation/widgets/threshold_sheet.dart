@@ -24,7 +24,7 @@ List<int> toggleThreshold(List<int> current, int value, {required int max}) {
   return ([...current, value]..sort());
 }
 
-/// "Báo khi đã dùng": multi-select of alert levels. Returns the chosen levels
+/// "Thông báo khi chạm ngân sách": multi-select of alert levels. Returns the chosen levels
 /// (sorted) or null when dismissed.
 Future<List<int>?> showThresholdSheet(
   BuildContext context, {
@@ -37,7 +37,6 @@ Future<List<int>?> showThresholdSheet(
     context: context,
     form: true,
     title: s.budgetThresholdsSheetTitle,
-    subtitle: s.budgetThresholdsSheetSub(rules.budgetMaxThresholds),
     titleGap: 18,
     builder: (_) => _ThresholdSheetBody(initial: selected, limits: rules),
   );

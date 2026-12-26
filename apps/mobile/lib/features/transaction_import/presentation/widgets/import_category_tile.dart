@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/widgets/glyph_icon.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/theme/tokens.g.dart';
 import '../../../../core/widgets/check_mark.dart';
@@ -13,12 +14,14 @@ class ImportCategoryTile extends StatelessWidget {
   const ImportCategoryTile({
     required this.label,
     required this.icon,
+    this.emoji,
     required this.selected,
     required this.onTap,
     super.key,
   });
   final String label;
   final IconData icon;
+  final String? emoji;
   final bool selected;
   final VoidCallback onTap;
 
@@ -66,7 +69,12 @@ class ImportCategoryTile extends StatelessWidget {
                             color: c.bgSubtle,
                             borderRadius: BorderRadius.circular(10),
                           ),
-                          child: Icon(icon, size: 16, color: c.textOnWash),
+                          child: GlyphIcon(
+                            icon,
+                            emoji: emoji,
+                            size: 16,
+                            color: c.textOnWash,
+                          ),
                         ),
                         const SizedBox(width: 10),
                         Flexible(

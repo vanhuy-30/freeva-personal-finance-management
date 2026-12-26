@@ -33,6 +33,9 @@ class _SlowModel extends DefaultAuthViewModel {
 
   @override
   Future<void> unlockBiometric(String reason) async => biometricCalls++;
+
+  @override
+  Future<void> refreshBiometric() async {}
 }
 
 void main() {

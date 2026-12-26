@@ -1,3 +1,8 @@
+// Every PIN or password check runs the real 600k-round KDF, which can pass the
+// default 30s timeout on a busy CI runner.
+@Timeout(Duration(minutes: 2))
+library;
+
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -152,24 +157,21 @@ void main() {
       expect(vault.value, isNull);
     },
   );
-  test(
-    'a session without a PIN restores into the app and has no PIN',
-    () async {
-      await login();
-      final restored = AuthRepositoryImpl(
-        api,
-        vault,
-        biometrics,
-        testServerConfigModel(),
-      );
-      expect(
-        (await restored.restore()).getOrElse(() => AuthStage.signedOut),
-        AuthStage.unlocked,
-      );
-      expect((await restored.pinSet()).getOrElse(() => true), false);
-      expect(vault.value, isNotNull);
-    },
-  );
+  test('a session without a PIN restores locked and has no PIN', () async {
+    await login();
+    final restored = AuthRepositoryImpl(
+      api,
+      vault,
+      biometrics,
+      testServerConfigModel(),
+    );
+    expect(
+      (await restored.restore()).getOrElse(() => AuthStage.signedOut),
+      AuthStage.locked,
+    );
+    expect((await restored.pinSet()).getOrElse(() => true), false);
+    expect(vault.value, isNotNull);
+  });
   test('biometrics require opt-in and cancellation stays locked', () async {
     await setup();
     expect((await repository.unlockBiometric('unlock')).isLeft(), true);

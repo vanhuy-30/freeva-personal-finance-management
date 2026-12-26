@@ -15,6 +15,7 @@ import '../viewmodels/debt_view_model.dart';
 import 'debt_parts.dart';
 import 'debt_row.dart';
 import '../../../../core/widgets/first_use.dart';
+import '../../../settings/presentation/widgets/balances_eye_button.dart';
 
 /// Người quen: the two totals, who owes you, whom you owe, and the settled
 /// ones behind "Đã xong (n)".
@@ -136,13 +137,16 @@ class _Totals extends StatelessWidget {
           ),
           const SizedBox(width: FreevaSpace.s2),
           Expanded(
-            child: DebtTotalTile(
-              label: s.debtsYouOwe,
-              value: maskMoney(
-                context,
-                formatMoneyText(model.payable, digits, locale),
+            child: BalancesEyeCorner(
+              child: DebtTotalTile(
+                trailingRoom: BalancesEyeCorner.room,
+                label: s.debtsYouOwe,
+                value: maskMoney(
+                  context,
+                  formatMoneyText(model.payable, digits, locale),
+                ),
+                color: c.textPrimary,
               ),
-              color: c.textPrimary,
             ),
           ),
         ],
@@ -157,8 +161,12 @@ class DebtTotalTile extends StatelessWidget {
     required this.label,
     required this.value,
     required this.color,
+    this.trailingRoom = 0,
     super.key,
   });
+
+  /// Kept free beside the label.
+  final double trailingRoom;
 
   final String label;
   final String value;
@@ -173,13 +181,16 @@ class DebtTotalTile extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: FreevaTypography.label.copyWith(
-                fontWeight: FontWeight.w400,
-                color: c.textSecondary,
+            Padding(
+              padding: EdgeInsetsDirectional.only(end: trailingRoom),
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: FreevaTypography.label.copyWith(
+                  fontWeight: FontWeight.w400,
+                  color: c.textSecondary,
+                ),
               ),
             ),
             const SizedBox(height: 4),

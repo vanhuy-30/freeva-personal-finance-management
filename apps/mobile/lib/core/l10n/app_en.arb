@@ -146,7 +146,7 @@
   "categoryColor": "Color",
   "categoryIcon": "Icon",
   "categoryHiddenEmpty": "No hidden categories.",
-  "categoryInvalid": "Check the name and main category.",
+  "categoryInvalid": "Check the category name.",
   "categoryConflict": "This category changed elsewhere. Open it again to edit.",
   "categoryError": "Couldn't save the category. Try again.",
   "reportTitle": "Financial report",
@@ -257,6 +257,43 @@
     }
   },
   "homeGreetingAnon": "Hi there",
+  "seasonGreetingLine": "{greeting} · {day}",
+  "@seasonGreetingLine": {
+    "placeholders": {
+      "greeting": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "seasonTetTitle": "Happy Lunar New Year",
+  "seasonTetDay": "Lunar New Year's Day",
+  "seasonTetLoading": "New year, new journey.",
+  "seasonNewYearTitle": "Hello {year}",
+  "@seasonNewYearTitle": {
+    "placeholders": {
+      "year": { "type": "String" }
+    }
+  },
+  "seasonNewYearDay": "January 1",
+  "seasonNewYearLoading": "Hello {year}.",
+  "@seasonNewYearLoading": {
+    "placeholders": {
+      "year": { "type": "String" }
+    }
+  },
+  "seasonNationalTitle": "Proud of Vietnam",
+  "seasonNationalDay": "National Day",
+  "seasonReunificationDay": "Reunification Day",
+  "seasonNationalLoading": "Proud of Vietnam.",
+  "seasonMidAutumnTitle": "Happy Mid-Autumn",
+  "seasonMidAutumnDay": "Mid-Autumn Festival",
+  "seasonMidAutumnLoading": "Full moon, big dreams.",
+  "seasonChristmasTitle": "Merry Christmas",
+  "seasonChristmasDay": "December 25",
+  "seasonChristmasLoading": "A warm winter.",
   "homeSearch": "Search transactions",
   "homeNotifications": "Notifications",
   "homeNotificationsUnread": "Notifications, some unread",
@@ -860,14 +897,6 @@
       }
     }
   },
-  "categoryToggleSemantics": "{name}: show or hide subcategories",
-  "@categoryToggleSemantics": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "categoryHiddenTitle": "Hidden categories",
   "categoryHiddenHint": "Past transactions keep these categories.",
   "categoryRestoreShort": "Restore",
@@ -951,12 +980,7 @@
   "categoryIconGroupHome": "Getting around · home",
   "categoryIconGroupLife": "Health · family · fun",
   "categoryIconGroupMoney": "Income · money",
-  "categoryLevelMain": "Main category",
-  "categoryLevelChild": "Subcategory",
-  "categoryParentField": "Under",
   "categoryPickParent": "Pick a main category",
-  "categoryParentSheet": "Main category",
-  "categoryParentMissing": "Pick a main category.",
   "categoryNameMissing": "Give it a name.",
   "categoryMoreIcons": "More icons",
   "categoryIconSearch": "Search: fuel, pets…",
@@ -1355,9 +1379,7 @@
   "budgetCategoryRemove": "Remove the {name} limit",
   "@budgetCategoryRemove": {"placeholders": {"name": {"type": "String"}}},
   "budgetThresholdsTitle": "Alert thresholds",
-  "budgetThresholdsSheetTitle": "Alert me when used",
-  "budgetThresholdsSheetSub": "Pick up to {count} levels.",
-  "@budgetThresholdsSheetSub": {"placeholders": {"count": {"type": "int"}}},
+  "budgetThresholdsSheetTitle": "Notify me as I near my budget",
   "budgetThresholdsDefaultHint": "Default is {levels}.",
   "@budgetThresholdsDefaultHint": {"placeholders": {"levels": {"type": "String"}}},
   "budgetScopeDefault": "Every month",
@@ -1379,6 +1401,7 @@
   },
   "meGoals": "Goals",
   "meTheme": "Appearance",
+  "meFestiveDecor": "Holiday decorations",
   "meThemeLight": "Light",
   "meThemeDark": "Dark",
   "meThemeSystem": "Match device",
@@ -1568,7 +1591,7 @@
   "notifyTimeHour": "Hour",
   "notifyTimeMinute": "Minute",
   "notifyInboxDailyLogTitle": "Log today",
-  "notifyInboxDailyLogBody": "You haven't logged anything today. Add it before you forget.",
+  "notifyInboxDailyLogBody": "You haven't logged anything today.",
   "notifyDigest": "Spending summary",
   "notifyDigestSub": "Every week or month",
   "notifyBudget": "Budget running out",
@@ -1607,7 +1630,7 @@
       "end": { "type": "String" }
     }
   },
-  "notifyMarkAllRead": "Mark all read",
+  "notifyMarkAllRead": "Mark as read",
   "notifyInboxBudgetTitle": "{month} budget reached {threshold}%",
   "@notifyInboxBudgetTitle": {
     "placeholders": {
@@ -1720,8 +1743,8 @@
   "authForgotPin": "Forgot your PIN?",
   "authForgotPinMessage": "You’ll sign in again with your email and password.",
   "authForgotPinConfirm": "Sign in again",
-  "pinOfferTitle": "Set your PIN again?",
-  "pinOfferBody": "You signed in again, so your old PIN is gone. Set a new one so only you can open Freeva on this phone.",
+  "pinOfferTitle": "Sign in faster?",
+  "pinOfferBody": "Use a PIN, your face or fingerprint instead of typing your password next time.",
   "authCancel": "Cancel",
   "pinDigitsEntered": "{count} of {total} digits entered",
   "@pinDigitsEntered": {
@@ -3254,5 +3277,83 @@
   "loadingData": "Loading your data",
   "@loadingData": {
     "description": "Small status next to the loader on the full-screen loading screen."
-  }
+  },
+  "passwordLockSubtitle": "Enter your password to continue",
+  "socialLockSubtitle": "Sign in again to continue",
+  "lockOtherAccount": "Create a new account",
+  "lockSignOutTitle": "Sign out to create a new account?",
+  "lockSignOutBody": "You can sign back in to this account later.",
+  "lockSignOutConfirm": "Sign out",
+  "authOtherAccount": "Sign in with the account already used on this phone.",
+  "categorySubTitle": "Subcategories",
+  "categorySubAdd": "Add subcategory",
+  "categorySubEdit": "Edit subcategory",
+  "categorySubSave": "Save",
+  "categoryEmojiLabel": "Your emoji",
+  "categoryEmojiHint": "Or type your own emoji",
+  "creditPaidPeriod": "Paid",
+  "creditNextDue": "Next due",
+  "creditNextDueOn": "Next due {date}",
+  "@creditNextDueOn": {"placeholders": {"date": {"type": "String"}}},
+  "creditOverdue": "Overdue",
+  "walletPaidPeriod": "paid",
+  "walletOverdue": "overdue {date}",
+  "@walletOverdue": {"placeholders": {"date": {"type": "String"}}},
+  "homeCardPaid": "{name} · paid",
+  "@homeCardPaid": {"placeholders": {"name": {"type": "String"}}},
+  "homeCardOverdue": "{name} · overdue {date}",
+  "@homeCardOverdue": {"placeholders": {"name": {"type": "String"}, "date": {"type": "String"}}},
+  "offlineUnlockReason": "No connection. Use your phone lock to open Freeva",
+  "passwordLockWrong": "Wrong password.",
+  "categoryEmojiValue": "Emoji",
+  "notifyInboxEarlier": "Earlier",
+  "notifyInboxSettings": "Notification settings",
+  "notifyInboxChoose": "Choose what to be notified about",
+  "notifyInboxUnread": "Unread",
+  "notifyInboxCardDueNamed": "{name} is due soon",
+  "@notifyInboxCardDueNamed": {"placeholders": {"name": {"type": "String"}}},
+  "notifyInboxCardPayBy": "Pay {amount} by {date}.",
+  "@notifyInboxCardPayBy": {"placeholders": {"amount": {"type": "String"}, "date": {"type": "String"}}},
+  "notifyInboxCardDueOn": "Due {date}.",
+  "@notifyInboxCardDueOn": {"placeholders": {"date": {"type": "String"}}},
+  "notifyInboxCardOwed": "You owe {amount}, due {date}.",
+  "@notifyInboxCardOwed": {"placeholders": {"amount": {"type": "String"}, "date": {"type": "String"}}},
+  "notifyInboxCardPaid": "The statement due {date} is paid.",
+  "@notifyInboxCardPaid": {"placeholders": {"date": {"type": "String"}}},
+  "notifyInboxCardNearLimitNamed": "{name} is near its limit",
+  "@notifyInboxCardNearLimitNamed": {"placeholders": {"name": {"type": "String"}}},
+  "notifyInboxCardHighDebtNamed": "{name} has a high balance",
+  "@notifyInboxCardHighDebtNamed": {"placeholders": {"name": {"type": "String"}}},
+  "notifyInboxCardUsed": "{percent}% of the limit used.",
+  "@notifyInboxCardUsed": {"placeholders": {"percent": {"type": "String"}}},
+  "notifyInboxBillDueNamed": "{name} due {date}",
+  "@notifyInboxBillDueNamed": {"placeholders": {"name": {"type": "String"}, "date": {"type": "String"}}},
+  "notifyInboxBillOverdueNamed": "{name} is overdue",
+  "@notifyInboxBillOverdueNamed": {"placeholders": {"name": {"type": "String"}}},
+  "notifyInboxAbout": "About {amount}",
+  "@notifyInboxAbout": {"placeholders": {"amount": {"type": "String"}}},
+  "notifyInboxBillDaysLeft": "{amount} · {days, plural, =0{due today} =1{1 day left} other{{days} days left}}",
+  "@notifyInboxBillDaysLeft": {"placeholders": {"amount": {"type": "String"}, "days": {"type": "int"}}},
+  "notifyInboxBillDaysLate": "{amount} · {days, plural, =1{1 day overdue} other{{days} days overdue}}",
+  "@notifyInboxBillDaysLate": {"placeholders": {"amount": {"type": "String"}, "days": {"type": "int"}}},
+  "notifyInboxAmountDue": "{amount} · due {date}",
+  "@notifyInboxAmountDue": {"placeholders": {"amount": {"type": "String"}, "date": {"type": "String"}}},
+  "notifyInboxRecurringNamed": "{name} runs soon",
+  "@notifyInboxRecurringNamed": {"placeholders": {"name": {"type": "String"}}},
+  "notifyInboxRecurringAmount": "{amount} · runs on {date}",
+  "@notifyInboxRecurringAmount": {"placeholders": {"amount": {"type": "String"}, "date": {"type": "String"}}},
+  "notifyInboxDebtLentDue": "{name} is due to pay you",
+  "@notifyInboxDebtLentDue": {"placeholders": {"name": {"type": "String"}}},
+  "notifyInboxDebtLentOverdue": "{name} is late paying you",
+  "@notifyInboxDebtLentOverdue": {"placeholders": {"name": {"type": "String"}}},
+  "notifyInboxDebtBorrowedDue": "Payment to {name} is due soon",
+  "@notifyInboxDebtBorrowedDue": {"placeholders": {"name": {"type": "String"}}},
+  "notifyInboxDebtBorrowedOverdue": "Payment to {name} is overdue",
+  "@notifyInboxDebtBorrowedOverdue": {"placeholders": {"name": {"type": "String"}}},
+  "notifyInboxDebtLentBody": "Owes you {amount} · due {date}",
+  "@notifyInboxDebtLentBody": {"placeholders": {"amount": {"type": "String"}, "date": {"type": "String"}}},
+  "notifyInboxDebtBorrowedBody": "You owe {amount} · due {date}",
+  "@notifyInboxDebtBorrowedBody": {"placeholders": {"amount": {"type": "String"}, "date": {"type": "String"}}},
+  "notifyInboxBudgetSpent": "Spent {spent} of {limit}.",
+  "@notifyInboxBudgetSpent": {"placeholders": {"spent": {"type": "String"}, "limit": {"type": "String"}}}
 }

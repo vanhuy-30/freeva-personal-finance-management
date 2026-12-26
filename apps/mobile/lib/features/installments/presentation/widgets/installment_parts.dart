@@ -26,6 +26,9 @@ String installmentName(S s, TransactionNaming naming, CardInstallment plan) {
 IconData installmentIcon(TransactionNaming naming, CardInstallment plan) =>
     naming.icon(TransactionType.expense, plan.purchaseCategoryId);
 
+String? installmentEmoji(TransactionNaming naming, CardInstallment plan) =>
+    naming.emoji(TransactionType.expense, plan.purchaseCategoryId);
+
 /// One period (boards `InstAdd`, `InstDetail`): 48 high, 16 lead, date 15
 /// with "Kỳ tới", amount 15/600; a period already past or closed is 14 and
 /// muted, a past one with a green tick in the lead.

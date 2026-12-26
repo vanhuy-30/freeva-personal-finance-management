@@ -198,6 +198,78 @@
 - Làm: backend ghi tên quy tắc vào giao dịch và thêm `lentMinor` vào `/reports/net-worth/history` (OpenAPI); còn lại ở app. Khoản đã ghi trước đây không có tên thì giữ nguyên.
 - Verification 2026-12-24: `flutter analyze` sạch, 1555 test mobile pass; backend 736 unit và 315 integration pass, tsc và eslint sạch. Đã chạy cả bảy chỗ trên simulator iPhone 17 với backend cục bộ (riêng trả thẻ chỉ qua test, dùng chung form chuyển ví). Chưa chạy trên máy thật.
 
+### MOB-P6-029 — Giao diện ngày lễ, đợt 2: Năm mới, 30/4 và 2/9, Trung thu, Giáng sinh
+- Status: in progress — 2026-12-26 (nhánh `feat/MOB-P6-027-tet-season-ui`, tiếp đợt 1).
+- Module: 01
+- Gate: v1
+- Depends: MOB-P6-027
+- DoD: màn chờ và đầu trang Tổng quan mặc cảnh của bốn dịp còn lại (sáng, tối) theo board trang 16; 30/4 dùng chung cảnh với 2/9, tên ngày riêng; lời chào Năm mới theo năm của ngày chính (30/12/2026 đã là 2027); đủ ba mức theo sức máy như Tết; tuyết, tia vàng, đèn trời không che chữ.
+- Note: màn chờ Năm mới và Trung thu là cảnh đêm ở cả nền sáng, chữ và thanh trạng thái đổi sang màu sáng. Vẽ thêm bốn board tối còn thiếu (màn chờ Quốc khánh, Giáng sinh; Tổng quan Năm mới, Quốc khánh).
+- Verification 2026-12-26: `flutter analyze` sạch, 1695 test mobile pass; golden từng dịp (sáng, tối) so cạnh board. Bản xem thử ép ngày chạy trên iPhone 17 ảo và Android 11 ảo (2 GB RAM, ghép tạm với `MOB-P6-028`); máy nhỏ 320 và 360 xem bằng ảnh test. Chưa xem với tài khoản thật, chưa chạy trên máy thật.
+- Còn lại: đo trên máy Android yếu thật trước khi phát hành (chung với MOB-P6-027).
+
+### MOB-P6-027 / BE-P6-015 — Giao diện ngày lễ, đợt 1: khung dùng chung và Tết
+- Status: in progress — 2026-12-26 (nhánh `feat/MOB-P6-027-tet-season-ui`, cắt từ `develop`).
+- Module: 01, 22
+- Gate: v1
+- Depends: BE-P5-E08, MOB-P6-022
+- DoD: trong dịp Tết, màn chờ và đầu trang Tổng quan mặc cảnh Tết (sáng, tối) theo board trang 16; ngày bắt đầu, kết thúc lấy từ cấu hình `season.schedule`, danh sách trống là tắt cho mọi người; công tắc "Trang trí ngày lễ" ở Cá nhân; ba mức theo sức máy (đủ, nhẹ, ảnh tĩnh), khung hình chậm thì hạ mức tới hết dịp; đứng yên khi tiết kiệm pin, máy nóng, giảm chuyển động; dừng khi cuộn qua hoặc sang màn khác.
+- Note: owner chốt 2026-12-26: Tết và Trung thu cho app tiếng Việt hoặc máy vùng VN; 30/4 và 2/9 chỉ máy vùng VN; Năm mới và Giáng sinh cho mọi người; không có lời chào "sắp đến". Năm dịp còn lại: `MOB-P6-029`.
+- Verification 2026-12-26: `flutter analyze` sạch, 1677 test mobile pass (golden Tết so cạnh board); 58 test app-config, `tsc`, `eslint` của module sạch. Simulator iPhone 17: bản xem thử ép ngày mùng 1 (sáng, tối, cuộn trang) và app thật mở tới màn đăng nhập.
+- Còn lại: đo trên máy Android yếu thật trước khi phát hành (ngưỡng RAM và khung hình là số tạm).
+- Android: build được cùng `MOB-P6-028` (đã gộp từ `develop`). Kênh báo tiết kiệm pin mới có test bằng bản giả.
+
+### MOB-P6-028 — Bản Android build lại được
+- Status: in progress — 2026-12-26 (nhánh `fix/MOB-P6-028-android-build`, cắt từ `develop`).
+- Module: 22
+- Gate: v1
+- Depends: none
+- DoD: `flutter build apk` chạy được bằng Flutter 3.47, không cần cờ bỏ qua kiểm tra phiên bản; app mở được trên Android.
+- Note: Gradle 8.7 → 9.3.1, Android Gradle Plugin 8.6.1 → 9.1.1, Kotlin 1.9.25 → 2.3.20; NDK theo Flutter. App hỗ trợ từ Android 11 trở lên, target Android 17 (API 37). Lỗi có từ trước vì CI không build Android. `local_auth_android` 1.0.47 → 1.0.56 vì bản cũ không build được với bộ này. Bản debug cần quyền mạng nội bộ để gọi API local trên Android 17 (xem README mobile).
+- Verification 2026-12-26: `flutter build apk` debug và release chạy được; `flutter analyze` sạch, 1657 test pass. Android ảo 11 với API local: mở tới màn chào mừng. Android ảo 17 với API local: đăng nhập, đặt mã PIN, mở lại và mở khoá, link `freeva://record`, màn hình lớn xoay ngang; widget có trong danh sách của máy. Bản release mở được trên Android 17, dừng ở màn chưa tải được cài đặt vì staging đang tạm ngưng. `MainActivity.kt` của `MOB-P6-027` biên dịch được với Android Gradle Plugin 8.13.2, chưa thử lại với 9.1.1. Chưa thử vân tay, thông báo đẩy và máy thật.
+- Còn lại: bản release còn ký bằng debug key (`SEC-P6-002`).
+
+### MOB-P6-026 — "Ẩn số dư" che cả ngân sách
+- Status: in review — 2026-12-26 (nhánh `fix/MOB-P6-026-budget-hidden-balances`, cắt từ `develop`).
+- Module: 06, 01
+- Gate: v1
+- Depends: MOB-P6-024
+- DoD: bật "Ẩn số dư" thì màn Ngân sách (hạn mức tháng, hạn mức danh mục, còn lại, vượt) và ô "Đã chi tháng" ở Tổng quan không còn số tiền, kể cả nhãn cho trình đọc màn hình; phần trăm vẫn hiện; số người dùng đang gõ ở ô nhập hạn mức không che.
+- Note: owner chốt 2026-12-26 ở `MOB-P6-025` (hộp thư thông báo che mọi số tiền, gồm cả ngân sách); task này không phụ thuộc code của task đó.
+- Verification 2026-12-26: `flutter analyze` sạch, 1643 test mobile pass; golden `overview_hidden` tạo lại. Chưa chạy trên simulator hoặc máy thật.
+- Còn lại: màn Chi tiêu tháng, Báo cáo, thẻ ngân sách trên Tổng quan và một số màn khác vẫn hiện số khi ẩn; owner chốt 2026-12-26 dừng ở hai chỗ này.
+
+### MOB-P6-025 / BE-P6-014 — Hộp thư thông báo theo thiết kế
+- Status: in review — 2026-12-26 (nhánh `feat/MOB-P6-025-notification-inbox`).
+- Module: 17
+- Gate: v1
+- Depends: BE-P2-E05, MOB-P3-006, MOB-P6-019
+- DoD: màn Thông báo theo board N.7, N.8 (`Inbox3`, `Inbox3Empty`): chia Hôm nay / Hôm qua / Trước đó, icon và màu theo loại, tin chưa đọc nền xanh nhạt + chấm, giờ hoặc ngày, nút "Đánh dấu đã đọc" có icon, nút cài đặt; dòng có tên thật và số tiền (thẻ, nợ, hóa đơn, ngân sách), không tra được thì giữ câu chung; nút "Ghi chi" và "Ghi đã trả" ngay trên dòng; mọi số tiền che khi ẩn số dư (owner chốt 2026-12-26). Server thêm `ruleId` vào tin "định kỳ sắp chạy". Canvas và bản lưu trong repo khớp nhau.
+- Verification 2026-12-26: `flutter analyze` sạch; `flutter test` 1653 pass (có golden hộp thư sáng, tối, trống); backend `jest` 788 pass, `eslint` và `tsc` của module notifications sạch; canvas khớp 260/260 file. Chạy trên iOS Simulator (iPhone 17) với API local: tên và số tiền, che số, "Ghi đã trả", "Đánh dấu đã đọc", nút cài đặt, kéo để tải lại (che tiền hóa đơn, ngân sách và màu vàng cam của mốc ngân sách thêm sau lượt này, mới có test). Chưa chạy tay: "Ghi chi", nhóm Hôm qua / Trước đó (có test). Chưa chạy test tích hợp backend, chưa thử Android.
+
+### MOB-P6-024 / BE-P6-013 — Bảng mốc ngân sách và email mới
+- Status: in review — 2026-12-25 (nhánh `fix/MOB-P6-024-budget-sheet-email-design`).
+- Module: 06, 01
+- Gate: v1
+- Depends: MOB-P6-023
+- DoD: bảng mốc ngân sách có tiêu đề "Thông báo khi chạm ngân sách", bỏ dòng "Chọn tối đa 4 mốc" (giới hạn vẫn giữ); bốn email (xác thực, đặt lại mật khẩu, xoá tài khoản, báo sắp xoá tài khoản tạm ngưng) có logo, tiêu đề, nút và chữ ký, kèm bản chữ thường, tiếng Việt và Anh.
+- Verification 2026-12-25: `flutter analyze` sạch, 1639 test mobile pass (ba test sai PIN quá 30 giây khi máy đang tải nặng, chạy lại với giới hạn dài hơn thì pass); server 788 unit + 323 integration, tsc và eslint sạch. Gửi sáu email Việt/Anh qua Mailhog và xem bản HTML trên trình duyệt; email báo sắp xoá chỉ kiểm tra qua test.
+- Còn lại: chưa xem email trong Gmail, Outlook và Apple Mail thật.
+
+### MOB-P6-023 / BE-P6-012 — Khoá app, danh mục, hạn thẻ tín dụng, nút ẩn số tiền
+- Status: in review — 2026-12-24 (nhánh `fix/MOB-P6-023-home-hide-amounts-card-cycle`).
+- Module: 01, 02, 03, 04, 08
+- Gate: v1
+- Depends: MOB-P6-022
+- DoD: hết phiên là phải nhập lại mật khẩu (hoặc Apple/Google) khi chưa đặt PIN, sau đó gợi ý PIN/Face ID; tạo mới luôn là danh mục chính, danh mục con thêm/sửa/xoá ngay trong đó, theo màu cha, có emoji tuỳ chọn; thẻ có ngày chốt và ngày đến hạn chỉ nhắc phần còn lại của kỳ đã chốt, trả đủ thì hiện đã trả, quá ngày thì hiện quá hạn (app, thông báo, "Cần trả"); nút ẩn số tiền chỉ ở màn chính, nằm cạnh số tổng; nút mở thêm ở Tổng quan nằm giữa; màn chờ, màn khoá và gợi ý PIN theo ngôn ngữ đã chọn trong app (lưu trên máy, giữ cả sau khi đăng xuất, tài khoản mới nhận đúng ngôn ngữ đó); hộp hỏi quyền của iOS có bản Anh và Việt; bản sao file sao kê và ảnh đại diện được xoá ngay sau khi đọc; các lần ghi cài đặt cùng lúc không đè nhau.
+- Deploy: backend trước app; migration `20261224000000_subcategory_parent_color` (chỉ điền màu còn trống).
+- Mất mạng (chưa đặt PIN): cùng cửa sổ 3 ngày như PIN. Tài khoản mật khẩu được kiểm tra trên máy bằng bản băm (PBKDF2, trong Keychain/Keystore, bỏ khi đặt PIN); Apple/Google dùng khoá màn hình của điện thoại. Máy đăng nhập từ trước bản này cần có mạng một lần, và ngôn ngữ chỉ được nhớ từ lần mở khoá đầu tiên.
+- Verification 2026-12-24: `flutter analyze` sạch, 1637 test mobile pass; backend 768 unit và 319 integration pass, tsc và eslint sạch. Đã chạy trên simulator iPhone 17 với backend cục bộ: đăng ký, khoá lại khi mở app, sai/đúng mật khẩu lúc tắt server, gợi ý PIN, tạo danh mục có emoji và danh mục con, mở danh mục con, thẻ chốt ngày 5 hạn 25 (còn 1 ngày → trả → đã trả kỳ này), ẩn số dư, máy tiếng Anh + app tiếng Việt thì màn chờ, màn khoá, gợi ý PIN và màn đăng ký sau khi đăng xuất hiện tiếng Việt; chọn ảnh và file CSV xong thư mục tạm trống. Chỉ qua test: mở khoá offline của Apple/Google, thẻ quá hạn, lưu/ẩn/xoá danh mục con. Chưa chạy trên máy thật.
+- Danh mục mặc định theo ngôn ngữ tài khoản: server đổi tên khi tải danh mục và ngay khi lưu ngôn ngữ (kể cả "Lãi vay"); danh mục người dùng đã đổi tên hoặc tự tạo giữ nguyên; tên trùng thì không đổi. Nhập CSV vẫn ghép được theo tên tiếng kia. Tài khoản đang để tiếng Anh sẽ được đổi ở lần mở app đầu tiên sau khi deploy server. Kiểm tra: 772 unit + 322 integration server, 1638 test mobile; simulator đổi Việt → Anh → Việt thấy danh sách giao dịch và danh mục đổi theo.
+- Email xác thực, đặt lại mật khẩu, xoá tài khoản viết theo ngôn ngữ tài khoản (777 unit + 323 integration server; gửi thử ba email tiếng Anh qua Mailhog).
+- Trang mở từ link trong email (web và trang dự phòng của API) theo ngôn ngữ của email: email tiếng Anh thêm `lang=en` sau dấu `#`, trang vẫn tĩnh, app đã cài vẫn mở link như cũ. Kiểm tra: 780 unit + 323 integration server, 15 test web, 1639 test mobile; mở thử trên trình duyệt với link lấy từ email (xác thực chạy trọn, xoá tài khoản chỉ mở tới màn xác nhận).
+- Còn lại: phần còn lại của trang web (trang chủ, Hỏi đáp, form Xoá tài khoản, Điều khoản, Riêng tư) chỉ có tiếng Việt.
+
 ### MOB-P6-022 / BE-P6-011 — Tám điểm UI/UX từ lần rà soát 24/12
 - Status: in review — 2026-12-24 (cùng nhánh `fix/MOB-P6-020-review-top-bugs`).
 - Module: 01, 03, 04, 05, 07, 08, 14, 15

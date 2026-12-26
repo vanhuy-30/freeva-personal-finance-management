@@ -12,14 +12,22 @@ class CreditCardStatus {
     required this.nextDue,
   });
 
-  /// Used = debt (the negative part of the balance), due date from dueDay.
-  factory CreditCardStatus.of(Wallet wallet, DateTime today) =>
-      CreditCardStatus(
-        wallet: wallet,
-        used: wallet.balance < BigInt.zero ? -wallet.balance : BigInt.zero,
-        limit: wallet.draft.creditLimit,
-        nextDue: nextDueDate(wallet.draft.dueDay, today),
-      );
+  /// Used = debt (the negative part of the balance). [nextDue] is the closed
+  /// statement's due day while something of it is left (it may have passed),
+  /// then the next statement's; without a statement, the next [dueDay].
+  factory CreditCardStatus.of(Wallet wallet, DateTime today) {
+    final statement = wallet.statement;
+    return CreditCardStatus(
+      wallet: wallet,
+      used: wallet.balance < BigInt.zero ? -wallet.balance : BigInt.zero,
+      limit: wallet.draft.creditLimit,
+      nextDue: statement == null
+          ? nextDueDate(wallet.draft.dueDay, today)
+          : statement.remaining > BigInt.zero
+          ? statement.dueOn
+          : statement.nextDueOn,
+    );
+  }
 
   final Wallet wallet;
   final BigInt used;
@@ -63,9 +71,20 @@ class CreditCardStatus {
     return DateTime.utc(due.year, due.month, due.day).difference(from).inDays;
   }
 
+  /// The closed statement is settled; false for a card nothing was ever
+  /// recorded on.
+  bool get paid =>
+      wallet.statement?.remaining == BigInt.zero &&
+      (used > BigInt.zero || wallet.hasTransactions);
+
+  /// Only a closed statement can be late; a bare due day moves on by itself.
+  bool overdue(DateTime today) =>
+      wallet.statement != null && (daysUntilDue(today) ?? 0) < 0;
+
+  /// Something to pay that falls due in [days] days or fewer.
   bool dueWithin(DateTime today, int days) {
     final left = daysUntilDue(today);
-    return left != null && left >= 0 && left <= days;
+    return used > BigInt.zero && left != null && left >= 0 && left <= days;
   }
 }
 
@@ -73,6 +92,8 @@ class CreditCardStatus {
 /// all the card owes on [due]. Null without a statement, or once another one
 /// may be due as well: the app does not know how much a later statement holds.
 BigInt? closedStatementDue(Wallet wallet, DateTime due) {
+  final statement = wallet.statement;
+  if (statement != null) return statement.remaining;
   final remaining = wallet.statementRemaining;
   final opened = DateTime.tryParse(wallet.openedOn ?? '');
   if (remaining == null || opened == null) return null;

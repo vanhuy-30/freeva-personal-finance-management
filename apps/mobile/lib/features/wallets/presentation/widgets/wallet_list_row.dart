@@ -46,7 +46,12 @@ class WalletListRow extends StatelessWidget {
     final locale = Localizations.localeOf(context).toString();
     final subtitle = [
       walletTypeLabel(s, type),
-      if (due != null) s.walletDueOn(DateFormat('dd/MM', locale).format(due)),
+      if (card != null && card.paid)
+        s.walletPaidPeriod
+      else if (due != null)
+        (card!.overdue(today) ? s.walletOverdue : s.walletDueOn)(
+          DateFormat('dd/MM', locale).format(due),
+        ),
     ].join(' · ');
     return Semantics(
       container: true,

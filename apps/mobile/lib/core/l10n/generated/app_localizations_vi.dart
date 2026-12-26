@@ -414,7 +414,7 @@ class SVi extends S {
   String get categoryHiddenEmpty => 'Không có danh mục đã ẩn.';
 
   @override
-  String get categoryInvalid => 'Kiểm tra lại tên và danh mục chính.';
+  String get categoryInvalid => 'Kiểm tra lại tên danh mục.';
 
   @override
   String get categoryConflict =>
@@ -649,6 +649,63 @@ class SVi extends S {
 
   @override
   String get homeGreetingAnon => 'Chào bạn';
+
+  @override
+  String seasonGreetingLine(String greeting, String day) {
+    return '$greeting · $day';
+  }
+
+  @override
+  String get seasonTetTitle => 'Năm mới an khang';
+
+  @override
+  String get seasonTetDay => 'Mùng 1 Tết';
+
+  @override
+  String get seasonTetLoading => 'Năm mới, hành trình mới.';
+
+  @override
+  String seasonNewYearTitle(String year) {
+    return 'Chào năm $year';
+  }
+
+  @override
+  String get seasonNewYearDay => '01 tháng 1';
+
+  @override
+  String seasonNewYearLoading(String year) {
+    return 'Chào năm $year.';
+  }
+
+  @override
+  String get seasonNationalTitle => 'Tự hào Việt Nam';
+
+  @override
+  String get seasonNationalDay => 'Quốc khánh 2/9';
+
+  @override
+  String get seasonReunificationDay => 'Ngày Thống nhất 30/4';
+
+  @override
+  String get seasonNationalLoading => 'Tự hào Việt Nam.';
+
+  @override
+  String get seasonMidAutumnTitle => 'Trung thu ấm áp';
+
+  @override
+  String get seasonMidAutumnDay => 'Rằm tháng Tám';
+
+  @override
+  String get seasonMidAutumnLoading => 'Trăng tròn, ước mơ đầy.';
+
+  @override
+  String get seasonChristmasTitle => 'Giáng sinh an lành';
+
+  @override
+  String get seasonChristmasDay => '25 tháng 12';
+
+  @override
+  String get seasonChristmasLoading => 'Một mùa đông ấm áp.';
 
   @override
   String get homeSearch => 'Tìm giao dịch';
@@ -1445,11 +1502,6 @@ class SVi extends S {
   }
 
   @override
-  String categoryToggleSemantics(String name) {
-    return '$name: mở hoặc thu danh mục con';
-  }
-
-  @override
   String get categoryHiddenTitle => 'Danh mục đã ẩn';
 
   @override
@@ -1661,22 +1713,7 @@ class SVi extends S {
   String get categoryIconGroupMoney => 'Thu nhập · tài chính';
 
   @override
-  String get categoryLevelMain => 'Danh mục chính';
-
-  @override
-  String get categoryLevelChild => 'Danh mục con';
-
-  @override
-  String get categoryParentField => 'Thuộc';
-
-  @override
   String get categoryPickParent => 'Chọn danh mục chính';
-
-  @override
-  String get categoryParentSheet => 'Thuộc danh mục chính';
-
-  @override
-  String get categoryParentMissing => 'Chọn danh mục chính nhé.';
 
   @override
   String get categoryNameMissing => 'Đặt tên cho danh mục nhé.';
@@ -2406,12 +2443,7 @@ class SVi extends S {
   String get budgetThresholdsTitle => 'Ngưỡng cảnh báo';
 
   @override
-  String get budgetThresholdsSheetTitle => 'Báo khi đã dùng';
-
-  @override
-  String budgetThresholdsSheetSub(int count) {
-    return 'Chọn tối đa $count mốc.';
-  }
+  String get budgetThresholdsSheetTitle => 'Thông báo khi chạm ngân sách';
 
   @override
   String budgetThresholdsDefaultHint(String levels) {
@@ -2458,6 +2490,9 @@ class SVi extends S {
 
   @override
   String get meTheme => 'Giao diện';
+
+  @override
+  String get meFestiveDecor => 'Trang trí ngày lễ';
 
   @override
   String get meThemeLight => 'Sáng';
@@ -2842,8 +2877,7 @@ class SVi extends S {
   String get notifyInboxDailyLogTitle => 'Ghi chi hôm nay';
 
   @override
-  String get notifyInboxDailyLogBody =>
-      'Hôm nay bạn chưa ghi giao dịch nào. Ghi nhanh trước khi quên nhé.';
+  String get notifyInboxDailyLogBody => 'Hôm nay bạn chưa ghi khoản nào.';
 
   @override
   String get notifyDigest => 'Tổng kết chi tiêu';
@@ -2925,7 +2959,7 @@ class SVi extends S {
   }
 
   @override
-  String get notifyMarkAllRead => 'Đọc hết';
+  String get notifyMarkAllRead => 'Đánh dấu đã đọc';
 
   @override
   String notifyInboxBudgetTitle(String month, String threshold) {
@@ -3156,11 +3190,11 @@ class SVi extends S {
   String get authForgotPinConfirm => 'Đăng nhập lại';
 
   @override
-  String get pinOfferTitle => 'Đặt lại mã PIN?';
+  String get pinOfferTitle => 'Đăng nhập nhanh hơn?';
 
   @override
   String get pinOfferBody =>
-      'Bạn vừa đăng nhập lại nên mã PIN cũ không còn. Đặt mã mới để chỉ bạn mở được Freeva trên máy này.';
+      'Dùng mã PIN, khuôn mặt hoặc vân tay để khỏi nhập mật khẩu lần sau.';
 
   @override
   String get authCancel => 'Huỷ';
@@ -7039,4 +7073,220 @@ class SVi extends S {
 
   @override
   String get loadingData => 'Đang tải dữ liệu';
+
+  @override
+  String get passwordLockSubtitle => 'Nhập mật khẩu để tiếp tục';
+
+  @override
+  String get socialLockSubtitle => 'Đăng nhập lại để tiếp tục';
+
+  @override
+  String get lockOtherAccount => 'Tạo tài khoản mới';
+
+  @override
+  String get lockSignOutTitle => 'Đăng xuất để tạo tài khoản mới?';
+
+  @override
+  String get lockSignOutBody =>
+      'Bạn vẫn có thể đăng nhập lại tài khoản này sau.';
+
+  @override
+  String get lockSignOutConfirm => 'Đăng xuất';
+
+  @override
+  String get authOtherAccount =>
+      'Hãy đăng nhập đúng tài khoản đang dùng trên máy này.';
+
+  @override
+  String get categorySubTitle => 'Danh mục con';
+
+  @override
+  String get categorySubAdd => 'Thêm danh mục con';
+
+  @override
+  String get categorySubEdit => 'Sửa danh mục con';
+
+  @override
+  String get categorySubSave => 'Lưu';
+
+  @override
+  String get categoryEmojiLabel => 'Emoji của bạn';
+
+  @override
+  String get categoryEmojiHint => 'Hoặc nhập emoji của bạn';
+
+  @override
+  String get creditPaidPeriod => 'Đã trả kỳ này';
+
+  @override
+  String get creditNextDue => 'Kỳ sau đến hạn';
+
+  @override
+  String creditNextDueOn(String date) {
+    return 'Kỳ sau đến hạn $date';
+  }
+
+  @override
+  String get creditOverdue => 'Quá hạn';
+
+  @override
+  String get walletPaidPeriod => 'đã trả kỳ này';
+
+  @override
+  String walletOverdue(String date) {
+    return 'quá hạn $date';
+  }
+
+  @override
+  String homeCardPaid(String name) {
+    return '$name · đã trả kỳ này';
+  }
+
+  @override
+  String homeCardOverdue(String name, String date) {
+    return '$name · quá hạn $date';
+  }
+
+  @override
+  String get offlineUnlockReason =>
+      'Không có mạng. Xác nhận bằng khoá máy để mở Freeva';
+
+  @override
+  String get passwordLockWrong => 'Mật khẩu không đúng.';
+
+  @override
+  String get categoryEmojiValue => 'Emoji';
+
+  @override
+  String get notifyInboxEarlier => 'Trước đó';
+
+  @override
+  String get notifyInboxSettings => 'Cài đặt thông báo';
+
+  @override
+  String get notifyInboxChoose => 'Chọn thông báo muốn nhận';
+
+  @override
+  String get notifyInboxUnread => 'Chưa đọc';
+
+  @override
+  String notifyInboxCardDueNamed(String name) {
+    return '$name sắp đến hạn';
+  }
+
+  @override
+  String notifyInboxCardPayBy(String amount, String date) {
+    return 'Phải trả $amount trước $date.';
+  }
+
+  @override
+  String notifyInboxCardDueOn(String date) {
+    return 'Đến hạn $date.';
+  }
+
+  @override
+  String notifyInboxCardOwed(String amount, String date) {
+    return 'Dư nợ $amount, đến hạn $date.';
+  }
+
+  @override
+  String notifyInboxCardPaid(String date) {
+    return 'Đã trả kỳ đến hạn $date.';
+  }
+
+  @override
+  String notifyInboxCardNearLimitNamed(String name) {
+    return '$name sắp chạm hạn mức';
+  }
+
+  @override
+  String notifyInboxCardHighDebtNamed(String name) {
+    return '$name dư nợ cao';
+  }
+
+  @override
+  String notifyInboxCardUsed(String percent) {
+    return 'Đã dùng $percent% hạn mức.';
+  }
+
+  @override
+  String notifyInboxBillDueNamed(String name, String date) {
+    return '$name đến hạn $date';
+  }
+
+  @override
+  String notifyInboxBillOverdueNamed(String name) {
+    return '$name quá hạn';
+  }
+
+  @override
+  String notifyInboxAbout(String amount) {
+    return 'Khoảng $amount';
+  }
+
+  @override
+  String notifyInboxBillDaysLeft(String amount, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'còn $days ngày',
+      zero: 'đến hạn hôm nay',
+    );
+    return '$amount · $_temp0';
+  }
+
+  @override
+  String notifyInboxBillDaysLate(String amount, int days) {
+    return '$amount · quá hạn $days ngày';
+  }
+
+  @override
+  String notifyInboxAmountDue(String amount, String date) {
+    return '$amount · hạn $date';
+  }
+
+  @override
+  String notifyInboxRecurringNamed(String name) {
+    return '$name sắp chạy';
+  }
+
+  @override
+  String notifyInboxRecurringAmount(String amount, String date) {
+    return '$amount · chạy ngày $date';
+  }
+
+  @override
+  String notifyInboxDebtLentDue(String name) {
+    return '$name sắp đến hạn trả';
+  }
+
+  @override
+  String notifyInboxDebtLentOverdue(String name) {
+    return '$name quá hạn trả';
+  }
+
+  @override
+  String notifyInboxDebtBorrowedDue(String name) {
+    return 'Sắp đến hạn trả $name';
+  }
+
+  @override
+  String notifyInboxDebtBorrowedOverdue(String name) {
+    return 'Quá hạn trả $name';
+  }
+
+  @override
+  String notifyInboxDebtLentBody(String amount, String date) {
+    return 'Còn nợ bạn $amount · hạn $date';
+  }
+
+  @override
+  String notifyInboxDebtBorrowedBody(String amount, String date) {
+    return 'Bạn còn nợ $amount · hạn $date';
+  }
+
+  @override
+  String notifyInboxBudgetSpent(String spent, String limit) {
+    return 'Đã chi $spent trên $limit.';
+  }
 }

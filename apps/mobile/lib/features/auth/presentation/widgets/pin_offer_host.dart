@@ -9,9 +9,8 @@ import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/widgets/freeva_dialog.dart';
 import '../viewmodels/auth_view_model.dart';
 
-/// Wraps the tab shell and offers to set the PIN again after a sign-in on a
-/// phone that had one (MOB-P6-020). Waits for a tab root, like
-/// `SyncDuplicateHost`.
+/// Wraps the tab shell and offers to set a PIN after a sign-in on a phone
+/// without one. Waits for a tab root, like `SyncDuplicateHost`.
 class PinOfferHost extends StatefulWidget {
   const PinOfferHost({required this.child, super.key});
 
@@ -39,7 +38,7 @@ class _PinOfferHostState extends State<PinOfferHost> {
   }
 
   Future<void> _check() async {
-    if (_asking || !mounted || !_model.pinLost) return;
+    if (_asking || !mounted || !_model.pinOffer) return;
     if (ModalRoute.of(context)?.isCurrent != true) return;
     _asking = true;
     final s = S.of(context);
@@ -53,7 +52,7 @@ class _PinOfferHostState extends State<PinOfferHost> {
       confirmLabel: s.meSecPinSetTitle,
     );
     _asking = false;
-    unawaited(_model.answerPinOffer(declined: !set));
+    _model.answerPinOffer();
     if (set && mounted) unawaited(context.push('/me/security/pin-setup'));
   }
 

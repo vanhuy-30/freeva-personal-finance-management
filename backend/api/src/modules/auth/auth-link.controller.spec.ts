@@ -79,4 +79,14 @@ describe('email link pages', () => {
     expect(html).toContain("'://reset-password?token='");
     expect(html).not.toContain('/api/v1/auth/reset-password');
   });
+
+  it.each(['verify-email', 'reset-password'])('/%s carries an English copy with the same states and controls', async (path) => {
+    const html = await (await fetch(`${base}/${path}`)).text();
+    const main = /<main>([\s\S]*?)<\/main>/.exec(html)?.[1] ?? '';
+    const english = /<template id="en"[^>]*>([\s\S]*?)<\/template>/.exec(html)?.[1] ?? '';
+    const hooks = (markup: string) => markup.match(/(data-state|id)="[^"]+"|data-retry/g);
+    expect(hooks(english)).toEqual(hooks(main));
+    expect(english).not.toMatch(/[àáảãạăâđèéêìíòóôơùúưỳý]/i);
+    expect(html).toContain("get('lang') === 'en'");
+  });
 });

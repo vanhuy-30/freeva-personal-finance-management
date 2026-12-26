@@ -1,4 +1,5 @@
 import { PrismaCategoryRepository } from '../src/modules/categories/infrastructure/prisma-category.repository';
+import { PrismaProfileRepository } from '../src/modules/profile/infrastructure/prisma-profile.repository';
 import { CategoryModule } from '../src/modules/categories/category.module';
 import { Prisma } from '@prisma/client';
 import { TransactionModule } from '../src/modules/transactions/transaction.module';
@@ -167,6 +168,38 @@ describe('BE-P1-006 HTTP + PostgreSQL', () => {
       expect(all.items.find((c: { name: string }) => c.name === name).parentId).toBeNull();
     }
   });
+  it('MOB-P6-023: default categories follow the account language; renamed and own ones stay', async () => {
+    await prisma.user.update({ where: { id: owner }, data: { locale: 'en' } });
+    expect((await request('POST', '/categories/defaults')).status).toBe(204);
+    const list = async () => (await request('GET', '/categories?pageSize=100')).body.items as Array<{ id: string; name: string; parentId: string | null; version: number }>;
+    let all = await list();
+    const named = (name: string) => all.find(c => c.name === name)!;
+    expect(named('Internet').parentId).toBe(named('Bills').id);
+    expect(named('Food & drinks').version).toBe(1);
+    expect(all.some(c => c.name === 'Ăn uống')).toBe(false);
+    const food = named('Food & drinks'); const travel = named('Travel');
+    await request('PATCH', `/categories/${travel.id}`, { version: 1, name: 'Trips' });
+    await category('Của tôi');
+    await prisma.user.update({ where: { id: owner }, data: { locale: 'vi' } });
+    expect((await request('POST', '/categories/defaults')).status).toBe(204);
+    all = await list();
+    expect(all.find(c => c.id === food.id)).toMatchObject({ name: 'Ăn uống', version: 2 });
+    expect(all.find(c => c.id === travel.id)!.name).toBe('Trips');
+    expect(named('Của tôi')).toBeDefined();
+    expect((await request('POST', '/categories/defaults')).status).toBe(204);
+    expect((await list()).find(c => c.id === food.id)!.version).toBe(2);
+  });
+  it('MOB-P6-023: saving a new language renames the defaults at once', async () => {
+    expect((await request('POST', '/categories/defaults')).status).toBe(204);
+    const profiles = new PrismaProfileRepository(prisma);
+    const current = (await profiles.find(owner))!;
+    await profiles.update(owner, {
+      locale: 'en', currency: undefined, timezone: current.timezone, version: current.version,
+    } as never);
+    const names = (await prisma.category.findMany({ where: { userId: owner } })).map(c => c.name);
+    expect(names).toContain('Food & drinks');
+    expect(names).not.toContain('Ăn uống');
+  });
   it('DS-P2-003: two levels, kind from the tab or the parent, palette colours only', async () => {
     const food = (await request('POST', '/categories', { clientId: randomUUID(), name: 'Ăn uống riêng', kind: 'expense' })).body;
     expect(food.kind).toBe('expense');
@@ -184,6 +217,19 @@ describe('BE-P1-006 HTTP + PostgreSQL', () => {
     const legacy = await prisma.category.create({ data: { userId: owner, clientId: randomUUID(), name: 'Cũ', colorToken: 'color.semantic.danger' } });
     expect((await request('PATCH', `/categories/${legacy.id}`, { version: 1, name: 'Cũ hơn', colorToken: 'color.semantic.danger' })).status).toBe(200);
     expect((await request('PATCH', `/categories/${legacy.id}`, { version: 2, colorToken: 'color.neutral.text' })).status).toBe(400);
+  });
+  it('MOB-P6-023: a subcategory takes its parent colour and keeps following it', async () => {
+    const food = (await request('POST', '/categories', { clientId: randomUUID(), name: 'Đồ ăn', colorToken: 'color.category.pink', iconToken: 'emoji:🍜' })).body;
+    expect(food.iconToken).toBe('emoji:🍜');
+    const body = { clientId: randomUUID(), name: 'Bún', parentId: food.id, colorToken: 'color.category.lime', iconToken: 'emoji:👨‍👩‍👧' };
+    const child = await request('POST', '/categories', body);
+    expect(child.body).toMatchObject({ colorToken: 'color.category.pink', iconToken: 'emoji:👨‍👩‍👧' });
+    expect((await request('POST', '/categories', body)).body.id).toBe(child.body.id);
+    await request('PATCH', `/categories/${food.id}`, { version: 1, colorToken: 'color.category.olive' });
+    expect((await request('GET', `/categories/${child.body.id}`)).body).toMatchObject({ colorToken: 'color.category.olive', version: 1 });
+    expect((await request('PATCH', `/categories/${child.body.id}`, { version: 1, colorToken: 'color.category.lime' })).body.colorToken).toBe('color.category.olive');
+    const loose = (await request('POST', '/categories', { clientId: randomUUID(), name: 'Trà', colorToken: 'color.category.gray' })).body;
+    expect((await request('PATCH', `/categories/${loose.id}`, { version: 1, parentId: food.id })).body.colorToken).toBe('color.category.olive');
   });
   it('DS-P2-003: refreshes icons of untouched defaults once', async () => {
     await prisma.user.update({ where: { id: owner }, data: { categoriesInitializedAt: new Date(), categoriesSupplementedAt: new Date() } });

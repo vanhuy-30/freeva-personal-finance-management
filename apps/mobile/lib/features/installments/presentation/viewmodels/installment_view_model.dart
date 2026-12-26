@@ -71,6 +71,7 @@ class InstallmentViewModel extends ChangeNotifier {
       laterMinor: due.later,
       installmentMinor: due.thisPeriod,
       statementMinor: closedStatementDue(wallet, due.dueOn),
+      billedMinor: wallet.statement?.remaining,
     );
   }
 
@@ -113,7 +114,7 @@ class InstallmentViewModel extends ChangeNotifier {
     }
     _plans[id] = list;
     final dueDay = wallet.draft.dueDay;
-    final next = nextDueDate(dueDay, today);
+    final next = CreditCardStatus.of(wallet, today).nextDue;
     if (list.isEmpty || dueDay == null || next == null) {
       _due.remove(id);
       _notify();

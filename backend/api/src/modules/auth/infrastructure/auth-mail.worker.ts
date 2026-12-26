@@ -61,7 +61,7 @@ export class AuthMailWorker implements OnApplicationBootstrap, OnModuleDestroy {
           await this.sender.send({
             deliveryId: job.id,
             to: job.email,
-            ...buildAuthEmail(this.links, job.purpose, token),
+            ...buildAuthEmail(this.links, job.purpose, token, job.locale),
           });
           await this.repository.completeMail(job.id);
         } catch {

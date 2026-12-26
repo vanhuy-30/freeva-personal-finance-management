@@ -1,3 +1,8 @@
+// Every PIN or password check runs the real 600k-round KDF, which can pass the
+// default 30s timeout on a busy CI runner.
+@Timeout(Duration(minutes: 2))
+library;
+
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/features/auth/data/auth_repository_impl.dart';

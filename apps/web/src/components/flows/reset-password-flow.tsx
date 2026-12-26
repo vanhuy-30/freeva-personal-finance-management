@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { LinkButton, LinkCard, LinkHint, LinkText } from "../link/link-card";
 import { InvalidLink } from "./invalid-link";
-import { useLinkToken } from "./use-link-token";
+import { useLinkCopy, useLinkToken } from "./use-link-token";
 
 /** Same scheme the app registers (iOS Info.plist, AndroidManifest). */
 const APP_SCHEME = "freeva";
@@ -14,21 +14,23 @@ const APP_SCHEME = "freeva";
  */
 export function ResetPasswordFlow() {
   const token = useLinkToken();
+  const { copy } = useLinkCopy();
+  const t = copy.reset;
   const [noApp, setNoApp] = useState(false);
-  if (token === undefined) return <LinkCard tone="blue" icon="phone" title="Đặt lại mật khẩu" busy />;
-  if (token === null) return <InvalidLink hint="hoặc yêu cầu gửi email mới trong ứng dụng Freeva." />;
+  if (token === undefined) return <LinkCard tone="blue" icon="phone" title="Freeva" busy />;
+  if (token === null) return <InvalidLink title={copy.invalidTitle} text={t.invalid} />;
   const open = () => {
     window.setTimeout(() => {
       if (!document.hidden) setNoApp(true);
     }, 1800);
   };
   return (
-    <LinkCard tone="blue" icon="phone" title="Đặt lại mật khẩu">
-      <LinkText>Mở ứng dụng Freeva trên điện thoại này để đặt mật khẩu mới.</LinkText>
+    <LinkCard tone="blue" icon="phone" title={t.title}>
+      <LinkText>{t.intro}</LinkText>
       <LinkButton kind="primary" href={`${APP_SCHEME}://reset-password?token=${encodeURIComponent(token)}`} onClick={open}>
-        Mở Freeva
+        {t.button}
       </LinkButton>
-      {noApp ? <LinkHint>Chưa mở được? Hãy cài ứng dụng Freeva, hoặc mở lại link trong email trên điện thoại đã cài.</LinkHint> : null}
+      {noApp ? <LinkHint>{t.noApp}</LinkHint> : null}
     </LinkCard>
   );
 }

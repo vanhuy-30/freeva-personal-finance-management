@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../categories/domain/category_rules.dart';
+import '../../../../core/widgets/glyph_icon.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/theme/tokens.g.dart';
@@ -44,8 +46,9 @@ class CategoryHeader extends StatelessWidget {
               borderRadius: BorderRadius.circular(FreevaRadius.md),
             ),
             child: ExcludeSemantics(
-              child: Icon(
+              child: GlyphIcon(
                 categoryIcon(iconToken),
+                emoji: categoryEmoji(iconToken),
                 size: FreevaSize.icon,
                 color: c.tintBlueFg,
               ),

@@ -31,6 +31,11 @@ abstract class AuthUseCases {
     String reason,
   );
   Future<Either<AuthFailure, Unit>> unlockPin(String pin);
+  Future<Either<AuthFailure, bool>> reauthenticate({
+    String? password,
+    String reason,
+  });
+  Future<Either<AuthFailure, String?>> signInProvider();
   Future<Either<AuthFailure, bool>> pinSet();
   Future<Either<AuthFailure, Unit>> changePin(
     String oldPin,
@@ -152,6 +157,14 @@ class DefaultAuthUseCases implements AuthUseCases {
   @override
   Future<Either<AuthFailure, Unit>> unlockPin(String pin) =>
       _repository.unlockPin(pin);
+  @override
+  Future<Either<AuthFailure, bool>> reauthenticate({
+    String? password,
+    String reason = '',
+  }) => _repository.reauthenticate(password: password, reason: reason);
+  @override
+  Future<Either<AuthFailure, String?>> signInProvider() =>
+      _repository.signInProvider();
   @override
   Future<Either<AuthFailure, bool>> pinSet() => _repository.pinSet();
   @override

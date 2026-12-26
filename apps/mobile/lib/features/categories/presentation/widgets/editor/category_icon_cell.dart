@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../../core/theme/theme_context.dart';
 import '../../../../../core/theme/tokens.g.dart';
+import '../../../../../core/widgets/glyph_icon.dart';
 import '../category_badge.dart';
 import '../category_icon_tile.dart';
 
@@ -10,6 +11,7 @@ import '../category_icon_tile.dart';
 class CategoryIconCell extends StatelessWidget {
   const CategoryIconCell({
     required this.icon,
+    this.emoji,
     required this.label,
     required this.selected,
     required this.colorToken,
@@ -18,6 +20,7 @@ class CategoryIconCell extends StatelessWidget {
   });
 
   final IconData icon;
+  final String? emoji;
   final String label;
   final bool selected;
   final String? colorToken;
@@ -55,8 +58,9 @@ class CategoryIconCell extends StatelessWidget {
                   : FreevaBorder.defaultValue,
             ),
           ),
-          child: Icon(
+          child: GlyphIcon(
             icon,
+            emoji: emoji,
             size: FreevaSize.iconInline,
             color: selected ? stroke : c.textOnWash,
           ),

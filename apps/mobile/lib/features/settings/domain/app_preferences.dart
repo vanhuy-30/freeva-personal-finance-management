@@ -27,7 +27,9 @@ class AppPreferences {
     this.importOffered = false,
     this.diagnosticsEnabled = false,
     this.consentCache,
-    this.hadPin = false,
+    this.language,
+    this.festiveDecor = true,
+    this.decorCap,
   });
 
   final AppThemePreference theme;
@@ -71,9 +73,17 @@ class AppPreferences {
   /// `paused`. Lets the app open without network once the person has agreed.
   final String? consentCache;
 
-  /// A PIN was set on this phone and the person has not given it up. Signing
-  /// out erases the PIN; this is how the app knows to offer a new one.
-  final bool hadPin;
+  /// The language last chosen in the app, for the screens with no profile
+  /// loaded (splash, lock, sign-in). Null until someone has signed in.
+  final String? language;
+
+  /// MOB-P6-027 "Trang trí ngày lễ".
+  final bool festiveDecor;
+
+  /// The scene was too heavy for this phone: the lower level for the current
+  /// holiday (`decor_tier_rules.dart`).
+  final String? decorCap;
+
   static const _keep = Object();
 
   AppPreferences copyWith({
@@ -93,7 +103,9 @@ class AppPreferences {
     bool? importOffered,
     bool? diagnosticsEnabled,
     Object? consentCache = _keep,
-    bool? hadPin,
+    String? language,
+    bool? festiveDecor,
+    String? decorCap,
   }) => AppPreferences(
     theme: theme ?? this.theme,
     onboardingCompleted: onboardingCompleted ?? this.onboardingCompleted,
@@ -116,6 +128,8 @@ class AppPreferences {
     consentCache: identical(consentCache, _keep)
         ? this.consentCache
         : consentCache as String?,
-    hadPin: hadPin ?? this.hadPin,
+    language: language ?? this.language,
+    festiveDecor: festiveDecor ?? this.festiveDecor,
+    decorCap: decorCap ?? this.decorCap,
   );
 }

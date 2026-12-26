@@ -1,4 +1,5 @@
 import '../../../../core/l10n/generated/app_localizations.dart';
+import '../../domain/category_rules.dart';
 
 /// Icon tokens in picker order, in the four groups of the icon sheet.
 const categoryIconGroups = <List<String>>[
@@ -64,7 +65,10 @@ List<String> categoryIconGroupTitles(S s) => [
 ];
 
 /// Spoken and searchable name of an icon token; older tokens share a name.
-String categoryIconLabel(S s, String? token) => switch (token) {
+String categoryIconLabel(S s, String? token) =>
+    categoryEmoji(token) ?? _catalogIconLabel(s, token);
+
+String _catalogIconLabel(S s, String? token) => switch (token) {
   'food' => s.categoryIconFood,
   'coffee' => s.categoryIconCoffee,
   'groceries' => s.categoryIconGroceries,

@@ -7,6 +7,7 @@ import 'package:mobile/core/di/injection.dart';
 import 'package:mobile/core/l10n/generated/app_localizations.dart';
 import 'package:mobile/core/theme/app_theme.dart';
 import 'package:mobile/core/theme/tokens.g.dart';
+import 'package:mobile/core/widgets/balances_hidden_scope.dart';
 import 'package:mobile/core/widgets/progress_bar.dart';
 import 'package:mobile/features/budgets/domain/budget.dart';
 import 'package:mobile/features/budgets/presentation/pages/budget_page.dart';
@@ -72,6 +73,7 @@ void main() {
     Pace? pace,
     Map<String, int> spent = const {},
     bool dark = false,
+    bool hidden = false,
     Size size = const Size(390, 844),
     double scale = 1,
   }) async {
@@ -101,7 +103,7 @@ void main() {
         builder: (context, child) => MediaQuery.withClampedTextScaling(
           minScaleFactor: scale,
           maxScaleFactor: scale,
-          child: child!,
+          child: BalancesHiddenScope(hidden: hidden, child: child!),
         ),
         routerConfig: router,
       ),
@@ -129,6 +131,35 @@ void main() {
     expect(bar(0), c.roleProgress);
     expect(bar(1), FreevaPrimitive.amber500);
     expect(bar(2), c.statusDanger);
+  });
+
+  testWidgets('hidden balances cover every amount, percentages stay', (
+    t,
+  ) async {
+    await open(
+      t,
+      pace: paceOf(limit: 21000000, spent: 11340000),
+      spent: spent,
+      hidden: true,
+    );
+    final handle = t.ensureSemantics();
+    final amount = RegExp(r'\d{1,3}(\.\d{3})+');
+    expect(find.textContaining(amount), findsNothing);
+    expect(find.bySemanticsLabel(amount), findsNothing);
+    expect(find.text('Còn $maskedMoney'), findsNWidgets(2));
+    expect(find.text('Vượt $maskedMoney'), findsOneWidget);
+    expect(find.text('Đã dùng 90%'), findsOneWidget);
+    expect(find.text('Tháng này đã dùng 54%'), findsOneWidget);
+    handle.dispose();
+
+    // The limit being typed is never covered.
+    await t.tap(find.text('Hạn mức tháng'));
+    await t.pumpAndSettle();
+    for (final key in ['7', '000']) {
+      await t.tap(find.bySemanticsLabel(key).last);
+      await t.pump();
+    }
+    expect(find.text('7.000'), findsOneWidget);
   });
 
   testWidgets('a limit without figures shows only the limit', (t) async {

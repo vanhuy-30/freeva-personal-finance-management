@@ -1,5 +1,6 @@
 /** MOB-P6-015: everything still to pay (and to receive) before the period ends. Pure. */
 import { buildSchedule } from '../../card-installments/domain/card-installment';
+import type { CardStatement } from '../../financial-accounts/domain/card-statement';
 import { schedule, scheduleDueDates, type LoanFrequency } from '../../loans/domain/loan';
 import { occurrencesInRange } from '../../recurring/domain/calendar';
 import type { PaceDue, PaceInput } from './pace';
@@ -33,6 +34,8 @@ export interface CardRow {
   /** What the card owes now, installments not yet due included. */
   debtMinor: bigint;
   statementRemainingMinor: bigint | null;
+  /** Known only with both a close and a due day. */
+  statement?: CardStatement | null;
   plans: { totalMinor: bigint; installmentMinor: bigint; installmentCount: number; firstDueOn: string }[];
 }
 export interface DueInput { today: string; to: string; rules: RuleRow[]; loans: LoanRow[]; cards: CardRow[] }
@@ -88,14 +91,21 @@ export function buildDues(input: DueInput): { dues: PaceDue[]; incomes: PaceInpu
   }
   for (const card of input.cards) {
     if (card.debtMinor <= 0n || card.paymentDueDay === null) continue;
+    const later = (due: string) => card.plans.flatMap(buildSchedule).filter(period => period.dueOn > due)
+      .reduce((total, period) => total + period.amountMinor, 0n);
+    if (card.statement) {
+      const { dueOn, nextDueOn, remainingMinor } = card.statement;
+      // Late or due beyond the period: still owed, so listed today.
+      owed('card', card.name, dueOn < input.today || dueOn > input.to ? input.today : dueOn, remainingMinor);
+      if (nextDueOn <= input.to) owed('card', card.name, nextDueOn, card.debtMinor - remainingMinor - later(nextDueOn));
+      continue;
+    }
     const due = nextCardDue(input.today, card.paymentDueDay);
     if (due > input.to) {
       owed('card', card.name, input.today, card.statementRemainingMinor ?? 0n);
       continue;
     }
-    const later = card.plans.flatMap(buildSchedule).filter(period => period.dueOn > due)
-      .reduce((total, period) => total + period.amountMinor, 0n);
-    owed('card', card.name, due, card.debtMinor - later);
+    owed('card', card.name, due, card.debtMinor - later(due));
   }
   dues.sort((a, b) => a.date.localeCompare(b.date));
   return { dues, incomes };

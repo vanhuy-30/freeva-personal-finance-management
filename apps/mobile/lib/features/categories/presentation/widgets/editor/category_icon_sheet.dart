@@ -6,6 +6,7 @@ import '../../../../../core/text/vietnamese_fold.dart';
 import '../../../../../core/theme/theme_context.dart';
 import '../../../../../core/theme/tokens.g.dart';
 import '../../../../../core/widgets/freeva_sheet.dart';
+import '../../../domain/category_rules.dart';
 import '../category_badge.dart';
 import '../category_names.dart';
 import 'category_icon_cell.dart';
@@ -52,7 +53,29 @@ class _IconSheet extends StatefulWidget {
 
 class _IconSheetState extends State<_IconSheet> {
   late String? picked = widget.selected;
+  late final _emoji = TextEditingController(
+    text: categoryEmoji(widget.selected),
+  );
   String query = '';
+
+  @override
+  void dispose() {
+    _emoji.dispose();
+    super.dispose();
+  }
+
+  /// Keeps the last emoji typed; letters and digits are dropped.
+  void _typeEmoji(String value) {
+    final emoji = value.characters.where(_isEmoji).lastOrNull;
+    _emoji.text = emoji ?? '';
+    setState(() {
+      if (emoji != null) {
+        picked = '$emojiPrefix$emoji';
+      } else if (categoryEmoji(picked) != null) {
+        picked = widget.selected;
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -183,6 +206,46 @@ class _IconSheetState extends State<_IconSheet> {
                     ],
                   ),
                 ),
+                const SizedBox(height: FreevaSpace.s2),
+                Container(
+                  height: FreevaSize.touch,
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  decoration: BoxDecoration(
+                    color: c.bgSubtle,
+                    borderRadius: BorderRadius.circular(FreevaRadius.smd),
+                    border: categoryEmoji(picked) == null
+                        ? null
+                        : Border.all(
+                            color: c.actionPrimary,
+                            width: FreevaBorder.selected,
+                          ),
+                  ),
+                  alignment: Alignment.center,
+                  child: Semantics(
+                    textField: true,
+                    label: s.categoryEmojiLabel,
+                    child: TextField(
+                      controller: _emoji,
+                      onTapOutside: dismissKeyboard,
+                      onChanged: _typeEmoji,
+                      style: FreevaTypography.body.copyWith(
+                        color: c.textPrimary,
+                      ),
+                      decoration: InputDecoration(
+                        isCollapsed: true,
+                        contentPadding: EdgeInsets.zero,
+                        filled: false,
+                        border: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        focusedBorder: InputBorder.none,
+                        hintText: s.categoryEmojiHint,
+                        hintStyle: FreevaTypography.body.copyWith(
+                          color: c.textSecondary,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
                 const SizedBox(height: FreevaSpace.s3),
                 Expanded(
                   child: groups.isEmpty
@@ -246,3 +309,12 @@ class _IconSheetState extends State<_IconSheet> {
     );
   }
 }
+
+// The lint parses without the unicode flag, which \p{...} needs.
+final _emojiRune = RegExp(
+  // ignore: valid_regexps
+  r'[\p{Extended_Pictographic}\p{Regional_Indicator}\u20E3]',
+  unicode: true,
+);
+
+bool _isEmoji(String grapheme) => _emojiRune.hasMatch(grapheme);

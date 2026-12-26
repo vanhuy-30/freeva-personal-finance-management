@@ -18,6 +18,7 @@ import '../../../goals/presentation/widgets/goal_mini_tile.dart';
 import '../../domain/loan.dart';
 import '../viewmodels/loan_view_model.dart';
 import 'loan_labels.dart';
+import '../../../settings/presentation/widgets/balances_eye_button.dart';
 
 /// Khoản vay (LoanList): what is still owed, principal paid, what falls due
 /// this month, then one card per loan.
@@ -103,13 +104,15 @@ class _Summary extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          MoneyDisplay(
-            minor: total?.outstandingMinor ?? BigInt.zero,
-            currency: currency,
-            minorDigits: digits,
-            style: FreevaTypography.moneyL,
-            currencySize: 15,
-            currencyColor: c.textOnWash,
+          AmountWithEye(
+            child: MoneyDisplay(
+              minor: total?.outstandingMinor ?? BigInt.zero,
+              currency: currency,
+              minorDigits: digits,
+              style: FreevaTypography.moneyL,
+              currencySize: 15,
+              currencyColor: c.textOnWash,
+            ),
           ),
           const SizedBox(height: 12),
           FreevaProgressBar(

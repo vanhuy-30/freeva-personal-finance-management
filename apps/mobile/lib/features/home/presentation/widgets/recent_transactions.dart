@@ -76,6 +76,7 @@ class RecentTransactions extends StatelessWidget {
                   if (i > 0) Divider(height: 1, color: c.listDivider),
                   TransactionRow(
                     icon: row.icon,
+                    emoji: row.emoji,
                     title: row.title,
                     subtitle: row.detail,
                     subtitleWidget: row.bundle == null

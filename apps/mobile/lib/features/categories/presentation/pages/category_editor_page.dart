@@ -14,6 +14,8 @@ import '../widgets/category_labels.dart';
 import '../widgets/category_delete_flow.dart';
 import '../widgets/editor/category_edit_actions.dart';
 import '../widgets/editor/category_form_body.dart';
+import '../widgets/editor/subcategory_section.dart';
+import '../widgets/editor/subcategory_sheet.dart';
 
 enum CategoryEditResult { saved, hidden, deleted }
 
@@ -58,7 +60,6 @@ class CategoryEditorPage extends StatefulWidget {
 class _CategoryEditorPageState extends State<CategoryEditorPage> {
   CategoryViewModel get model => widget.model;
   late final CategoryForm form = CategoryForm(
-    categories: model.categories,
     clientId: model.newClientId(),
     tabKind: widget.kind,
     category: widget.category,
@@ -67,6 +68,26 @@ class _CategoryEditorPageState extends State<CategoryEditorPage> {
 
   /// Errors from earlier screens are not this form's; show only after a try.
   bool _tried = false;
+
+  /// Set once the new category exists, when a subcategory after it failed.
+  FinanceCategory? _created;
+
+  /// Subcategories of a category that is not saved yet.
+  final _pending = <SubcategoryItem>[];
+
+  /// The category being edited, as the list has it now; null while adding.
+  FinanceCategory? get _category {
+    final saved = widget.category ?? _created;
+    if (saved == null) return null;
+    return model.categories.where((c) => c.id == saved.id).firstOrNull ?? saved;
+  }
+
+  List<FinanceCategory> _children(FinanceCategory parent) =>
+      categoryGroups(
+        model.categories,
+        income: parent.kind == CategoryKind.income,
+      ).where((group) => group.parent.id == parent.id).firstOrNull?.children ??
+      const [];
 
   @override
   void initState() {
@@ -92,27 +113,126 @@ class _CategoryEditorPageState extends State<CategoryEditorPage> {
     final draft = form.build(name.text);
     if (draft == null) return;
     setState(() => _tried = true);
-    final ok = await model.save(
-      draft,
-      form.clientId,
-      category: widget.category,
-    );
-    if (!ok) return;
-    // A new subcategory shows right away under its opened parent.
-    if (draft.parentId != null) model.expand(draft.parentId!);
+    final existing = _category;
+    if (!await model.save(draft, form.clientId, category: existing)) return;
+    if (!mounted) return;
+    final parent =
+        existing ??
+        model.categories.where((c) => c.clientId == form.clientId).firstOrNull;
+    if (parent != null && _pending.isNotEmpty) {
+      _created = parent;
+      for (final child in [..._pending]) {
+        if (!await _saveChild(parent, child.id, child.name, child.iconToken)) {
+          return;
+        }
+        if (!mounted) return;
+        setState(() => _pending.remove(child));
+      }
+    }
     _close(CategoryEditResult.saved);
+  }
+
+  /// Creates a subcategory of [parent], or updates [child].
+  Future<bool> _saveChild(
+    FinanceCategory parent,
+    String clientId,
+    String name,
+    String? iconToken, {
+    FinanceCategory? child,
+  }) => model.save(
+    CategoryDraft(
+      name: name,
+      parentId: child?.parentId ?? parent.id,
+      colorToken: child?.colorToken,
+      iconToken: iconToken,
+      kind: parent.kind,
+    ),
+    clientId,
+    category: child,
+  );
+
+  Future<void> _addChild() async {
+    final edit = await showSubcategorySheet(
+      context,
+      colorToken: form.colorToken,
+      icons: model.options.iconTokens,
+    );
+    if (edit == null || !mounted) return;
+    final parent = _category;
+    if (parent == null) {
+      setState(
+        () => _pending.add((
+          id: model.newClientId(),
+          name: edit.name,
+          iconToken: edit.iconToken,
+        )),
+      );
+      return;
+    }
+    setState(() => _tried = true);
+    await _saveChild(parent, model.newClientId(), edit.name, edit.iconToken);
+  }
+
+  Future<void> _openChild(String id) async {
+    final parent = _category;
+    final child = model.categories.where((c) => c.id == id).firstOrNull;
+    final pending = _pending.indexWhere((item) => item.id == id);
+    if (child == null && pending < 0) return;
+    // A saved child can have no icon, so no `??` between the two sources.
+    final (childName, childIcon) = child != null
+        ? (child.name, child.iconToken)
+        : (_pending[pending].name, _pending[pending].iconToken);
+    final edit = await showSubcategorySheet(
+      context,
+      colorToken: form.colorToken,
+      icons: model.options.iconTokens,
+      name: childName,
+      iconToken: childIcon,
+      canHide: child != null,
+      canDelete: true,
+    );
+    if (edit == null || !mounted) return;
+    if (child == null || parent == null) {
+      setState(() {
+        if (edit.action == SubcategoryAction.delete) {
+          _pending.removeAt(pending);
+        } else {
+          _pending[pending] = (
+            id: id,
+            name: edit.name,
+            iconToken: edit.iconToken,
+          );
+        }
+      });
+      return;
+    }
+    setState(() => _tried = true);
+    switch (edit.action) {
+      case SubcategoryAction.save:
+        await _saveChild(
+          parent,
+          child.clientId,
+          edit.name,
+          edit.iconToken,
+          child: child,
+        );
+      case SubcategoryAction.hide:
+        await model.archive(child);
+      case SubcategoryAction.delete:
+        await confirmAndDeleteCategory(context, model, child);
+    }
   }
 
   Future<void> _hide() async {
     setState(() => _tried = true);
-    if (await model.archive(widget.category!)) {
+    if (await model.archive(_category!)) {
       _close(CategoryEditResult.hidden);
     }
   }
 
   Future<void> _delete() async {
     setState(() => _tried = true);
-    if (await confirmAndDeleteCategory(context, model, widget.category!)) {
+    if (await confirmAndDeleteCategory(context, model, _category!)) {
       _close(CategoryEditResult.deleted);
     }
   }
@@ -134,7 +254,7 @@ class _CategoryEditorPageState extends State<CategoryEditorPage> {
       child: ListenableBuilder(
         listenable: Listenable.merge([model, form]),
         builder: (context, _) {
-          final category = widget.category;
+          final category = _category;
           final failure = _tried ? model.failure : null;
           final children = category == null
               ? 0
@@ -168,6 +288,25 @@ class _CategoryEditorPageState extends State<CategoryEditorPage> {
                         name: name,
                         colors: model.options.colorTokens,
                         icons: model.options.iconTokens,
+                        subcategories: category?.parentId != null
+                            ? null
+                            : SubcategorySection(
+                                colorToken: form.colorToken,
+                                items: [
+                                  if (category != null)
+                                    for (final child in _children(category))
+                                      (
+                                        id: child.id,
+                                        name: child.name,
+                                        iconToken: child.iconToken,
+                                      ),
+                                  ..._pending,
+                                ],
+                                onTap: _openChild,
+                                onAdd: model.busy || model.needsReload
+                                    ? null
+                                    : _addChild,
+                              ),
                         actions: category == null
                             ? null
                             : CategoryEditActions(

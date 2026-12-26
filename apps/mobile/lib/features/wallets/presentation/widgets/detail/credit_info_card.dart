@@ -34,7 +34,8 @@ class CreditInfoCard extends StatelessWidget {
     final days = card.daysUntilDue(today);
     final closeDay = card.wallet.draft.closeDay;
     final minimum = card.wallet.draft.minimumPayment;
-    final remaining = card.wallet.statementRemaining;
+    final remaining =
+        card.wallet.statement?.remaining ?? card.wallet.statementRemaining;
     String money(BigInt value) =>
         maskMoney(context, formatMoneyText(value, minorDigits, locale));
     final value = FreevaTypography.body.copyWith(
@@ -42,6 +43,29 @@ class CreditInfoCard extends StatelessWidget {
       fontWeight: FontWeight.w600,
       color: c.textPrimary,
       fontFeatures: const [FontFeature.tabularFigures()],
+    );
+    final soon =
+        days != null &&
+        card.dueWithin(
+          today,
+          getIt<AppLimitsSource>().requireLimits.creditDueSoonDays,
+        );
+    Widget chip(String text, Color background, Color color) => Container(
+      height: 24,
+      alignment: Alignment.center,
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(FreevaRadius.full),
+      ),
+      child: Text(
+        text,
+        maxLines: 1,
+        style: FreevaTypography.label.copyWith(
+          fontWeight: FontWeight.w600,
+          color: color,
+        ),
+      ),
     );
     Widget row(String label, List<Widget> trailing) => ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 52),
@@ -65,36 +89,22 @@ class CreditInfoCard extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: FreevaSpace.s4),
       child: Column(
         children: [
-          row(s.creditDueTitle, [
+          row(card.paid ? s.creditNextDue : s.creditDueTitle, [
             Text(
               due == null
                   ? s.creditNotSet
                   : DateFormat('dd/MM', locale).format(due),
               style: value,
             ),
-            if (days != null &&
-                card.dueWithin(
-                  today,
-                  getIt<AppLimitsSource>().requireLimits.creditDueSoonDays,
-                )) ...[
+            if (card.paid) ...[
               const SizedBox(width: FreevaSpace.s2),
-              Container(
-                height: 24,
-                alignment: Alignment.center,
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                decoration: BoxDecoration(
-                  color: c.statusWarningBg,
-                  borderRadius: BorderRadius.circular(FreevaRadius.full),
-                ),
-                child: Text(
-                  s.creditDaysLeft(days),
-                  maxLines: 1,
-                  style: FreevaTypography.label.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: c.statusWarning,
-                  ),
-                ),
-              ),
+              chip(s.creditPaidPeriod, c.statusSuccessBg, c.statusSuccess),
+            ] else if (card.overdue(today)) ...[
+              const SizedBox(width: FreevaSpace.s2),
+              chip(s.creditOverdue, c.statusDangerBg, c.statusDanger),
+            ] else if (soon) ...[
+              const SizedBox(width: FreevaSpace.s2),
+              chip(s.creditDaysLeft(days), c.statusWarningBg, c.statusWarning),
             ],
           ]),
           if (remaining != null && remaining > BigInt.zero) ...[

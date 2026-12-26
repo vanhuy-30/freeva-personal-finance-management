@@ -172,7 +172,7 @@ export class NotificationService {
           dedupeKey: recurringDedupeKey(rule.id, rule.nextExecutionDate),
           titleKey: 'recurring_soon',
           bodyKey: 'recurring_soon_body',
-          params: { executionDate: rule.nextExecutionDate },
+          params: { ruleId: rule.id, executionDate: rule.nextExecutionDate },
         });
         if (ok) created += 1;
       }
@@ -211,7 +211,10 @@ export class NotificationService {
     if (context.prefs.cardEnabled) {
       for (const card of context.creditCards) {
         const used = creditOutstanding(card.balanceMinor);
-        const due = nextDueDateIso(card.paymentDueDay, context.today);
+        // A paid statement has no reminder until the next one closes.
+        const due = card.statement
+          ? card.statement.remainingMinor > 0n ? card.statement.dueOn : null
+          : nextDueDateIso(card.paymentDueDay, context.today);
         if (due !== null && used > 0n) {
           const days = daysBetween(context.today, due);
           if (days >= 0 && days <= CARD_DUE_WINDOW_DAYS) {

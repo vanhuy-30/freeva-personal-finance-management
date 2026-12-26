@@ -135,6 +135,7 @@ class CategoryTransactions extends StatelessWidget {
     ].join(' · ');
     return TransactionRow(
       icon: row.icon,
+      emoji: row.emoji,
       title: row.title,
       subtitle: detail,
       tone: row.tone,

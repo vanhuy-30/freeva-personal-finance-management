@@ -1,16 +1,17 @@
 import { Transform, Type } from 'class-transformer';
-import { IsBoolean, IsIn, IsInt, IsString, IsUUID, Length, Max, Min, ValidateIf } from 'class-validator';
-import { CATEGORY_ICONS, CATEGORY_KINDS, type CategoryKind } from './domain/category';
+import { IsBoolean, IsIn, IsInt, IsString, IsUUID, Length, Max, Min, ValidateBy, ValidateIf } from 'class-validator';
+import { CATEGORY_KINDS, isCategoryIcon, type CategoryKind } from './domain/category';
 const optional = (_: unknown, value: unknown) => value !== undefined;
 const nullable = (_: unknown, value: unknown) => value !== undefined && value !== null;
 const trim = ({ value }: { value: unknown }) => typeof value === 'string' ? value.trim() : value;
+const IsCategoryIcon = () => ValidateBy({ name: 'isCategoryIcon', validator: { validate: isCategoryIcon } });
 const lower = ({ value }: { value: unknown }) => typeof value === 'string' ? value.toLowerCase() : value;
 export class CreateCategoryDto {
   @Transform(lower) @IsUUID() clientId!: string;
   @Transform(trim) @IsString() @Length(1, 100) name!: string;
   @ValidateIf(nullable) @Transform(lower) @IsUUID() parentId?: string | null;
   @ValidateIf(nullable) @IsString() @Length(1, 100) colorToken?: string | null;
-  @ValidateIf(nullable) @IsIn(CATEGORY_ICONS) iconToken?: string | null;
+  @ValidateIf(nullable) @IsCategoryIcon() iconToken?: string | null;
   /** Chi / Thu tab it was created on; a subcategory takes its parent's kind instead. Default both. */
   @ValidateIf(optional) @IsIn(CATEGORY_KINDS) kind?: CategoryKind;
 }
@@ -19,7 +20,7 @@ export class UpdateCategoryDto {
   @ValidateIf(optional) @Transform(trim) @IsString() @Length(1, 100) name?: string;
   @ValidateIf(nullable) @Transform(lower) @IsUUID() parentId?: string | null;
   @ValidateIf(nullable) @IsString() @Length(1, 100) colorToken?: string | null;
-  @ValidateIf(nullable) @IsIn(CATEGORY_ICONS) iconToken?: string | null;
+  @ValidateIf(nullable) @IsCategoryIcon() iconToken?: string | null;
   @ValidateIf(optional) @IsBoolean() archived?: boolean;
 }
 export class CategoryQueryDto {

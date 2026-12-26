@@ -149,6 +149,7 @@ class CardPeriodDue {
     required this.amountMinor,
     required this.installmentMinor,
     required this.nextPeriodMinor,
+    this.paid = false,
   });
 
   /// From the card debt and the installments due after [dueOn]; never
@@ -159,18 +160,24 @@ class CardPeriodDue {
     required BigInt laterMinor,
     required BigInt installmentMinor,
     BigInt? statementMinor,
+    BigInt? billedMinor,
   }) {
     final rest = debtMinor - laterMinor;
     final left = rest < BigInt.zero ? BigInt.zero : rest;
-    final billed = statementMinor == null
-        ? left
-        : statementMinor + installmentMinor;
+    // [billedMinor] is the closed statement as the server has it, this
+    // period's installment included; [statementMinor] is one without it.
+    final billed =
+        billedMinor ??
+        (statementMinor == null ? left : statementMinor + installmentMinor);
     final amount = billed < left ? billed : left;
     return CardPeriodDue(
       dueOn: dueOn,
       amountMinor: amount,
-      installmentMinor: installmentMinor,
+      installmentMinor: billedMinor != null && amount < installmentMinor
+          ? amount
+          : installmentMinor,
       nextPeriodMinor: left - amount,
+      paid: billedMinor == BigInt.zero,
     );
   }
 
@@ -178,6 +185,9 @@ class CardPeriodDue {
   final BigInt amountMinor;
   final BigInt installmentMinor;
   final BigInt nextPeriodMinor;
+
+  /// The closed statement is settled; [dueOn] is then the next one's.
+  final bool paid;
 }
 
 /// The due day of the period before [due]: same day a month earlier,

@@ -45,6 +45,12 @@ describe('provider-independent auth mail worker', () => {
     expect(message.text).toContain('https://app.example.test/reset-password#token=secret-token');
     expect(message.text.replace('#token=secret-token', '')).not.toContain('secret-token');
   });
+  it('writes the email in the account language', async () => {
+    claimMail.mockReset();
+    claimMail.mockResolvedValueOnce({ ...job, locale: 'en' }).mockResolvedValue(null);
+    await worker.flush();
+    expect(send).toHaveBeenCalledWith(expect.objectContaining({ subject: 'Freeva — Verify your email' }));
+  });
   it('keeps failed delivery for retry and never logs provider errors or recipient', async () => {
     const warn = jest.spyOn(Logger.prototype, 'warn').mockImplementation();
     send.mockRejectedValue(new Error('recipient@example.test secret-token private-key'));

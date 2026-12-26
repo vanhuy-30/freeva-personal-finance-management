@@ -125,9 +125,7 @@ class _QuickActionsState extends State<QuickActions> {
           const SizedBox(height: FreevaSpace.s4),
           row(actions.skip(_perRow)),
         ],
-        // At the end, clear of the "+" in the middle of the tab bar.
-        Align(
-          alignment: AlignmentDirectional.centerEnd,
+        Center(
           child: Semantics(
             button: true,
             expanded: expanded,
@@ -138,10 +136,10 @@ class _QuickActionsState extends State<QuickActions> {
               behavior: HitTestBehavior.opaque,
               onTap: _toggle,
               child: Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(
+                padding: const EdgeInsets.fromLTRB(
                   FreevaSpace.s5,
                   FreevaSpace.s2,
-                  0,
+                  FreevaSpace.s5,
                   0,
                 ),
                 child: Container(

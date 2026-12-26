@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../support/server_config_fixture.dart';
@@ -11,6 +13,7 @@ import 'package:mobile/features/auth/data/auth_repository_impl.dart';
 import 'package:mobile/features/auth/domain/auth_repository.dart';
 import 'package:mobile/features/auth/domain/auth_use_cases.dart';
 import 'package:mobile/features/auth/presentation/viewmodels/auth_view_model.dart';
+import 'package:mobile/features/auth/presentation/pages/lock_page.dart';
 import 'package:mobile/features/auth/presentation/widgets/auth_gate.dart';
 
 import 'fakes.dart';
@@ -19,6 +22,7 @@ import 'setup_deps.dart';
 void main() {
   late DefaultAuthViewModel model;
   late SetupDeps deps;
+  late FakeApi authApi;
   setUp(() async {
     await getIt.reset();
     registerTestServerConfig();
@@ -26,7 +30,7 @@ void main() {
     model = DefaultAuthViewModel(
       DefaultAuthUseCases(
         AuthRepositoryImpl(
-          FakeApi(),
+          authApi = FakeApi(),
           MemoryVault(),
           FakeBiometrics(),
           testServerConfigModel(),
@@ -60,12 +64,16 @@ void main() {
       child: const Text('protected content'),
     ),
   );
+  Future<void> signedInWithPin(WidgetTester tester) =>
+      tester.runAsync(() async {
+        await model.login('test@example.com', 'long password here');
+        await model.setupPin('123456', '123456', false, 'unlock');
+      });
+
   testWidgets(
     'background hides content immediately; a long trip needs the PIN',
     (tester) async {
-      model
-        ..stage = AuthStage.unlocked
-        ..hasPin = true;
+      await signedInWithPin(tester);
       var now = DateTime(2026, 12, 14, 9);
       await tester.pumpWidget(app(clock: () => now));
       expect(find.text('protected content'), findsOneWidget);
@@ -317,14 +325,96 @@ void main() {
       expect(find.text(done), findsOneWidget);
     });
   });
-  testWidgets('without a PIN, backgrounding never locks the app', (
+  testWidgets('without a PIN, a long trip asks for the password', (
     tester,
   ) async {
-    model.stage = AuthStage.unlocked;
-    await tester.pumpWidget(app());
-    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    await model.login('test@example.com', 'long password here');
+    var now = DateTime(2026, 12, 14, 9);
+    await tester.pumpWidget(app(clock: () => now));
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    now = now.add(appLockDelay);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.pumpAndSettle();
+    expect(find.text('Nhập mật khẩu để tiếp tục'), findsOneWidget);
+    expect(find.text('protected content'), findsNothing);
+    // No email field here, so the error must not mention one.
+    authApi.failure = const AuthFailure(AuthError.credentials);
+    await tester.enterText(find.byType(TextField), 'not the password');
+    await tester.tap(find.text('Đăng nhập'));
+    await tester.pumpAndSettle();
+    expect(find.text('Mật khẩu không đúng.'), findsOneWidget);
+    authApi.failure = null;
+    await tester.enterText(find.byType(TextField), 'long password here');
+    await tester.tap(find.text('Đăng nhập'));
+    await tester.pumpAndSettle();
     expect(find.text('protected content'), findsOneWidget);
+  });
+  testWidgets('locking closes sheets, dialogs and pages opened on top', (
+    tester,
+  ) async {
+    await signedInWithPin(tester);
+    var now = DateTime(2026, 12, 14, 9);
+    await tester.pumpWidget(app(clock: () => now));
+    final context = tester.element(find.text('protected content'));
+    unawaited(
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => const Scaffold(body: Text('pushed page')),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    unawaited(
+      showModalBottomSheet<void>(
+        context: tester.element(find.text('pushed page')),
+        useRootNavigator: true,
+        builder: (_) => const Text('sheet'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('sheet'), findsOneWidget);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    now = now.add(appLockDelay);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+    expect(find.text('sheet'), findsNothing);
+    expect(find.text('pushed page'), findsNothing);
+    expect(find.text('Nhập mã PIN'), findsOneWidget);
+  });
+  testWidgets('Face ID turned on after the app started is offered on lock', (
+    tester,
+  ) async {
+    final repository = AuthRepositoryImpl(
+      FakeApi(),
+      MemoryVault(),
+      FakeBiometrics(),
+      testServerConfigModel(),
+    );
+    final other = DefaultAuthViewModel(
+      DefaultAuthUseCases(repository, testServerConfigModel()),
+    );
+    await tester.runAsync(() async {
+      await other.login('test@example.com', 'long password here');
+      await other.setupPin('123456', '123456', false, 'unlock');
+      await other.initialize();
+      await repository.setBiometricEnabled(true, 'unlock');
+    });
+    other
+      ..ready = true
+      ..stage = AuthStage.locked;
+    addTearDown(other.dispose);
+    expect(other.biometricAvailable, isFalse);
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('vi'),
+        localizationsDelegates: S.localizationsDelegates,
+        supportedLocales: S.supportedLocales,
+        home: LockPage(model: other, autoBiometric: false),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(other.biometricAvailable, isTrue);
   });
 }

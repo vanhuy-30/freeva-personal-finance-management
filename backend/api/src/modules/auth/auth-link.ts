@@ -1,4 +1,5 @@
 import { ConfigService } from '@nestjs/config';
+import { renderEmail, type EmailContent, type RenderedEmail } from '../mail/domain/email-layout';
 import type { TokenPurpose } from './domain/auth.repository';
 
 /** Injection token for the validated link settings (see `readAppLinkSettings`). */
@@ -60,54 +61,115 @@ export function readAppLinkSettings(config: ConfigService): AppLinkSettings {
 
 /**
  * Link for an emailed token. The token sits in the URL fragment, which browsers never send to a
- * server, so it stays out of access logs, proxies and Referer headers.
+ * server, so it stays out of access logs, proxies and Referer headers. `lang` tells the page which
+ * language the email was written in; it sits there too, so the web pages stay static.
  */
 export function buildAuthLink(
   settings: AppLinkSettings,
   purpose: TokenPurpose,
   token: string,
+  locale = 'vi',
 ): string {
-  return `${settings.baseUrl}/${AUTH_LINK_PATHS[purpose]}#token=${encodeURIComponent(token)}`;
+  const lang = locale === 'en' ? '&lang=en' : '';
+  return `${settings.baseUrl}/${AUTH_LINK_PATHS[purpose]}#token=${encodeURIComponent(token)}${lang}`;
 }
 
-function lifetimeLabel(minutes: number): string {
-  return minutes % 60 === 0 ? `${minutes / 60} giờ` : `${minutes} phút`;
+function lifetimeLabel(minutes: number, english: boolean): string {
+  const hours = minutes % 60 === 0;
+  const count = hours ? minutes / 60 : minutes;
+  if (english) return `${count} ${hours ? 'hours' : 'minutes'}`;
+  return `${count} ${hours ? 'giờ' : 'phút'}`;
 }
 
-/** Subject and plain-text body for an auth email. Never includes the bare token. */
-export function buildAuthEmail(
-  settings: AppLinkSettings,
-  purpose: TokenPurpose,
-  token: string,
-): { subject: string; text: string } {
-  const link = buildAuthLink(settings, purpose, token);
-  const lifetime = lifetimeLabel(TOKEN_TTL_MINUTES[purpose]);
+type Copy = Omit<EmailContent, 'locale' | 'action'> & { subject: string; button: string };
+
+function viCopy(purpose: TokenPurpose, lifetime: string): Copy {
+  const limit = `Link có hiệu lực tối đa ${lifetime} và chỉ dùng được một lần.`;
   if (purpose === 'verify_email') {
     return {
       subject: 'Freeva — Xác thực email',
-      text:
-        `Xác thực email cho tài khoản Freeva của bạn:\n\n${link}\n\n` +
-        `Link có hiệu lực tối đa ${lifetime} và chỉ dùng được một lần. ` +
-        'Nếu bạn không đăng ký Freeva, hãy bỏ qua email này.',
+      heading: 'Xác thực email của bạn',
+      paragraphs: ['Cảm ơn bạn đã đăng ký Freeva. Hãy xác thực email để hoàn tất tài khoản.'],
+      button: 'Xác thực email',
+      notes: [limit, 'Nếu bạn không đăng ký Freeva, hãy bỏ qua email này.'],
     };
   }
   if (purpose === 'delete_account') {
     return {
       subject: 'Freeva — Xác nhận xoá tài khoản',
-      text:
-        `Bạn vừa yêu cầu xoá tài khoản Freeva. Mở link này để xác nhận:\n\n${link}\n\n` +
-        `Link có hiệu lực tối đa ${lifetime} và chỉ dùng được một lần. ` +
-        'Xoá xong thì toàn bộ dữ liệu không khôi phục được. ' +
-        'Nếu bạn không yêu cầu, hãy bỏ qua email này — tài khoản vẫn giữ nguyên.',
+      heading: 'Xác nhận xoá tài khoản',
+      paragraphs: [
+        'Bạn vừa yêu cầu xoá tài khoản Freeva. Sau khi xác nhận, toàn bộ dữ liệu sẽ bị xoá và không khôi phục được.',
+      ],
+      button: 'Xác nhận xoá',
+      notes: [limit, 'Nếu bạn không yêu cầu, hãy bỏ qua email này. Tài khoản vẫn giữ nguyên.'],
     };
   }
   return {
     subject: 'Freeva — Đặt lại mật khẩu',
-    text:
-      `Đặt lại mật khẩu Freeva:\n\n${link}\n\n` +
-      'Hãy mở link trên điện thoại đã cài Freeva. ' +
-      `Link có hiệu lực tối đa ${lifetime} và chỉ dùng được một lần. ` +
-      'Đặt lại mật khẩu sẽ đăng xuất mọi thiết bị. ' +
-      'Nếu bạn không yêu cầu, hãy bỏ qua email này — mật khẩu hiện tại không đổi.',
+    heading: 'Đặt lại mật khẩu',
+    paragraphs: [
+      'Chúng tôi nhận được yêu cầu đặt lại mật khẩu cho tài khoản Freeva của bạn.',
+      'Hãy mở email này trên điện thoại đã cài Freeva rồi bấm nút bên dưới.',
+    ],
+    button: 'Đặt lại mật khẩu',
+    notes: [
+      `${limit} Đặt lại mật khẩu sẽ đăng xuất mọi thiết bị.`,
+      'Nếu bạn không yêu cầu, hãy bỏ qua email này. Mật khẩu hiện tại không đổi.',
+    ],
+  };
+}
+
+function enCopy(purpose: TokenPurpose, lifetime: string): Copy {
+  const limit = `The link works for up to ${lifetime} and can be used only once.`;
+  if (purpose === 'verify_email') {
+    return {
+      subject: 'Freeva — Verify your email',
+      heading: 'Verify your email',
+      paragraphs: ['Thanks for signing up for Freeva. Verify your email to finish setting up your account.'],
+      button: 'Verify email',
+      notes: [limit, 'If you did not sign up for Freeva, ignore this email.'],
+    };
+  }
+  if (purpose === 'delete_account') {
+    return {
+      subject: 'Freeva — Confirm account deletion',
+      heading: 'Confirm account deletion',
+      paragraphs: [
+        'You asked to delete your Freeva account. Once you confirm, all your data is deleted and cannot be recovered.',
+      ],
+      button: 'Confirm deletion',
+      notes: [limit, 'If you did not ask for this, ignore this email. Your account stays as it is.'],
+    };
+  }
+  return {
+    subject: 'Freeva — Reset your password',
+    heading: 'Reset your password',
+    paragraphs: [
+      'We received a request to reset the password of your Freeva account.',
+      'Open this email on a phone that has Freeva installed, then tap the button below.',
+    ],
+    button: 'Reset password',
+    notes: [
+      `${limit} Resetting the password signs out every device.`,
+      'If you did not ask for this, ignore this email. Your password does not change.',
+    ],
+  };
+}
+
+/** Subject and body for an auth email, in the account language. The token only ever appears inside the link. */
+export function buildAuthEmail(
+  settings: AppLinkSettings,
+  purpose: TokenPurpose,
+  token: string,
+  locale = 'vi',
+): RenderedEmail & { subject: string } {
+  const language = locale === 'en' ? 'en' : 'vi';
+  const lifetime = lifetimeLabel(TOKEN_TTL_MINUTES[purpose], language === 'en');
+  const { subject, button, ...copy } = (language === 'en' ? enCopy : viCopy)(purpose, lifetime);
+  const url = buildAuthLink(settings, purpose, token, language);
+  return {
+    subject,
+    ...renderEmail({ ...copy, locale: language, action: { label: button, url, danger: purpose === 'delete_account' } }),
   };
 }

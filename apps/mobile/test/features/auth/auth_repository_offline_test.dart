@@ -1,3 +1,8 @@
+// Every PIN or password check runs the real 600k-round KDF, which can pass the
+// default 30s timeout on a busy CI runner.
+@Timeout(Duration(minutes: 2))
+library;
+
 import 'dart:async';
 import 'dart:convert';
 
@@ -195,4 +200,111 @@ void main() {
       expect(record()['verifiedAt'], now.millisecondsSinceEpoch);
     },
   );
+
+  group('MOB-P6-023 a phone without a PIN, offline', () {
+    const password = 'password long enough';
+
+    Future<void> signIn() async {
+      expect(
+        (await repository.submit(AuthAction.login, {
+          'email': 'user@example.com',
+          'password': password,
+        })).isRight(),
+        true,
+      );
+      await repository.passwordCheckStored;
+    }
+
+    bool? online(dynamic result) =>
+        (result as dynamic).fold((_) => null, (bool value) => value) as bool?;
+
+    test('the password is checked on the phone, inside the window', () async {
+      await signIn();
+      expect(vault.value, isNot(contains(password)));
+      now = now.add(const Duration(days: 2));
+      goOffline();
+      final next = await restart();
+      final wrong = await next.reauthenticate(password: 'not the password');
+      expect(code(wrong), AuthError.credentials);
+      expect(record()['attempts'], 1);
+      expect(online(await next.reauthenticate(password: password)), false);
+      expect(record()['attempts'], 0);
+    });
+
+    test('with a network the server still decides', () async {
+      await signIn();
+      final next = await restart();
+      api.failure = const AuthFailure(AuthError.credentials);
+      expect(
+        code(await next.reauthenticate(password: password)),
+        AuthError.credentials,
+      );
+      api.failure = null;
+      expect(online(await next.reauthenticate(password: password)), true);
+    });
+
+    test('past the window it needs the network and stays signed in', () async {
+      await signIn();
+      goOffline();
+      now = now.add(const Duration(days: 4));
+      final next = await restart();
+      expect(
+        code(await next.reauthenticate(password: password)),
+        AuthError.offlineRequired,
+      );
+      expect(vault.value, isNotNull);
+    });
+
+    test('too many wrong passwords sign the phone out, like a PIN', () async {
+      await signIn();
+      goOffline();
+      final next = await restart();
+      final max = testLimits().pinMaxAttempts;
+      for (var i = 1; i < max; i++) {
+        await next.reauthenticate(password: 'guess $i');
+      }
+      expect(
+        code(await next.reauthenticate(password: 'last guess')),
+        AuthError.expired,
+      );
+      expect(vault.value, isNull);
+    });
+
+    test('a PIN replaces the stored password check', () async {
+      await signIn();
+      await repository.setupPin('123456', false, 'unlock');
+      expect(record(), isNot(contains('passwordHash')));
+    });
+
+    test('a changed password is the one checked offline', () async {
+      await signIn();
+      await repository.changePassword(password, 'a newer password 2');
+      await repository.passwordCheckStored;
+      goOffline();
+      final next = await restart();
+      expect(
+        code(await next.reauthenticate(password: password)),
+        AuthError.credentials,
+      );
+      expect(
+        online(await next.reauthenticate(password: 'a newer password 2')),
+        false,
+      );
+    });
+
+    test('Apple and Google accounts use the phone\'s own lock', () async {
+      await signIn();
+      vault.value = jsonEncode({...record(), 'provider': 'apple'});
+      goOffline();
+      final next = await restart();
+      biometrics.ownerAccepted = false;
+      expect(
+        code(await next.reauthenticate(reason: 'why')),
+        AuthError.cancelled,
+      );
+      biometrics.ownerAccepted = true;
+      expect(online(await next.reauthenticate(reason: 'why')), false);
+      expect(biometrics.ownerReason, 'why');
+    });
+  });
 }

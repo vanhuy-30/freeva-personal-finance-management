@@ -5,6 +5,7 @@ import '../../../../core/money/money_text.dart';
 import '../../../../core/theme/lucide_icons.g.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/theme/tokens.g.dart';
+import '../../../../core/widgets/balances_hidden_scope.dart';
 import '../../../../core/widgets/freeva_card.dart';
 import '../../../../core/widgets/progress_bar.dart';
 import '../../../recurring/presentation/widgets/rec_tag.dart';
@@ -44,6 +45,8 @@ class BudgetLimitRow extends StatelessWidget {
     final c = context.colors;
     final locale = Localizations.localeOf(context).toString();
     final used = spent;
+    String money(BigInt v) =>
+        maskMoney(context, formatMoneyText(v, digits, locale));
     return FreevaCard(
       list: true,
       padding: const EdgeInsets.fromLTRB(
@@ -62,14 +65,11 @@ class BudgetLimitRow extends StatelessWidget {
                   children: [
                     Expanded(child: Text(name, style: FreevaTypography.titleM)),
                     const SizedBox(width: FreevaSpace.s2),
-                    Text(
-                      formatMoneyText(limit, digits, locale),
-                      style: FreevaTypography.titleM,
-                    ),
+                    Text(money(limit), style: FreevaTypography.titleM),
                   ],
                 ),
                 if (used != null && limit > BigInt.zero)
-                  ..._progress(s, c, locale, used),
+                  ..._progress(s, c, money, used),
               ],
             ),
           ),
@@ -83,7 +83,12 @@ class BudgetLimitRow extends StatelessWidget {
     );
   }
 
-  List<Widget> _progress(S s, FreevaColors c, String locale, BigInt used) {
+  List<Widget> _progress(
+    S s,
+    FreevaColors c,
+    String Function(BigInt) money,
+    BigInt used,
+  ) {
     final bps = (used * BigInt.from(_fullBps) ~/ limit).toInt();
     final left = limit - used;
     final over = left < BigInt.zero;
@@ -125,8 +130,8 @@ class BudgetLimitRow extends StatelessWidget {
             Text(usedText, style: note),
           Text(
             over
-                ? s.budgetCategoryOver(formatMoneyText(-left, digits, locale))
-                : s.budgetCategoryLeft(formatMoneyText(left, digits, locale)),
+                ? s.budgetCategoryOver(money(-left))
+                : s.budgetCategoryLeft(money(left)),
             style: over
                 ? note.copyWith(
                     fontWeight: FontWeight.w600,

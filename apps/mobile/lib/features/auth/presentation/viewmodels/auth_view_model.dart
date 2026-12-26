@@ -98,15 +98,23 @@ abstract class AuthViewModel extends ChangeNotifier {
   /// Ends the first-run setup (verify email, PIN) and opens the app.
   void finishSetup();
 
-  /// Whether this device has a PIN; without one the app never locks.
+  /// Whether this device has a PIN; without one a locked app asks for the
+  /// account's own sign-in.
   bool get hasPin;
 
-  /// Signed in again on a phone that had a PIN, which signing out erased: the
-  /// app offers to set a new one instead of staying open to anyone.
-  bool get pinLost;
+  /// Signed in on a phone without a PIN: the app offers to set one.
+  bool get pinOffer;
+  void answerPinOffer();
 
-  /// That offer was answered. [declined]: do not ask at the next sign-in.
-  Future<void> answerPinOffer({required bool declined});
+  /// Unlocks a phone without a PIN: [password] for a password account, the
+  /// Apple or Google sheet otherwise.
+  Future<void> reauthenticate({String? password, String reason});
+
+  /// `apple`, `google` or null (password).
+  Future<String?> signInProvider();
+
+  /// Re-reads whether Face ID / fingerprint can unlock; Settings changes it.
+  Future<void> refreshBiometric();
 
   /// Name kept on this device for the lock screen greeting; null if unknown.
   String? get name;
@@ -182,7 +190,7 @@ class DefaultAuthViewModel extends AuthViewModel {
   @override
   bool hasPin = false;
   @override
-  bool pinLost = false;
+  bool pinOffer = false;
   @override
   String? name;
   String _resetToken = '';
@@ -212,6 +220,7 @@ class DefaultAuthViewModel extends AuthViewModel {
       emailVerifiedAtSignUp = created;
       stage = created ? AuthStage.setup : AuthStage.unlocked;
       hasPin = false;
+      pinOffer = !created;
     });
     switch (failure?.code) {
       // Closing the provider's sheet is not an error.
@@ -224,10 +233,7 @@ class DefaultAuthViewModel extends AuthViewModel {
         step = AuthStep.signUp;
         notifyListeners();
       default:
-        if (succeeded && stage == AuthStage.unlocked) {
-          await _checkPinLost();
-          await _noticeSessions();
-        }
+        if (succeeded) await _afterSignIn();
     }
   }
 
@@ -235,8 +241,44 @@ class DefaultAuthViewModel extends AuthViewModel {
   Future<void> login(String value, String password) async {
     email = value.trim().toLowerCase();
     await _signIn(password);
-    if (succeeded) await _checkPinLost();
+    if (succeeded) await _afterSignIn();
+  }
+
+  Future<void> _afterSignIn() async {
+    await refreshBiometric();
     await _noticeSessions();
+  }
+
+  @override
+  Future<void> reauthenticate({String? password, String reason = ''}) async {
+    await _run(
+      () => _useCases.reauthenticate(password: password, reason: reason),
+      (online) {
+        succeeded = true;
+        stage = AuthStage.unlocked;
+        // Setting a PIN needs the server.
+        pinOffer = online;
+      },
+    );
+    if (failure?.code == AuthError.cancelled) {
+      failure = null;
+      notifyListeners();
+    }
+    if (succeeded) await _afterSignIn();
+  }
+
+  @override
+  Future<String?> signInProvider() async =>
+      (await _useCases.signInProvider()).fold((_) => null, (value) => value);
+
+  @override
+  Future<void> refreshBiometric() async {
+    final available = (await _useCases.biometricAvailable()).getOrElse(
+      () => false,
+    );
+    if (available == biometricAvailable) return;
+    biometricAvailable = available;
+    notifyListeners();
   }
 
   /// Signs in with [email]; a new account lands in [AuthStage.setup].
@@ -249,6 +291,7 @@ class DefaultAuthViewModel extends AuthViewModel {
       succeeded = true;
       stage = firstRun ? AuthStage.setup : AuthStage.unlocked;
       hasPin = false;
+      pinOffer = !firstRun;
       emailVerifiedAtSignUp = false;
     },
   );
@@ -410,30 +453,34 @@ class DefaultAuthViewModel extends AuthViewModel {
     stage = AuthStage.unlocked;
     notifyListeners();
     // A new account is asked by the first-run checklist instead.
-    _rememberPin(false).then((_) => _noticeSessions());
+    _resetChecklist().then((_) => _noticeSessions());
   }
 
-  Future<void> _rememberPin(bool value) async {
+  /// The checklist is kept on the phone: a new account must not inherit what
+  /// the previous one skipped or hid.
+  Future<void> _resetChecklist() async {
     final cases = settings;
     if (cases == null) return;
     final prefs = (await cases.load()).fold((_) => null, (value) => value);
-    if (prefs == null || prefs.hadPin == value) return;
-    await cases.save(prefs.copyWith(hadPin: value));
-  }
-
-  Future<void> _checkPinLost() async {
-    final prefs = (await settings?.load())?.fold((_) => null, (p) => p);
-    if (prefs == null || !prefs.hadPin) return;
-    if (hasPin || stage != AuthStage.unlocked) return;
-    pinLost = true;
-    notifyListeners();
+    if (prefs == null) return;
+    if (!prefs.pinStepSkipped &&
+        !prefs.checklistHidden &&
+        prefs.checklistSkipped.isEmpty) {
+      return;
+    }
+    await cases.save(
+      prefs.copyWith(
+        pinStepSkipped: false,
+        checklistHidden: false,
+        checklistSkipped: const {},
+      ),
+    );
   }
 
   @override
-  Future<void> answerPinOffer({required bool declined}) async {
-    pinLost = false;
+  void answerPinOffer() {
+    pinOffer = false;
     notifyListeners();
-    if (declined) await _rememberPin(false);
   }
 
   void _resetFlow() {
@@ -445,7 +492,7 @@ class DefaultAuthViewModel extends AuthViewModel {
     newSessionAlert = false;
     _delivered = false;
     hasPin = false;
-    pinLost = false;
+    pinOffer = false;
     name = null;
     _resetToken = '';
     emailVerifiedAtSignUp = false;
@@ -522,7 +569,6 @@ class DefaultAuthViewModel extends AuthViewModel {
     if (stage != AuthStage.signedOut) {
       hasPin = (await _useCases.pinSet()).getOrElse(() => false);
       name = (await _useCases.savedName()).getOrElse(() => null);
-      await (hasPin ? _rememberPin(true) : _checkPinLost());
     } else if (settings != null) {
       final prefs = await settings!.load();
       final seen = prefs.fold((_) => true, (value) => value.welcomeSeen);
@@ -547,11 +593,10 @@ class DefaultAuthViewModel extends AuthViewModel {
     ) {
       stage = AuthStage.unlocked;
       hasPin = true;
-      pinLost = false;
+      pinOffer = false;
       biometricAvailable = biometric;
     });
     biometricPrompt = false;
-    if (hasPin) await _rememberPin(true);
     await _noticeSessions();
   }
 
@@ -677,7 +722,6 @@ class DefaultAuthViewModel extends AuthViewModel {
       sessions = [];
       notice = AuthNotice.accountDeleted;
     });
-    if (notice == AuthNotice.accountDeleted) await _rememberPin(false);
   }
 
   @override
@@ -696,7 +740,7 @@ class DefaultAuthViewModel extends AuthViewModel {
   void lock() {
     _epoch++;
     sessions = [];
-    if (stage == AuthStage.unlocked && hasPin) stage = AuthStage.locked;
+    if (stage == AuthStage.unlocked) stage = AuthStage.locked;
     clearMessage();
   }
 

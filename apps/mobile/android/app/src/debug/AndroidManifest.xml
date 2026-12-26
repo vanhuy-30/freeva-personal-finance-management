@@ -4,4 +4,6 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Android 17 blocks the local dev API without it. Grant it with adb, see README. -->
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK"/>
 </manifest>

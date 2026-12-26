@@ -1,5 +1,16 @@
 import 'finance_category.dart';
 
+/// Start of the icon token of an emoji the person chose.
+const emojiPrefix = 'emoji:';
+
+/// The emoji of a custom icon token; null for a catalog icon.
+String? categoryEmoji(String? token) =>
+    token != null &&
+        token.startsWith(emojiPrefix) &&
+        token.length > emojiPrefix.length
+    ? token.substring(emojiPrefix.length)
+    : null;
+
 class CategoryRow {
   const CategoryRow(this.category, this.depth);
   final FinanceCategory category;

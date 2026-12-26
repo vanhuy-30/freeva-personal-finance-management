@@ -9,6 +9,7 @@ import '../../../../core/money/money_text.dart';
 import '../../../../core/router/nav_back.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/theme/tokens.g.dart';
+import '../../../../core/widgets/balances_hidden_scope.dart';
 import '../../../../core/widgets/error_retry.dart';
 import '../../../../core/widgets/freeva_button.dart';
 import '../../../../core/widgets/freeva_card.dart';
@@ -255,10 +256,13 @@ class _BudgetPageState extends State<BudgetPage> {
                           Text(
                             model.draftLimit <= BigInt.zero
                                 ? s.budgetTapToSet
-                                : formatMoneyText(
-                                    model.draftLimit,
-                                    _digits,
-                                    locale,
+                                : maskMoney(
+                                    context,
+                                    formatMoneyText(
+                                      model.draftLimit,
+                                      _digits,
+                                      locale,
+                                    ),
                                   ),
                             style: FreevaTypography.titleL.copyWith(
                               color: c.textPrimary,

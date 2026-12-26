@@ -901,6 +901,17 @@ describe('BE-P1-001 / BE-P1-002 HTTP + PostgreSQL', () => {
     expect((await request('profile', undefined, login.body.accessToken, 'GET')).body.emailVerifiedAt).toBe(after.body.emailVerifiedAt);
   });
 
+  it('MOB-P6-023 writes auth emails in the account language', async () => {
+    const subjects = async () => {
+      await worker.flush();
+      return (sendMail.mock.calls.at(-1)?.[0] as { subject: string }).subject;
+    };
+    await request('auth/register', { email: 'owner@example.test', password, locale: 'en' });
+    expect(await subjects()).toBe('Freeva — Verify your email');
+    await auth.requestEmail('owner@example.test', 'reset_password');
+    expect(await subjects()).toBe('Freeva — Reset your password');
+  });
+
   it('emails a link whose fragment token works, and opening the landing page never consumes it', async () => {
     const email = 'owner@example.test';
     const linkToken = async (purpose: 'verify' | 'reset') => {

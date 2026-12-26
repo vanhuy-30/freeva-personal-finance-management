@@ -52,10 +52,17 @@ const SCRIPT = `
 (function(){
   // A different fragment in the same tab does not reload the page; start over so state matches the link.
   window.addEventListener('hashchange', function(){ location.reload(); });
+  var params = new URLSearchParams((location.hash || '').replace(/^#/, ''));
+  if (params.get('lang') === 'en') {
+    var english = document.getElementById('en');
+    document.querySelector('main').replaceChildren(english.content.cloneNode(true));
+    document.documentElement.lang = 'en';
+    document.title = english.getAttribute('data-title');
+    document.querySelector('.foot').textContent = english.getAttribute('data-foot');
+  }
   var kind = document.body.getAttribute('data-kind');
   var scheme = document.body.getAttribute('data-scheme');
-  var hash = (location.hash || '').replace(/^#/, '');
-  var token = new URLSearchParams(hash).get('token');
+  var token = params.get('token');
   token = token ? token.toLowerCase() : '';
   var valid = /^[a-f0-9]{64}$/.test(token);
   function show(name){
@@ -164,13 +171,68 @@ const INVALID_SECTION = `
   <p>Link bị thiếu hoặc không đúng. Hãy mở lại link trong email, hoặc yêu cầu gửi email mới trong ứng dụng Freeva.</p>
 </section>`;
 
+const VERIFY_SECTIONS_EN = `
+<section data-state="idle" hidden>
+  <div class="ic ic-blue">${ICON_MAIL}</div>
+  <h1>Verify your email</h1>
+  <p>Tap the button below to verify the email address of your Freeva account.</p>
+  <button id="confirm" class="btn" type="button">Verify email</button>
+  <span class="hint">The link can be used only once.</span>
+</section>
+<section data-state="busy" hidden>
+  <div class="ic ic-blue">${ICON_MAIL}</div>
+  <h1>Verifying…</h1>
+  <p>This takes a moment.</p>
+</section>
+<section data-state="done" hidden>
+  <div class="ic ic-ok">${ICON_OK}</div>
+  <h1>Email verified</h1>
+  <p>You can go back to the Freeva app and carry on.</p>
+</section>
+<section data-state="expired" hidden>
+  <div class="ic ic-warn">${ICON_CLOCK}</div>
+  <h1>This link has expired or was already used</h1>
+  <p>Open the Freeva app and choose to resend the verification email to get a new link.</p>
+</section>
+<section data-state="limited" hidden>
+  <div class="ic ic-warn">${ICON_CLOCK}</div>
+  <h1>Too many attempts</h1>
+  <p>Wait a few minutes, then try again.</p>
+  <button class="btn" type="button" data-retry>Try again</button>
+</section>
+<section data-state="error" hidden>
+  <div class="ic ic-warn">${ICON_CLOCK}</div>
+  <h1>Not verified yet</h1>
+  <p>Something went wrong with the connection or the server. Try again in a few minutes.</p>
+  <button class="btn" type="button" data-retry>Try again</button>
+</section>`;
+
+const RESET_SECTIONS_EN = `
+<section data-state="idle" hidden>
+  <div class="ic ic-blue">${ICON_PHONE}</div>
+  <h1>Reset your password</h1>
+  <p>Open the Freeva app on this phone to set a new password.</p>
+  <a id="open-app" class="btn" href="#">Open Freeva</a>
+  <p id="no-app" class="hint" hidden>Didn't open? Install the Freeva app, or open the link in the email on a phone that has it.</p>
+</section>`;
+
+const INVALID_SECTION_EN = `
+<section data-state="invalid" hidden>
+  <div class="ic ic-warn">${ICON_CLOCK}</div>
+  <h1>This link is not valid</h1>
+  <p>The link is incomplete or wrong. Open the link in the email again, or ask for a new email in the Freeva app.</p>
+</section>`;
+
 /**
  * Static HTML for the email link pages. No value from the request ever reaches the markup: the
- * token lives in the URL fragment and is read only by the script in the browser.
+ * token lives in the URL fragment and is read only by the script in the browser. The English copy
+ * waits in a template because the script alone knows the link's language.
  */
 export function renderAuthLinkPage(kind: AuthLinkKind, nonce: string): string {
   const title = kind === 'verify-email' ? 'Xác thực email' : 'Đặt lại mật khẩu';
   const sections = kind === 'verify-email' ? VERIFY_SECTIONS : RESET_SECTIONS;
+  const titleEn = kind === 'verify-email' ? 'Verify your email' : 'Reset your password';
+  const sectionsEn = kind === 'verify-email' ? VERIFY_SECTIONS_EN : RESET_SECTIONS_EN;
   return `<!doctype html>
 <html lang="vi">
 <head>
@@ -188,6 +250,9 @@ ${sections}
 ${INVALID_SECTION}
 <noscript><h1>Cần bật JavaScript</h1><p>Hãy bật JavaScript trong trình duyệt rồi mở lại link.</p></noscript>
 </main>
+<template id="en" data-title="${titleEn} · Freeva" data-foot="Freeva · Personal finance">${sectionsEn}
+${INVALID_SECTION_EN}
+</template>
 <span class="foot">Freeva · Quản lý tài chính cá nhân</span>
 <script nonce="${nonce}">${SCRIPT}</script>
 </body>

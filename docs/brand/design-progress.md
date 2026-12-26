@@ -67,7 +67,7 @@ Canvas tổ chức **theo khu vực sản phẩm**, không theo đợt làm vi�
 | **K** Vay và nợ | **Chốt** 2026-11-03, **đã code** (`MOB-P3-007`, `MOB-P3-E02`) | [patterns/K-loans-debts.md](patterns/K-loans-debts.md) |
 | **L** Định kỳ và hóa đơn | **Chốt** 2026-11-03, **đã code** (`MOB-P3-001`) | [patterns/L-recurring-bills.md](patterns/L-recurring-bills.md) |
 | **M** Ví, hoàn tiền, trả góp | **Chốt** 2026-11-03; màn 1 (khớp số dư) **đã code** (`MOB-P3-005`), màn 2–4 (hoàn tiền) **đã code** (`MOB-P3-008`), màn 5–7 (trả góp) **đã code** (`MOB-P3-009`) | [patterns/M-wallet-refund-installment.md](patterns/M-wallet-refund-installment.md) |
-| **N** Dự báo, soát tháng, ngân sách, nhắc | **Chốt** 2026-11-03; màn 1–2 (dự báo số dư) **đã code** (`MOB-P3-E04`), màn 3 (soát tháng) **đã code** (`MOB-P3-002`), màn 4 (ngưỡng ngân sách) **đã code** (`MOB-P3-003`), màn 5–6 (Thông báo, chọn giờ nhắc) **đã code** (`MOB-P3-006`) | [patterns/N-forecast-alerts.md](patterns/N-forecast-alerts.md) |
+| **N** Dự báo, soát tháng, ngân sách, nhắc | **Chốt** 2026-11-03; màn 1–2 (dự báo số dư) **đã code** (`MOB-P3-E04`), màn 3 (soát tháng) **đã code** (`MOB-P3-002`), màn 4 (ngưỡng ngân sách) **đã code** (`MOB-P3-003`), màn 5–6 (Thông báo, chọn giờ nhắc) **đã code** (`MOB-P3-006`), màn 7–8 (hộp thư) **đã code** (`MOB-P6-025`) | [patterns/N-forecast-alerts.md](patterns/N-forecast-alerts.md) |
 | **O** Cá nhân và dữ liệu | **Chốt** 2026-11-03; màn 3 (Xuất dữ liệu) **đã code** (`MOB-P3-010`), màn 1–2 (lưới Cá nhân, Thiết lập tài chính) và 4–8 (Nhập giao dịch) **đã code** (`MOB-P3-010`, `MOB-P3-011`) | [patterns/O-profile-data.md](patterns/O-profile-data.md) |
 | **A3** Onboarding hai bước | **Chốt** 2026-12-23 (`MOB-P6-017`: mục đích, tiền tệ và ngân sách, thẻ việc kế tiếp), thay bản bốn câu | [patterns/A3-onboarding-three-questions.md](patterns/A3-onboarding-three-questions.md) |
 
@@ -92,7 +92,7 @@ Dọn trùng (2026-11-17): onboarding A3 (ObGoals3, ObIncome, ObSaving, ObBudget
 | **S** Đáng chú ý và dự báo chi | **Chốt** 2026-11-11 | [patterns/R-suggestions-insights.md](patterns/R-suggestions-insights.md) |
 | **T** Ngày dự kiến đạt mục tiêu | **Chốt** 2026-11-11 | [patterns/R-suggestions-insights.md](patterns/R-suggestions-insights.md) |
 | **U** Gợi ý tự động | **Chốt** 2026-11-11 | [patterns/R-suggestions-insights.md](patterns/R-suggestions-insights.md) |
-| **Gộp màn chi tiêu** (Chi tiêu tháng, Báo cáo, Ngân sách) | **Chốt** 2026-12-23 (`MOB-P6-018`, trang 16) | [patterns/F-reports.md](patterns/F-reports.md), [patterns/R-suggestions-insights.md](patterns/R-suggestions-insights.md) |
+| **Gộp màn chi tiêu** (Chi tiêu tháng, Báo cáo, Ngân sách) | **Chốt** 2026-12-23 (`MOB-P6-018`, board ở trang 07) | [patterns/F-reports.md](patterns/F-reports.md), [patterns/R-suggestions-insights.md](patterns/R-suggestions-insights.md) |
 
 Chủ dự án bỏ what-if ("Thử bớt chi") và nút "Không đúng" (2026-11-11).
 
@@ -156,7 +156,7 @@ Tám nhóm A–H, bảy nhóm Phase 3, nhóm P, Q của Phase 4 và nhóm R, S, 
 - **Board bổ sung 2026-11-27** (đã ghi vào `canvas/`): G · 2c (Hồ sơ · email chưa xác nhận), G · 12 và 12b (xóa tài khoản), A2 · 1b, 8b, 9, 10, 10b, 10c, 11 (xem [A-onboarding-auth.md](patterns/A-onboarding-auth.md)), và giờ trên dòng ở C1 · 1.
 - **Popup xoá tài khoản** (nhóm G, G · 12 và 12b): đã vẽ và làm ở `MOB-P2-019`. Thiếu biến thể tài khoản chỉ đăng nhập OAuth (chờ Google/Apple trên mobile).
 - **Khoản bạn đi mượn** (nhóm K): chi tiết và sheet trả giống khoản cho mượn, chỉ đổi chữ; chưa vẽ riêng.
-- **Hộp thư thông báo** vẽ lại 2026-11-04 (N.7, N.8): thay bản đang chạy; chưa code.
+- **Hộp thư thông báo** vẽ lại 2026-11-04 (N.7, N.8): thay bản đang chạy; đã code 2026-12-26 (`MOB-P6-025`), thêm nền xanh nhạt cho tin chưa đọc và nút "Đánh dấu đã đọc". "Máy mới đăng nhập" trên board chưa có vì server chưa tạo tin này.
 
 ## Cách làm đã thống nhất với product owner
 

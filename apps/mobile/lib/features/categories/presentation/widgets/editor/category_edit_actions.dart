@@ -12,8 +12,12 @@ class CategoryEditActions extends StatelessWidget {
     required this.onHide,
     required this.onDelete,
     required this.children,
+    this.showHide = true,
     super.key,
   });
+
+  /// False for a subcategory that was not saved yet.
+  final bool showHide;
 
   /// Null when blocked or busy.
   final VoidCallback? onHide;
@@ -38,13 +42,15 @@ class CategoryEditActions extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            TextButton.icon(
-              onPressed: onHide,
-              icon: const Icon(LucideIcons.archive, size: FreevaSize.iconSm),
-              label: Text(s.categoryHideShort),
-              style: style(c.textOnWash),
-            ),
-            const SizedBox(width: FreevaSpace.s2),
+            if (showHide) ...[
+              TextButton.icon(
+                onPressed: onHide,
+                icon: const Icon(LucideIcons.archive, size: FreevaSize.iconSm),
+                label: Text(s.categoryHideShort),
+                style: style(c.textOnWash),
+              ),
+              const SizedBox(width: FreevaSpace.s2),
+            ],
             TextButton.icon(
               onPressed: onDelete,
               icon: const Icon(LucideIcons.trash, size: FreevaSize.iconSm),

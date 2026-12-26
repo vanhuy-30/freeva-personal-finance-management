@@ -62,7 +62,8 @@ void main() {
     List<int>? result;
     await t.pumpWidget(_app(const [80, 100], (v) => result = v, false));
     await _open(t);
-    expect(find.text('Báo khi đã dùng'), findsOneWidget);
+    expect(find.text('Thông báo khi chạm ngân sách'), findsOneWidget);
+    expect(find.textContaining('tối đa'), findsNothing);
     expect(find.text('Mặc định 80% và 100%.'), findsOneWidget);
     await t.tap(find.text('70%'));
     await t.pump();

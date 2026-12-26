@@ -6,12 +6,13 @@ import '../../../../core/theme/tokens.g.dart';
 import '../../domain/auth_repository.dart';
 import '../pages/auth_page.dart';
 import '../pages/lock_page.dart';
+import '../pages/password_lock_page.dart';
 import '../pages/setup_page.dart';
 import '../viewmodels/auth_view_model.dart';
 import '../../../../core/widgets/freeva_loading_screen.dart';
 
-/// How long the app may stay in the background before it asks for the PIN or
-/// Face ID again. Short trips (a message, a bank app for an OTP) resume where
+/// How long the app may stay in the background before it asks for the PIN,
+/// Face ID or the sign-in again. Short trips (a message, a bank app for an OTP) resume where
 /// the person was; the screen is still covered while away.
 const appLockDelay = Duration(minutes: 15);
 
@@ -62,10 +63,18 @@ class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
       _leftAt = null;
       if (left != null && widget.clock().difference(left) >= widget.lockAfter) {
         _model.lock();
+        if (_model.stage == AuthStage.locked) _closeOverlays();
       }
     }
     setState(() => _covered = covered);
   }
+
+  /// Sheets, dialogs and pages pushed by hand sit above every gate, so the
+  /// lock screen alone would leave them readable.
+  void _closeOverlays() => Navigator.maybeOf(
+    context,
+    rootNavigator: true,
+  )?.popUntil((route) => route.isFirst || route.settings is Page);
 
   @override
   void dispose() {
@@ -82,7 +91,10 @@ class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
           : switch (_model.stage) {
               AuthStage.signedOut => AuthPage(model: _model),
               AuthStage.setup => SetupPage(model: _model),
-              AuthStage.locked => LockPage(model: _model),
+              AuthStage.locked =>
+                _model.hasPin
+                    ? LockPage(model: _model)
+                    : PasswordLockPage(model: _model),
               AuthStage.unlocked => widget.child,
             };
       // A short fade from the lock screen into the app instead of a hard cut.

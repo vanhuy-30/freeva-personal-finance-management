@@ -32,6 +32,24 @@ class WalletDraft {
   final BigInt? statementDue;
 }
 
+/// A card's last closed statement, worked out by the server from the close
+/// and due days.
+class CardStatement {
+  const CardStatement({
+    required this.dueOn,
+    required this.nextDueOn,
+    required this.remaining,
+  });
+
+  final DateTime dueOn;
+
+  /// Due day of the statement still open.
+  final DateTime nextDueOn;
+
+  /// Still to pay of the closed statement.
+  final BigInt remaining;
+}
+
 class Wallet {
   const Wallet({
     required this.id,
@@ -44,6 +62,7 @@ class Wallet {
     this.hasTransactions = false,
     this.openedOn,
     this.statementRemaining,
+    this.statement,
   });
   final String id;
   final DateTime createdAt;
@@ -63,4 +82,8 @@ class Wallet {
   /// Card: what is left of [WalletDraft.statementDue] after the payments made
   /// into the card since it was opened; null without one.
   final BigInt? statementRemaining;
+
+  /// Card with both a close and a due day; null otherwise and from older
+  /// servers.
+  final CardStatement? statement;
 }

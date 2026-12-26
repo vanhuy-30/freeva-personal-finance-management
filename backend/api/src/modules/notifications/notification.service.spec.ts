@@ -58,6 +58,8 @@ describe('BE-P2-E05 notification service', () => {
       'budget|2026-10-01|100',
       'recurring|r1|2026-10-29',
     ]);
+    // MOB-P6-025: the inbox names the rule from this id.
+    expect(createIfAbsent.mock.calls[3][0].params).toEqual({ ruleId: 'r1', executionDate: '2026-10-29' });
   });
 
   it('creates card due and usage alerts without money params', async () => {
@@ -93,6 +95,49 @@ describe('BE-P2-E05 notification service', () => {
     await expect(service.evaluate('u1', now)).resolves.toEqual({ created: 3 });
     expect(createIfAbsent.mock.calls.map(call => call[0].dedupeKey)).toEqual([
       'card|due|card-1|2026-10-15',
+      'card|usage|card-1|2026-10-01|70',
+      'card|usage|card-1|2026-10-01|90',
+    ]);
+    for (const call of createIfAbsent.mock.calls) {
+      const params = call[0].params as Record<string, unknown>;
+      expect(JSON.stringify(params)).not.toMatch(/amount|Minor|balance/i);
+      expect(params.accountId).toBe('card-1');
+    }
+  });
+
+  it('MOB-P6-023: a paid statement gets no due reminder', async () => {
+    const createIfAbsent = jest.fn().mockResolvedValue(true);
+    const repository = repo({
+      createIfAbsent,
+      loadEvaluateContext: jest.fn().mockResolvedValue({
+        userId: 'u1',
+        timezone: 'Asia/Ho_Chi_Minh',
+        today: '2026-10-12',
+        prefs: {
+          ...defaultPreference(),
+          budgetEnabled: false,
+          recurringEnabled: false,
+          cardEnabled: true,
+          createdAt: now,
+          updatedAt: now,
+        },
+        periodFrom: '2026-10-01',
+        crossedThresholds: [],
+        recurringSoon: [],
+        billsDue: [],
+        debtsDue: [],
+        creditCards: [{
+          id: 'card-1',
+          paymentDueDay: 15,
+          creditLimitMinor: 1000n,
+          balanceMinor: -900n,
+          statement: { closedOn: '2026-10-05', dueOn: '2026-10-15', nextDueOn: '2026-11-15', remainingMinor: 0n },
+        }],
+      }),
+    });
+    const service = new NotificationService(repository, appConfigReaderFor());
+    await expect(service.evaluate('u1', now)).resolves.toEqual({ created: 2 });
+    expect(createIfAbsent.mock.calls.map(call => call[0].dedupeKey)).toEqual([
       'card|usage|card-1|2026-10-01|70',
       'card|usage|card-1|2026-10-01|90',
     ]);

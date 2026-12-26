@@ -1,3 +1,4 @@
+import type { CardStatement } from '../../financial-accounts/domain/card-statement';
 import type {
   NotificationKind,
   NotificationPreferenceRecord,
@@ -57,6 +58,8 @@ export type CreditCardRow = {
   paymentDueDay: number | null;
   creditLimitMinor: bigint | null;
   balanceMinor: bigint;
+  /** Known only with both a close and a due day. */
+  statement?: CardStatement | null;
 };
 
 export type EvaluateUserContext = {

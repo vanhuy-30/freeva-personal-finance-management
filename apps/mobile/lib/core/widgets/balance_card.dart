@@ -3,6 +3,19 @@ import 'package:flutter/material.dart';
 import '../theme/theme_context.dart';
 import '../theme/tokens.g.dart';
 
+/// Another colour for the top right wash of the cards below it (holidays).
+class WashTint extends InheritedWidget {
+  const WashTint({required this.color, required super.child, super.key});
+
+  final Color? color;
+
+  static Color? of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<WashTint>()?.color;
+
+  @override
+  bool updateShouldNotify(WashTint old) => old.color != color;
+}
+
 /// The one card with the colour wash. Only on Overview, wallet detail and
 /// the Welcome sample.
 class WashSurface extends StatelessWidget {
@@ -24,7 +37,7 @@ class WashSurface extends StatelessWidget {
       child: CustomPaint(
         painter: _WashPainter(
           bg: c.balanceCardBg,
-          topRight: c.balanceCardWashTopRight,
+          topRight: WashTint.of(context) ?? c.balanceCardWashTopRight,
           bottomLeft: c.balanceCardWashBottomLeft,
         ),
         child: Padding(padding: padding, child: child),

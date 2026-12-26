@@ -838,7 +838,7 @@ abstract class S {
   /// No description provided for @categoryInvalid.
   ///
   /// In en, this message translates to:
-  /// **'Check the name and main category.'**
+  /// **'Check the category name.'**
   String get categoryInvalid;
 
   /// No description provided for @categoryConflict.
@@ -1278,6 +1278,108 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Hi there'**
   String get homeGreetingAnon;
+
+  /// No description provided for @seasonGreetingLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{greeting} · {day}'**
+  String seasonGreetingLine(String greeting, String day);
+
+  /// No description provided for @seasonTetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Happy Lunar New Year'**
+  String get seasonTetTitle;
+
+  /// No description provided for @seasonTetDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Lunar New Year\'s Day'**
+  String get seasonTetDay;
+
+  /// No description provided for @seasonTetLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'New year, new journey.'**
+  String get seasonTetLoading;
+
+  /// No description provided for @seasonNewYearTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello {year}'**
+  String seasonNewYearTitle(String year);
+
+  /// No description provided for @seasonNewYearDay.
+  ///
+  /// In en, this message translates to:
+  /// **'January 1'**
+  String get seasonNewYearDay;
+
+  /// No description provided for @seasonNewYearLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello {year}.'**
+  String seasonNewYearLoading(String year);
+
+  /// No description provided for @seasonNationalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Proud of Vietnam'**
+  String get seasonNationalTitle;
+
+  /// No description provided for @seasonNationalDay.
+  ///
+  /// In en, this message translates to:
+  /// **'National Day'**
+  String get seasonNationalDay;
+
+  /// No description provided for @seasonReunificationDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Reunification Day'**
+  String get seasonReunificationDay;
+
+  /// No description provided for @seasonNationalLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Proud of Vietnam.'**
+  String get seasonNationalLoading;
+
+  /// No description provided for @seasonMidAutumnTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Happy Mid-Autumn'**
+  String get seasonMidAutumnTitle;
+
+  /// No description provided for @seasonMidAutumnDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Mid-Autumn Festival'**
+  String get seasonMidAutumnDay;
+
+  /// No description provided for @seasonMidAutumnLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Full moon, big dreams.'**
+  String get seasonMidAutumnLoading;
+
+  /// No description provided for @seasonChristmasTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Merry Christmas'**
+  String get seasonChristmasTitle;
+
+  /// No description provided for @seasonChristmasDay.
+  ///
+  /// In en, this message translates to:
+  /// **'December 25'**
+  String get seasonChristmasDay;
+
+  /// No description provided for @seasonChristmasLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'A warm winter.'**
+  String get seasonChristmasLoading;
 
   /// No description provided for @homeSearch.
   ///
@@ -2653,12 +2755,6 @@ abstract class S {
   /// **'{count, plural, =1{1 subcategory} other{{count} subcategories}}'**
   String categoryChildCount(int count);
 
-  /// No description provided for @categoryToggleSemantics.
-  ///
-  /// In en, this message translates to:
-  /// **'{name}: show or hide subcategories'**
-  String categoryToggleSemantics(String name);
-
   /// No description provided for @categoryHiddenTitle.
   ///
   /// In en, this message translates to:
@@ -3073,41 +3169,11 @@ abstract class S {
   /// **'Income · money'**
   String get categoryIconGroupMoney;
 
-  /// No description provided for @categoryLevelMain.
-  ///
-  /// In en, this message translates to:
-  /// **'Main category'**
-  String get categoryLevelMain;
-
-  /// No description provided for @categoryLevelChild.
-  ///
-  /// In en, this message translates to:
-  /// **'Subcategory'**
-  String get categoryLevelChild;
-
-  /// No description provided for @categoryParentField.
-  ///
-  /// In en, this message translates to:
-  /// **'Under'**
-  String get categoryParentField;
-
   /// No description provided for @categoryPickParent.
   ///
   /// In en, this message translates to:
   /// **'Pick a main category'**
   String get categoryPickParent;
-
-  /// No description provided for @categoryParentSheet.
-  ///
-  /// In en, this message translates to:
-  /// **'Main category'**
-  String get categoryParentSheet;
-
-  /// No description provided for @categoryParentMissing.
-  ///
-  /// In en, this message translates to:
-  /// **'Pick a main category.'**
-  String get categoryParentMissing;
 
   /// No description provided for @categoryNameMissing.
   ///
@@ -4306,14 +4372,8 @@ abstract class S {
   /// No description provided for @budgetThresholdsSheetTitle.
   ///
   /// In en, this message translates to:
-  /// **'Alert me when used'**
+  /// **'Notify me as I near my budget'**
   String get budgetThresholdsSheetTitle;
-
-  /// No description provided for @budgetThresholdsSheetSub.
-  ///
-  /// In en, this message translates to:
-  /// **'Pick up to {count} levels.'**
-  String budgetThresholdsSheetSub(int count);
 
   /// No description provided for @budgetThresholdsDefaultHint.
   ///
@@ -4392,6 +4452,12 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Appearance'**
   String get meTheme;
+
+  /// No description provided for @meFestiveDecor.
+  ///
+  /// In en, this message translates to:
+  /// **'Holiday decorations'**
+  String get meFestiveDecor;
 
   /// No description provided for @meThemeLight.
   ///
@@ -5098,7 +5164,7 @@ abstract class S {
   /// No description provided for @notifyInboxDailyLogBody.
   ///
   /// In en, this message translates to:
-  /// **'You haven\'t logged anything today. Add it before you forget.'**
+  /// **'You haven\'t logged anything today.'**
   String get notifyInboxDailyLogBody;
 
   /// No description provided for @notifyDigest.
@@ -5254,7 +5320,7 @@ abstract class S {
   /// No description provided for @notifyMarkAllRead.
   ///
   /// In en, this message translates to:
-  /// **'Mark all read'**
+  /// **'Mark as read'**
   String get notifyMarkAllRead;
 
   /// No description provided for @notifyInboxBudgetTitle.
@@ -5656,13 +5722,13 @@ abstract class S {
   /// No description provided for @pinOfferTitle.
   ///
   /// In en, this message translates to:
-  /// **'Set your PIN again?'**
+  /// **'Sign in faster?'**
   String get pinOfferTitle;
 
   /// No description provided for @pinOfferBody.
   ///
   /// In en, this message translates to:
-  /// **'You signed in again, so your old PIN is gone. Set a new one so only you can open Freeva on this phone.'**
+  /// **'Use a PIN, your face or fingerprint instead of typing your password next time.'**
   String get pinOfferBody;
 
   /// No description provided for @authCancel.
@@ -11896,6 +11962,312 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Loading your data'**
   String get loadingData;
+
+  /// No description provided for @passwordLockSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password to continue'**
+  String get passwordLockSubtitle;
+
+  /// No description provided for @socialLockSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again to continue'**
+  String get socialLockSubtitle;
+
+  /// No description provided for @lockOtherAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a new account'**
+  String get lockOtherAccount;
+
+  /// No description provided for @lockSignOutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out to create a new account?'**
+  String get lockSignOutTitle;
+
+  /// No description provided for @lockSignOutBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You can sign back in to this account later.'**
+  String get lockSignOutBody;
+
+  /// No description provided for @lockSignOutConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get lockSignOutConfirm;
+
+  /// No description provided for @authOtherAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with the account already used on this phone.'**
+  String get authOtherAccount;
+
+  /// No description provided for @categorySubTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Subcategories'**
+  String get categorySubTitle;
+
+  /// No description provided for @categorySubAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add subcategory'**
+  String get categorySubAdd;
+
+  /// No description provided for @categorySubEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit subcategory'**
+  String get categorySubEdit;
+
+  /// No description provided for @categorySubSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get categorySubSave;
+
+  /// No description provided for @categoryEmojiLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your emoji'**
+  String get categoryEmojiLabel;
+
+  /// No description provided for @categoryEmojiHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Or type your own emoji'**
+  String get categoryEmojiHint;
+
+  /// No description provided for @creditPaidPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get creditPaidPeriod;
+
+  /// No description provided for @creditNextDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Next due'**
+  String get creditNextDue;
+
+  /// No description provided for @creditNextDueOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Next due {date}'**
+  String creditNextDueOn(String date);
+
+  /// No description provided for @creditOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get creditOverdue;
+
+  /// No description provided for @walletPaidPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'paid'**
+  String get walletPaidPeriod;
+
+  /// No description provided for @walletOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'overdue {date}'**
+  String walletOverdue(String date);
+
+  /// No description provided for @homeCardPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · paid'**
+  String homeCardPaid(String name);
+
+  /// No description provided for @homeCardOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · overdue {date}'**
+  String homeCardOverdue(String name, String date);
+
+  /// No description provided for @offlineUnlockReason.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. Use your phone lock to open Freeva'**
+  String get offlineUnlockReason;
+
+  /// No description provided for @passwordLockWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong password.'**
+  String get passwordLockWrong;
+
+  /// No description provided for @categoryEmojiValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Emoji'**
+  String get categoryEmojiValue;
+
+  /// No description provided for @notifyInboxEarlier.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier'**
+  String get notifyInboxEarlier;
+
+  /// No description provided for @notifyInboxSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification settings'**
+  String get notifyInboxSettings;
+
+  /// No description provided for @notifyInboxChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what to be notified about'**
+  String get notifyInboxChoose;
+
+  /// No description provided for @notifyInboxUnread.
+  ///
+  /// In en, this message translates to:
+  /// **'Unread'**
+  String get notifyInboxUnread;
+
+  /// No description provided for @notifyInboxCardDueNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is due soon'**
+  String notifyInboxCardDueNamed(String name);
+
+  /// No description provided for @notifyInboxCardPayBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay {amount} by {date}.'**
+  String notifyInboxCardPayBy(String amount, String date);
+
+  /// No description provided for @notifyInboxCardDueOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Due {date}.'**
+  String notifyInboxCardDueOn(String date);
+
+  /// No description provided for @notifyInboxCardOwed.
+  ///
+  /// In en, this message translates to:
+  /// **'You owe {amount}, due {date}.'**
+  String notifyInboxCardOwed(String amount, String date);
+
+  /// No description provided for @notifyInboxCardPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'The statement due {date} is paid.'**
+  String notifyInboxCardPaid(String date);
+
+  /// No description provided for @notifyInboxCardNearLimitNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is near its limit'**
+  String notifyInboxCardNearLimitNamed(String name);
+
+  /// No description provided for @notifyInboxCardHighDebtNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} has a high balance'**
+  String notifyInboxCardHighDebtNamed(String name);
+
+  /// No description provided for @notifyInboxCardUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% of the limit used.'**
+  String notifyInboxCardUsed(String percent);
+
+  /// No description provided for @notifyInboxBillDueNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} due {date}'**
+  String notifyInboxBillDueNamed(String name, String date);
+
+  /// No description provided for @notifyInboxBillOverdueNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is overdue'**
+  String notifyInboxBillOverdueNamed(String name);
+
+  /// No description provided for @notifyInboxAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About {amount}'**
+  String notifyInboxAbout(String amount);
+
+  /// No description provided for @notifyInboxBillDaysLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} · {days, plural, =0{due today} =1{1 day left} other{{days} days left}}'**
+  String notifyInboxBillDaysLeft(String amount, int days);
+
+  /// No description provided for @notifyInboxBillDaysLate.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} · {days, plural, =1{1 day overdue} other{{days} days overdue}}'**
+  String notifyInboxBillDaysLate(String amount, int days);
+
+  /// No description provided for @notifyInboxAmountDue.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} · due {date}'**
+  String notifyInboxAmountDue(String amount, String date);
+
+  /// No description provided for @notifyInboxRecurringNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} runs soon'**
+  String notifyInboxRecurringNamed(String name);
+
+  /// No description provided for @notifyInboxRecurringAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} · runs on {date}'**
+  String notifyInboxRecurringAmount(String amount, String date);
+
+  /// No description provided for @notifyInboxDebtLentDue.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is due to pay you'**
+  String notifyInboxDebtLentDue(String name);
+
+  /// No description provided for @notifyInboxDebtLentOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is late paying you'**
+  String notifyInboxDebtLentOverdue(String name);
+
+  /// No description provided for @notifyInboxDebtBorrowedDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment to {name} is due soon'**
+  String notifyInboxDebtBorrowedDue(String name);
+
+  /// No description provided for @notifyInboxDebtBorrowedOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment to {name} is overdue'**
+  String notifyInboxDebtBorrowedOverdue(String name);
+
+  /// No description provided for @notifyInboxDebtLentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Owes you {amount} · due {date}'**
+  String notifyInboxDebtLentBody(String amount, String date);
+
+  /// No description provided for @notifyInboxDebtBorrowedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You owe {amount} · due {date}'**
+  String notifyInboxDebtBorrowedBody(String amount, String date);
+
+  /// No description provided for @notifyInboxBudgetSpent.
+  ///
+  /// In en, this message translates to:
+  /// **'Spent {spent} of {limit}.'**
+  String notifyInboxBudgetSpent(String spent, String limit);
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

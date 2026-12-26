@@ -14,6 +14,8 @@ import 'features/sync/presentation/widgets/sync_resume_listener.dart';
 import 'features/server_config/presentation/viewmodels/server_config_view_model.dart';
 import 'features/server_config/presentation/widgets/server_config_boundary.dart';
 import 'features/server_config/presentation/widgets/server_config_listener.dart';
+import 'features/season/presentation/viewmodels/season_view_model.dart';
+import 'features/season/presentation/widgets/season_host.dart';
 
 import 'dart:async';
 
@@ -73,6 +75,7 @@ Future<void> _boot() async {
   logger.op('boot env=${config.environment.name} api=${config.apiBaseUrl}');
   await getIt<SettingsViewModel>().load();
   await getIt<ServerConfigViewModel>().loadCached();
+  await getIt<SeasonViewModel>().load();
   await getIt<AppVersion>().load();
   getIt<SyncViewModel>();
   getIt<RecurringViewModel>();
@@ -138,7 +141,9 @@ class _FreevaAppState extends State<FreevaApp> with WidgetsBindingObserver {
                           child: MoneyKeyAccessory(
                             child: KeyboardDismissOnTap(
                               child: QuickRecordShortcutsHost(
-                                child: ServerConfigBoundary(child: child!),
+                                child: SeasonHost(
+                                  child: ServerConfigBoundary(child: child!),
+                                ),
                               ),
                             ),
                           ),

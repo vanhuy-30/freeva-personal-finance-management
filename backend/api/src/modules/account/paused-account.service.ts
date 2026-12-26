@@ -1,4 +1,5 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
+import { renderEmail, type RenderedEmail } from '../mail/domain/email-layout';
 import { EMAIL_SENDER, type EmailSender } from '../mail/domain/email-sender';
 import { ACCOUNT_REPOSITORY, type AccountRepository, type PausedAccount } from './domain/account.repository';
 import { AccountService } from './account.service';
@@ -21,26 +22,36 @@ const day = (date: Date, locale: string) =>
   new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }).format(date);
 
 /** The only email about this: no link, nothing to click. Wording follows the policy. */
-export function pausedNoticeEmail(account: PausedAccount): { subject: string; text: string } {
+export function pausedNoticeEmail(account: PausedAccount): RenderedEmail & { subject: string } {
   const paused = day(account.pausedAt, account.locale);
   const deletion = day(monthsAfter(account.pausedAt, PAUSED_RETENTION_MONTHS), account.locale);
   if (account.locale === 'en') {
     return {
       subject: 'Freeva — Your account will be deleted soon',
-      text:
-        `You stopped allowing Freeva to process your data on ${paused}. Under the Privacy Policy, your account and data are deleted ` +
-        `${PAUSED_RETENTION_MONTHS} months after that, on ${deletion}.\n\n` +
-        'To keep them, open Freeva and choose "Allow again". To keep a copy, choose "Export data" in the app before that date. ' +
-        'If you no longer need the account, you do not have to do anything.',
+      ...renderEmail({
+        locale: 'en',
+        heading: 'Your account will be deleted soon',
+        paragraphs: [
+          `You stopped allowing Freeva to process your data on ${paused}. Under the Privacy Policy, your account and data are deleted ` +
+            `${PAUSED_RETENTION_MONTHS} months after that, on ${deletion}.`,
+          'To keep them, open Freeva and choose "Allow again". To keep a copy, choose "Export data" in the app before that date.',
+        ],
+        notes: ['If you no longer need the account, you do not have to do anything.'],
+      }),
     };
   }
   return {
     subject: 'Freeva — Tài khoản của bạn sắp bị xóa',
-    text:
-      `Bạn đã ngừng cho phép Freeva xử lý dữ liệu từ ${paused}. Theo Chính sách bảo mật, tài khoản và dữ liệu sẽ bị xóa sau ` +
-      `${PAUSED_RETENTION_MONTHS} tháng, tức ngày ${deletion}.\n\n` +
-      'Để giữ lại, mở Freeva và chọn "Cho phép lại". Muốn lấy bản sao dữ liệu, chọn "Xuất dữ liệu" trong app trước ngày đó. ' +
-      'Nếu không cần tài khoản nữa, bạn không phải làm gì.',
+    ...renderEmail({
+      locale: 'vi',
+      heading: 'Tài khoản của bạn sắp bị xóa',
+      paragraphs: [
+        `Bạn đã ngừng cho phép Freeva xử lý dữ liệu từ ${paused}. Theo Chính sách bảo mật, tài khoản và dữ liệu sẽ bị xóa sau ` +
+          `${PAUSED_RETENTION_MONTHS} tháng, tức ngày ${deletion}.`,
+        'Để giữ lại, mở Freeva và chọn "Cho phép lại". Muốn lấy bản sao dữ liệu, chọn "Xuất dữ liệu" trong app trước ngày đó.',
+      ],
+      notes: ['Nếu không cần tài khoản nữa, bạn không phải làm gì.'],
+    }),
   };
 }
 
