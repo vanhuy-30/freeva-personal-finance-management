@@ -79,8 +79,8 @@ xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Relea
 
 Upload: `xcodebuild -exportArchive -archivePath build/Freeva.xcarchive -exportPath build/upload -exportOptionsPlist <plist>` với cùng ba tham số khoá; plist có `method` = `app-store-connect`, `destination` = `upload`, `teamID` = `2JR7MV87X6`, `signingStyle` = `automatic`. Đổi `destination` thành `export` để chỉ tạo file `.ipa`.
 
-Android: SDK compile 35, min 23, NDK 26.3.11579264, AGP 8.6.1/Gradle 8.7 và JDK 17.
-Dùng JDK tương thích khi build; không dùng JDK 25 với Gradle này.
+Android: app hỗ trợ từ Android 11 (API 30) trở lên. Build với SDK 37, NDK theo Flutter,
+AGP 9.1.1/Gradle 9.3.1 và JDK 17 trở lên.
 iOS: deployment target 12, CocoaPods cho secure storage/local auth.
 
 ```bash
@@ -165,7 +165,7 @@ Sau đó chọn thiết bị khi Flutter hỏi:
 | `make mobile-dev-device` | `https://<IP Wi-Fi Mac>:8443` | iPhone/Android thật, cùng Wi-Fi |
 | `make mobile-staging` | HTTPS Render | Mọi thiết bị có Internet |
 
-VS Code có các lựa chọn tương ứng. Điện thoại thật: chạy proxy LAN, cho phép kết nối Node qua firewall macOS và quyền Local Network trên iOS nếu được hỏi; tránh Wi-Fi chặn giao tiếp giữa thiết bị. iPhone thật vẫn cần signing/provisioning thông thường. Khi IP Mac đổi, chạy lại setup, restart proxy và chạy lại app.
+VS Code có các lựa chọn tương ứng. Điện thoại thật: chạy proxy LAN, cho phép kết nối Node qua firewall macOS và quyền Local Network trên iOS nếu được hỏi; tránh Wi-Fi chặn giao tiếp giữa thiết bị. Từ Android 17, cấp quyền mạng nội bộ cho bản debug để gọi được API local (cả emulator): `adb shell pm grant com.vanhuy.freeva android.permission.ACCESS_LOCAL_NETWORK`. iPhone thật vẫn cần signing/provisioning thông thường. Khi IP Mac đổi, chạy lại setup, restart proxy và chạy lại app.
 
 `DEV_CA_CERT_BASE64` chỉ chứa **certificate public**, được Dart HTTP client tin cậy riêng trong **debug + APP_ENV=dev**. Certificate chain, expiry và hostname vẫn được kiểm tra; không có `badCertificateCallback`, không cần cài CA vào hệ điều hành. Staging/prod hoặc profile/release có CA dev sẽ bị từ chối. Không copy private key vào mobile hoặc commit `.local`.
 

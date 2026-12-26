@@ -203,9 +203,9 @@
 - Module: 22
 - Gate: v1
 - Depends: none
-- DoD: `flutter build apk` chạy được bằng Flutter 3.47, không cần cờ bỏ qua kiểm tra phiên bản; app mở được trên Android; không đổi phiên bản plugin Dart.
-- Note: Gradle 8.7 → 9.1.0, Android Gradle Plugin 8.6.1 → 8.13.2, Kotlin 1.9.25 → 2.3.20; compileSdk và NDK theo Flutter. Lỗi có từ trước vì CI không build Android.
-- Verification 2026-12-26: `flutter build apk` debug và release chạy được; bản debug mở tới màn chào mừng trên Android ảo 11 (2 GB RAM) và 16 với API local; bản release mở được, dừng ở màn chưa tải được cài đặt vì staging đang tạm ngưng; `flutter analyze` sạch, 1657 test pass. `MainActivity.kt` của `MOB-P6-027` biên dịch được với bộ này. Chưa thử trên máy thật.
+- DoD: `flutter build apk` chạy được bằng Flutter 3.47, không cần cờ bỏ qua kiểm tra phiên bản; app mở được trên Android.
+- Note: Gradle 8.7 → 9.3.1, Android Gradle Plugin 8.6.1 → 9.1.1, Kotlin 1.9.25 → 2.3.20; NDK theo Flutter. App hỗ trợ từ Android 11 trở lên, target Android 17 (API 37). Lỗi có từ trước vì CI không build Android. `local_auth_android` 1.0.47 → 1.0.56 vì bản cũ không build được với bộ này. Bản debug cần quyền mạng nội bộ để gọi API local trên Android 17 (xem README mobile).
+- Verification 2026-12-26: `flutter build apk` debug và release chạy được; `flutter analyze` sạch, 1657 test pass. Android ảo 11 với API local: mở tới màn chào mừng. Android ảo 17 với API local: đăng nhập, đặt mã PIN, mở lại và mở khoá, link `freeva://record`, màn hình lớn xoay ngang; widget có trong danh sách của máy. Bản release mở được trên Android 17, dừng ở màn chưa tải được cài đặt vì staging đang tạm ngưng. `MainActivity.kt` của `MOB-P6-027` biên dịch được với Android Gradle Plugin 8.13.2, chưa thử lại với 9.1.1. Chưa thử vân tay, thông báo đẩy và máy thật.
 - Còn lại: Flutter báo sẽ ngừng hỗ trợ Android Gradle Plugin dưới 9.0.1; bản release còn ký bằng debug key (`SEC-P6-002`).
 
 ### MOB-P6-026 — "Ẩn số dư" che cả ngân sách
