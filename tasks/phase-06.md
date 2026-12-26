@@ -198,6 +198,16 @@
 - Làm: backend ghi tên quy tắc vào giao dịch và thêm `lentMinor` vào `/reports/net-worth/history` (OpenAPI); còn lại ở app. Khoản đã ghi trước đây không có tên thì giữ nguyên.
 - Verification 2026-12-24: `flutter analyze` sạch, 1555 test mobile pass; backend 736 unit và 315 integration pass, tsc và eslint sạch. Đã chạy cả bảy chỗ trên simulator iPhone 17 với backend cục bộ (riêng trả thẻ chỉ qua test, dùng chung form chuyển ví). Chưa chạy trên máy thật.
 
+### MOB-P6-028 — Bản Android build lại được
+- Status: in progress — 2026-12-26 (nhánh `fix/MOB-P6-028-android-build`, cắt từ `develop`).
+- Module: 22
+- Gate: v1
+- Depends: none
+- DoD: `flutter build apk` chạy được bằng Flutter 3.47, không cần cờ bỏ qua kiểm tra phiên bản; app mở được trên Android; không đổi phiên bản plugin Dart.
+- Note: Gradle 8.7 → 9.1.0, Android Gradle Plugin 8.6.1 → 8.13.2, Kotlin 1.9.25 → 2.3.20; compileSdk và NDK theo Flutter. Lỗi có từ trước vì CI không build Android.
+- Verification 2026-12-26: `flutter build apk` debug và release chạy được; bản debug mở tới màn chào mừng trên Android ảo 11 (2 GB RAM) và 16 với API local; bản release mở được, dừng ở màn chưa tải được cài đặt vì staging đang tạm ngưng; `flutter analyze` sạch, 1657 test pass. `MainActivity.kt` của `MOB-P6-027` biên dịch được với bộ này. Chưa thử trên máy thật.
+- Còn lại: Flutter báo sẽ ngừng hỗ trợ Android Gradle Plugin dưới 9.0.1; bản release còn ký bằng debug key (`SEC-P6-002`).
+
 ### MOB-P6-026 — "Ẩn số dư" che cả ngân sách
 - Status: in review — 2026-12-26 (nhánh `fix/MOB-P6-026-budget-hidden-balances`, cắt từ `develop`).
 - Module: 06, 01
