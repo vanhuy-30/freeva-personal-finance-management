@@ -25,6 +25,7 @@ class BalancesHiddenScope extends InheritedWidget {
 }
 
 /// [formatted] unless balances are hidden. For balances, debts, investments,
-/// income and what is due; never for spending or budget figures.
+/// income, what is due, budget figures and the month's spending against them;
+/// a single expense stays visible.
 String maskMoney(BuildContext context, String formatted) =>
     BalancesHiddenScope.of(context) ? maskedMoney : formatted;

@@ -49,7 +49,8 @@ class MonthTile extends StatelessWidget {
     final s = S.of(context);
     final c = context.colors;
     final locale = Localizations.localeOf(context).toString();
-    String money(BigInt v) => formatMoneyText(v, digits, locale);
+    String money(BigInt v) =>
+        maskMoney(context, formatMoneyText(v, digits, locale));
     final b = budget;
     final p = pace;
     final total = periodTo.difference(periodFrom).inDays + 1;
@@ -145,7 +146,6 @@ class MonthTile extends StatelessWidget {
                     minor: big,
                     currency: currency,
                     minorDigits: digits,
-                    sensitive: false,
                     style: FreevaTypography.headline.copyWith(
                       letterSpacing: -0.5,
                       color: c.textPrimary,
@@ -175,12 +175,7 @@ class MonthTile extends StatelessWidget {
                   ),
                 for (final (line, color) in [
                   if (shortfall != null)
-                    (
-                      s.spendingShortAmount(
-                        maskMoney(context, money(shortfall)),
-                      ),
-                      c.statusDanger,
-                    )
+                    (s.spendingShortAmount(money(shortfall)), c.statusDanger)
                   else if (b != null && perDay != null && perDay > BigInt.zero)
                     (s.homeMonthPerDay(money(perDay)), null),
                   if (b != null && forecast != null) (forecast, null),

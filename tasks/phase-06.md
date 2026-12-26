@@ -198,6 +198,16 @@
 - Làm: backend ghi tên quy tắc vào giao dịch và thêm `lentMinor` vào `/reports/net-worth/history` (OpenAPI); còn lại ở app. Khoản đã ghi trước đây không có tên thì giữ nguyên.
 - Verification 2026-12-24: `flutter analyze` sạch, 1555 test mobile pass; backend 736 unit và 315 integration pass, tsc và eslint sạch. Đã chạy cả bảy chỗ trên simulator iPhone 17 với backend cục bộ (riêng trả thẻ chỉ qua test, dùng chung form chuyển ví). Chưa chạy trên máy thật.
 
+### MOB-P6-026 — "Ẩn số dư" che cả ngân sách
+- Status: in review — 2026-12-26 (nhánh `fix/MOB-P6-026-budget-hidden-balances`, cắt từ `develop`).
+- Module: 06, 01
+- Gate: v1
+- Depends: MOB-P6-024
+- DoD: bật "Ẩn số dư" thì màn Ngân sách (hạn mức tháng, hạn mức danh mục, còn lại, vượt) và ô "Đã chi tháng" ở Tổng quan không còn số tiền, kể cả nhãn cho trình đọc màn hình; phần trăm vẫn hiện; số người dùng đang gõ ở ô nhập hạn mức không che.
+- Note: owner chốt 2026-12-26 ở `MOB-P6-025` (hộp thư thông báo che mọi số tiền, gồm cả ngân sách); task này không phụ thuộc code của task đó.
+- Verification 2026-12-26: `flutter analyze` sạch, 1643 test mobile pass; golden `overview_hidden` tạo lại. Chưa chạy trên simulator hoặc máy thật.
+- Còn lại: màn Chi tiêu tháng, Báo cáo, thẻ ngân sách trên Tổng quan và một số màn khác vẫn hiện số khi ẩn; owner chốt 2026-12-26 dừng ở hai chỗ này.
+
 ### MOB-P6-024 / BE-P6-013 — Bảng mốc ngân sách và email mới
 - Status: in review — 2026-12-25 (nhánh `fix/MOB-P6-024-budget-sheet-email-design`).
 - Module: 06, 01

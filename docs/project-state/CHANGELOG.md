@@ -2,6 +2,10 @@
 
 Nhật ký repo/process — không phải App Store release notes.
 
+## 2026-12-26
+
+- `MOB-P6-026`: bật "Ẩn số dư" thì màn Ngân sách và ô "Đã chi tháng" ở Tổng quan cũng che số tiền; phần trăm vẫn hiện.
+
 ## 2026-12-25
 
 - `MOB-P6-024` / `BE-P6-013`: bảng mốc ngân sách đổi tiêu đề thành "Thông báo khi chạm ngân sách", bỏ dòng giới hạn số mốc. Email xác thực, đặt lại mật khẩu, xoá tài khoản và báo sắp xoá có logo, nút bấm, bố cục mới.
